@@ -46,13 +46,33 @@ public sealed class OperationsPlatformClient : IOperationsPlatformClient
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(slug);
         PlatformPortalAccessInfo info = await GetAsync<PlatformPortalAccessInfo>("internal/v1/portal/" + Uri.EscapeDataString(slug), null, cancellationToken);
-        return new OperationsPortalAnswer(info.Found, info.TenantId, info.Status, info.Access, info.CanonicalSlug, info.DefaultLanguage, info.Legal, info.TimeZone);
+        return new OperationsPortalAnswer(info.Found, info.TenantId, info.Status, info.Access, info.CanonicalSlug, info.DefaultLanguage, info.Legal, info.TimeZone, info.Training);
     }
 
     public async Task<OperationsPlatformEventPage> ReadEventsAsync(long after, int limit, CancellationToken cancellationToken)
     {
         PlatformEventPageInfo page = await GetAsync<PlatformEventPageInfo>($"internal/v1/events?after={after}&limit={limit}", null, cancellationToken);
-        return new OperationsPlatformEventPage(page.Items.Select(item => new OperationsPlatformEvent(item.Sequence, item.Type, item.TenantId)).ToArray(), page.Next, page.More);
+        return new OperationsPlatformEventPage(page.Items.Select(item => new OperationsPlatformEvent(item.Sequence, item.Type, item.TenantId, RequestId(item))).ToArray(), page.Next, page.More);
+    }
+
+    // Owner, 2026-11-26: the export request Control asked for; any other event carries none.
+    private static Guid? RequestId(PlatformEventInfo item)
+    {
+        if (item.Type != OperationsPlatformEventTypes.TenantDataExportRequested || item.Data.ValueKind != System.Text.Json.JsonValueKind.Object)
+        {
+            return null;
+        }
+
+        foreach (System.Text.Json.JsonProperty property in item.Data.EnumerateObject())
+        {
+            if (string.Equals(property.Name, "requestId", StringComparison.OrdinalIgnoreCase) && property.Value.ValueKind == System.Text.Json.JsonValueKind.String
+                && property.Value.TryGetGuid(out Guid requestId))
+            {
+                return requestId;
+            }
+        }
+
+        return null;
     }
 
     public async Task<OperationsTenantAccount?> GetTenantAsync(Guid tenantId, CancellationToken cancellationToken)
@@ -70,7 +90,7 @@ public sealed class OperationsPlatformClient : IOperationsPlatformClient
         }
 
         PlatformTenantContactInfo? owner = info.Contacts.FirstOrDefault(contact => string.Equals(contact.Role, "owner", StringComparison.OrdinalIgnoreCase));
-        return new OperationsTenantAccount(info.TenantId, info.Slug, info.LegalName, info.TradingName, info.DefaultLanguage, owner?.Name, owner?.Email);
+        return new OperationsTenantAccount(info.TenantId, info.Slug, info.LegalName, info.TradingName, info.DefaultLanguage, owner?.Name, owner?.Email, info.Phone);
     }
 
     // =====================================================

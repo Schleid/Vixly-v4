@@ -24,7 +24,7 @@
         @if (Step < 3) { <a class="vx-button vx-button--primary" href="@Next">@T["ui.tour.next"]</a> }
     </div>
 </dialog>
-<script src="js/customer-tour.js?v=20261027-1" defer></script>
+<script src="@AssetUrl.Url("js/customer-tour.js")" defer></script>
 
 @code {
     [Parameter, EditorRequired] public int Step { get; set; }

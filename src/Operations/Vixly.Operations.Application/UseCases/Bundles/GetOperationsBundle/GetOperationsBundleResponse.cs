@@ -54,6 +54,20 @@ public sealed class GetOperationsBundleResponse
 
     public IReadOnlyList<OperationsBundleCandidate> Candidates { get; private init; } = Array.Empty<OperationsBundleCandidate>();
 
+    // Owner, 2026-11-05 (H-3 to H-6): a hub bundle's small bundles and the towns of its area; the hub bundle a small bundle travels in.
+    public IReadOnlyList<OperationsInnerBundleRow> Inner { get; private init; } = Array.Empty<OperationsInnerBundleRow>();
+
+    public IReadOnlyList<string> Area { get; private init; } = Array.Empty<string>();
+
+    public (Guid Id, string Number)? Parent { get; private init; }
+
+    public GetOperationsBundleResponse WithHub(IReadOnlyList<OperationsInnerBundleRow> inner, IReadOnlyList<string> area, (Guid Id, string Number)? parent) =>
+        new()
+        {
+            Succeeded = Succeeded, Error = Error, Bundle = Bundle, Warehouse = Warehouse, Destination = Destination, Parcels = Parcels, Shipments = Shipments, Focus = Focus, CanManage = CanManage,
+            CanFill = CanFill, WeightUnit = WeightUnit, DimensionUnit = DimensionUnit, Target = Target, List = List, Candidates = Candidates, Inner = inner, Area = area, Parent = parent
+        };
+
     public static GetOperationsBundleResponse Success(OperationsBundle bundle, OperationsWarehouse warehouse, OperationsWarehouse? destination, IReadOnlyList<OperationsBundleParcelRow> parcels, IReadOnlyList<OperationsBundleShipmentLine> shipments, OperationsBundleShipmentLine? focus, bool canManage, bool canFill, Vixly.Operations.Domain.Settings.OperationsWeightUnit weightUnit, Vixly.Operations.Domain.Settings.OperationsDimensionUnit dimensionUnit, decimal? target, IReadOnlyList<OperationsBundleListRow>? list = null, IReadOnlyList<OperationsBundleCandidate>? candidates = null)
     {
         return new GetOperationsBundleResponse { Succeeded = true, Bundle = bundle, Warehouse = warehouse, Destination = destination, Parcels = parcels, Shipments = shipments, Focus = focus, CanManage = canManage, CanFill = canFill, WeightUnit = weightUnit, DimensionUnit = dimensionUnit, Target = target , List = list ?? Array.Empty<OperationsBundleListRow>(), Candidates = candidates ?? Array.Empty<OperationsBundleCandidate>() };

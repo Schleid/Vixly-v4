@@ -12,4 +12,5 @@
 // IMPORTANT NOTES:
 // - Wire type: add fields at the end, never rename (ADR-0014)
 // =========================================================
-public sealed record CustomerSignUpBody(string FirstName, string LastName, string? CompanyName, string Email, string Phone, string Language, string Password, string PortalSlug);
+public sealed record CustomerSignUpBody(string FirstName, string LastName, string? CompanyName, string Email, string Phone, string Language, string Password, string PortalSlug,
+    string? TermsVersion = null);

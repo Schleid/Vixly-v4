@@ -15,19 +15,22 @@
    Uses existing presenters; no business rules or sample values.
    ========================================================= *@
 <PageTitle>@T["ui.home.title"] · @T["ui.app.name"]</PageTitle>
+@* Owner, 2026-11-08: buttons, cards and links show only to people whose rights open their page. *@
+<ControlMenu>
 <div class="vx-dashboard">
     <header class="vx-dashboard__header">
         <h1 class="vx-page-title">@T["ui.home.title"]</h1>
         <div class="vx-dashboard__actions">
-            <a href="/offers/new" class="vx-button vx-button--primary">+ @T["ui.offers.new"]</a>
-            <a href="/users/invite" class="vx-button vx-button--secondary">@T["ui.invite.title"]</a>
+            <MenuGate Addresses="@(["/offers/new"])"><a href="/offers/new" class="vx-button vx-button--primary">+ @T["ui.offers.new"]</a></MenuGate>
+            <MenuGate Addresses="@(["/users/invite"])"><a href="/users/invite" class="vx-button vx-button--secondary">@T["ui.users.invite"]</a></MenuGate>
         </div>
     </header>
     <ControlOverview />
     <nav class="vx-control-shortcuts" aria-label="@T["ui.control.shortcuts"]">
-        <a href="/collections"><span>@T["ui.collections.title"]</span><span aria-hidden="true">↗</span></a>
-        <a href="/plans"><span>@T["ui.plans.title"]</span><span aria-hidden="true">↗</span></a>
-        <a href="/users"><span>@T["ui.users.title"]</span><span aria-hidden="true">↗</span></a>
-        <a href="/audit"><span>@T["ui.audit.title"]</span><span aria-hidden="true">↗</span></a>
+        <MenuGate Addresses="@(["/collections"])"><a href="/collections"><span>@T["ui.collections.title"]</span><span aria-hidden="true">↗</span></a></MenuGate>
+        <MenuGate Addresses="@(["/plans"])"><a href="/plans"><span>@T["ui.plans.title"]</span><span aria-hidden="true">↗</span></a></MenuGate>
+        <MenuGate Addresses="@(["/users"])"><a href="/users"><span>@T["ui.users.title"]</span><span aria-hidden="true">↗</span></a></MenuGate>
+        <MenuGate Addresses="@(["/audit"])"><a href="/audit"><span>@T["ui.audit.title"]</span><span aria-hidden="true">↗</span></a></MenuGate>
     </nav>
 </div>
+</ControlMenu>

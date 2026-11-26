@@ -28,7 +28,5 @@ internal sealed class OperationsCountryContactConfiguration : IEntityTypeConfigu
         builder.Property<string>("PhonesText").HasColumnName("Phones")
             .HasMaxLength(OperationsLocationLimits.MaxPhonesPerContact * (OperationsLocationLimits.PhoneMaxLength + 1)).IsUnicode(false).IsRequired();
         builder.Property(item => item.WhatsApp).HasMaxLength(OperationsLocationLimits.PhoneMaxLength).IsUnicode(false);
-        builder.Property(item => item.Email).HasMaxLength(OperationsLocationLimits.EmailMaxLength);
-        builder.Property(item => item.Hours).HasMaxLength(OperationsLocationLimits.HoursMaxLength);
     }
 }

@@ -47,33 +47,43 @@ internal sealed class OperationsPickupRepository : IOperationsPickupRepository
     public async Task<IReadOnlyList<OperationsPickupRelease>> ListReleasesAsync(Guid shipmentId, CancellationToken cancellationToken) =>
         await _context.PickupReleases.AsNoTracking().Where(item => item.ShipmentId == shipmentId).OrderBy(item => item.CreatedUtc).Take(100).ToListAsync(cancellationToken);
 
-    public async Task<IReadOnlyList<(OperationsShipment Shipment, int Ready, DateTimeOffset ReadySince)>> ListReadyAsync(Guid warehouseId, string? text, int take,
-        CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<(OperationsShipment Shipment, Guid WarehouseId, int Ready, DateTimeOffset ReadySince)>> ListReadyAsync(IReadOnlyCollection<Guid> warehouseIds,
+        string? number, string? phoneDigits, int take, CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(warehouseIds);
+
+        // Owner, 2026-11-05: never the list of everyone waiting.
+        if ((number is null && phoneDigits is not { Length: >= 8 }) || warehouseIds.Count == 0)
+        {
+            return Array.Empty<(OperationsShipment, Guid, int, DateTimeOffset)>();
+        }
+
+        List<Guid> places = warehouseIds.Distinct().ToList();
+
         var groups = _context.Parcels.AsNoTracking()
-            .Where(parcel => parcel.WarehouseId == warehouseId && parcel.Milestone == OperationsMilestone.ReadyForPickup && parcel.ShipmentId != null
+            .Where(parcel => parcel.WarehouseId != null && places.Contains(parcel.WarehouseId.Value) && parcel.Milestone == OperationsMilestone.ReadyForPickup && parcel.ShipmentId != null
                 && (parcel.Flags & OperationsParcelFlags.CustomsHeld) == 0)
-            .GroupBy(parcel => parcel.ShipmentId!.Value)
-            .Select(group => new { ShipmentId = group.Key, Ready = group.Count(), Since = group.Min(parcel => parcel.ReadyUtc ?? parcel.LastEventUtc ?? parcel.CreatedUtc) });
+            .GroupBy(parcel => new { ShipmentId = parcel.ShipmentId!.Value, WarehouseId = parcel.WarehouseId!.Value })
+            .Select(group => new { group.Key.ShipmentId, group.Key.WarehouseId, Ready = group.Count(), Since = group.Min(parcel => parcel.ReadyUtc ?? parcel.LastEventUtc ?? parcel.CreatedUtc) });
         IQueryable<OperationsShipment> shipments = _context.Shipments.AsNoTracking().Where(shipment => shipment.Status == OperationsShipmentStatus.Booked);
 
-        if (text is not null)
+        if (number is not null)
         {
-            string digits = new(text.Where(char.IsAsciiDigit).ToArray());
-
-            // The text as typed, never a pattern (review).
-            string like = "%" + text.Replace("[", "[[]", StringComparison.Ordinal).Replace("%", "[%]", StringComparison.Ordinal).Replace("_", "[_]", StringComparison.Ordinal) + "%";
-            string number = text.ToUpperInvariant();
-            shipments = shipments.Where(shipment => shipment.Number == number || (shipment.RecipientName != null && EF.Functions.Like(shipment.RecipientName, like))
-                || (shipment.CollectorName != null && EF.Functions.Like(shipment.CollectorName, like))
-                || (digits.Length >= 7 && ((shipment.RecipientPhone != null && shipment.RecipientPhone.EndsWith(digits)) || (shipment.CollectorPhone != null && shipment.CollectorPhone.EndsWith(digits)))));
+            shipments = shipments.Where(shipment => shipment.Number == number || shipment.TrackingNumber == number);
+        }
+        else
+        {
+            string digits = phoneDigits!;
+            shipments = shipments.Where(shipment => (shipment.RecipientPhone != null && shipment.RecipientPhone.EndsWith(digits))
+                || (shipment.CollectorPhone != null && shipment.CollectorPhone.EndsWith(digits))
+                || _context.Customers.Any(customer => customer.Id == shipment.CustomerId && customer.Phone.EndsWith(digits)));
         }
 
         var rows = await (from shipment in shipments
                           join ready in groups on shipment.Id equals ready.ShipmentId
                           orderby ready.Since
-                          select new { shipment, ready.Ready, ready.Since }).Take(take).ToListAsync(cancellationToken);
-        return rows.Select(row => (row.shipment, row.Ready, row.Since)).ToList();
+                          select new { shipment, ready.WarehouseId, ready.Ready, ready.Since }).Take(take).ToListAsync(cancellationToken);
+        return rows.Select(row => (row.shipment, row.WarehouseId, row.Ready, row.Since)).ToList();
     }
 
     public async Task<IReadOnlyList<OperationsInvoice>> ListInvoicesAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken)

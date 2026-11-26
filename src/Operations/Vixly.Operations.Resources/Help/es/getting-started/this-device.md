@@ -29,3 +29,16 @@ Lea la página del dispositivo que aparezca después de iniciar sesión. Explica
 
 ## Qué ocurre después
 Un equipo aprobado sigue necesitando el acceso correspondiente del personal. Cerrar sesión no elimina la aprobación del dispositivo. Si está bloqueado, perdido o ya no debe utilizarlo, contacte con el responsable de soporte de dispositivos. No comparta cuentas ni utilice el acceso de otra persona para eludir el mensaje.
+
+## Ejemplo práctico
+Registre el ordenador o terminal real con descripción reconocible, tipo y motivo. Siga la espera de aprobación sin considerarla fallo de acceso. Después entre normalmente y verifique empresa.
+
+## Si la siguiente acción no está disponible
+Aprobar cuenta y dispositivo son cosas distintas. Un equipo bloqueado o detenido requiere decisión propia. No disfrace equipos ni use otra cuenta. Describa hardware sin contraseñas ni datos privados.
+
+## En esta pantalla
+1. Nombre de este ordenador; 2. Tipo; 3. Pedir que se añada este ordenador.
+
+[![Utilice un dispositivo aprobado](/help/media/operations-v2/es-this-device.png)](/help/media/operations-v2/es-this-device.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

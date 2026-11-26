@@ -14,10 +14,11 @@ IMPORTANT NOTES:
 - The company's way applies unless the ship manager switched it
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.boxes.title"]" Company="@Company" Section="bundles" Error="@Error" Info="@Info">
-    <p><a href="/staff/bundles">@T["ui.bundles.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff/bundles")">@Return.Label(T["ui.bundles.back"])</a></p>
     <p class="ops-editor__hint">@VixlyText.Format(T, "ui.boxes.company_way", "way", T["ui.boxes.way." + CompanyWay].Value)</p>
     @if (Shipments.Count == 0)
     {

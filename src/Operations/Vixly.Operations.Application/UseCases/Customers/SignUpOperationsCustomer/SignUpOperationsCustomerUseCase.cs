@@ -41,14 +41,22 @@ public sealed class SignUpOperationsCustomerUseCase
 
     private readonly IOperationsUnitOfWork _unitOfWork;
 
+    private readonly IOperationsCustomerTermsRepository _terms;
+
+    private readonly IOperationsRequestMetadata _metadata;
+
     public SignUpOperationsCustomerUseCase(
         IOperationsCustomerRepository customers,
         IOperationsUserRepository staff,
         OperationsCustomerAccounts accounts,
         IOperationsPasswordHasher hasher,
         OperationsAuditTrail audit,
-        IOperationsUnitOfWork unitOfWork)
+        IOperationsUnitOfWork unitOfWork,
+        IOperationsCustomerTermsRepository terms,
+        IOperationsRequestMetadata metadata)
     {
+        _terms = terms ?? throw new ArgumentNullException(nameof(terms));
+        _metadata = metadata ?? throw new ArgumentNullException(nameof(metadata));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _staff = staff ?? throw new ArgumentNullException(nameof(staff));
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
@@ -88,6 +96,15 @@ public sealed class SignUpOperationsCustomerUseCase
         catch (DomainException exception)
         {
             return SignUpOperationsCustomerResponse.Failure(exception.Error);
+        }
+
+        // Owner, 2026-11-25: when the company asks its customers to accept its terms, the box is ticked for the version in effect.
+        Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument? terms =
+            await _terms.CurrentAsync(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, _accounts.UtcNow, cancellationToken);
+
+        if (terms is { NeedsAcceptance: true } && !string.Equals(terms.Version, request.TermsVersion?.Trim(), StringComparison.Ordinal))
+        {
+            return SignUpOperationsCustomerResponse.Failure(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsErrors.AcceptAtSignUp);
         }
 
         // Hashed first, so a known email takes as long as a new one.
@@ -134,6 +151,12 @@ public sealed class SignUpOperationsCustomerUseCase
 
         _customers.Add(customer);
         _audit.Record(null, "ops.customers.signed_up", nameof(OperationsCustomer), customer.Id);
+
+        if (terms is { NeedsAcceptance: true })
+        {
+            _terms.Add(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance.Online(context.RequiredTenantId, customer.Id, terms, language!.Value, true,
+                _metadata.ClientIp, _metadata.UserAgent, _accounts.UtcNow));
+        }
 
         return await _accounts.SendLinkAsync(customer, OperationsCustomerTokenPurpose.Verification, request.PortalSlug, cancellationToken)
             ? SignUpOperationsCustomerResponse.Success()

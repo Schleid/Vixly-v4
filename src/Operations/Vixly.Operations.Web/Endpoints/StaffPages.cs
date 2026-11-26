@@ -82,7 +82,7 @@ public sealed class StaffPages
 
     public string? Done(string done) => done switch
     {
-        "invited" or "granted" or "revoked" or "status" or "second_factor" or "sessions" or "transferred" or "saved" or "password" or "badge_revoked" or "pin" or "outside" => _text["ui.staff.done." + done].Value,
+        "invited" or "invitation" or "granted" or "revoked" or "status" or "second_factor" or "sessions" or "transferred" or "saved" or "password" or "badge_revoked" or "pin" or "outside" => _text["ui.staff.done." + done].Value,
         _ => null
     };
 

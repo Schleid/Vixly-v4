@@ -43,7 +43,7 @@ public static class OperationsInternalCustomerEndpoints
             .WithMetadata(new OperationsInternalEndpointMetadata(OperationsCallerClaims.CustomerScope, true));
 
         customers.MapGet("/brand", async (HttpContext http, GetOperationsCustomerPortalBrandUseCase useCase, Vixly.Operations.Application.Ports.IOperationsIdleTimesReader idle,
-            CancellationToken cancellationToken) =>
+            Vixly.Operations.Application.Ports.IOperationsCustomerTermsGate terms, CancellationToken cancellationToken) =>
         {
             GetOperationsCustomerPortalBrandResponse response = await useCase.ExecuteAsync(Context(http), new GetOperationsCustomerPortalBrandRequest(), cancellationToken);
 
@@ -54,8 +54,12 @@ public static class OperationsInternalCustomerEndpoints
 
             // The portal's warning and sign-out follow the company's inactivity time for customers (owner, 2026-10-27).
             Vixly.Operations.Application.Identity.OperationsIdleTimes times = await idle.GetAsync(cancellationToken);
+
+            // Owner, 2026-11-25: sign-up asks to accept the company's terms when it published some that need acceptance.
+            Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsPublished published = await terms.PublishedAsync(cancellationToken);
             return Results.Ok(new CustomerPortalBrandDto(brand.DisplayName, brand.LogoImageId, brand.FaviconImageId, brand.PrimaryColour, brand.AccentColour,
-                (int)times.Customer.TotalMinutes, (int)times.Warn.TotalMinutes, response.AskForReviews));
+                (int)times.Customer.TotalMinutes, (int)times.Warn.TotalMinutes, response.AskForReviews, response.ClaimsOnPortal, published.AcceptVersion, published.TermsShown,
+                published.PrivacyShown));
         });
 
         customers.MapPost("/sign-up", async (HttpContext http, CustomerSignUpBody body, SignUpOperationsCustomerUseCase useCase, CancellationToken cancellationToken) =>
@@ -68,7 +72,8 @@ public static class OperationsInternalCustomerEndpoints
                 Phone = body.Phone ?? string.Empty,
                 Language = body.Language ?? "en",
                 Password = body.Password ?? string.Empty,
-                PortalSlug = body.PortalSlug ?? string.Empty
+                PortalSlug = body.PortalSlug ?? string.Empty,
+                TermsVersion = body.TermsVersion
             }, cancellationToken)).Error));
 
         customers.MapPost("/verify", async (HttpContext http, CustomerTokenBody body, VerifyOperationsCustomerEmailUseCase useCase, CancellationToken cancellationToken) =>
@@ -87,7 +92,8 @@ public static class OperationsInternalCustomerEndpoints
         });
 
         customers.MapDelete("/sessions/current", async (HttpContext http, SignOutOperationsCustomerUseCase useCase, CancellationToken cancellationToken) =>
-            Done(http, (await useCase.ExecuteAsync(Context(http), new SignOutOperationsCustomerRequest { SessionToken = Session(http) }, cancellationToken)).Error));
+            Done(http, (await useCase.ExecuteAsync(Context(http), new SignOutOperationsCustomerRequest { SessionToken = Session(http) }, cancellationToken)).Error))
+            .WithMetadata(OperationsCustomerTermsOpen.Instance);
 
         customers.MapPost("/password-reset", async (HttpContext http, CustomerEmailBody body, RequestOperationsCustomerPasswordResetUseCase useCase, CancellationToken cancellationToken) =>
             Done(http, (await useCase.ExecuteAsync(Context(http), new RequestOperationsCustomerPasswordResetRequest { Email = body.Email ?? string.Empty, PortalSlug = body.PortalSlug ?? string.Empty }, cancellationToken)).Error));
@@ -98,11 +104,47 @@ public static class OperationsInternalCustomerEndpoints
             return response.Customer is { } customer ? Results.Ok(new CustomerSessionDto(response.SessionToken, Profile(customer))) : OperationsApiErrors.Problem(http, response.Error!);
         });
 
-        customers.MapGet("/me", async (HttpContext http, GetMyOperationsCustomerUseCase useCase, CancellationToken cancellationToken) =>
+        // Open while new terms are due: the portal needs the customer's name, and learns from it that the terms come first (owner, 2026-11-25).
+        customers.MapGet("/me", async (HttpContext http, GetMyOperationsCustomerUseCase useCase, Vixly.Operations.Application.Ports.IOperationsCustomerTermsGate terms,
+            CancellationToken cancellationToken) =>
         {
             GetMyOperationsCustomerResponse response = await useCase.ExecuteAsync(Context(http), new GetMyOperationsCustomerRequest { SessionToken = Session(http) }, cancellationToken);
-            return response.Customer is { } customer ? Results.Ok(Profile(customer)) : OperationsApiErrors.Problem(http, response.Error!);
-        });
+
+            if (response.Customer is not { } customer)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsStanding standing = await terms.StandingAsync(customer.CustomerId, cancellationToken);
+            return Results.Ok(Profile(customer) with { TermsDue = standing.Due, TermsChanged = standing.TermsChanged, PrivacyChanged = standing.PrivacyChanged });
+        }).WithMetadata(OperationsCustomerTermsOpen.Instance);
+
+        // The company's terms in effect, to read and accept (owner, 2026-11-25); open while they are due.
+        customers.MapGet("/me/terms", async (HttpContext http,
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTerms.GetMyOperationsCustomerTermsUseCase useCase, string? language,
+            CancellationToken cancellationToken) =>
+        {
+            var response = await useCase.ExecuteAsync(Context(http),
+                new Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTerms.GetMyOperationsCustomerTermsRequest { SessionToken = Session(http) }, cancellationToken);
+
+            if (response.Document is not { EffectiveUtc: { } effective } terms)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            string shown = terms.Shown(language);
+            return Results.Ok(new CustomerTermsDto(terms.Id, terms.Version, shown, terms.Body(shown), terms.Summary(shown), effective, response.Due));
+        }).WithMetadata(OperationsCustomerTermsOpen.Instance);
+
+        customers.MapPost("/me/terms", async (HttpContext http, CustomerTermsAcceptBody body,
+            Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsUseCase useCase, CancellationToken cancellationToken) =>
+            Done(http, (await useCase.ExecuteAsync(Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsRequest
+            {
+                SessionToken = Session(http),
+                DocumentId = body.DocumentId,
+                Language = body.Language
+            }, cancellationToken)).Error))
+            .WithMetadata(OperationsCustomerTermsOpen.Instance);
 
         customers.MapPut("/me", async (HttpContext http, CustomerProfileBody body, UpdateMyOperationsCustomerUseCase useCase, CancellationToken cancellationToken) =>
         {

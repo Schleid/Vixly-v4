@@ -28,3 +28,16 @@ Prepare un lugar seguro antes de sustituir los códigos de recuperación. Manten
 
 ## Qué ocurre después
 Los códigos nuevos invalidan los anteriores y solo se muestran una vez. Cerrar otra sesión no aprueba ni revoca ese equipo como dispositivo del personal. Si no reconoce una sesión, avise a la persona responsable del soporte de cuentas en su empresa.
+
+## Ejemplo práctico
+Use su página para contraseña, verificación y preferencias. Compruebe la cuenta, confirme y lea el resultado. Mantenga recuperación fuera de notas compartidas. Para otra persona use gestión de personal.
+
+## Si la siguiente acción no está disponible
+Cambiar su cuenta no asigna almacén ni añade menú. No comparta contraseña o autenticador. Antes de terminar sesiones, compruebe poder completar el próximo acceso.
+
+## En esta pantalla
+1. Idioma de mis páginas y correos English Français Español; 2. Guardar.
+
+[![Su contraseña, códigos e idioma](/help/media/operations-v2/es-your-account.png)](/help/media/operations-v2/es-your-account.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

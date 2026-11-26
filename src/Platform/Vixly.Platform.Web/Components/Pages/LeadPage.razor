@@ -13,8 +13,10 @@ IMPORTANT NOTES:
 @page "/leads/{LeadId:guid}"
 @attribute [Authorize]
 @inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <PageTitle>@T["ui.leads.request"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/leads")">@Return.Text("/leads")</a></p>
 <LeadView LeadId="LeadId" />
 
 @code {

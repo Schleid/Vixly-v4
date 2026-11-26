@@ -2,6 +2,25 @@
 
 Date: 2026-10-27. Owner review pending. The owner explicitly requested Customer Version 2 directly and prioritized three customer difficulties (ADR-0023 Amendment 2).
 
+## Live review, 2026-11-11
+
+The owner signed the sandbox browser into the Customer demo at `https://hdl.vixly.freeddns.org`. The three priority guides, contextual links, search and localized images were opened in the live portal. French and Spanish guides and images loaded. Mailbox instructions match the displayed name/code/address; announcement and shipment forms were compared with their guides. No announcement, shipment, payment or insurance acceptance was submitted on this account.
+
+The live announcement form now declares goods item by item (owner change, 2026-11-01). The announcement guide in all three languages was corrected to name the actual item, quantity, unit-value and condition labels. An example distinguishes quantity 2 × USD 15 each from entering USD 30 as the unit value. The three announcement screenshots were refreshed from actual local Customer components with fictional data using the sandbox browser, then numbered highlights/arrows were added from measured control positions. The other six images retain their original capture provenance. The shipment guides now explain the empty package-selection case and adding packages later.
+
+Live tour: replay, all three steps, Finish, subsequent reload, replay again and Skip worked. Completing it did not create a package or shipment. This existing account already had profile setup; automatic first-login eligibility was not exercised. A fresh sign-in has not yet been performed, so persistence across separate sign-ins remains unverified.
+
+Product findings, recorded without changing product behavior:
+
+- Article title appears in both the page heading and article heading.
+- The empty shipment list says to create a shipment to announce packages; the announcement form is independently available. The guides retain the distinction between the two tasks.
+- Article language links return to the help catalogue rather than retaining the article.
+- The item table overflows its half-width form column even on desktop. The guide explains horizontal scrolling to reach hidden columns; no product layout was changed.
+
+Checks for this refresh: isolated capture-fixture build succeeded with zero warnings/errors; final Customer help content/HTTP tests **8 passed**, zero failed/skipped, including exact labels and all image hashes. Sandbox-browser guide matrix **18/18 passed** (three guides × three languages × 1280px/375px), with loaded localized images and no document-level horizontal overflow. Report: `build/CustomerHelpCapture/browser-verification.json`. English and French refreshed screenshots were visually inspected and arrow alignment corrected before delivery. `git diff --check` passed for the touched help/capture paths. The local fixture was stopped after review. Initial concurrent build attempts collided on an isolated output file; the sequential build and final test run passed. No user-owned app was stopped.
+
+This is still the authorized three-guide priority scope. Other Customer topics are outside this scope. Native French/Spanish review and owner sign-off remain pending; this review does not approve a release or claim a new deployment.
+
 ## Delivered scope
 
 | Guide | Purpose | Contextual page |
@@ -40,3 +59,6 @@ All three guides exist in English, French and Spanish. Six translated drafts rem
 - A single mailbox is the company-provided receiving address. The guides never suggest selecting a different warehouse for online shopping.
 - Screenshots and read-only fixture pages do not certify actual warehouse receipt, real announcement/shipment persistence, email delivery, insurance or payment flows. Live end-to-end validation remains pending.
 - Native review of the six French/Spanish drafts and new help chrome remains required before release. Owner sign-off is pending. No deployment was performed.
+
+
+Follow-up, 2026-11-11: the owner signed the same customer back in. The sandbox browser confirmed the authenticated mailbox opened without an automatic tour and Help still offered explicit replay. The cross-sign-in no-repeat behavior passed for this existing account. This does not establish new-account first-login eligibility or substitute for the direct database integration test.

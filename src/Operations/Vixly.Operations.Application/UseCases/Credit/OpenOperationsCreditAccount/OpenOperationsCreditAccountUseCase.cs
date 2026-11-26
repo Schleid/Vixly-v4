@@ -41,7 +41,10 @@ public sealed class OpenOperationsCreditAccountUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly OperationsCreditContracts _contracts;
+
     public OpenOperationsCreditAccountUseCase(
+        OperationsCreditContracts contracts,
         OperationsAccess access,
         IOperationsCreditRepository credit,
         IOperationsCustomerRepository customers,
@@ -57,6 +60,7 @@ public sealed class OpenOperationsCreditAccountUseCase
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+        _contracts = contracts ?? throw new ArgumentNullException(nameof(contracts));
     }
 
     public async Task<OpenOperationsCreditAccountResponse> ExecuteAsync(
@@ -87,12 +91,18 @@ public sealed class OpenOperationsCreditAccountUseCase
             return OpenOperationsCreditAccountResponse.Success(customer.Id);
         }
 
+        // Credit accounts (owner, 2026-11-11, section 8): no new account without the company's contract; it waits for the customer's signature.
+        if (await _contracts.LatestAsync(cancellationToken) is null)
+        {
+            return OpenOperationsCreditAccountResponse.Failure(OperationsCreditErrors.ContractRequired);
+        }
+
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
         OperationsCreditAccount account;
 
         try
         {
-            account = OperationsCreditAccount.Open(context.RequiredTenantId, customer.Id, request.Limit, request.TermsDays, access!.User.Id, utcNow);
+            account = OperationsCreditAccount.Open(context.RequiredTenantId, customer.Id, request.Limit, request.TermsDays, access!.User.Id, utcNow, signature: true);
         }
         catch (DomainException exception)
         {
@@ -104,6 +114,7 @@ public sealed class OpenOperationsCreditAccountUseCase
             .ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), utcNow);
         _credit.Add(account);
         customer.FollowCreditAccount(true, null, utcNow);
+        _contracts.Tell(context.RequiredTenantId, account, OperationsCreditSignatureNotice.Requested, null, request.PortalSlug);
         _audit.Record(access.User.Id, "ops.credit.account_opened", nameof(OperationsCreditAccount), account.Id, after: new { customer = customer.Id, account.Limit, account.TermsDays });
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))

@@ -96,13 +96,17 @@ public sealed class RefundOperationsPaymentUseCase
             return RefundOperationsPaymentResponse.Success(already.Id);
         }
 
-        if (await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken) is not { } invoice || warehouses.All(warehouse => warehouse.Id != invoice.WarehouseId))
+        // Owner, 2026-11-05: a freight-collect invoice is paid at its destination: there, by its cashiers, into their drawer.
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken);
+        Guid paidAt = invoice is null ? Guid.Empty : await _desk.PayingWarehouseAsync(invoice, cancellationToken);
+
+        if (invoice is null || warehouses.All(warehouse => warehouse.Id != paidAt))
         {
             return RefundOperationsPaymentResponse.Failure(OperationsBillingErrors.InvoiceNotFound);
         }
 
         // Second review: no money is given back where a partner does not handle it.
-        if (!access!.HandlesMoneyAt(warehouses.First(warehouse => warehouse.Id == invoice.WarehouseId)))
+        if (!access!.HandlesMoneyAt(warehouses.First(warehouse => warehouse.Id == paidAt)))
         {
             return RefundOperationsPaymentResponse.Failure(Vixly.Operations.Domain.Pickup.OperationsPickupErrors.MoneyNotHandled);
         }
@@ -119,14 +123,14 @@ public sealed class RefundOperationsPaymentUseCase
         }
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
-        OperationsCashDrawer? drawer = await _payments.FindOpenDrawerAsync(access!.User.Id, invoice.WarehouseId, cancellationToken);
+        OperationsCashDrawer? drawer = await _payments.FindOpenDrawerAsync(access!.User.Id, paidAt, cancellationToken);
         Guid key = request.RequestKey == Guid.Empty ? Guid.NewGuid() : request.RequestKey;
         OperationsRefund refund;
 
         try
         {
             refund = OperationsRefund.Give(invoice.TenantId, invoice, await _numbering.NextAsync(OperationsNumberKind.Payment, cancellationToken), request.Method, request.Amount,
-                request.Reason, request.Method == OperationsPaymentMethod.Card ? null : request.Reference, drawer, access.User.Id, key, utcNow);
+                request.Reason, request.Method == OperationsPaymentMethod.Card ? null : request.Reference, drawer, access.User.Id, key, utcNow, paidAt);
         }
         catch (DomainException exception)
         {

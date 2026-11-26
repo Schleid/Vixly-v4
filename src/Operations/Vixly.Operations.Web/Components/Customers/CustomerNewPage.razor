@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: CustomerNewPage.razor
 
@@ -14,11 +14,12 @@ IMPORTANT NOTES:
 - Static form with antiforgery and the form guard (ADR-0019); the use case refuses it while the plan has the portal
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.customers.new"]" Company="@Company" Section="customers" Error="@Error">
     <div class="ops-record-top">
-        <a href="/staff/customers" class="ops-editor__back-link">← @T["ui.customers.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/customers")" class="ops-editor__back-link">← @Return.Label(T["ui.customers.back"])</a>
     </div>
     <form method="post" action="/staff/customers/new" class="ops-editor__panel ops-editor__form ops-customer-new-form">
         <AntiforgeryToken />

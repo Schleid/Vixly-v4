@@ -27,10 +27,16 @@
       "marked": [
         ".customer-prealert-form .customer-field-duo:first-of-type",
         "input[name=\"tracking\"]",
-        "textarea[name=\"contents\"]",
+        ".customer-items",
         ".customer-prealert-form button[type=\"submit\"]"
       ],
-      "sha256": "264535f84f84b272be420046064cbb9fb411ec009337247f877196dd1f9d6061"
+      "sha256": "2e231bc5396ec32f855ff487ea65289dbccdb0bfb4da55b58bd7312b188e3424",
+      "captured": "2026-11-11",
+      "capture": "sandbox browser document only",
+      "viewport": {
+        "height": 1200,
+        "width": 1280
+      }
     },
     {
       "file": "en-shipment.png",
@@ -66,10 +72,16 @@
       "marked": [
         ".customer-prealert-form .customer-field-duo:first-of-type",
         "input[name=\"tracking\"]",
-        "textarea[name=\"contents\"]",
+        ".customer-items",
         ".customer-prealert-form button[type=\"submit\"]"
       ],
-      "sha256": "3a6c6ed15c17d23b588d286eb80992d6f527ad3a292e73ca1cf120ec22bf5385"
+      "sha256": "dfd3081ad58164d147621bec9ee2c39235c469034dc1b2f2c9dc58685578022b",
+      "captured": "2026-11-11",
+      "capture": "sandbox browser document only",
+      "viewport": {
+        "height": 1200,
+        "width": 1280
+      }
     },
     {
       "file": "fr-shipment.png",
@@ -105,10 +117,16 @@
       "marked": [
         ".customer-prealert-form .customer-field-duo:first-of-type",
         "input[name=\"tracking\"]",
-        "textarea[name=\"contents\"]",
+        ".customer-items",
         ".customer-prealert-form button[type=\"submit\"]"
       ],
-      "sha256": "13c5f9e98c58fb8e77c37ab95ed8c21ba50d9a1637f739829860ed85544d4542"
+      "sha256": "04c2bda510b886c1fe868dd77c433002f6b85cf270b300f128f5af5c7a4cc935",
+      "captured": "2026-11-11",
+      "capture": "sandbox browser document only",
+      "viewport": {
+        "height": 1200,
+        "width": 1280
+      }
     },
     {
       "file": "es-shipment.png",
@@ -125,5 +143,6 @@
       ],
       "sha256": "a220ccf39d29206c76377dc3f30cb39d35e60cfe3eef0d599f292b866b38cd2e"
     }
-  ]
+  ],
+  "refreshed": "2026-11-11"
 }

@@ -20,6 +20,7 @@ namespace Vixly.Operations.Infrastructure.Tests;
 // - The header and the footer name the company
 // - The main link is a button with the email's own words, in the recipient's language
 // - No "Vixly" anywhere in the message a company's customer receives
+// - A Message-ID at the sender's domain and no hidden text (hosting provider, 2026-11-05: refused as spam without them)
 //
 // IMPORTANT NOTES:
 // - Uses the real resource files, so a text that says Vixly fails here
@@ -68,6 +69,8 @@ public sealed class OperationsMailSenderTests
             Assert.Contains("Galeo Logistics", html, StringComparison.Ordinal);
             Assert.DoesNotContain("Vixly", html, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("Vixly", message, StringComparison.OrdinalIgnoreCase);
+            Assert.Matches(@"(?im)^Message-ID: <[0-9a-f]{32}\.\d+@mail\.test>\r?$", message);
+            Assert.DoesNotContain("display:none", html, StringComparison.OrdinalIgnoreCase);
         }
         finally
         {

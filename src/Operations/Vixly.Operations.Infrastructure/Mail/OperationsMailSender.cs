@@ -56,6 +56,12 @@ public sealed class OperationsMailSender
         ArgumentNullException.ThrowIfNull(language);
         ArgumentNullException.ThrowIfNull(compose);
 
+        // A reserved, never deliverable address (RFC 2606), such as the company's own account (owner, 2026-11-05, C-9): nothing is sent.
+        if (toAddress.Trim().EndsWith(".invalid", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         CultureInfo previous = CultureInfo.CurrentUICulture;
         (string Subject, string Body, string? Button) content;
         VixlyEmailWords words;

@@ -75,6 +75,32 @@ public sealed class TakeOutOfOperationsBundleUseCase
             return TakeOutOfOperationsBundleResponse.Failure(OperationsBundleErrors.NotFound);
         }
 
+        // A small bundle comes out whole, its parcels still in it (H-6).
+        if (request.InnerBundleId is { } innerId)
+        {
+            if ((await _bundles.ListInnerBundlesAsync(new[] { bundle.Id }, cancellationToken)).FirstOrDefault(item => item.Id == innerId) is not { } inner)
+            {
+                return TakeOutOfOperationsBundleResponse.Failure(OperationsBundleErrors.NotInBundle);
+            }
+
+            try
+            {
+                bundle.ReleaseInner(inner, _timeProvider.GetUtcNow());
+            }
+            catch (DomainException exception)
+            {
+                return TakeOutOfOperationsBundleResponse.Failure(exception.Error);
+            }
+
+            if (await _unitOfWork.SaveChangesAsync(cancellationToken))
+            {
+                return TakeOutOfOperationsBundleResponse.Success();
+            }
+
+            _unitOfWork.DiscardChanges();
+            return TakeOutOfOperationsBundleResponse.Failure(OperationsCommonErrors.ConcurrencyConflict);
+        }
+
         List<OperationsParcel> parcels = (await _bundles.ListBundleParcelsForUpdateAsync(bundle.Id, cancellationToken)).ToList();
 
         // A parcel that went in with its box comes out with it.

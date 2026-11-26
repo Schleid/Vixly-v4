@@ -76,6 +76,30 @@ public static class OperationsInsuranceEndpoints
             return response.Succeeded ? Results.Redirect("/staff/insurance?done=settings") : await OverviewAsync(http, response.Error, null, list, brand, errors);
         });
 
+        // Slice 5B step 2: the claim settings (approval amount, deadlines per kind); a new approval amount asks for a fresh confirmation.
+        staff.MapPost("/claims-settings", async (HttpContext http, [FromForm] string? limit, [FromForm] string? lossDays, [FromForm] string? damageDays, [FromForm] string? shortageDays,
+            [FromForm] string? delayDays, [FromForm] string? portal, Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsUseCase save, ListOperationsInsuranceUseCase list,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            int?[] days = new[] { lossDays, damageDays, shortageDays, delayDays }.Select(value => int.TryParse(value, System.Globalization.NumberStyles.None,
+                System.Globalization.CultureInfo.InvariantCulture, out int number) ? number : (int?)null).ToArray();
+
+            if (!OperationsChargesEndpoints.Amounts(out decimal?[] amounts, limit)
+                || new[] { lossDays, damageDays, shortageDays, delayDays }.Zip(days).Any(pair => !string.IsNullOrWhiteSpace(pair.First) && pair.Second is null))
+            {
+                return await OverviewAsync(http, Vixly.Operations.Domain.Claims.OperationsClaimErrors.SettingsInvalid, null, list, brand, errors);
+            }
+
+            Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsResponse response = await save.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsRequest
+                {
+                    ApprovalLimit = amounts[0], LossDays = days[0], DamageDays = days[1], ShortageDays = days[2], DelayDays = days[3], ClaimsOnPortal = portal == "true"
+                }, http.RequestAborted);
+            return response.Succeeded
+                ? Results.Redirect("/staff/insurance?done=claims")
+                : OperationsStaffEndpoints.StepUp(response.Error, "/staff/insurance") ?? await OverviewAsync(http, response.Error, null, list, brand, errors);
+        });
+
         staff.MapPost("/liability/{mode}", async (HttpContext http, string mode, [FromForm] string? basis, [FromForm] string? amount, [FromForm] string? cap,
             [FromForm(Name = "customer_text")] string? customerText, SaveOperationsLiabilityTermsUseCase save, ListOperationsInsuranceUseCase list,
             GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
@@ -162,6 +186,56 @@ public static class OperationsInsuranceEndpoints
                 : await PolicyAsync(http, policyId, response.Error, null, null, get, brand, errors);
         });
 
+        // Claims step 3 (2026-11-08): the declarations to the insurer, prepared for the period that ended, downloaded, marked as sent.
+        staff.MapPost("/policies/{policyId:guid}/declarations", async (HttpContext http, Guid policyId,
+            Vixly.Operations.Application.UseCases.Insurance.PrepareOperationsInsuranceDeclaration.PrepareOperationsInsuranceDeclarationUseCase prepare, GetOperationsInsurancePolicyUseCase get,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            Vixly.Operations.Application.UseCases.Insurance.PrepareOperationsInsuranceDeclaration.PrepareOperationsInsuranceDeclarationResponse response = await prepare.ExecuteAsync(
+                OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.Insurance.PrepareOperationsInsuranceDeclaration.PrepareOperationsInsuranceDeclarationRequest { PolicyId = policyId },
+                http.RequestAborted);
+            return response.Succeeded
+                ? Results.Redirect("/staff/insurance/policies/" + policyId + "?done=declaration#policy-declarations")
+                : await PolicyAsync(http, policyId, response.Error, null, null, get, brand, errors);
+        });
+
+        staff.MapPost("/policies/{policyId:guid}/declarations/{declarationId:guid}/sent", async (HttpContext http, Guid policyId, Guid declarationId,
+            Vixly.Operations.Application.UseCases.Insurance.MarkOperationsInsuranceDeclarationSent.MarkOperationsInsuranceDeclarationSentUseCase mark, GetOperationsInsurancePolicyUseCase get,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            Vixly.Operations.Application.UseCases.Insurance.MarkOperationsInsuranceDeclarationSent.MarkOperationsInsuranceDeclarationSentResponse response = await mark.ExecuteAsync(
+                OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.Insurance.MarkOperationsInsuranceDeclarationSent.MarkOperationsInsuranceDeclarationSentRequest { DeclarationId = declarationId },
+                http.RequestAborted);
+            return response.Succeeded
+                ? Results.Redirect("/staff/insurance/policies/" + policyId + "?done=declaration_sent#policy-declarations")
+                : await PolicyAsync(http, policyId, response.Error, null, null, get, brand, errors);
+        });
+
+        // The file: ?format=csv or pdf; the words of the reader's language.
+        staff.MapGet("/declarations/{declarationId:guid}", async (HttpContext http, Guid declarationId, string? format,
+            Vixly.Operations.Application.UseCases.Insurance.GetOperationsInsuranceDeclaration.GetOperationsInsuranceDeclarationUseCase get,
+            Vixly.Operations.Application.Ports.IOperationsLabelRenderer renderer, IStringLocalizer<OperationsText> text) =>
+        {
+            Vixly.Operations.Application.UseCases.Insurance.GetOperationsInsuranceDeclaration.GetOperationsInsuranceDeclarationResponse response = await get.ExecuteAsync(
+                OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.Insurance.GetOperationsInsuranceDeclaration.GetOperationsInsuranceDeclarationRequest { DeclarationId = declarationId },
+                http.RequestAborted);
+
+            if (response.Document is not { } document)
+            {
+                return Results.NotFound();
+            }
+
+            string name = "declaration-" + new string((document.PolicyNumber ?? "policy").Where(char.IsAsciiLetterOrDigit).ToArray()) + "-"
+                + document.PeriodFrom.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+            http.Response.Headers.CacheControl = "private, no-store";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+
+            return format == "csv"
+                ? Results.File(Vixly.Operations.Application.Insurance.OperationsDeclarations.Csv(document,
+                    Vixly.Operations.Application.Insurance.OperationsDeclarations.Columns.Select(key => text["ui.declarations.column." + key].Value).ToList()), "text/csv; charset=utf-8", name + ".csv")
+                : Results.File(renderer.RenderInsuranceDeclaration(document), "application/pdf", name + ".pdf");
+        });
+
         staff.MapGet("/policies/{policyId:guid}/documents/{documentId:guid}", async (HttpContext http, Guid policyId, Guid documentId, GetOperationsPolicyDocumentUseCase get) =>
         {
             GetOperationsPolicyDocumentResponse response = await get.ExecuteAsync(OperationsCurrentUser.Context(http),
@@ -197,7 +271,9 @@ public static class OperationsInsuranceEndpoints
     }
 
     private static string? Done(IStringLocalizer<OperationsText> text, string? done) =>
-        done is "saved" or "cover" or "settings" or "liability" or "archived" or "restored" or "document" or "document_removed" ? text["ui.insurance_module.done." + done].Value : null;
+        done is "saved" or "cover" or "settings" or "claims" or "liability" or "archived" or "restored" or "document" or "document_removed" or "declaration" or "declaration_sent"
+            ? text["ui.insurance_module.done." + done].Value
+            : null;
 
     private static OperationsTransportMode Mode(string? value) =>
         Enum.TryParse(value, true, out OperationsTransportMode mode) && Enum.IsDefined(mode) && !value!.Any(char.IsDigit) ? mode : 0;
@@ -238,6 +314,8 @@ public static class OperationsInsuranceEndpoints
             Covers = response.Covers,
             Today = response.Today,
             CanManage = response.CanManage,
+            Declarations = response.Declarations,
+            DuePeriod = response.DuePeriod,
             Currency = policy.CurrencyCode,
             Error = errors.Describe(error),
             Info = info

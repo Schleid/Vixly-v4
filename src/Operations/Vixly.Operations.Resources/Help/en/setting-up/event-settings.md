@@ -25,3 +25,16 @@ Event settings give {brandName} a consistent set of reasons for delays and excep
 
 ## What happens next
 Reopen the page and check the saved causes and notification choices. Review all language fields so customers receive meaningful wording. A cause can be taken out of use without recording a new operational event. Staff must still select the appropriate reason when recording a real delay or exception.
+
+## Worked example
+Configure causes that explain real exceptions staff encounter, using clear wording for their intended audience. Separately review which event emails the company sends, including the ready-for-pickup notice where offered. Save and inspect how staff choose a cause and how the resulting customer-facing event is presented.
+
+## If the next action is unavailable
+A notification setting does not record the underlying event. A ready email is not a release receipt. Internal operational details should remain in their intended internal fields; do not use a cause name to expose private staff notes or to promise a delivery that did not occur.
+
+## On this screen
+1. Email customers about delays and exceptions (one email per shipment); 2. Email customers when a shipment is ready for pickup; 3. Bad weather.
+
+[![Event causes and notifications](/help/media/operations-v2/en-event-settings.png)](/help/media/operations-v2/en-event-settings.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

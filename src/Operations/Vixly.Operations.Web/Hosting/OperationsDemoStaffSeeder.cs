@@ -21,7 +21,7 @@ namespace Vixly.Operations.Web.Hosting;
 // RESPONSIBILITIES:
 // - The Owner, while still invited: the demo password and the demo authenticator key
 // - An Administrator (admin@{slug}.example) with the same password and key
-// - A front-desk clerk (staff@{slug}.example) with the password only
+// - A front-desk clerk (staff@{slug}.example) with the same password and key: Require MFA is for every staff member (owner, 2026-11-06)
 // - A customer (customer@{slug}.example) for the customer portal, active with a code (Slice 2)
 //
 // IMPORTANT NOTES:
@@ -121,12 +121,7 @@ public sealed class OperationsDemoStaffSeeder
         OperationsUser user = OperationsUser.InviteStaff(tenantId, name, email, LanguageCode.En, utcNow);
         user.SetAdministrator(role.IsAdministrator, utcNow);
         user.AcceptInvitation(hash, utcNow);
-
-        if (role.IsAdministrator)
-        {
-            AddAuthenticator(user, utcNow);
-        }
-
+        AddAuthenticator(user, utcNow);
         _users.Add(user);
         _roles.Add(OperationsRoleGrant.Grant(tenantId, user.Id, role.Id, OperationsRoleScope.Tenant, null, null, utcNow));
         return 1;

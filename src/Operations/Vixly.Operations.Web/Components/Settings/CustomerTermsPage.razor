@@ -1,0 +1,100 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsPage.razor
+
+PURPOSE:
+Settings → Terms and privacy (owner, 2026-11-25): every version of the company's terms of service and privacy notice for its customers.
+
+RESPONSIBILITIES:
+- List the versions of each kind with their state, date and acceptances
+- Start a new version from the starting text, the version in effect or a blank page
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown only with ops.customer_terms.manage; the menu item is hidden without it
+=========================================================
+*@
+@using Vixly.Operations.Application.CustomerTerms
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.customer_terms.title"]" Company="@Company" Section="customer_terms" Error="@Error" Info="@Info">
+    @if (Succeeded)
+    {
+        <p class="ops-editor__hint">@T["ui.customer_terms.intro"] <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="customer-accounts" /></p>
+        @foreach (OperationsCustomerTermsKind kind in new[] { OperationsCustomerTermsKind.Terms, OperationsCustomerTermsKind.Privacy })
+        {
+            IReadOnlyList<OperationsCustomerTermsRow> rows = Documents.Where(row => row.Kind == kind).ToList();
+            OperationsCustomerTermsRow? draft = rows.FirstOrDefault(row => row.State == OperationsCustomerTermsState.Draft);
+            <section class="ops-editor__panel ops-customer-terms" aria-labelledby="@("terms-" + kind)">
+                <h2 id="@("terms-" + kind)">@T["ui.customer_terms.kind." + kind]</h2>
+                @if (rows.Count == 0)
+                {
+                    <p class="ops-editor__hint">@T["ui.customer_terms.none"]</p>
+                }
+                else
+                {
+                    <OperationsTableViewport Label="@T["ui.customer_terms.kind." + kind]">
+                        <table class="ops-editor__table">
+                            <thead><tr><th scope="col">@T["ui.customer_terms.version"]</th><th scope="col">@T["ui.customer_terms.state"]</th><th scope="col">@T["ui.customer_terms.effective"]</th>@if (kind == OperationsCustomerTermsKind.Terms) { <th scope="col" class="ops-editor__number">@T["ui.customer_terms.accepted"]</th> }</tr></thead>
+                            <tbody>
+                                @foreach (OperationsCustomerTermsRow row in rows)
+                                {
+                                    <tr data-status="@row.State">
+                                        <td><a href="@("/staff/settings/terms/" + row.Id)">@row.Version</a></td>
+                                        <td><span class="ops-editor__status" data-status="@row.State">@T["ui.customer_terms.state." + row.State]</span>@if (row.State != OperationsCustomerTermsState.Draft && kind == OperationsCustomerTermsKind.Terms && !row.AcceptanceRequired) { <span> · @T["ui.customer_terms.notice_only"]</span> }</td>
+                                        <td>@Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(row.EffectiveUtc, TimeZone)</td>
+                                        @if (kind == OperationsCustomerTermsKind.Terms) { <td class="ops-editor__number">@(row.State == OperationsCustomerTermsState.Draft ? string.Empty : row.Accepted.ToString(System.Globalization.CultureInfo.CurrentCulture))</td> }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </OperationsTableViewport>
+                }
+                @if (rows.Any(row => row.State == OperationsCustomerTermsState.InEffect))
+                {
+                    <p><a href="@("/" + Language + (kind == OperationsCustomerTermsKind.Terms ? "/terms" : "/privacy"))" target="_blank" rel="noopener">@T["ui.customer_terms.public_link"]</a></p>
+                }
+                @if (draft is not null)
+                {
+                    <p><a class="vx-button vx-button--secondary" href="@("/staff/settings/terms/" + draft.Id)">@T["ui.customer_terms.open_draft"]</a></p>
+                }
+                else
+                {
+                    <form method="post" action="/staff/settings/terms/new" class="ops-editor__inline">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="kind" value="@kind" />
+                        <label>@T["ui.customer_terms.version"] <input name="version" maxlength="@OperationsCustomerTermsLimits.VersionMaxLength" required size="10" placeholder="@DateTime.UtcNow.ToString("yyyy.MM", System.Globalization.CultureInfo.InvariantCulture)" /></label>
+                        <label>@T["ui.customer_terms.from"]
+                            <select name="from">
+                                <option value="Template">@T["ui.customer_terms.from.Template"]</option>
+                                @if (rows.Any(row => row.State != OperationsCustomerTermsState.Draft))
+                                {
+                                    <option value="Copy" selected>@T["ui.customer_terms.from.Copy"]</option>
+                                }
+                                <option value="Blank">@T["ui.customer_terms.from.Blank"]</option>
+                            </select>
+                        </label>
+                        <button type="submit" class="vx-button vx-button--primary">@T["ui.customer_terms.new"]</button>
+                    </form>
+                }
+            </section>
+        }
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCustomerTermsRow> Documents { get; set; } = Array.Empty<OperationsCustomerTermsRow>();
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private static string Language => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "fr" or "es" ? System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : "en";
+}

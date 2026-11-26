@@ -232,7 +232,7 @@ public sealed class ReleaseOperationsPickupUseCase
 
             if (await _tracker.RecordManyAsync(view.Ready.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.PickedUp,
                 new Dictionary<string, string>(StringComparer.Ordinal) { ["place"] = here.Name }, utcNow, "pickup:" + release.Id.ToString("N") + ":" + parcel.Id.ToString("N"),
-                OperationsTrackingActor.Staff, OperationsTrackingSource.Counter) { ActorUserId = access.User.Id }, parcel)).ToList(), cancellationToken) is { } failed)
+                OperationsTrackingActor.Staff, OperationsTrackingSource.Counter) { ActorUserId = access.User.Id, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } failed)
             {
                 _unitOfWork.DiscardChanges();
                 return ReleaseOperationsPickupResponse.Failure(failed);

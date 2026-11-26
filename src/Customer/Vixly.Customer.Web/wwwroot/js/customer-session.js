@@ -90,6 +90,10 @@
     if (stay) {
         stay.addEventListener('click', function () {
             window.fetch('/customer/session/keepalive', { credentials: 'same-origin', cache: 'no-store' }).then(function (response) {
+                // 503: the company's system could not be reached; the warning stays so the customer can try again, still signed in.
+                if (response.status === 503) {
+                    return;
+                }
                 if (!response.ok || response.redirected) {
                     window.location.assign('/customer/sign-in');
                     return;

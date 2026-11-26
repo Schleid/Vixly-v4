@@ -57,8 +57,10 @@ internal sealed class OperationsEventRepository : IOperationsEventRepository
         parcels = kind switch
         {
             OperationsTrackingSubject.Shipment => parcels.Where(parcel => parcel.ShipmentId == id),
-            OperationsTrackingSubject.Bundle => parcels.Where(parcel => parcel.BundleId == id),
-            OperationsTrackingSubject.Dispatch => parcels.Where(parcel => _context.Bundles.Any(bundle => bundle.Id == parcel.BundleId && bundle.DispatchId == id)),
+            OperationsTrackingSubject.Bundle => parcels.Where(parcel => parcel.BundleId == id || parcel.HubBundleId == id
+                || _context.Bundles.Any(inner => inner.Id == parcel.BundleId && inner.ParentBundleId == id)),
+            OperationsTrackingSubject.Dispatch => parcels.Where(parcel => _context.Bundles.Any(bundle => (bundle.Id == parcel.BundleId || bundle.Id == parcel.HubBundleId) && bundle.DispatchId == id)
+                || _context.Bundles.Any(inner => inner.Id == parcel.BundleId && _context.Bundles.Any(parent => parent.Id == inner.ParentBundleId && parent.DispatchId == id))),
             _ => parcels.Where(parcel => parcel.Id == id)
         };
         return await parcels.OrderBy(parcel => parcel.CreatedUtc).Take(take).ToListAsync(cancellationToken);

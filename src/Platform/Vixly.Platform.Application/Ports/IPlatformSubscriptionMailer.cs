@@ -38,4 +38,15 @@ public interface IPlatformSubscriptionMailer
         string cardLast4,
         string? statementWording,
         CancellationToken cancellationToken);
+
+    // Owner, 2026-11-19 (P-5, P-10, P-11): to the owner contact.
+    Task SendLicenceNoticeAsync(
+        PlatformTenant tenant,
+        PlatformTenantContact recipient,
+        Vixly.Platform.Application.Messaging.PlatformLicenceNoticeKind kind,
+        int inUse,
+        int limit,
+        int licences,
+        DateTimeOffset dateUtc,
+        CancellationToken cancellationToken);
 }

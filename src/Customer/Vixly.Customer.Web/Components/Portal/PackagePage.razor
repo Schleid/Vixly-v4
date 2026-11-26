@@ -1,11 +1,12 @@
-@* PackagePage.razor: One customer package - details, photos and history (Slice 3B, ADR-0021). *@
+﻿@* PackagePage.razor: One customer package - details, photos and history (Slice 3B, ADR-0021). *@
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Contracts.Operations.Packages
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@(Detail.Parcel.Number ?? T["ui.packages.title"].Value)" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="/customer/packages">
     <div class="customer-portal__actions customer-portal__actions--top">
-        <a href="/customer/packages" class="vx-button vx-button--secondary">← @T["ui.packages.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/customer/packages")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.packages.back"])</a>
     </div>
     @foreach (string hold in Detail.Parcel.Holds)
     {

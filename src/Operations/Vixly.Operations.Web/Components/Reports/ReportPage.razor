@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ReportPage.razor
 
@@ -14,10 +14,11 @@ IMPORTANT NOTES:
 - Money columns are not shown to whoever may not see them
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Run.Report is { } shownReport ? OperationsReportWords.Title(T, shownReport) : T["ui.reports.title"].Value)" Company="@Company" Section="reports" Error="@Error" Info="@Info">
-    <p class="ops-editor__actions"><a href="/staff/reports" class="vx-button vx-button--secondary">← @T["ui.reports.back"]</a></p>
+    <p class="ops-editor__actions"><a data-vx-return="off" href="@Return.Href("/staff/reports")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.reports.back"])</a></p>
     @if (Run.Report is { } report && Run.Table is { } table)
     {
         IReadOnlyList<(OperationsReportColumn Column, int Index)> shown = OperationsReportWords.Shown(report, Run.SeesMoney);
@@ -63,7 +64,7 @@ IMPORTANT NOTES:
         }
         <OperationsTableViewport Label="@OperationsReportWords.Title(T, report)">
             <table class="ops-editor__table" data-report="@report.Key">
-                <thead><tr><th scope="col">@T[report.OverTime && Run.Dimension == OperationsReportDimension.Period ? "ui.reports.when" : "ui.reports.what"]</th>@foreach ((OperationsReportColumn Column, int Index) item in shown) { <th scope="col" class="ops-editor__number">@OperationsReportWords.Header(T, item.Column)</th> }</tr></thead>
+                <thead><tr><th scope="col">@T[report.Dimensions.Contains(OperationsReportDimension.Period) && Run.Dimension == OperationsReportDimension.Period ? "ui.reports.when" : "ui.reports.what"]</th>@foreach ((OperationsReportColumn Column, int Index) item in shown) { <th scope="col" class="ops-editor__number">@OperationsReportWords.Header(T, item.Column)</th> }</tr></thead>
                 <tbody>
                     @foreach (OperationsReportRow row in table.Rows)
                     {

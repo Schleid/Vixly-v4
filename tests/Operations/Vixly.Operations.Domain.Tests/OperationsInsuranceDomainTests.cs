@@ -127,4 +127,43 @@ public sealed class OperationsInsuranceDomainTests
         dropped.Void(Now);
         Assert.Equal((OperationsCertificateStatus.Void, false), (dropped.Status, dropped.IsLive));
     }
+
+    // Claims step 3 (2026-11-08): the declaration of the period that ended takes final certificates once; it is marked sent once.
+    [Fact]
+    public void Declaration_TakesFinalCertificatesOnce_OnlyAfterItsPeriod_AndIsSentOnce()
+    {
+        Assert.Equal((new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31)), OperationsInsuranceDeclaration.LastPeriod(OperationsDeclarationFrequency.Monthly, new DateOnly(2026, 11, 8)));
+        Assert.Equal((new DateOnly(2025, 12, 1), new DateOnly(2025, 12, 31)), OperationsInsuranceDeclaration.LastPeriod(OperationsDeclarationFrequency.Monthly, new DateOnly(2026, 1, 1)));
+        Assert.Equal((new DateOnly(2026, 7, 1), new DateOnly(2026, 9, 30)), OperationsInsuranceDeclaration.LastPeriod(OperationsDeclarationFrequency.Quarterly, new DateOnly(2026, 11, 8)));
+        Assert.Null(OperationsInsuranceDeclaration.LastPeriod(OperationsDeclarationFrequency.None, new DateOnly(2026, 11, 8)));
+
+        OperationsInsurancePolicy policy = OperationsInsurancePolicy.Create(Tenant, Terms(), Now);
+        Guid user = Guid.NewGuid();
+        OperationsInsuranceCertificate final = OperationsInsuranceCertificate.Issue(Tenant, "IC26000010", Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), policy.Id, OperationsTransportMode.Air, Now, Now);
+        final.MakeFinal(640m, 19.20m, "usd", Now);
+        OperationsInsuranceCertificate provisional = OperationsInsuranceCertificate.Issue(Tenant, "IC26000011", Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), policy.Id, OperationsTransportMode.Air, Now, Now);
+
+        // Not before the period ended; a provisional certificate is refused.
+        Assert.Equal("ops.insurance.declaration_not_due", Assert.Throws<DomainException>(() =>
+            OperationsInsuranceDeclaration.Prepare(Tenant, policy, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31), new[] { final }, user, new DateOnly(2026, 10, 31), Now)).Error.Code);
+        Assert.Equal("ops.insurance.declaration_invalid", Assert.Throws<DomainException>(() =>
+            OperationsInsuranceDeclaration.Prepare(Tenant, policy, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31), new[] { provisional }, user, new DateOnly(2026, 11, 8), Now)).Error.Code);
+
+        OperationsInsuranceDeclaration declaration = OperationsInsuranceDeclaration.Prepare(Tenant, policy, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31), new[] { final }, user,
+            new DateOnly(2026, 11, 8), Now);
+        Assert.Equal((1, declaration.Id, "USD"), (declaration.Count, final.DeclarationId!.Value, final.CurrencyCode));
+
+        // Once only: the same certificate on another declaration is refused.
+        Assert.Equal("ops.insurance.declaration_invalid", Assert.Throws<DomainException>(() =>
+            OperationsInsuranceDeclaration.Prepare(Tenant, policy, new DateOnly(2026, 9, 1), new DateOnly(2026, 9, 30), new[] { final }, user, new DateOnly(2026, 11, 8), Now)).Error.Code);
+
+        declaration.MarkSent(user, Now);
+        Assert.True(declaration.IsSent);
+        Assert.Equal("ops.insurance.declaration_sent", Assert.Throws<DomainException>(() => declaration.MarkSent(user, Now)).Error.Code);
+
+        // A policy that asks for no declaration has none.
+        OperationsInsurancePolicy none = OperationsInsurancePolicy.Create(Tenant, Terms() with { Declarations = OperationsDeclarationFrequency.None }, Now);
+        Assert.Equal("ops.insurance.declaration_not_due", Assert.Throws<DomainException>(() =>
+            OperationsInsuranceDeclaration.Prepare(Tenant, none, new DateOnly(2026, 10, 1), new DateOnly(2026, 10, 31), Array.Empty<OperationsInsuranceCertificate>(), user, new DateOnly(2026, 11, 8), Now)).Error.Code);
+    }
 }

@@ -922,6 +922,15 @@ p {
     margin-left: auto;
 }
 
+.vx-card > .vx-actions,
+.vx-table-container + .vx-actions {
+    margin-top: 1.25rem;
+}
+.vx-card > .vx-button,
+.vx-card > button.vx-button {
+    margin-top: 1rem;
+}
+
 .vx-actions {
     display: flex;
     flex-wrap: wrap;
@@ -3684,4 +3693,104 @@ details.vx-nav-group .vx-nav-item { margin-block: var(--vx-space-1); }
     font-family: var(--vx-font-mono, monospace);
     font-variant-numeric: tabular-nums;
     font-size: 0.8125rem;
+}
+
+/* =========================================================
+   Deployed Versions Workbench (/versions)
+   ========================================================= */
+.vx-versions-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--vx-space-4);
+    margin-bottom: var(--vx-space-4);
+    flex-wrap: wrap;
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-md);
+    padding: 0.75rem 1.25rem;
+    box-shadow: var(--vx-shadow-xs);
+}
+
+.vx-versions-newest {
+    margin: 0;
+    font-size: var(--vx-font-size-sm);
+    color: var(--vx-color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vx-versions-toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.vx-versions-card {
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-md);
+    box-shadow: var(--vx-shadow-xs);
+    overflow: hidden;
+    margin-bottom: var(--vx-space-6);
+}
+
+.vx-versions-card .vx-table-container {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+}
+
+.vx-versions-code {
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--vx-color-primary);
+    background: var(--vx-color-surface-sunken);
+    padding: 0.15rem 0.45rem;
+    border-radius: var(--vx-radius-sm);
+    border: 1px solid var(--vx-color-border);
+}
+
+.vx-versions-site {
+    font-weight: 600;
+    color: var(--vx-color-text);
+}
+
+.vx-versions-address {
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 0.75rem;
+    color: var(--vx-color-text-muted);
+}
+
+.vx-versions-dash {
+    color: var(--vx-color-text-muted);
+}
+
+
+
+/* =========================================================
+   Control Sidebar Footer User Name Link
+   ========================================================= */
+a.vx-user-card__name {
+    text-decoration: none;
+    color: var(--vx-color-chrome-text-strong);
+    transition: color 140ms ease;
+}
+
+a.vx-user-card__name:hover {
+    color: #ffffff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* =========================================================
+   Help, just above the name card (owner, 2026-11-10)
+   Same line as between the menu groups; stays in view while the menu scrolls.
+   ========================================================= */
+.vx-sidebar__help {
+    flex-shrink: 0;
+    padding: 0.35rem 0.75rem;
+    border-top: 1px solid color-mix(in srgb, var(--vx-color-chrome-border) 65%, transparent);
 }

@@ -968,6 +968,64 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         (HttpResponseMessage _, string modeRefused) = await owner.PostAsync(insuredPath + "/service", insuredPage, ("service", "ground"));
         Assert.Contains("The customer insured this shipment under the terms of its transport mode.", WebUtility.HtmlDecode(modeRefused), StringComparison.Ordinal);
 
+        // Claims step 3 (2026-11-08): the shipment was booked last month and invoiced with its insurance; the policy declares monthly. The declaration takes it,
+        // fixes its certificate from the invoice (booked before booking fixed it), is downloaded as a CSV and a PDF, is prepared once, and is marked as sent.
+        DateOnly lastMonth = new DateOnly(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1).AddMonths(-1);
+        DateTimeOffset bookedAt = new(lastMonth.Year, lastMonth.Month, 5, 12, 0, 0, TimeSpan.Zero);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            await context.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE [ops].[Shipments] SET [Status] = 1, [BookedUtc] = {bookedAt}, [Number] = N'SH-DECL-1', [BookedCurrencyCode] = N'USD', [BookedTotal] = 29 WHERE [Id] = {shipmentId}");
+            Vixly.Operations.Domain.Billing.OperationsInvoiceLine[] lines =
+            {
+                new(Vixly.Operations.Domain.Charges.OperationsChargeLineKind.Insurance, null, null, null, null, 1m, null, 9m, 9m, 0m, 0m, Vixly.Operations.Domain.Billing.OperationsTaxKind.Freight, false)
+            };
+            context.Add(Vixly.Operations.Domain.Billing.OperationsInvoice.Issue(tenant, "INV-DECL-1", new Vixly.Operations.Domain.Billing.OperationsInvoiceDraft(
+                Vixly.Operations.Domain.Billing.OperationsInvoiceKind.Shipment, ana, warehouse, shipmentId, null, "SH-DECL-1", null, null, "USD", "en",
+                new Vixly.Operations.Domain.Billing.OperationsInvoiceParty("Ana Pierre", null, "Port-au-Prince", "C1", "Ana", null, "+50937123456", "ana@example.com"), lines, null, false,
+                Vixly.Operations.Domain.Billing.OperationsTaxRates.None, null), lastMonth.AddDays(4), bookedAt));
+            await context.SaveChangesAsync();
+        }
+
+        string period = lastMonth.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + " – "
+            + lastMonth.AddMonths(1).AddDays(-1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        (HttpResponseMessage _, string withDue) = await owner.GetAsync(policyPath);
+        Assert.Contains("Prepare the declaration for " + period, WebUtility.HtmlDecode(withDue), StringComparison.Ordinal);
+        Assert.Equal(policyPath + "?done=declaration#policy-declarations", (await owner.PostAsync(policyPath + "/declarations", withDue)).Response.Headers.Location?.OriginalString);
+        (HttpResponseMessage _, string declared) = await owner.GetAsync(policyPath);
+        string declarationId = Regex.Match(declared, "/staff/insurance/declarations/(?<id>[0-9a-f-]{36})\\?format=csv").Groups["id"].Value;
+        Assert.NotEmpty(declarationId);
+        Assert.DoesNotContain("Prepare the declaration for", WebUtility.HtmlDecode(declared), StringComparison.Ordinal);
+        Assert.Contains("Not sent", declared, StringComparison.Ordinal);
+        string certificateNumber;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.Insurance.OperationsInsuranceCertificate final = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().InsuranceCertificates.AsNoTracking()
+                .SingleAsync(item => item.ShipmentId == shipmentId);
+            Assert.Equal((Vixly.Operations.Domain.Insurance.OperationsCertificateStatus.Final, (decimal?)9m, "USD", (Guid?)Guid.Parse(declarationId)),
+                (final.Status, final.Premium, final.CurrencyCode, final.DeclarationId));
+            certificateNumber = final.Number;
+        }
+
+        (HttpResponseMessage csv, string csvBody) = await owner.GetRawAsync("/staff/insurance/declarations/" + declarationId + "?format=csv");
+        Assert.Equal("text/csv", csv.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("Certificate,Shipment,Booked on,From,To,Mode,Declared value,Premium,Currency", csvBody, StringComparison.Ordinal);
+        Assert.Contains(certificateNumber + ",SH-DECL-1," + bookedAt.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), csvBody, StringComparison.Ordinal);
+        Assert.Contains(",9.00,USD", csvBody, StringComparison.Ordinal);
+        Assert.DoesNotContain("Ana", csvBody, StringComparison.Ordinal);
+        Assert.StartsWith("%PDF", (await owner.GetRawAsync("/staff/insurance/declarations/" + declarationId + "?format=pdf")).Item2, StringComparison.Ordinal);
+
+        // Once per period; then marked as sent, once.
+        Assert.Contains("The declaration for this period is already prepared.", (await owner.PostAsync(policyPath + "/declarations", declared)).Html, StringComparison.Ordinal);
+        Assert.Equal(policyPath + "?done=declaration_sent#policy-declarations",
+            (await owner.PostAsync(policyPath + "/declarations/" + declarationId + "/sent", declared)).Response.Headers.Location?.OriginalString);
+        Assert.DoesNotContain("Not sent", (await owner.GetAsync(policyPath)).Html, StringComparison.Ordinal);
+
         // Archived, the policy no longer stands behind the cover.
         (HttpResponseMessage _, string toArchive) = await owner.GetAsync(policyPath);
         Assert.Equal(policyPath + "?done=archived", (await owner.PostAsync(policyPath + "/archive", toArchive, ("archived", "true"))).Response.Headers.Location?.OriginalString);
@@ -1352,6 +1410,25 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.DoesNotContain("action=\"" + shipmentPath + "/insurance\"", locked, StringComparison.Ordinal);
         Assert.DoesNotContain("done=insurance", (await owner.PostAsync(shipmentPath + "/insurance", withParcel, ("insurance", ""), ("insuranceAccepted", "true"))).Response.Headers.Location?.OriginalString ?? string.Empty,
             StringComparison.Ordinal);
+
+        // Claims step 3 (2026-11-08): the second parcel books it; its certificate keeps the value and the premium it was booked and invoiced with (design section 4).
+        (HttpResponseMessage _, string second) = await owner.GetAsync(shipmentPath);
+        await owner.PostAsync(shipmentPath + "/parcels", second, ("key", FormKey(second, shipmentPath + "/parcels")),
+            ("weight", "1"), ("length", "20"), ("width", "10"), ("height", "10"), ("contents", "Charger"), ("value", "100"));
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Assert.Equal(OperationsShipmentStatus.Booked, (await context.Shipments.AsNoTracking().SingleAsync(item => item.Id == shipmentId)).Status);
+            Vixly.Operations.Domain.Insurance.OperationsInsuranceCertificate booked = await context.InsuranceCertificates.AsNoTracking()
+                .SingleAsync(item => item.ShipmentId == shipmentId && item.Status != Vixly.Operations.Domain.Insurance.OperationsCertificateStatus.Void);
+            Vixly.Operations.Domain.Billing.OperationsInvoice invoice = await context.Invoices.AsNoTracking().SingleAsync(item => item.ShipmentId == shipmentId);
+            decimal invoiced = invoice.Lines.Where(line => line.ChargeKind == Vixly.Operations.Domain.Charges.OperationsChargeLineKind.Insurance).Sum(line => line.Amount);
+            Assert.Equal((Vixly.Operations.Domain.Insurance.OperationsCertificateStatus.Final, (decimal?)500m, "USD"), (booked.Status, booked.DeclaredValue, booked.CurrencyCode));
+            Assert.True(invoiced > 0m);
+            Assert.Equal(invoiced, booked.Premium);
+        }
     }
 
     // Slice 5E step 3: supplies at the counter, on the shipment being processed and ordered on their own.
@@ -1729,10 +1806,53 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         string Money(decimal amount) => amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
 
         // The credit department opens Ana's account with exactly the first invoice as its limit; the same form twice is one account.
+        // Credit accounts (owner, 2026-11-11, section 8): not before the company's contract is uploaded (a real PDF only).
         (HttpResponseMessage _, string accounts) = await owner.GetAsync("/staff/credit");
         (string, string)[] openForm = { ("code", anaCode), ("limit", Money(invoices[first].Total)), ("terms", "") };
+        Assert.Contains("Upload your credit contract first", WebUtility.HtmlDecode((await owner.PostAsync("/staff/credit/accounts", accounts, openForm)).Html), StringComparison.Ordinal);
+        (HttpResponseMessage _, string contractPage) = await owner.GetAsync("/staff/credit/contract");
+        Assert.Contains("/samples/credit-contract-sample-fr.docx", contractPage, StringComparison.Ordinal);
+        Assert.Contains("must be a PDF", WebUtility.HtmlDecode((await owner.PostFilesAsync("/staff/credit/contract", contractPage,
+            new[] { ("file_en", "contract.pdf", System.Text.Encoding.ASCII.GetBytes("not a pdf at all, only words")) })).Html), StringComparison.Ordinal);
+        byte[] contractPdf;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            contractPdf = scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsLabelRenderer>().RenderCreditTerms(
+                new Vixly.Operations.Application.Billing.OperationsCreditTermsSheet("Credit Co", "Sample", null, 1m, 30, "USD", null, null, 1, new DateOnly(2026, 11, 11)));
+        }
+
+        Assert.Equal("/staff/credit/contract?done=1", (await owner.PostFilesAsync("/staff/credit/contract", contractPage, new[] { ("file_en", "contract.pdf", contractPdf) }))
+            .Response.Headers.Location?.OriginalString);
         Assert.Equal("/staff/credit/customers/" + ana + "?done=opened", (await owner.PostAsync("/staff/credit/accounts", accounts, openForm)).Response.Headers.Location?.OriginalString);
         Assert.Equal("/staff/credit/customers/" + ana + "?done=opened", (await owner.PostAsync("/staff/credit/accounts", accounts, openForm)).Response.Headers.Location?.OriginalString);
+
+        // Waiting for Ana's signature: the account shows it with the QR code; nothing can be charged; then she signs (here through the same service the portal calls).
+        string waitingPage = WebUtility.HtmlDecode((await owner.GetAsync("/staff/credit/customers/" + ana)).Html);
+        Assert.Contains("Waiting for the customer's signature since", waitingPage, StringComparison.Ordinal);
+        Assert.Contains("data:image/svg+xml;base64,", waitingPage, StringComparison.Ordinal);
+        Assert.Contains("on hold or closed", WebUtility.HtmlDecode((await owner.PostAsync("/staff/cashier/invoices/" + invoices[first].Id + "/bill-account",
+            (await owner.GetAsync("/staff/cashier/invoices/" + invoices[first].Id)).Html)).Html), StringComparison.Ordinal);
+        Assert.Contains(anaCode, (await owner.GetAsync("/staff/credit?filter=not_signed")).Html, StringComparison.Ordinal);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            IServiceProvider services = scope.ServiceProvider;
+            Vixly.Operations.Domain.Billing.OperationsCreditAccount opened = (await services.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsCreditRepository>()
+                .FindByCustomerAsync(ana, CancellationToken.None))!;
+            Vixly.Operations.Application.Billing.OperationsCreditContracts contracts = services.GetRequiredService<Vixly.Operations.Application.Billing.OperationsCreditContracts>();
+            (Vixly.Operations.Domain.Billing.OperationsCreditSignature signature, byte[] signedPdf) = await contracts.SignAsync(tenant, opened,
+                (await services.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsCustomerRepository>().GetAsync(ana, CancellationToken.None))!,
+                (await contracts.LatestAsync(CancellationToken.None))!, true, "Ana Pierre", "203.0.113.9", "Test browser", DateTimeOffset.UtcNow, CancellationToken.None);
+            Assert.True(await services.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsUnitOfWork>().SaveChangesAsync(CancellationToken.None));
+            Assert.True(signedPdf.Length > contractPdf.Length);
+            Assert.Equal((1, "Ana Pierre"), (signature.ContractVersion, signature.TypedName));
+        }
+
+        string signedPage = WebUtility.HtmlDecode((await owner.GetAsync("/staff/credit/customers/" + ana)).Html);
+        Assert.Contains("by Ana Pierre (contract version 1)", signedPage, StringComparison.Ordinal);
+        Assert.Equal("application/pdf", (await owner.GetAsync("/staff/credit/customers/" + ana + "/signed")).Response.Content.Headers.ContentType?.MediaType);
 
         // The cashier bills the first invoice: on account, due in 15 days, the shipment released.
         string firstPath = "/staff/cashier/invoices/" + invoices[first].Id;
@@ -1753,7 +1873,7 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
 
         Assert.NotNull(await TrackingAsync(first));
         Assert.Null(await TrackingAsync(second));
-        Assert.Contains("On account", WebUtility.HtmlDecode((await owner.GetAsync("/staff/shipments")).Html), StringComparison.Ordinal);
+        Assert.Contains("Charged to account", WebUtility.HtmlDecode((await owner.GetAsync("/staff/shipments")).Html), StringComparison.Ordinal);
 
         // The second goes above the limit: it waits; the owner asked, so a finance person decides.
         string secondPath = "/staff/cashier/invoices/" + invoices[second].Id;
@@ -1776,12 +1896,52 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Contains(invoices[second].Number, account, StringComparison.Ordinal);
         Assert.Equal("application/pdf", (await owner.GetAsync("/staff/credit/customers/" + ana + "/statement")).Response.Content.Headers.ContentType?.MediaType);
 
-        // Paid at the cashier: off the account.
+        // Credit accounts (owner, 2026-11-11): the cashier shows the balance; a charged invoice has no Pay, it is paid on the account.
+        decimal balance = invoices[first].Total + invoices[second].Total;
+        string cashier = WebUtility.HtmlDecode((await owner.GetAsync("/staff/cashier?customer=" + ana)).Html);
+        Assert.Contains("Account balance: " + balance.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("en-US")), cashier, StringComparison.Ordinal);
+        Assert.DoesNotContain("/staff/cashier/invoices/" + invoices[first].Id + "\"", cashier, StringComparison.Ordinal);
+        Assert.DoesNotContain(firstPath + "/pay", (await owner.GetAsync(firstPath)).Html, StringComparison.Ordinal);
+
+        // A payment of any amount on the account, in cash: the first charge in full, then 1.00 off the second; more than the balance is refused.
         (HttpResponseMessage _, string drawers) = await owner.GetAsync("/staff/cashier/drawers");
         await owner.PostAsync("/staff/cashier/drawers/open", drawers, ("warehouse", warehouse.ToString()), ("float", "100"));
-        (HttpResponseMessage _, string payFirst) = await owner.GetAsync(firstPath);
-        await owner.PostAsync(firstPath + "/pay", payFirst, ("key", Key()), ("method_1", "Cash"), ("amount_1", Money(invoices[first].Total)));
-        Assert.Equal(Vixly.Operations.Domain.Billing.OperationsPaymentState.Paid, (await InvoicesAsync())[first].PaymentState);
+        string deskPath = "/staff/cashier/accounts/" + ana;
+        (HttpResponseMessage _, string desk) = await owner.GetAsync(deskPath);
+        Assert.Contains("data-tenders-partial", desk, StringComparison.Ordinal);
+        Assert.Contains("more than the balance", WebUtility.HtmlDecode((await owner.PostAsync(deskPath + "/pay", desk, ("key", Key()), ("warehouse", warehouse.ToString()),
+            ("method_1", "Cash"), ("amount_1", Money(balance + 1m)))).Html), StringComparison.Ordinal);
+        string payKey = Key();
+        (string, string)[] payForm = { ("key", payKey), ("warehouse", warehouse.ToString()), ("method_1", "Cash"), ("amount_1", Money(invoices[first].Total + 1m)), ("given_1", Money(invoices[first].Total + 5m)) };
+        (HttpResponseMessage received, string _) = await owner.PostAsync(deskPath + "/pay", desk, payForm);
+        string receiptPath = received.Headers.Location?.OriginalString ?? string.Empty;
+        Assert.Matches("^/staff/cashier/account-payments/[0-9a-f-]{36}$", receiptPath);
+        Assert.Equal(receiptPath, (await owner.PostAsync(deskPath + "/pay", desk, payForm)).Response.Headers.Location?.OriginalString);
+        Dictionary<Guid, Vixly.Operations.Domain.Billing.OperationsInvoice> afterPayment = await InvoicesAsync();
+        Assert.Equal(Vixly.Operations.Domain.Billing.OperationsPaymentState.Paid, afterPayment[first].PaymentState);
+        Assert.Equal(invoices[second].Total - 1m, afterPayment[second].Owed);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Billing.OperationsAccountPayment made = await context.AccountPayments.AsNoTracking().SingleAsync();
+            Assert.Equal((invoices[first].Total + 1m, balance, 4m), (made.Total, made.BalanceBefore, made.Change));
+            Assert.StartsWith("RCP", made.Number, StringComparison.Ordinal);
+            Assert.Equal(2, await context.Payments.CountAsync(payment => payment.AccountPaymentId == made.Id));
+            Assert.Equal(100m + invoices[first].Total + 1m, (await context.CashDrawers.AsNoTracking().SingleAsync()).Expected);
+        }
+
+        string receipt = WebUtility.HtmlDecode((await owner.GetAsync(receiptPath)).Html);
+        Assert.Contains(invoices[first].Number, receipt, StringComparison.Ordinal);
+        Assert.Contains(invoices[second].Number, receipt, StringComparison.Ordinal);
+        Assert.Equal("application/pdf", (await owner.GetAsync(receiptPath + "/receipt")).Response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains(receiptPath, (await owner.GetAsync("/staff/credit/customers/" + ana)).Html, StringComparison.Ordinal);
+        Assert.Equal("application/pdf", (await owner.GetAsync("/staff/credit/customers/" + ana + "/statement")).Response.Content.Headers.ContentType?.MediaType);
+
+        // The credit department alone does not take payments: no Receive a payment (hidden as well as refused).
+        Assert.DoesNotContain(deskPath, (await credit.GetAsync("/staff/credit/customers/" + ana)).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await credit.GetAsync(deskPath)).Response.StatusCode);
 
         // A hold needs a reason; a close needs nothing owed.
         string accountPath = "/staff/credit/customers/" + ana;
@@ -1792,7 +1952,16 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             ("reason", "Moving away"))).Html), StringComparison.Ordinal);
         Assert.Equal(accountPath + "?done=changed", (await owner.PostAsync(accountPath, change, ("limit", "50.00"), ("terms", "20"), ("status", "OnHold"), ("reason", "Overdue")))
             .Response.Headers.Location?.OriginalString);
-        Assert.Contains("on hold or closed", WebUtility.HtmlDecode((await owner.GetAsync(secondPath)).Html), StringComparison.Ordinal);
+
+        // With the contract: a higher limit and new terms wait for Ana's signature; the account keeps its signed figures meanwhile.
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.Billing.OperationsCreditAccount changed = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CreditAccounts.AsNoTracking()
+                .SingleAsync(item => item.CustomerId == ana);
+            Assert.Equal((invoices[first].Total, (int?)null, true, 20, 50m), (changed.Limit, changed.TermsDays, changed.AwaitsSignature, changed.PendingTermsDays!.Value, changed.PendingLimit!.Value));
+        }
+        Assert.Contains("Charged to the customer's credit account", WebUtility.HtmlDecode((await owner.GetAsync(secondPath)).Html), StringComparison.Ordinal);
 
         // The monthly notice: none the month it was opened, then once next month for an account with something owed.
         for (int round = 0; round < 2; round++)
@@ -2918,6 +3087,15 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Contains("ZL-55", verify, StringComparison.Ordinal);
         // Owner, 2026-11-04: the menu counts the payments waiting for this person to verify.
         Assert.Matches("class=\"vx-badge vx-badge--primary vx-nav-count\"><span aria-hidden=\"true\">[1-9][0-9]*</span>", verify);
+        // Owner, 2026-11-08: the counts stay live; an open page asks this address every 30 seconds. Only the person's own counts, never kept by the browser.
+        Assert.Contains("data-nav-section=\"verify\"", verify, StringComparison.Ordinal);
+        Assert.Contains("/js/ops-nav-counts.js", verify, StringComparison.Ordinal);
+        // Owner, 2026-11-10: Help sits outside the scrolling menu, just above the name card.
+        Assert.Matches("<div class=\"ops-nav ops-nav--pinned\">\\s*<a href=\"/staff/help\"", verify);
+        (HttpResponseMessage counts, string countsJson) = await finance.GetAsync("/staff/nav/counts");
+        Assert.Equal(HttpStatusCode.OK, counts.StatusCode);
+        Assert.Equal("no-store", counts.Headers.CacheControl?.ToString());
+        Assert.Matches("\"verify\":[1-9][0-9]*", countsJson);
         string check = Regex.Match(verify, "/staff/cashier/verify/[0-9a-f-]{36}/[0-9a-f-]{36}").Value;
         // The one who took it never confirms it (P-6).
         (HttpResponseMessage _, string ownVerify) = await owner.GetAsync("/staff/cashier/verify");
@@ -2996,8 +3174,7 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             ("scope", "tenant"));
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient person = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await person.GetAsync(new Uri(link).PathAndQuery);
-        await person.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await person.AcceptInvitationAsync(link, Password);
         await EnrolAsync(person);
         return person;
     }
@@ -3637,8 +3814,7 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         await owner.PostAsync("/staff/people/invite", people, ("fullName", "Joe Clerk"), ("email", "joe@" + slug + ".example"), ("language", "en"), ("roleId", role), ("scope", "tenant"));
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient joe = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await joe.GetAsync(new Uri(link).PathAndQuery);
-        await joe.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await joe.AcceptInvitationAsync(link, Password);
         await EnrolAsync(joe);
         return joe;
     }
@@ -4121,8 +4297,7 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient ada = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         await EnrolAsync(ada);
         return ada;
     }
@@ -4412,14 +4587,57 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             await context.Database.ExecuteSqlInterpolatedAsync($"UPDATE [ops].[Parcels] SET [ReadyUtc] = DATEADD(day, -5, [ReadyUtc]) WHERE [Id] = {parcels[0].Id}");
         }
 
-        // The counter lists it, found by the cousin's phone; its page.
-        Assert.Contains(shipment.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination + "&query=7111111")).Html, StringComparison.Ordinal);
-        Assert.DoesNotContain(shipment.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination + "&query=nobody")).Html, StringComparison.Ordinal);
+        // Owner, 2026-11-05: the counter lists nothing until the clerk searches; then only by a full phone (the cousin named, the sender) or
+        // the shipment's number. Never by name or part of a phone.
+        string counter = "/staff/pickup?warehouse=" + destination;
+        (HttpResponseMessage _, string empty) = await owner.GetAsync(counter);
+        Assert.DoesNotContain(shipment.ToString(), empty, StringComparison.Ordinal);
+
+        // Owner, 2026-11-07: Clear · next customer only once a customer is being served.
+        Assert.DoesNotContain("Clear · next customer", WebUtility.HtmlDecode(empty), StringComparison.Ordinal);
+        Assert.Contains("Clear · next customer", WebUtility.HtmlDecode((await owner.GetAsync(counter + "&query=Pierre")).Html), StringComparison.Ordinal);
+        Assert.Contains(shipment.ToString(), (await owner.GetAsync(counter + "&query=" + Uri.EscapeDataString("+509 3711 1111"))).Html, StringComparison.Ordinal);
+        Assert.Contains(shipment.ToString(), (await owner.GetAsync(counter + "&query=37123456")).Html, StringComparison.Ordinal);
+        string shipmentNumber = (await ShipmentRowAsync(tenant, shipment)).Number!;
+        Assert.Contains(shipment.ToString(), (await owner.GetAsync(counter + "&query=" + shipmentNumber)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain(shipment.ToString(), (await owner.GetAsync(counter + "&query=37999999")).Html, StringComparison.Ordinal);
+
+        foreach (string refused in new[] { "7111111", "Marie Joseph", "Pierre" })
+        {
+            (HttpResponseMessage _, string partial) = await owner.GetAsync(counter + "&query=" + Uri.EscapeDataString(refused));
+            Assert.DoesNotContain(shipment.ToString(), partial, StringComparison.Ordinal);
+            Assert.Contains("Enter the full phone number", WebUtility.HtmlDecode(partial), StringComparison.Ordinal);
+        }
+
+        // A clerk without the company's customer list: each phone search recorded (only its last 4 digits), and stopped after the hour's limit;
+        // the shipment's own number still opens it.
+        using (CookieClient clerk = await PersonAsync(owner, "pickupco", "Pickup clerk", "clerk.pickup", "ops.pickup.release"))
+        {
+            for (int search = 0; search < Vixly.Operations.Domain.Access.OperationsAccessLimits.CustomerLookupsPerHour; search++)
+            {
+                await clerk.GetAsync(counter + "&query=37999999");
+            }
+
+            (HttpResponseMessage _, string limited) = await clerk.GetAsync(counter + "&query=37111111");
+            Assert.DoesNotContain(shipment.ToString(), limited, StringComparison.Ordinal);
+            Assert.Contains("in the last hour", WebUtility.HtmlDecode(limited), StringComparison.Ordinal);
+            Assert.Contains(shipment.ToString(), (await clerk.GetAsync(counter + "&query=" + shipmentNumber)).Html, StringComparison.Ordinal);
+
+            await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            List<string?> recorded = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().AuditEntries.AsNoTracking()
+                .Where(entry => entry.ActionCode == "ops.lookups.pickup").Select(entry => entry.AfterJson).ToListAsync();
+            Assert.Contains(recorded, after => after!.Contains("1111", StringComparison.Ordinal));
+            Assert.DoesNotContain(recorded, after => after!.Contains("37111111", StringComparison.Ordinal) || after.Contains("37999999", StringComparison.Ordinal));
+        }
+
         string path = "/staff/pickup/" + shipment;
         string here = "?warehouse=" + destination;
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(path + "?warehouse=" + origin)).Response.StatusCode);
         (HttpResponseMessage _, string page) = await owner.GetAsync(path + here);
         Assert.Contains("Marie Joseph", page, StringComparison.Ordinal);
+        Assert.Contains("Clear · next customer", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.DoesNotContain("Back to the counter", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
         Assert.Contains("Storage not billed yet: 4.50", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
         (string, string)[] proof = { ("warehouse", destination.ToString()), ("collector", "Named"), ("idKind", "Passport"), ("idLast", "a123"),
             ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())) };
@@ -4524,12 +4742,45 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         (HttpResponseMessage _, string done) = await owner.GetAsync(path + here);
         Assert.Contains("<strong>Marie Joseph</strong>", WebUtility.HtmlDecode(done), StringComparison.Ordinal);
         Assert.DoesNotContain("/release", done, StringComparison.Ordinal);
-        Assert.DoesNotContain(shipment.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain(shipment.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination + "&query=37111111")).Html, StringComparison.Ordinal);
+
+        // Owner, 2026-11-20: collected and paid, so completed; it leaves To send for Completed.
+        Assert.Contains("data-status=\"Completed\"", (await owner.GetAsync("/staff/shipments/" + shipment)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("/staff/shipments/" + shipment, (await owner.GetAsync("/staff/shipments?view=to_send")).Html, StringComparison.Ordinal);
+        Assert.Contains("/staff/shipments/" + shipment, (await owner.GetAsync("/staff/shipments?view=completed")).Html, StringComparison.Ordinal);
 
         // Someone who only fills bundles sees no counter.
         using CookieClient worker = await PersonAsync(owner, "pickupco", "Bundler", "bundler.pickup", "ops.bundles.fill");
         Assert.Contains("your role does not allow this", WebUtility.HtmlDecode((await worker.GetAsync("/staff/pickup")).Html).ToLowerInvariant(), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.NotFound, (await worker.GetAsync(path + here)).Response.StatusCode);
+
+        // Owner, 2026-11-07 (manager reports R-1, R-2): the arrival, the pickup and its release, for whoever covers the destination only.
+        string dispatchNumber = await DispatchNumberAsync(tenant, Guid.Parse(dispatchPath[^36..]));
+        string arrivals = (await owner.GetAsync("/staff/reports/arrivals/export?format=csv")).Html;
+        Assert.Contains(" · PAP1 · " + dispatchNumber + "\",1,1,0,0,0,", arrivals, StringComparison.Ordinal);
+        string pickups = (await owner.GetAsync("/staff/reports/pickups/export?format=csv&by=warehouse")).Html;
+        Assert.StartsWith("\"Item\",", pickups.TrimStart('\uFEFF'), StringComparison.Ordinal);
+        Assert.Contains("\"PAP1 · Capois\",1,1,", pickups, StringComparison.Ordinal);
+        string releases = (await owner.GetAsync("/staff/reports/pickup_releases/export?format=csv")).Html;
+        Assert.Contains(" · PAP1 · " + shipmentNumber + " · Marie Joseph · ", releases, StringComparison.Ordinal);
+        Assert.Contains(" · Marie Joseph · ", releases, StringComparison.Ordinal);
+        Assert.Contains("\",1,1", releases, StringComparison.Ordinal);
+
+        using (CookieClient atOrigin = await PersonAtAsync(owner, "pickupco", "Origin reports", "origin.reports", origin, "ops.reports.operations"))
+        {
+            Assert.DoesNotContain(shipmentNumber, (await atOrigin.GetAsync("/staff/reports/pickup_releases/export?format=csv")).Html, StringComparison.Ordinal);
+            Assert.DoesNotContain(dispatchNumber, (await atOrigin.GetAsync("/staff/reports/arrivals/export?format=csv")).Html, StringComparison.Ordinal);
+            Assert.DoesNotContain("PAP1", (await atOrigin.GetAsync("/staff/reports/pickups/export?format=csv&by=warehouse")).Html, StringComparison.Ordinal);
+        }
+
+        // Owner, 2026-11-07: every step names its warehouse, so the activity counts the destination's arrival, ready and pickup, and the origin's departure.
+        string activity = (await owner.GetAsync("/staff/reports/activity/export?format=csv&by=warehouse")).Html;
+        Assert.Contains("\"PAP1 · Capois\",0,0,0,0,1,1,1,0,0", activity, StringComparison.Ordinal);
+        Assert.Matches("\"WH1 · Doral\",[0-9]+,[0-9]+,[0-9]+,1,", activity);
+        Assert.Contains("\"Doral\",1,", (await owner.GetAsync("/staff/reports/dwell/export?format=csv")).Html, StringComparison.Ordinal);
+
+        using CookieClient atDestination = await PersonAtAsync(owner, "pickupco", "Destination reports", "destination.reports", destination, "ops.reports.operations");
+        Assert.Contains(shipmentNumber, (await atDestination.GetAsync("/staff/reports/pickup_releases/export?format=csv")).Html, StringComparison.Ordinal);
     }
 
     // Slice 7 step 4 (R-8): a partner agent, only while the plan includes partner agents; at the partner's warehouse only: receives, releases; no prices, invoices,
@@ -4569,8 +4820,7 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
 
         string link = _host.Mailer.Invitations.Last().Link;
         using CookieClient paul = _host.Browser("partnerco.techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await paul.GetAsync(new Uri(link).PathAndQuery);
-        await paul.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await paul.AcceptInvitationAsync(link, Password);
         await EnrolAsync(paul);
 
         // The menu: arrivals, the counter and deliveries; nothing about customers, shipments, invoices or the cashier.
@@ -4737,8 +4987,18 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             .Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
         OperationsParcel waiting = await ParcelRowAsync(tenant, secondParcels[0].Id);
         Assert.Equal((OperationsMilestone.ReadyForPickup, 2), (waiting.Milestone, waiting.DeliveryTries));
-        Assert.Contains(second.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination)).Html, StringComparison.Ordinal);
+        Assert.Contains(second.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + destination + "&query=" + (await ShipmentRowAsync(tenant, second)).Number)).Html,
+            StringComparison.Ordinal);
         Assert.DoesNotContain(second.ToString(), (await owner.GetAsync(desk)).Html, StringComparison.Ordinal);
+
+        // Owner, 2026-11-07 (manager reports R-3): two routes, three stops, one delivered on the first try, two failed; the failures by reason; activity by warehouse.
+        string deliveries = (await owner.GetAsync("/staff/reports/deliveries/export?format=csv")).Html;
+        Assert.Contains("\"Driver Person\",2,3,1,2,100,", deliveries, StringComparison.Ordinal);
+        string failures = (await owner.GetAsync("/staff/reports/delivery_failures/export?format=csv")).Html;
+        Assert.Contains("\"No one at home\",1", failures, StringComparison.Ordinal);
+        Assert.Contains("\"Other\",1", failures, StringComparison.Ordinal);
+        // The delivery and the failure (one parcel, twice) are counted at the route's warehouse.
+        Assert.Matches("\"PAP1 · Capois\",[0-9,]*,1,1\\r?\\n", (await owner.GetAsync("/staff/reports/activity/export?format=csv&by=warehouse")).Html);
     }
 
     // Slice 7 step 3: the run sheet and cash on delivery: duties billed before the round; a driver named only; staff enter the sheet (the signature on paper); exactly what is owed
@@ -4901,6 +5161,59 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Contains("Every invoice of the shipment is paid first", WebUtility.HtmlDecode((await owner.PostAsync(path + "/release", page, ("warehouse", destination.ToString()),
             ("collector", "Recipient"), ("idKind", "Passport"), ("idLast", "A123"), ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())), ("key", Key()))).Html),
             StringComparison.Ordinal);
+
+        // Owner, 2026-11-05: paid at the destination, by its cashier, into a drawer there. A drawer at the origin does not take it.
+        Vixly.Operations.Domain.Billing.OperationsInvoice owed;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            owed = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Invoices.AsNoTracking().SingleAsync(item => item.ShipmentId == shipment);
+        }
+
+        string amount = owed.Owed.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+        string invoicePath = "/staff/cashier/invoices/" + owed.Id;
+        (HttpResponseMessage _, string drawers) = await owner.GetAsync("/staff/cashier/drawers");
+        await owner.PostAsync("/staff/cashier/drawers/open", drawers, ("warehouse", origin.ToString()), ("float", "100"));
+        (HttpResponseMessage _, string atOrigin) = await owner.GetAsync(invoicePath);
+        Assert.Contains("Open your cash drawer at this warehouse", WebUtility.HtmlDecode((await owner.PostAsync(invoicePath + "/pay", atOrigin, ("key", Key()), ("method_1", "Cash"),
+            ("amount_1", amount))).Html), StringComparison.Ordinal);
+
+        // A cashier who works only at the destination finds it by its number, opens it, and takes the cash into a drawer there.
+        (HttpResponseMessage _, string roleForm) = await owner.GetAsync("/staff/roles/new");
+        await owner.PostAsync("/staff/roles/save", roleForm, ("name", "Destination cashier"), ("permissions", "ops.payments.take"), ("permissions", "ops.shipments.view"));
+        (HttpResponseMessage _, string people) = await owner.GetAsync("/staff/people");
+        string cashierRole = Regex.Match(people, "<option value=\"(?<id>[0-9a-f-]{36})\">Destination cashier</option>").Groups["id"].Value;
+        await owner.PostAsync("/staff/people/invite", people, ("fullName", "Marie Caissiere"), ("email", "marie@collectco.example"), ("language", "fr"), ("roleId", cashierRole),
+            ("scope", "warehouse:" + destination));
+        string link = _host.Mailer.Invitations.Last().Link;
+        using CookieClient cashier = _host.Browser("collectco.techcrafters.ltd");
+        await cashier.AcceptInvitationAsync(link, Password);
+        await EnrolAsync(cashier);
+
+        (HttpResponseMessage _, string found) = await cashier.GetAsync("/staff/cashier?find=" + owed.Number);
+        Assert.Contains(invoicePath, found, StringComparison.Ordinal);
+        (HttpResponseMessage _, string cashierDrawers) = await cashier.GetAsync("/staff/cashier/drawers");
+        await cashier.PostAsync("/staff/cashier/drawers/open", cashierDrawers, ("warehouse", destination.ToString()), ("float", "50"));
+        (HttpResponseMessage opened, string atDestination) = await cashier.GetAsync(invoicePath);
+        Assert.Equal(HttpStatusCode.OK, opened.StatusCode);
+        (HttpResponseMessage paid, string _) = await cashier.PostAsync(invoicePath + "/pay", atDestination, ("key", Key()), ("method_1", "Cash"), ("amount_1", amount));
+        Assert.Equal(HttpStatusCode.Redirect, paid.StatusCode);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Billing.OperationsPayment payment = await context.Payments.AsNoTracking().SingleAsync(item => item.InvoiceId == owed.Id);
+            Assert.Equal(destination, payment.WarehouseId);
+            Assert.Equal(destination, (await context.CashDrawers.AsNoTracking().SingleAsync(item => item.Id == payment.DrawerId)).WarehouseId);
+            Vixly.Operations.Domain.Billing.OperationsInvoice settled = await context.Invoices.AsNoTracking().SingleAsync(item => item.Id == owed.Id);
+            Assert.Equal(Vixly.Operations.Domain.Billing.OperationsPaymentState.Paid, settled.PaymentState);
+            Assert.Equal(origin, settled.WarehouseId);
+        }
+
+        // The shipment opens for the destination's staff too (owner, 2026-11-05: a 404 from the customer page).
+        Assert.Equal(HttpStatusCode.OK, (await cashier.GetAsync("/staff/shipments/" + shipment)).Response.StatusCode);
     }
 
     // Owner, 2026-11-01: items classified on the parcel page from the catalogue (loaded once with the starter list); the worklist; switched on, the rule stops
@@ -5148,6 +5461,492 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         return (shipment, parcels, bundleNumber);
     }
 
+    // Owner, 2026-11-05 (H-1 to H-15): a hub bundle for the Les Cayes area refuses a Gonaïves parcel naming its hub, takes a closed Miragoâne bundle and loose parcels;
+    // at Les Cayes it opens, its Les Cayes parcel becomes ready, the Jérémie parcel and the Miragoâne bundle wait on To forward; both go on and arrive, each event once.
+    [SqlServerFact]
+    public async Task HubBundles_RefuseAnotherHubsTown_CarrySmallBundles_AndForwardFromTheHub()
+    {
+        Guid tenant = NewTenant("hubarea", "Hub Area Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("hubarea");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid ana, string _) = await CustomerAsync(tenant, "ana.area@example.com");
+        (Guid cayes, Guid miragoane, Guid jeremie, Guid gonaives) = await HubAreasAsync(tenant);
+        (Guid _, List<OperationsParcel> forCayes, string _) = await BundledShipmentAsync(tenant, owner, ana, origin, cayes, 1, bundle: false);
+        (Guid _, List<OperationsParcel> forJeremie, string _) = await BundledShipmentAsync(tenant, owner, ana, origin, jeremie, 1, bundle: false);
+        (Guid _, List<OperationsParcel> forGonaives, string _) = await BundledShipmentAsync(tenant, owner, ana, origin, gonaives, 1, bundle: false);
+        (Guid _, List<OperationsParcel> forMiragoane, string smallNumber) = await BundledShipmentAsync(tenant, owner, ana, origin, miragoane, 1);
+
+        // The hub's area is offered next to the warehouses; the hub bundle names it.
+        (HttpResponseMessage _, string deskPage) = await owner.GetAsync("/staff/bundles");
+        Assert.Contains("h:" + cayes.ToString("N"), deskPage, StringComparison.Ordinal);
+        string hubPath = Regex.Match((await owner.PostAsync("/staff/bundles", deskPage, ("key", Key()), ("warehouse", origin.ToString()), ("destination", "h:" + cayes.ToString("N")),
+            ("service", "air_standard"), ("basis", "Free"))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/bundles/[0-9a-f-]{36}").Value;
+        Assert.NotEmpty(hubPath);
+        string hubHtml = WebUtility.HtmlDecode((await owner.GetAsync(hubPath)).Html);
+        string hubNumber = Regex.Match(hubHtml, "Bundle (?<number>BD[0-9]+)").Groups["number"].Value;
+        Assert.Contains("CAY · Les Cayes area", hubHtml, StringComparison.Ordinal);
+        Assert.Contains("Its area: CAY · Les Cayes, JER · Jérémie, MIR · Miragoâne.", hubHtml, StringComparison.Ordinal);
+
+        // Gonaïves is served through Cap-Haïtien: refused, naming both; the area's parcels and the closed Miragoâne bundle go in.
+        (HttpResponseMessage _, string fill) = await owner.GetAsync(hubPath + "/fill");
+        Assert.Contains("Refused: this goes to Gonaïves, served through Cap-Haïtien. It does not belong in this bundle.",
+            WebUtility.HtmlDecode((await owner.PostAsync(hubPath + "/scan", fill, ("key", Key()), ("code", forGonaives[0].Number!))).Html), StringComparison.Ordinal);
+        Assert.StartsWith(hubPath + "/fill?note=added", (await owner.PostAsync(hubPath + "/scan", fill, ("key", Key()), ("code", forJeremie[0].Number!))).Response.Headers.Location?.OriginalString,
+            StringComparison.Ordinal);
+        Assert.StartsWith(hubPath + "/fill?note=added", (await owner.PostAsync(hubPath + "/scan", fill, ("key", Key()), ("code", forCayes[0].Number!))).Response.Headers.Location?.OriginalString,
+            StringComparison.Ordinal);
+        Assert.Equal(hubPath + "/fill?note=added", (await owner.PostAsync(hubPath + "/scan", fill, ("key", Key()), ("code", smallNumber))).Response.Headers.Location?.OriginalString);
+        Assert.Equal(hubPath + "/fill?note=repeat", (await owner.PostAsync(hubPath + "/scan", fill, ("key", Key()), ("code", smallNumber))).Response.Headers.Location?.OriginalString);
+        Assert.Contains(smallNumber, (await owner.GetAsync(hubPath + "/fill")).Html, StringComparison.Ordinal);
+
+        // A small bundle rides inside: never on a dispatch of its own.
+        (HttpResponseMessage _, string dispatchDesk) = await owner.GetAsync("/staff/dispatches");
+        string straight = Regex.Match((await owner.PostAsync("/staff/dispatches", dispatchDesk, ("key", Key()), ("warehouse", origin.ToString()), ("destination", "w:" + miragoane.ToString("N")),
+            ("service", "air_standard"))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/dispatches/[0-9a-f-]{36}").Value;
+        (HttpResponseMessage _, string straightPage) = await owner.GetAsync(straight);
+        Assert.Contains("This bundle travels inside a hub bundle: take it out of the hub bundle first.",
+            WebUtility.HtmlDecode((await owner.PostAsync(straight + "/bundles", straightPage, ("number", smallNumber))).Html), StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string closePage) = await owner.GetAsync(hubPath);
+        await owner.PostAsync(hubPath + "/close", closePage, ("weight", "20"), ("length", "60"), ("width", "40"), ("height", "40"));
+        string first = await SentAsync(owner, origin, cayes, hubNumber);
+        Guid firstId = Guid.Parse(first[^36..]);
+
+        // At the hub: the hub bundle opens as it is scanned; what is inside is sorted.
+        string atHub = "/staff/arrivals/" + firstId;
+        (HttpResponseMessage _, string hubArrival) = await owner.GetAsync(atHub + "?warehouse=" + cayes);
+        Assert.Contains(smallNumber, hubArrival, StringComparison.Ordinal);
+        async Task<string?> ScanAsync(string path, string page, Guid at, string code) =>
+            (await owner.PostAsync(path + "/scan", page, ("warehouse", at.ToString()), ("code", code))).Response.Headers.Location?.OriginalString;
+        Assert.StartsWith(atHub + "?warehouse=" + cayes + "&done=bundle&", await ScanAsync(atHub, hubArrival, cayes, hubNumber), StringComparison.Ordinal);
+        Assert.StartsWith(atHub + "?warehouse=" + cayes + "&done=parcel_forward&", await ScanAsync(atHub, hubArrival, cayes, forJeremie[0].Number!), StringComparison.Ordinal);
+        Assert.StartsWith(atHub + "?warehouse=" + cayes + "&done=parcel_ready&", await ScanAsync(atHub, hubArrival, cayes, forCayes[0].Number!), StringComparison.Ordinal);
+        Assert.StartsWith(atHub + "?warehouse=" + cayes + "&done=small_bundle&", await ScanAsync(atHub, hubArrival, cayes, smallNumber), StringComparison.Ordinal);
+        Assert.StartsWith(atHub + "?warehouse=" + cayes + "&done=parcel_again&", await ScanAsync(atHub, hubArrival, cayes, forJeremie[0].Number!), StringComparison.Ordinal);
+        Assert.Equal(atHub + "?warehouse=" + cayes + "&done=finished", (await owner.PostAsync(atHub + "/finish", hubArrival, ("warehouse", cayes.ToString()))).Response.Headers.Location
+            ?.OriginalString);
+        OperationsParcel waiting = await ParcelRowAsync(tenant, forJeremie[0].Id);
+        Assert.Equal((cayes, (Guid?)null, OperationsMilestone.ArrivedDestinationCountry, true), (waiting.WarehouseId!.Value, waiting.BundleId, waiting.Milestone!.Value,
+            waiting.ForwardUtc is not null));
+        Assert.Equal(OperationsMilestone.ReadyForPickup, (await ParcelRowAsync(tenant, forCayes[0].Id)).Milestone);
+        Assert.Equal(cayes, (await ParcelRowAsync(tenant, forMiragoane[0].Id)).WarehouseId);
+
+        // To forward: the Jérémie parcel to bundle, the Miragoâne bundle to dispatch.
+        string forward = WebUtility.HtmlDecode((await owner.GetAsync("/staff/forward?warehouse=" + cayes)).Html);
+        Assert.Contains(forJeremie[0].Number!, forward, StringComparison.Ordinal);
+        Assert.Contains(smallNumber, forward, StringComparison.Ordinal);
+        Assert.Contains("Plan a dispatch to Miragoâne", forward, StringComparison.Ordinal);
+        Assert.Contains("Start a bundle for Jérémie, then scan its parcels into it.", forward, StringComparison.Ordinal);
+
+        // At the hub the Jérémie parcel goes into a bundle for Jérémie (answer 2), then both go on and arrive.
+        (HttpResponseMessage _, string hubDesk) = await owner.GetAsync("/staff/bundles");
+        string onwardPath = Regex.Match((await owner.PostAsync("/staff/bundles", hubDesk, ("key", Key()), ("warehouse", cayes.ToString()), ("destination", "w:" + jeremie.ToString("N")),
+            ("service", "air_standard"), ("basis", "Free"))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/bundles/[0-9a-f-]{36}").Value;
+        string onwardNumber = Regex.Match((await owner.GetAsync(onwardPath)).Html, "Bundle (?<number>BD[0-9]+)").Groups["number"].Value;
+        (HttpResponseMessage _, string onwardFill) = await owner.GetAsync(onwardPath + "/fill");
+        Assert.StartsWith(onwardPath + "/fill?note=added", (await owner.PostAsync(onwardPath + "/scan", onwardFill, ("key", Key()), ("code", forJeremie[0].Number!))).Response.Headers.Location
+            ?.OriginalString, StringComparison.Ordinal);
+        (HttpResponseMessage _, string onwardClose) = await owner.GetAsync(onwardPath);
+        await owner.PostAsync(onwardPath + "/close", onwardClose, ("weight", "5"), ("length", "30"), ("width", "20"), ("height", "10"));
+        Assert.DoesNotContain(forJeremie[0].Number!, (await owner.GetAsync("/staff/forward?warehouse=" + cayes)).Html, StringComparison.Ordinal);
+
+        foreach ((Guid town, string number, OperationsParcel parcel) in new[] { (jeremie, onwardNumber, forJeremie[0]), (miragoane, smallNumber, forMiragoane[0]) })
+        {
+            string leg = await SentAsync(owner, cayes, town, number);
+            Assert.True((await DispatchRowAsync(tenant, Guid.Parse(leg[^36..]))).Onward);
+            string atTown = "/staff/arrivals/" + leg[^36..];
+            (HttpResponseMessage _, string townPage) = await owner.GetAsync(atTown + "?warehouse=" + town);
+            Assert.StartsWith(atTown + "?warehouse=" + town + "&done=parcel_ready&", await ScanAsync(atTown, townPage, town, parcel.Number!), StringComparison.Ordinal);
+            Assert.Equal(atTown + "?warehouse=" + town + "&done=finished", (await owner.PostAsync(atTown + "/finish", townPage, ("warehouse", town.ToString()))).Response.Headers.Location
+                ?.OriginalString);
+        }
+
+        // Each event once: in transit at the hub, never "arrived at the destination" there; arrived and ready at the town.
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+
+        foreach (OperationsParcel parcel in new[] { forJeremie[0], forMiragoane[0] })
+        {
+            List<string> codes = await context.TrackingEvents.AsNoTracking().Where(item => item.SubjectId == parcel.Id).Select(item => item.Code).ToListAsync();
+            Assert.Single(codes, code => code == OperationsTrackingCodes.DepartedOrigin);
+            Assert.Single(codes, code => code == OperationsTrackingCodes.ArrivedDestinationCountry);
+            Assert.Contains(codes, code => code == OperationsTrackingCodes.InTransit);
+            Assert.Single(codes, code => code == OperationsTrackingCodes.ArrivedDestinationWarehouse);
+            Assert.Single(codes, code => code == OperationsTrackingCodes.ReadyForPickup);
+            Assert.Equal(OperationsMilestone.ReadyForPickup, (await context.Parcels.AsNoTracking().SingleAsync(item => item.Id == parcel.Id)).Milestone);
+        }
+
+        Assert.Empty(await context.ArrivalDiscrepancies.AsNoTracking().ToListAsync());
+        Assert.Equal(forJeremie[0].Id, (await context.Parcels.AsNoTracking().SingleAsync(item => item.HubBundleId != null)).Id);
+    }
+
+    // Owner, 2026-11-05 (C-1 to C-9): a company shipment leaves from the company's own account, made once; it is priced, asked for as company use, approved by
+    // someone else company-wide, then moves like a paid one. The account never shows where customers do, and someone without the right never starts one.
+    // Owner, 2026-11-08: no button; the company phone typed at the counter opens the account, for those with the right only.
+    [SqlServerFact]
+    public async Task CompanyShipments_ArePriced_ClearedBySomeoneElse_AndNeverShowAsCustomers()
+    {
+        Guid tenant = NewTenant("companyco", "Company Co");
+        _host.Platform.Accounts[tenant] = _host.Platform.Accounts[tenant] with { CompanyPhone = "+50937009999" };
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("companyco");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid destination, Guid _) = await DestinationsAsync(tenant, clearsCustoms: false, withHub: false);
+        using CookieClient approver = await PersonAsync(owner, "companyco", "Approver", "approver", "ops.company_shipments.approve");
+        using CookieClient clerk = await PersonAsync(owner, "companyco", "Clerk", "clerk", "ops.counter.serve");
+
+        // No button for anyone; the old start is gone.
+        (HttpResponseMessage _, string counter) = await owner.GetAsync("/staff/counter");
+        Assert.DoesNotContain("/staff/counter/company", counter, StringComparison.Ordinal);
+        Assert.NotEqual(HttpStatusCode.Redirect, (await owner.PostAsync("/staff/counter/company", counter)).Response.StatusCode);
+
+        // Without the right, the company phone finds nobody (and makes nothing).
+        (HttpResponseMessage clerkFind, string clerkFound) = await clerk.GetAsync("/staff/counter?find=" + Uri.EscapeDataString("3700-9999"));
+        Assert.Equal(HttpStatusCode.OK, clerkFind.StatusCode);
+        Assert.Contains("No customer has this phone number", WebUtility.HtmlDecode(clerkFound), StringComparison.Ordinal);
+
+        // With it: the company's own account, made the first time from the company profile, the same one after, by the number typed in full or its end.
+        string account = (await owner.GetAsync("/staff/counter?find=" + Uri.EscapeDataString("+509 3700 9999"))).Response.Headers.Location?.OriginalString ?? string.Empty;
+        Assert.StartsWith("/staff/counter/customers/", account, StringComparison.Ordinal);
+        Assert.Equal(account, (await owner.GetAsync("/staff/counter?find=37009999")).Response.Headers.Location?.OriginalString);
+        Guid company = Guid.Parse(account[^36..]);
+        OperationsCustomer row;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            row = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Customers.AsNoTracking().SingleAsync(item => item.Id == company);
+        }
+
+        Assert.True(row.IsCompanyAccount);
+        Assert.Null(row.PasswordHash);
+        Assert.Equal("+50937009999", row.Phone);
+
+        // The company profile shows another phone: once the page is opened, that number opens the account and the old one no longer does.
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync("/staff/company")).Response.StatusCode);
+        Assert.Equal(account, (await owner.GetAsync("/staff/counter?find=2222-3333")).Response.Headers.Location?.OriginalString);
+        Assert.DoesNotContain(account, (await owner.GetAsync("/staff/counter?find=3700-9999")).Html, StringComparison.Ordinal);
+
+        // Never where customers are: not found by its code, not in the list, no customer page; the clerk cannot open it either.
+        Assert.DoesNotContain(account, (await owner.GetAsync("/staff/counter?find=" + row.Code)).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain(row.Code!, (await owner.GetAsync("/staff/customers")).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/customers/" + company)).Response.StatusCode);
+        Assert.DoesNotContain("/shipments\"", (await clerk.GetAsync(account)).Html, StringComparison.Ordinal);
+
+        // Priced at the counter as any shipment; it waits unpaid, with no cashier button, until cleared.
+        (Guid shipmentId, List<OperationsParcel> _, string _) = await BundledShipmentAsync(tenant, owner, company, origin, destination, 1, pay: false, bundle: false);
+        Assert.True((await ShipmentRowAsync(tenant, shipmentId)).IsCompanyUse);
+        string shipmentPath = "/staff/counter/shipments/" + shipmentId;
+        (HttpResponseMessage _, string shipmentPage) = await owner.GetAsync(shipmentPath);
+        Assert.Contains("Request company use", shipmentPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("/staff/cashier/invoices/", shipmentPage, StringComparison.Ordinal);
+        Assert.Null((await ShipmentRowAsync(tenant, shipmentId)).TrackingNumber);
+
+        Assert.Equal(shipmentPath + "?done=company_use", (await owner.PostAsync(shipmentPath + "/company-use", shipmentPage, ("key", Key()), ("reason", "Router for the hub")))
+            .Response.Headers.Location?.OriginalString);
+        Assert.Contains("Company use requested by", WebUtility.HtmlDecode((await owner.GetAsync(shipmentPath)).Html), StringComparison.Ordinal);
+
+        // The one who asked never approves; someone with the company-wide right does.
+        (HttpResponseMessage _, string ownList) = await owner.GetAsync("/staff/invoices/credits");
+        (HttpResponseMessage _, string toApprove) = await approver.GetAsync("/staff/invoices/credits");
+        string decide = Regex.Match(toApprove, "/staff/invoices/credits/[0-9a-f-]{36}/decide").Value;
+        Assert.NotEmpty(decide);
+        Assert.DoesNotContain(decide, ownList, StringComparison.Ordinal);
+        Assert.Contains("Someone else approves it: you made this company shipment.", WebUtility.HtmlDecode((await owner.PostAsync(decide, ownList, ("approve", "true"), ("back", "credits"))).Html),
+            StringComparison.Ordinal);
+        Assert.Contains("Company use", toApprove, StringComparison.Ordinal);
+        Assert.Contains("Router for the hub", toApprove, StringComparison.Ordinal);
+        Assert.Equal("/staff/invoices/credits?done=approved", (await approver.PostAsync(decide, toApprove, ("approve", "true"), ("back", "credits"))).Response.Headers.Location
+            ?.OriginalString);
+
+        // Cleared: it moves like a paid shipment and gets its tracking number; nothing is owed.
+        Assert.NotNull((await ShipmentRowAsync(tenant, shipmentId)).TrackingNumber);
+        Assert.Contains("Cleared as company use, approved by Approver Person.", WebUtility.HtmlDecode((await owner.GetAsync(shipmentPath)).Html), StringComparison.Ordinal);
+
+        await using AsyncServiceScope check = _host.Services.CreateAsyncScope();
+        check.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        OperationsDbContext context = check.ServiceProvider.GetRequiredService<OperationsDbContext>();
+        Vixly.Operations.Domain.Billing.OperationsInvoice invoice = await context.Invoices.AsNoTracking().SingleAsync(item => item.ShipmentId == shipmentId);
+        Assert.Equal((Vixly.Operations.Domain.Billing.OperationsPaymentState.Paid, 0m), (invoice.PaymentState, invoice.Owed));
+        Assert.True(invoice.Total > 0m);
+    }
+
+    // Owner, 2026-11-25: a customer who never uses the portal accepts the terms at the counter, signed on screen or on paper scanned. The counter is never
+    // held back; a file that is not a picture or a PDF is refused; the proof stays with the acceptance; a customer accepts a version once.
+    [SqlServerFact]
+    public async Task CustomerTerms_AreRecordedAtTheCounter_SignedOnScreenOrOnPaper()
+    {
+        Guid tenant = NewTenant("termscounter", "Terms Counter");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("termscounter");
+        using CookieClient _owner = owner;
+        await WarehouseAsync(tenant);
+        (Guid ana, string _) = await CustomerAsync(tenant, "ana.counter@example.com");
+        (Guid ben, string _) = await CustomerAsync(tenant, "ben.counter@example.com");
+        Guid terms;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            DateTimeOffset now = DateTimeOffset.UtcNow.AddMinutes(-1);
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument document = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(
+                tenant, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, "2026.12", Guid.NewGuid(), now);
+            document.ChangeText("en", "Our terms.", null, now);
+            document.Publish(Guid.NewGuid(), now);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            context.Add(document);
+            await context.SaveChangesAsync();
+            terms = document.Id;
+        }
+
+        string anaPath = "/staff/counter/customers/" + ana;
+        (HttpResponseMessage _, string anaPage) = await owner.GetAsync(anaPath);
+        Assert.Contains("Not accepted", anaPage, StringComparison.Ordinal);
+        Assert.Contains("Record the signed paper", anaPage, StringComparison.Ordinal);
+        Assert.Contains("Draw the signature, or choose a PDF, PNG or JPEG", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
+            ("signature", "data:image/png;base64," + Convert.ToBase64String("not a picture at all, only words that pretend to be a signature"u8.ToArray())))).Html, StringComparison.Ordinal);
+        Assert.Equal(anaPath + "?done=terms", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
+            ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())))).Response.Headers.Location?.OriginalString);
+        Assert.Contains("This customer already accepted these terms.", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
+            ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())))).Html, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string accepted) = await owner.GetAsync(anaPath);
+        Assert.Contains("at the counter, signed on screen", accepted, StringComparison.Ordinal);
+        string proof = Regex.Match(accepted, "href=\"(?<url>/staff/customers/[0-9a-f-]{36}/terms/[0-9a-f-]{36}/proof)\"").Groups["url"].Value;
+        (HttpResponseMessage image, string _) = await owner.GetAsync(proof);
+        Assert.Equal(("image/png", "nosniff"), (image.Content.Headers.ContentType?.MediaType, image.Headers.GetValues("X-Content-Type-Options").Single()));
+
+        string benPath = "/staff/counter/customers/" + ben;
+        (HttpResponseMessage _, string benPage) = await owner.GetAsync(benPath);
+        byte[] paper = "%PDF-1.4\n% the customer's signed copy of the terms, scanned at the counter\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"u8.ToArray();
+        Assert.Contains("Draw the signature, or choose a PDF, PNG or JPEG", (await owner.PostFormWithFileAsync(benPath + "/terms/paper", benPage, "scan", "terms.txt", "text/plain",
+            "plain words, not a scan of anything signed by the customer at the counter today"u8.ToArray(), ("documentId", terms.ToString()))).Html, StringComparison.Ordinal);
+        Assert.Equal(benPath + "?done=terms", (await owner.PostFormWithFileAsync(benPath + "/terms/paper", benPage, "scan", "terms.pdf", "application/pdf", paper,
+            ("documentId", terms.ToString()))).Response.Headers.Location?.OriginalString);
+        Assert.Contains("on paper", (await owner.GetAsync("/staff/customers/" + ben)).Html, StringComparison.Ordinal);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            List<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance> recorded = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>()
+                .CustomerTermsAcceptances.AsNoTracking().ToListAsync();
+            Assert.Equal(2, recorded.Count);
+            Assert.All(recorded, item => Assert.True(item.RecordedByUserId is not null && item.EvidenceKey is not null));
+        }
+    }
+
+    // Owner, 2026-11-25: someone without the right never sees the terms and privacy page, in the menu or on the page, and cannot start a version.
+    [SqlServerFact]
+    public async Task CustomerTerms_AreHiddenAndRefused_WithoutTheRight()
+    {
+        NewTenant("termsrights", "Terms Rights");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("termsrights");
+        using CookieClient _owner = owner;
+        using CookieClient clerk = await PersonAsync(owner, "termsrights", "Clerk", "clerk.terms", "ops.counter.serve");
+        const string Path = "/staff/settings/terms";
+
+        Assert.DoesNotContain("href=\"" + Path + "\"", (await clerk.GetAsync("/staff")).Html, StringComparison.Ordinal);
+        (HttpResponseMessage _, string page) = await clerk.GetAsync(Path);
+        Assert.DoesNotContain("name=\"version\"", page, StringComparison.Ordinal);
+        (HttpResponseMessage refused, string _) = await clerk.PostAsync(Path + "/new", page, ("kind", "Terms"), ("version", "1"), ("from", "Blank"));
+        Assert.NotEqual(HttpStatusCode.Redirect, refused.StatusCode);
+        Assert.Contains("href=\"" + Path + "\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-11-05 (E-1 to E-10): an administrator turns employee discounts on, makes a level and gives it to an employee for their own customer account. A colleague
+    // serves them; the invoice shows the discount, the month's cap holds, and nobody gives themselves a level or serves their own account.
+    [SqlServerFact]
+    public async Task EmployeeDiscounts_AreGivenBySomeoneElse_KeepToTheCap_AndShowOnTheInvoice()
+    {
+        Guid tenant = NewTenant("employeeco", "Employee Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("employeeco");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid destination, Guid _) = await DestinationsAsync(tenant, clearsCustoms: false, withHub: false);
+        using CookieClient clerk = await PersonAsync(owner, "employeeco", "Clerk", "clerk.employee", "ops.counter.serve");
+        (Guid own, string _) = await CustomerAsync(tenant, "clerk.own@example.com");
+        string code;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            code = (await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Customers.AsNoTracking().SingleAsync(item => item.Id == own)).Code!;
+        }
+
+        const string Path = "/staff/settings/employee-discounts";
+
+        // Someone without the right never sees its forms.
+        Assert.DoesNotContain("name=\"change\"", (await clerk.GetAsync(Path)).Html, StringComparison.Ordinal);
+        (HttpResponseMessage _, string page) = await owner.GetAsync(Path);
+        Assert.Equal(Path + "?done=1", (await owner.PostAsync(Path, page, ("change", "Switch"), ("on", "true"))).Response.Headers.Location?.OriginalString);
+        Assert.Contains("Give the level a short name", WebUtility.HtmlDecode((await owner.PostAsync(Path, page, ("change", "SaveLevel"), ("name", "Staff"), ("percent", "150"), ("cap", "5"))).Html),
+            StringComparison.Ordinal);
+        Assert.Equal(Path + "?done=1", (await owner.PostAsync(Path, page, ("change", "SaveLevel"), ("name", "Staff"), ("percent", "50"), ("cap", "5"))).Response.Headers.Location?.OriginalString);
+        page = (await owner.GetAsync(Path)).Html;
+        string level = Regex.Match(page, "<select name=\"level\"[^>]*>\\s*<option value=\"(?<id>[0-9a-f-]{36})\"").Groups["id"].Value;
+        string clerkId = Regex.Match(page, "<option value=\"(?<id>[0-9a-f-]{36})\">Clerk Person</option>").Groups["id"].Value;
+        Assert.NotEmpty(level);
+        Assert.NotEmpty(clerkId);
+        string ownerId;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            ownerId = (await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Users.AsNoTracking().Where(item => item.FullName != "Clerk Person").SingleAsync()).Id.ToString();
+        }
+
+        // The administrator is not among those they give a level to.
+        Assert.DoesNotContain(ownerId, page, StringComparison.Ordinal);
+
+        // Nobody gives themselves a level; an unknown code is refused; then the clerk gets it for their own account.
+        Assert.Contains("Another administrator gives or changes your own discount.", WebUtility.HtmlDecode((await owner.PostAsync(Path, page, ("change", "Give"), ("employee", ownerId),
+            ("customer", code), ("level", level))).Html), StringComparison.Ordinal);
+        Assert.Contains("No active customer account has this code.", WebUtility.HtmlDecode((await owner.PostAsync(Path, page, ("change", "Give"), ("employee", clerkId),
+            ("customer", "NOPE1"), ("level", level))).Html), StringComparison.Ordinal);
+        Assert.Equal(Path + "?done=1", (await owner.PostAsync(Path, page, ("change", "Give"), ("employee", clerkId), ("customer", code), ("level", level))).Response.Headers.Location
+            ?.OriginalString);
+        Assert.Contains(code, (await owner.GetAsync(Path)).Html, StringComparison.Ordinal);
+
+        // The clerk never serves their own account.
+        string ownPath = "/staff/counter/customers/" + own;
+        (HttpResponseMessage _, string ownPage) = await clerk.GetAsync(ownPath);
+        Assert.Contains("This is your own account", WebUtility.HtmlDecode((await clerk.PostAsync(ownPath + "/shipments", ownPage, ("key", FormKey(ownPage, ownPath + "/shipments")),
+            ("origin", origin.ToString()), ("destination", destination.ToString()), ("delivery", "pickup"), ("service", "air_standard"), ("parcelCount", "1"), ("recipient", "Jean Baptiste"),
+            ("recipientPhone", "+50937000000"))).Html), StringComparison.Ordinal);
+
+        // A colleague serves them: half the freight off, up to the month's cap of 5; the next shipment that month at the normal price.
+        (Guid first, List<OperationsParcel> _, string _) = await BundledShipmentAsync(tenant, owner, own, origin, destination, 1, pay: false, bundle: false);
+        (Guid second, List<OperationsParcel> _, string _) = await BundledShipmentAsync(tenant, owner, own, origin, destination, 1, pay: false, bundle: false);
+        Vixly.Operations.Domain.Billing.OperationsInvoice firstInvoice;
+        Vixly.Operations.Domain.Billing.OperationsInvoice secondInvoice;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            firstInvoice = await context.Invoices.AsNoTracking().SingleAsync(item => item.ShipmentId == first);
+            secondInvoice = await context.Invoices.AsNoTracking().SingleAsync(item => item.ShipmentId == second);
+        }
+
+        Assert.Equal((Guid.Parse(clerkId), "Staff", 50m, 5m, true), (firstInvoice.EmployeeDiscountUserId!.Value, firstInvoice.EmployeeDiscountLevel!, firstInvoice.EmployeeDiscountPercent!.Value,
+            firstInvoice.EmployeeDiscountAmount!.Value, firstInvoice.EmployeeDiscountCapped));
+        Assert.Equal(5m, firstInvoice.DiscountTotal);
+        Assert.Equal((0m, 0m), (secondInvoice.EmployeeDiscountAmount!.Value, secondInvoice.DiscountTotal));
+        Assert.Contains("Employee discount, Staff (50%), up to the month's cap", WebUtility.HtmlDecode((await owner.GetAsync("/staff/invoices/" + firstInvoice.Id)).Html),
+            StringComparison.Ordinal);
+
+        // The administrators' report: per employee and month, with their level.
+        string report = WebUtility.HtmlDecode((await owner.GetAsync("/staff/reports/employee_discounts")).Html);
+        Assert.Matches("Clerk Person · [0-9]{4}-[0-9]{2} · Staff", report);
+    }
+
+    // Owner, 2026-11-05: a hub's own Served through is greyed (H-1), and the pickup counter offers only the warehouses where shipments end, never an origin office
+    // or a hub, even to the owner whose rights cover every warehouse.
+    [SqlServerFact]
+    public async Task AHubIsServedThroughNobody_AndThePickupCounterOffersOnlyWhereShipmentsEnd()
+    {
+        Guid tenant = NewTenant("counterco", "Counter Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("counterco");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid destination, Guid hub) = await DestinationsAsync(tenant, clearsCustoms: false, withHub: true);
+
+        string hubPage = (await owner.GetAsync("/staff/locations/warehouse/" + hub)).Html;
+        Assert.Matches("<select name=\"hub\" data-hub-select[^>]*disabled", hubPage);
+        Assert.Contains("A hub is served through nobody.", WebUtility.HtmlDecode(hubPage), StringComparison.Ordinal);
+        Assert.DoesNotMatch("<select name=\"hub\" data-hub-select[^>]*disabled", (await owner.GetAsync("/staff/locations/warehouse/" + destination)).Html);
+
+        // Owner, 2026-11-07: no warehouse to choose at all; the search looks at every counter the person serves (here one), never the origin office or the hub.
+        string counter = (await owner.GetAsync("/staff/pickup")).Html;
+        Assert.Contains("name=\"query\"", counter, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"warehouse\"", counter, StringComparison.Ordinal);
+        Assert.DoesNotContain(origin.ToString(), counter, StringComparison.Ordinal);
+        Assert.DoesNotContain(hub.ToString(), counter, StringComparison.Ordinal);
+        Assert.DoesNotContain(origin.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + origin)).Html, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-11-07: the release version on the staff menu and the health check, never on the company's website; every stylesheet and script
+    // address carries a fingerprint of its content, never a date typed by hand.
+    [SqlServerFact]
+    public async Task Pages_ShowTheVersionToStaff_AndFingerprintTheirStylesheets()
+    {
+        NewTenant("versionco", "Version Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("versionco");
+        using CookieClient _owner = owner;
+
+        string staff = WebUtility.HtmlDecode((await owner.GetAsync("/staff")).Html);
+        Assert.Contains("Version " + Vixly.Shared.Hosting.VixlyVersion.Current, staff, StringComparison.Ordinal);
+        // The page takes each address from the shared helper (whose fingerprint VixlyAssetUrlsTests proves; this test host has no wwwroot).
+        Vixly.Shared.Hosting.Assets.VixlyAssetUrls assets = _host.Services.GetRequiredService<Vixly.Shared.Hosting.Assets.VixlyAssetUrls>();
+        Assert.Contains("href=\"" + assets.Url("/css/ops-editor.css") + "\"", staff, StringComparison.Ordinal);
+        Assert.DoesNotMatch("\\?v=20[0-9]{6}", staff);
+
+        (HttpResponseMessage live, string body) = await owner.GetAsync("/health/live");
+        Assert.Equal(HttpStatusCode.OK, live.StatusCode);
+        Assert.Equal("Healthy " + Vixly.Shared.Hosting.VixlyVersion.Current, body);
+
+        string site = (await owner.GetAsync("/en")).Html;
+        Assert.Contains("href=\"" + assets.Url("/css/tenant-site.css") + "\"", site, StringComparison.Ordinal);
+        Assert.DoesNotMatch("\\?v=20[0-9]{6}", site);
+        Assert.DoesNotContain(Vixly.Shared.Hosting.VixlyVersion.Current, site, StringComparison.Ordinal);
+    }
+
+    // A person invited with a new role given at one warehouse (owner, 2026-11-07: where you work is what you see).
+    private async Task<CookieClient> PersonAtAsync(CookieClient owner, string slug, string roleName, string mailbox, Guid warehouse, params string[] permissions)
+    {
+        (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/roles/new");
+        await owner.PostAsync("/staff/roles/save", form, new[] { ("name", roleName) }.Concat(permissions.Select(permission => ("permissions", permission))).ToArray());
+        (HttpResponseMessage _, string people) = await owner.GetAsync("/staff/people");
+        string role = Regex.Match(people, "<option value=\"(?<id>[0-9a-f-]{36})\">" + Regex.Escape(roleName) + "</option>").Groups["id"].Value;
+        await owner.PostAsync("/staff/people/invite", people, ("fullName", roleName + " Person"), ("email", mailbox + "@" + slug + ".example"), ("language", "en"), ("roleId", role),
+            ("scope", "warehouse:" + warehouse));
+        string link = _host.Mailer.Invitations.Last().Link;
+        CookieClient person = _host.Browser(slug + ".techcrafters.ltd");
+        await person.AcceptInvitationAsync(link, Password);
+        await EnrolAsync(person);
+        return person;
+    }
+
+    private async Task<string> DispatchNumberAsync(Guid tenant, Guid dispatch)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        return await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Dispatches.AsNoTracking().Where(item => item.Id == dispatch).Select(item => item.Number).SingleAsync();
+    }
+
+    // The Les Cayes hub serves Jérémie and Miragoâne; the Cap-Haïtien hub serves Gonaïves.
+    private async Task<(Guid Cayes, Guid Miragoane, Guid Jeremie, Guid Gonaives)> HubAreasAsync(Guid tenant)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+        DateTimeOffset now = DateTimeOffset.UtcNow.AddMinutes(-1);
+        OperationsBranch haiti = OperationsBranch.Create(tenant, new OperationsLocationDetails("HT", "Haiti", OperationsPostalAddress.Create("1 Rue", null, "Les Cayes", null, null, "HT"),
+            null, null, null, true), "HT", OperationsBranchLegal.None, now);
+        OperationsWarehouse Place(string code, string name, OperationsWarehouseRoles roles) => OperationsWarehouse.Create(tenant, haiti.Id, new OperationsLocationDetails(code, name,
+            OperationsPostalAddress.Create("1 Rue", null, name, null, null, "HT"), null, null, null, true), roles, false, now);
+        OperationsWarehouse cayes = Place("CAY", "Les Cayes", OperationsWarehouseRoles.DispatchHub | OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse cap = Place("CAP", "Cap-Haïtien", OperationsWarehouseRoles.DispatchHub | OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse miragoane = Place("MIR", "Miragoâne", OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse jeremie = Place("JER", "Jérémie", OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse gonaives = Place("GON", "Gonaïves", OperationsWarehouseRoles.PickupPoint);
+
+        foreach ((OperationsWarehouse town, OperationsWarehouse hub) in new[] { (miragoane, cayes), (jeremie, cayes), (gonaives, cap) })
+        {
+            town.ChangeDestination(new OperationsDestinationTerms(false, hub.Id, OperationsDestinationOperator.Company, null, null, null, null), now);
+        }
+
+        Vixly.Operations.Domain.Settings.OperationsShippingServiceSetup air = Vixly.Operations.Domain.Settings.OperationsShippingServiceSetup.Create(tenant, "air_standard", now);
+        air.Change(true, null, 1, 5, 5000m, true, now);
+        context.AddRange(haiti, cayes, cap, miragoane, jeremie, gonaives, air);
+        context.Add(Vixly.Operations.Domain.Charges.OperationsRateCard.Create(tenant, "air_standard", null, null, null, Vixly.Operations.Domain.Charges.OperationsCustomsPolicy.TransportOnly,
+            new Vixly.Operations.Domain.Charges.OperationsRatePrices(new[] { new Vixly.Operations.Domain.Charges.OperationsRateBand(0, Vixly.Operations.Domain.Charges.OperationsBandKind.PerUnit, 3m) },
+                Array.Empty<Vixly.Operations.Domain.Charges.OperationsRateItem>(), null, null, null), null, now));
+        await context.SaveChangesAsync();
+        return (cayes.Id, miragoane.Id, jeremie.Id, gonaives.Id);
+    }
+
     // A dispatch from a warehouse to the destination with the bundle and one truck leg, closed and departed.
     private static async Task<string> SentAsync(CookieClient owner, Guid from, Guid destination, string bundleNumber)
     {
@@ -5164,6 +5963,13 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         leg = Guid.Parse(Regex.Match(html, dispatchPath + "/legs/(?<leg>[0-9a-f-]{36})/depart").Groups["leg"].Value);
         Assert.Equal(dispatchPath + "?done=departed", (await owner.PostAsync(dispatchPath + "/legs/" + leg + "/depart", page)).Response.Headers.Location?.OriginalString);
         return dispatchPath;
+    }
+
+    private async Task<OperationsShipment> ShipmentRowAsync(Guid tenant, Guid shipmentId)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        return await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Shipments.AsNoTracking().SingleAsync(item => item.Id == shipmentId);
     }
 
     private async Task<OperationsParcel> ParcelRowAsync(Guid tenant, Guid parcelId)

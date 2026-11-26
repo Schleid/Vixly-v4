@@ -72,6 +72,7 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<PlatformSalesAdministration>();
         services.AddScoped<IPlatformOutboxHandler, PlatformApprovalRequestHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformDiscountEndingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformLicenceNoticeHandler>();
         services.AddScoped<PlatformBillingAdministration>();
         services.AddScoped<PlatformInvoiceIssuer>();
         services.AddScoped<PlatformBillingClock>();

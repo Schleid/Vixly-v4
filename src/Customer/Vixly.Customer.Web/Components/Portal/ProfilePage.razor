@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ProfilePage.razor
 
@@ -69,8 +69,8 @@ IMPORTANT NOTES:
         <AntiforgeryToken />
         <h2>@T["ui.profile.password"]</h2>
         <div class="customer-field-duo">
-            <label class="customer-portal__field"><span>@T["ui.field.current_password"]</span> <input type="password" name="currentPassword" autocomplete="current-password" maxlength="64" required /></label>
-            <label class="customer-portal__field"><span>@T["ui.field.new_password"]</span> <input type="password" name="newPassword" autocomplete="new-password" minlength="12" maxlength="64" required /></label>
+            <label class="customer-portal__field"><span>@T["ui.field.current_password"]</span> <PasswordBox Id="customer-current-password" Name="currentPassword" Autocomplete="current-password" /></label>
+            <label class="customer-portal__field"><span>@T["ui.field.new_password"]</span> <PasswordBox Id="customer-new-password" Name="newPassword" Autocomplete="new-password" MinLength="12" /></label>
         </div>
         <button type="submit" class="vx-button vx-button--secondary">@T["ui.profile.change_password"]</button>
     </form>

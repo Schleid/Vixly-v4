@@ -22,6 +22,12 @@ public sealed class OperationsBrandSettings
 
     public const int LinkMaxLength = 300;
 
+    // Owner, 2026-11-19: the company's one general contact point on its website (email and hours), both optional.
+    public const int ContactEmailMaxLength = 254;
+
+    // The hours as days and times (OperationsOpeningWeek), stored as a short text.
+    public const int ContactHoursMaxLength = OperationsOpeningWeek.StoredMaxLength;
+
     private OperationsBrandSettings()
     {
         DisplayName = string.Empty;
@@ -64,6 +70,13 @@ public sealed class OperationsBrandSettings
     public string? YouTubeUrl { get; private set; }
 
     public string? TikTokUrl { get; private set; }
+
+    public string? ContactEmail { get; private set; }
+
+    // Stored form of OperationsOpeningWeek; read it with Hours.
+    public string? ContactHours { get; private set; }
+
+    public OperationsOpeningWeek Hours => OperationsOpeningWeek.Parse(ContactHours);
 
     public OperationsSiteServices Services { get; private set; } = OperationsSiteServices.All;
 
@@ -120,6 +133,20 @@ public sealed class OperationsBrandSettings
         copy.LinkedInUrl = Link(links.LinkedIn);
         copy.YouTubeUrl = Link(links.YouTube);
         copy.TikTokUrl = Link(links.TikTok);
+        return copy;
+    }
+
+    // Owner, 2026-11-19: the general contact email and hours of the Contact page; empty means not shown (no fallback).
+    public OperationsBrandSettings WithContact(string? email, OperationsOpeningWeek hours)
+    {
+        OperationsBrandSettings copy = Copy();
+        copy.ContactEmail = string.IsNullOrWhiteSpace(email)
+            ? null
+            : Vixly.Shared.Kernel.ValueObjects.EmailAddress.TryCreate(email, out Vixly.Shared.Kernel.ValueObjects.EmailAddress? address)
+                ? address.Value
+                : throw new DomainException(OperationsBrandingErrors.ContactEmailInvalid);
+
+        copy.ContactHours = (hours ?? OperationsOpeningWeek.Empty).Stored();
         return copy;
     }
 

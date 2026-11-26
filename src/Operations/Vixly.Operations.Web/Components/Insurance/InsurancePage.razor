@@ -175,6 +175,11 @@ IMPORTANT NOTES:
                 }
             </form>
         </section>
+        @if (CanManage)
+        {
+            @* Owner, 2026-11-06: settings show only to whoever may change them. *@
+            <Vixly.Operations.Web.Components.Claims.ClaimSettingsPanel Settings="Settings" Currency="@Currency" />
+        }
     </div>
 </EditorShell>
 

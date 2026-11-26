@@ -71,15 +71,13 @@ public sealed class OperationsSignInSteps
     // The country the request comes from (Cloudflare's), when known.
     public string? Country => _metadata.Country;
 
-    // Require MFA = Yes: the Owner and Administrators always need a second factor; other staff when the tenant requires it for all (D-O2).
-    // Require MFA = No (owner, 2026-10-22): nobody is made to set one up.
+    // Require MFA is the same for everyone, today's staff and tomorrow's (owner, 2026-11-06). Yes: every staff member uses an
+    // authenticator app; whoever has none sets one up at the next sign-in. No: nobody is asked for a code, even someone who set one up.
     public async Task<bool> NeedsSecondFactorAsync(OperationsUser user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await _settings.FindAsync(cancellationToken);
-
-        return settings?.RequireMfa != false && (user.RequiresSecondFactor || settings?.RequireSecondFactorForAllStaff == true);
+        return (await _settings.FindAsync(cancellationToken))?.RequireMfa != false;
     }
 
     public string IssueChallenge(OperationsAuthorizationContext context, OperationsUser user, DateTimeOffset utcNow, OperationsSignInPlace? place = null,

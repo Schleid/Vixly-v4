@@ -37,4 +37,5 @@ public sealed record OperationsCounterShipment(
     DateTimeOffset? CustomerSignedUtc = null,
     Guid? OriginWarehouseId = null,
     bool FreightCollect = false,
-    string? TrackingNumber = null);
+    string? TrackingNumber = null,
+    DateTimeOffset? CompletedUtc = null);

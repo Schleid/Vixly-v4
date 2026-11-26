@@ -2,6 +2,8 @@
 
 Date: 2026-10-27. Authorized by the owner after the Customer V2 priority guides. Built locally; not deployed.
 
+Update, 2026-11-11: the owner-provided live staging portal now serves the tour. Sandbox-browser validation confirmed replay, the three steps, Finish, reload without an automatic tour, replay again and Skip. No business form was submitted. The existing signed-in account cannot establish new-account eligibility. A new sign-in and direct database integration regression remain outstanding; reload alone is not evidence of persistence across sessions. No deployment or database migration was performed in this review.
+
 ## Behavior
 
 New customers receive a short optional tour after completing the required home-address setup. The three steps highlight the mailbox postal address, carrier tracking field and onward destination controls. Next navigates to the actual announcement/shipment screens without submitting their business forms. Skip and Finish both remember dismissal. Escape uses the same protected Skip action. Help provides a replay link for all signed-in customers.
@@ -32,3 +34,6 @@ Apply the migration before deploying the updated Operations API. Then deploy Cus
 - Phone captures were visually inspected; the full mailbox address remains visible above the card. The final layout also stacks the home shortcuts while a phone tour is active, avoiding the long French shortcut overflowing. Browser checks use fictional data on loopback, never a personal browser profile or desktop capture.
 - Corrected file-organization, UI and use-case architecture checks: 15,557 passed. The dependency, tenant-filter and help checks also passed in the initial combined run. Partial tour test classes live in Tour folders with filenames matching their type names; all four initial organization failures were corrected.
 - French/Spanish tour text remains needs-review until native review. No billing, mail, warehouse or shipment data is changed by the tour.
+
+
+Follow-up, 2026-11-11: the owner signed the same customer back in. The sandbox browser confirmed the authenticated mailbox opened without an automatic tour and Help still offered explicit replay. The cross-sign-in no-repeat behavior passed for this existing account. This does not establish new-account first-login eligibility or substitute for the direct database integration test.

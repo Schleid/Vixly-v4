@@ -23,4 +23,7 @@ public sealed class OpenOperationsCreditAccountRequest
 
     // None: the company's terms.
     public int? TermsDays { get; init; }
+
+    // For the email asking the customer to sign (credit accounts, owner, 2026-11-11).
+    public string PortalSlug { get; init; } = string.Empty;
 }

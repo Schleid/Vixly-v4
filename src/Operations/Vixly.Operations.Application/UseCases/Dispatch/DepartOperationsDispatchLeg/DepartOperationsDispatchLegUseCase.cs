@@ -110,7 +110,7 @@ public sealed class DepartOperationsDispatchLegUseCase
             return DepartOperationsDispatchLegResponse.Failure(exception.Error);
         }
 
-        await _dispatching.DepartedAsync(dispatch, leg, first, parcels, access!.User.Id, cancellationToken);
+        await _dispatching.DepartedAsync(dispatch, leg, first, parcels, access!.User.Id, cancellationToken, warehouses.First(item => item.Id == dispatch.WarehouseId).Code);
 
         // Step 2: the carrier's cost is worked out when the dispatch leaves (D-7).
         if (first)

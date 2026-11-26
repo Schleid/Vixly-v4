@@ -83,8 +83,11 @@ public sealed class SendToOperationsCustomerScreenUseCase
         }
         else if (request.InvoiceId is { } invoiceId)
         {
-            // An invoice of this warehouse, to someone who takes payments here (partners only where they handle money).
-            if (await _billing.GetInvoiceAsync(invoiceId, cancellationToken) is not { Status: OperationsInvoiceStatus.Issued, Owed: > 0m } invoice || invoice.WarehouseId != at.Id
+            // An invoice paid at this warehouse (freight collect: at its destination; owner, 2026-11-05), to someone who takes payments here
+            // (partners only where they handle money).
+            if (await _billing.GetInvoiceAsync(invoiceId, cancellationToken) is not { Status: OperationsInvoiceStatus.Issued, Owed: > 0m } invoice
+                || at.Id != (invoice.PayAtDestination && invoice.ShipmentId is { } paidFor
+                    && await _receiving.GetShipmentAsync(paidFor, cancellationToken) is { DestinationWarehouseId: { } destination } ? destination : invoice.WarehouseId)
                 || !access!.CoversWarehouse(OperationsPermissions.PaymentsTake, at.Id, at.BranchId) || !access.HandlesMoneyAt(at))
             {
                 return SendToOperationsCustomerScreenResponse.Failure(OperationsScreenErrors.NotFound);

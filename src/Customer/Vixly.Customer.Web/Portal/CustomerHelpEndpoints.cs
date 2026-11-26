@@ -39,12 +39,12 @@ public static class CustomerHelpEndpoints
             if (!signedIn)
             {
                 if (me.ErrorCode == "ops.customers.session_required") CustomerSessionCookie.Delete(http.Response);
-                else return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+                else return CustomerUnavailable.Page();
             }
         }
         if (!signedIn && slug is not null) return Results.Redirect("/customer/sign-in");
         var brand = await api.GetBrandAsync(tenant, http.RequestAborted);
-        if (string.IsNullOrWhiteSpace(brand?.DisplayName)) return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+        if (string.IsNullOrWhiteSpace(brand?.DisplayName)) return CustomerUnavailable.Page();
         string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
         HelpReader reader = new([], [], signedIn);
         HelpArticle? article = slug is null ? null : help.Catalogue.Find(language, slug, reader);

@@ -16,6 +16,7 @@ namespace Vixly.Operations.Infrastructure.Platform;
 // - Keep each answer 5 minutes per tenant, then refresh it in the background while it is still served, never beyond 10 minutes (P-4)
 // - Answer the branding features when Platform cannot be reached, so the site never breaks; partner agents stay off (R-8)
 // - Read the shipment cap (0 when Platform cannot be reached: a counter never stops because of Platform)
+// - Read the unpaid dates for the staff banner (none when Platform cannot be reached: the banner then gives the reason alone)
 //
 // IMPORTANT NOTES:
 // - A plan change shows on the site, and for partner agents, within 5 minutes (a little more while the background call runs)
@@ -105,6 +106,8 @@ public sealed class OperationsPlanFeaturesClient : IOperationsPlanFeatures
             ShipmentCap = info.Limits is not null && info.Limits.TryGetValue(OperationsPlanFeatures.ShipmentsLimit, out int cap) && cap > 0 ? cap : 0,
             ExtraShipmentPrice = info.ExtraShipmentPrice,
             CurrencyCode = info.CurrencyCode,
+            UnpaidSinceUtc = info.NonPayment?.SinceUtc,
+            PaymentRequiredFromUtc = info.NonPayment?.PaymentRequiredFromUtc,
 
             // A company without a subscription keeps every module; a plan without a module's feature leaves it out.
             ModulesOff = info.Status is null

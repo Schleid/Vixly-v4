@@ -66,7 +66,7 @@ public sealed class HelpRulesTests
         HashSet<string> conditions = plane switch
         {
             "Customer" => new() { "card_payments", "text_notices", "credit_account", "insurance" },
-            "Operations" => new() { "partner_agents", "text_messages", "tenant_api", "website_theme", "website_content" },
+            "Operations" => new() { "partner_agents", "text_messages", "tenant_api", "website_theme", "website_content", "training_data", "owner_or_admin" },
             _ => []
         };
         HashSet<string> tokens = plane switch

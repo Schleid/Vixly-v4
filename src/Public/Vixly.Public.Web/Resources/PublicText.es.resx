@@ -1179,4 +1179,40 @@
     <value>Facturas de proveedores y margen por envío</value>
     <comment>needs-review</comment>
   </data>
+  <data name="public.features.shipments.screen" xml:space="preserve">
+    <value>La lista de envíos, con el estado, el cliente, el destino y el servicio de cada uno</value>
+  </data>
+  <data name="public.features.parcels.screen" xml:space="preserve">
+    <value>La lista de paquetes, con los números de seguimiento, los pesos y la etapa de cada paquete</value>
+  </data>
+  <data name="public.features.dispatch.screen" xml:space="preserve">
+    <value>La lista de despachos, con los destinos, las horas límite y los lotes, y el formulario para planificar uno nuevo</value>
+  </data>
+  <data name="public.features.warehouse.screen" xml:space="preserve">
+    <value>Los paquetes en almacén, con el estante, el cliente y los días en almacén</value>
+  </data>
+  <data name="public.features.billing.screen" xml:space="preserve">
+    <value>La lista de facturas, con los totales, los importes pendientes y el estado de cada una</value>
+  </data>
+  <data name="public.features.customers.screen" xml:space="preserve">
+    <value>El portal de un cliente: su dirección de casillero y su código de cliente</value>
+  </data>
+  <data name="public.features.organization.screen" xml:space="preserve">
+    <value>Las sucursales y los almacenes, con su ciudad y si aparecen en el sitio web</value>
+  </data>
+  <data name="public.home.demo.title" xml:space="preserve">
+    <value>Vea Vixly en acción</value>
+  </data>
+  <data name="public.home.demo.lead" xml:space="preserve">
+    <value>Un minuto, un envío: del mostrador al pago, en las pantallas reales.</value>
+  </data>
+  <data name="public.home.demo.note" xml:space="preserve">
+    <value>Sin sonido. Una empresa de demostración con clientes ficticios: encontrar al cliente, crear el envío, escanear los paquetes, planificar el despacho y cobrar el pago.</value>
+  </data>
+  <data name="public.home.demo.fallback" xml:space="preserve">
+    <value>Su navegador no puede reproducir este video.</value>
+  </data>
+  <data name="public.contact.call" xml:space="preserve">
+    <value>¿Prefiere hablar? Llámenos:</value>
+  </data>
 </root>

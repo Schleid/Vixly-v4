@@ -79,6 +79,8 @@ public sealed class ControlOverviewUiTests : BunitContext
         ComponentFactories.AddStub<Vixly.Platform.Web.Features.Help.PlatformHelpContextLink>();
         // The menu counts load their own data (owner, 2026-11-04); this test is about the shell.
         ComponentFactories.AddStub<Vixly.Platform.Web.Features.Navigation.NavCount>();
+        // The menu's rights are loaded by ControlMenu (owner, 2026-11-08); here nobody's, so only the items everyone sees.
+        ComponentFactories.AddStub<Vixly.Platform.Web.Features.Navigation.ControlMenu>(parameters => parameters.Get(p => p.ChildContent) ?? (_ => { }));
         Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("/invoices?overdue=true");
         var view = Render<Vixly.Platform.Web.Components.Layout.MainLayout>();
         var search = view.Find("form[role=search]");
@@ -99,6 +101,8 @@ public sealed class ControlOverviewUiTests : BunitContext
         AddAuthorization().SetAuthorized("Ada Lovelace");
         ComponentFactories.AddStub<Vixly.Platform.Web.Features.Help.PlatformHelpContextLink>();
         ComponentFactories.AddStub<Vixly.Platform.Web.Features.Navigation.NavCount>();
+        // The menu's rights are loaded by ControlMenu (owner, 2026-11-08); here nobody's, so only the items everyone sees.
+        ComponentFactories.AddStub<Vixly.Platform.Web.Features.Navigation.ControlMenu>(parameters => parameters.Get(p => p.ChildContent) ?? (_ => { }));
         var view = Render<Vixly.Platform.Web.Components.Layout.MainLayout>();
         var button = view.Find(".vx-user-card__signout-btn");
         Assert.Equal("vx-sign-out", button.GetAttribute("form"));

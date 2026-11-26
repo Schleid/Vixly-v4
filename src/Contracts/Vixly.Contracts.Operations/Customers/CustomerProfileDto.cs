@@ -14,4 +14,7 @@
 // =========================================================
 public sealed record CustomerProfileDto(Guid CustomerId, string? Code, string FirstName, string LastName, string? CompanyName, string Email, string Phone, string Language, IReadOnlyList<CustomerMailboxDto> Mailboxes,
     Vixly.Contracts.Operations.Packages.CustomerAddressDto? HomeAddress = null,
-    bool WelcomeTourPending = false);
+    bool WelcomeTourPending = false,
+    bool TermsDue = false,
+    bool TermsChanged = false,
+    bool PrivacyChanged = false);

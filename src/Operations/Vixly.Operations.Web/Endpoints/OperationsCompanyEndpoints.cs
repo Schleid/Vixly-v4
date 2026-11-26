@@ -31,7 +31,7 @@ namespace Vixly.Operations.Web.Endpoints;
 //
 // RESPONSIBILITIES:
 // - /staff/company: the company profile (saved directly), contacts, language, time zone, and legal name change requests
-// - /staff/billing: the plan, invoices, pay links and billing PDFs
+// - /staff/billing: the plan, licences, invoices, pay links and billing PDFs (page rendered by OperationsPlanEndpoints)
 //
 // IMPORTANT NOTES:
 // - Static forms with antiforgery (ADR-0019); Platform checks the role and step-up again
@@ -214,13 +214,14 @@ public static class OperationsCompanyEndpoints
             return response.Succeeded ? Results.Redirect("/staff/company?done=saved") : await CompanyPageAsync(http, get, brand, text, response.Error, null);
         });
 
-        staff.MapGet("/billing", async (HttpContext http, int? page, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
-            await BillingPageAsync(http, get, brand, text, page ?? 1, null));
+        staff.MapGet("/billing", async (HttpContext http, int? page, string? done, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+            await OperationsPlanEndpoints.BillingPageAsync(http, get, brand, text, page ?? 1, null,
+                OperationsPlanEndpoints.DoneKey(done) is { } key ? Text(http, key) : null, null));
 
         staff.MapPost("/billing/invoices/{invoiceId:guid}/pay", async (HttpContext http, Guid invoiceId, CreateOperationsPayLinkUseCase pay, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
         {
             CreateOperationsPayLinkResponse response = await Unavailable(() => pay.ExecuteAsync(OperationsCurrentUser.Context(http), new CreateOperationsPayLinkRequest { InvoiceId = invoiceId }, http.RequestAborted));
-            return response.Succeeded ? Results.Redirect(response.Url) : await BillingPageAsync(http, get, brand, text, 1, response.Error);
+            return response.Succeeded ? Results.Redirect(response.Url) : await OperationsPlanEndpoints.BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
         });
 
         staff.MapGet("/billing/documents/{kind}/{documentId:guid}", async (HttpContext http, string kind, Guid documentId, GetOperationsBillingDocumentUseCase get) =>
@@ -267,18 +268,6 @@ public static class OperationsCompanyEndpoints
         http.Response.Headers.CacheControl = "private, no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         return Results.File(pdf, "application/pdf");
-    }
-
-    private static async Task<IResult> BillingPageAsync(HttpContext http, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text, int page, Error? error)
-    {
-        string language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        GetOperationsBillingResponse billing = await Unavailable(() => get.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsBillingRequest { Language = language, Page = Math.Max(page, 1) }, http.RequestAborted));
-        string? name = (await brand.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsSignInBrandRequest(), http.RequestAborted)).DisplayName;
-        http.Response.Headers.CacheControl = "no-store";
-
-        return billing.View is null
-            ? new RazorComponentResult<EditorMessagePage>(new { Title = Text(http, "ui.billing.title"), Company = name, Section = "billing", Error = text.Describe(billing.Error) })
-            : new RazorComponentResult<BillingPage>(new { Company = name, View = billing.View, Error = text.Describe(error) });
     }
 
     private static string Text(HttpContext http, string key) => http.RequestServices.GetRequiredService<IStringLocalizer<OperationsText>>()[key].Value;

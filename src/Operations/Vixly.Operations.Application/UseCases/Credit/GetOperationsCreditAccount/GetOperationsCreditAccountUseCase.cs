@@ -36,7 +36,13 @@ public sealed class GetOperationsCreditAccountUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly OperationsBillingDesk _desk;
+
+    private readonly IOperationsPaymentRepository _payments;
+
     public GetOperationsCreditAccountUseCase(
+        OperationsBillingDesk desk,
+        IOperationsPaymentRepository payments,
         OperationsAccess access,
         IOperationsCreditRepository credit,
         IOperationsCustomerRepository customers,
@@ -50,6 +56,8 @@ public sealed class GetOperationsCreditAccountUseCase
         _book = book ?? throw new ArgumentNullException(nameof(book));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+        _desk = desk ?? throw new ArgumentNullException(nameof(desk));
+        _payments = payments ?? throw new ArgumentNullException(nameof(payments));
     }
 
     public async Task<GetOperationsCreditAccountResponse> ExecuteAsync(
@@ -75,6 +83,13 @@ public sealed class GetOperationsCreditAccountUseCase
         OperationsCreditAccount? account = await _credit.FindByCustomerAsync(customer.Id, cancellationToken);
         DateOnly today = OperationsCreditBook.Today(settings, _timeProvider.GetUtcNow());
         (IReadOnlyList<OperationsInvoice> items, OperationsCreditPosition position) = await _book.ReadAsync(account, customer.Id, today, cancellationToken);
-        return GetOperationsCreditAccountResponse.Success(customer, account, items, position, settings.CreditTermsDays, settings.CurrencyCode, today, settings.AllowCredit);
+        // Credit accounts (owner, 2026-11-11): the latest payments; Receive a payment only for those who take payments.
+        IReadOnlyList<OperationsAccountPayment> payments = account is null ? Array.Empty<OperationsAccountPayment>() : await _payments.ListAccountPaymentsAsync(customer.Id, 10, cancellationToken);
+        // The credit contract (owner, 2026-11-11): the last signature, and whether the company has a contract.
+        OperationsCreditSignature? signature = account?.SignatureId is { } signatureId ? await _credit.GetSignatureAsync(signatureId, cancellationToken) : null;
+        bool contract = await _credit.FindLatestContractAsync(cancellationToken) is not null;
+        bool canReceive = account is not null && !access!.IsPartnerAgent && (await _desk.WarehousesAsync(access, OperationsPermissions.PaymentsTake, cancellationToken)).Count > 0;
+        return GetOperationsCreditAccountResponse.Success(customer, account, items, position, settings.CreditTermsDays, settings.CurrencyCode, today, settings.AllowCredit, payments, canReceive)
+            .WithContract(signature, contract);
     }
 }

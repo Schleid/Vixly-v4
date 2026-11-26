@@ -14,5 +14,11 @@ namespace Vixly.Platform.Application.UseCases.Subscriptions;
 // IMPORTANT NOTES:
 // - Set while unpaid (Pending payment or Blocked for non-payment)
 // - Customer-facing features ignore it entirely (owner, 2026-10-16)
+// - SinceUtc and PaymentRequiredFromUtc: for the staff banner (owner, 2026-11-08); the second is null when read-only lasts until paid
 // =========================================================
-public sealed record PlatformNonPaymentInfo(DateTimeOffset? BlockedUtc, IReadOnlyList<PlatformMoneyItem> AmountDue, bool CardPaymentsAvailable);
+public sealed record PlatformNonPaymentInfo(DateTimeOffset? BlockedUtc, IReadOnlyList<PlatformMoneyItem> AmountDue, bool CardPaymentsAvailable)
+{
+    public DateTimeOffset? SinceUtc { get; init; }
+
+    public DateTimeOffset? PaymentRequiredFromUtc { get; init; }
+}

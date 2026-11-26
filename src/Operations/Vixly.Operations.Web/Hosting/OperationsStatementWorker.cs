@@ -106,7 +106,13 @@ public sealed class OperationsStatementWorker : BackgroundService
                 }
 
                 services.GetRequiredService<IOperationsTenantScope>().Enter(tenantId);
+
+                // Interest (owner, 2026-11-11, A-8): last month's, charged before the statement goes out.
+                sent += await services.GetRequiredService<OperationsInterestCharges>().ChargeAsync(tenantId, utcNow, cancellationToken);
                 sent += await services.GetRequiredService<OperationsStatementNotices>().SendAsync(tenantId, account.Slug, utcNow, cancellationToken);
+
+                // The credit contract (owner, 2026-11-11): reminders 3 and 7 days after a customer was asked to sign.
+                sent += await services.GetRequiredService<OperationsSignatureReminders>().SendAsync(tenantId, account.Slug, utcNow, cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {

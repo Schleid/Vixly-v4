@@ -25,8 +25,8 @@ public sealed class OperationsNavigationTests
 
         Assert.Equal(new[]
             {
-                "settings", "invoice_settings", "payment_settings", "credit_settings", "pickup_settings", "delivery_settings",
-                "bundle_settings", "event_settings", "inspection_setup", "report_settings"
+                "settings", "invoice_settings", "payment_settings", "employee_discounts", "customer_terms", "credit_settings", "pickup_settings", "delivery_settings",
+                "bundle_settings", "event_settings", "inspection_setup", "report_settings", "training_data"
             },
             Items("settings"));
     }

@@ -53,6 +53,13 @@ public sealed class SmtpOperationsCustomerMailer : IOperationsCustomerMailer
             OperationsCustomerMailKind.AccountClosed => "account_closed",
             OperationsCustomerMailKind.AccountBanned => "account_banned",
             OperationsCustomerMailKind.AccountSuspendedUntil => "account_suspended_until",
+            OperationsCustomerMailKind.ClaimMessage => "claim_message",
+            OperationsCustomerMailKind.ClaimDecided => "claim_decided",
+            OperationsCustomerMailKind.AccountPayment => "account_payment",
+            OperationsCustomerMailKind.CreditSignatureRequested => "credit_sign",
+            OperationsCustomerMailKind.CreditSignatureReminder => "credit_sign_reminder",
+            OperationsCustomerMailKind.CreditContractSigned => "credit_signed",
+            OperationsCustomerMailKind.TermsChanged => "terms_changed",
             _ => "password_reset"
         };
         Dictionary<string, object> values = new(StringComparer.Ordinal)

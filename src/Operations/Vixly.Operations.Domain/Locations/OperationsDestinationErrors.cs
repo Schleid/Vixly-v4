@@ -22,6 +22,11 @@ public static class OperationsDestinationErrors
 
     public static Error HubInvalid { get; } = Error.Create("ops.destinations.hub_invalid");
 
+    // Owner, 2026-11-05 (H-1): a town is attached to a hub, never to another town, and a hub is served through nobody.
+    public static Error HubChain { get; } = Error.Create("ops.destinations.hub_chain");
+
+    public static Error HubInUse { get; } = Error.Create("ops.destinations.hub_in_use");
+
     public static Error PartnerInvalid { get; } = Error.Create("ops.destinations.partner_invalid");
 
     public static Error TimeZoneInvalid { get; } = Error.Create("ops.destinations.time_zone_invalid");

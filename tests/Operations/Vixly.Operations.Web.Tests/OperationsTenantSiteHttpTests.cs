@@ -314,7 +314,7 @@ public sealed class OperationsTenantSiteHttpTests : IClassFixture<OperationsWebD
         Assert.Equal(HttpStatusCode.Redirect, warehouseSaved.StatusCode);
 
         (HttpResponseMessage _, string contactForm) = await owner.GetAsync("/staff/locations/contact");
-        (HttpResponseMessage contactSaved, string _) = await owner.PostAsync("/staff/locations/contact", contactForm, ("countryCode", "HT"), ("phones", "+509 4860-5107\n+50939946752\n+509 3214 9800"), ("whatsApp", "+50933334444"), ("sortOrder", "1"));
+        (HttpResponseMessage contactSaved, string _) = await owner.PostAsync("/staff/locations/contact", contactForm, ("countryCode", "HT"), ("phones", "+509 4860-5107\n+50939946752\n+509 3214 9800"), ("whatsApp", "+50933334444"));
         Assert.Equal(HttpStatusCode.Redirect, contactSaved.StatusCode);
 
         (HttpResponseMessage _, string refusedPage) = await owner.PostAsync("/staff/locations/contact", contactForm, ("countryCode", "HT"), ("phones", "+50948605107\ncall us"));
@@ -337,6 +337,109 @@ public sealed class OperationsTenantSiteHttpTests : IClassFixture<OperationsWebD
         Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", raw, StringComparison.Ordinal);
         Assert.DoesNotContain("<script>alert(1)", raw, StringComparison.Ordinal);
         Assert.Contains("\"addressCountry\":\"US\"", raw, StringComparison.Ordinal);
+
+        // Contact page (owner, 2026-11-19): the footer keeps only the staff sign-in; every number lives on the Contact page.
+        string footer = WebUtility.HtmlDecode(raw[raw.IndexOf("<footer", StringComparison.Ordinal)..]);
+        Assert.Contains("href=\"/staff\"", footer, StringComparison.Ordinal);
+        Assert.DoesNotContain("tel:", footer, StringComparison.Ordinal);
+        Assert.Contains("href=\"/en/contact\"", raw, StringComparison.Ordinal);
+
+        (HttpResponseMessage contactResponse, string contactRaw) = await owner.GetRawAsync("/en/contact?country=ht");
+        string contact = WebUtility.HtmlDecode(contactRaw[contactRaw.IndexOf("<main", StringComparison.Ordinal)..]);
+        Assert.Contains("private", contactResponse.Headers.CacheControl?.ToString() ?? string.Empty, StringComparison.Ordinal);
+        Assert.Contains("Where are you?", contact, StringComparison.Ordinal);
+        Assert.Contains("href=\"tel:+50932149800\"", contact, StringComparison.Ordinal);
+        Assert.Contains("https://wa.me/50933334444", contact, StringComparison.Ordinal);
+        Assert.Contains("Port-au-Prince office", contact, StringComparison.Ordinal);
+        Assert.Contains("href=\"/en/contact?country=us#call\"", contact, StringComparison.Ordinal);
+        Assert.DoesNotContain("Fort Lauderdale", contact, StringComparison.Ordinal);
+        Assert.DoesNotContain("mailto:", contact, StringComparison.Ordinal);
+        Assert.DoesNotContain("Opening hours", contact, StringComparison.Ordinal);
+
+        string refusedEmail = await SaveSiteAsync(owner, "en", false, "#1D4ED8", ("contactEmail", "not an email"));
+        Assert.Contains("Enter a valid contact email, or leave it empty.", refusedEmail, StringComparison.Ordinal);
+        string refusedHours = await SaveSiteAsync(owner, "en", false, "#1D4ED8", ("hours0", "12:00"), ("hours1", "08:00"));
+        Assert.Contains("Check the opening hours", WebUtility.HtmlDecode(refusedHours), StringComparison.Ordinal);
+
+        // Monday 08:00-12:00 and 13:00-17:00; every other day closed.
+        await SaveSiteAsync(owner, "en", ("contactEmail", "Info@Example.test"), ("hours0", "08:00"), ("hours1", "12:00"), ("hours2", "13:00"), ("hours3", "17:00"));
+        (HttpResponseMessage _, string editorAfter) = await owner.GetAsync("/staff/site");
+        Assert.Contains("name=\"hours2\" value=\"13:00\"", editorAfter, StringComparison.Ordinal);
+        await PublishAsync(owner);
+
+        string publishedRaw = (await owner.GetRawAsync("/en/contact")).Item2;
+        string published = WebUtility.HtmlDecode(publishedRaw[publishedRaw.IndexOf("<main", StringComparison.Ordinal)..]);
+        Assert.Contains("href=\"mailto:info@example.test\"", published, StringComparison.Ordinal);
+        Assert.Contains("Opening hours", published, StringComparison.Ordinal);
+        Assert.Contains("Monday", published, StringComparison.Ordinal);
+        Assert.Contains("Closed", published, StringComparison.Ordinal);
+        Assert.Contains("Email us", published, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-11-25: the company writes its terms from the starting text, fills every open point, and publishes; its website then shows them,
+    // linked in the footer and the sitemap. A script or a strange link in the text is shown as text, and a published version never changes.
+    [SqlServerFact]
+    public async Task CustomerTerms_FromTheStartingText_OpenPointsRefused_ThenOnTheWebsite()
+    {
+        using CookieClient owner = await OwnerAsync("termsco", "Terms Co", "en");
+        const string Path = "/staff/settings/terms";
+
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetRawAsync("/en/terms")).Response.StatusCode);
+        Assert.DoesNotContain("/en/terms", (await owner.GetRawAsync("/en")).Raw, StringComparison.Ordinal);
+        Assert.Contains("href=\"" + Path + "\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string list) = await owner.GetAsync(Path);
+        Assert.Contains("No version yet.", list, StringComparison.Ordinal);
+        HttpResponseMessage started = (await owner.PostAsync(Path + "/new", list, ("kind", "Terms"), ("version", "2026.12"), ("from", "Template"))).Response;
+        string draftPath = started.Headers.Location!.OriginalString.Split('?')[0];
+        Assert.StartsWith(Path + "/", draftPath, StringComparison.Ordinal);
+        Assert.Contains("A draft already exists.", (await owner.PostAsync(Path + "/new", list, ("kind", "Terms"), ("version", "2026.13"), ("from", "Blank"))).Html,
+            StringComparison.Ordinal);
+
+        // The starting text carries the company's name, and the points it must decide.
+        (HttpResponseMessage _, string draft) = await owner.GetAsync(draftPath);
+        Assert.Contains("Terms Co receives your packages", draft, StringComparison.Ordinal);
+        Assert.Contains("not legal advice", draft, StringComparison.Ordinal);
+        Assert.Contains("Some points are still marked", (await owner.PostAsync(draftPath + "/publish", draft)).Html, StringComparison.Ordinal);
+
+        // English written; French and Spanish left out, so their readers see English.
+        const string Body = "## Our terms\n\nShip with care. <script>alert(1)</script> [bad](javascript:alert(1)) [our site](https://example.com) ![x](https://example.com/x.png)";
+        Assert.Equal(draftPath + "?language=en&done=saved", (await owner.PostAsync(draftPath + "/save", draft, ("version", "2026.12"), ("acceptance", "true"), ("effective", ""),
+            ("language", "en"), ("body", Body), ("summary", "First version"))).Response.Headers.Location?.OriginalString);
+
+        foreach (string language in new[] { "fr", "es" })
+        {
+            (HttpResponseMessage _, string other) = await owner.GetAsync(draftPath + "?language=" + language);
+            Assert.Equal(draftPath + "?language=" + language + "&done=saved", (await owner.PostAsync(draftPath + "/save", other, ("version", "2026.12"), ("acceptance", "true"),
+                ("effective", ""), ("language", language), ("body", ""), ("summary", ""))).Response.Headers.Location?.OriginalString);
+        }
+
+        // A day in the past is refused, and what was typed stays on the page.
+        (HttpResponseMessage _, string back) = await owner.PostAsync(draftPath + "/save", draft, ("version", "2026.12"), ("acceptance", "true"), ("effective", "2020-01-01"),
+            ("language", "en"), ("body", "Kept as typed"), ("summary", ""));
+        Assert.Contains("Choose today or a later day.", back, StringComparison.Ordinal);
+        Assert.Contains("Kept as typed", back, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string ready) = await owner.GetAsync(draftPath);
+        Assert.Equal(Path + "?done=published", (await owner.PostAsync(draftPath + "/publish", ready)).Response.Headers.Location?.OriginalString);
+        Assert.Contains("This version is published", (await owner.PostAsync(draftPath + "/save", ready, ("version", "2026.12"), ("acceptance", "true"), ("effective", ""),
+            ("language", "en"), ("body", "Changed"), ("summary", ""))).Html, StringComparison.Ordinal);
+        Assert.Contains("In effect", (await owner.GetAsync(Path)).Html, StringComparison.Ordinal);
+
+        (HttpResponseMessage page, string raw) = await owner.GetRawAsync("/en/terms");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Contains("Ship with care.", raw, StringComparison.Ordinal);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>alert(1)", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("javascript:", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("example.com/x.png", raw, StringComparison.Ordinal);
+        Assert.Contains("href=\"https://example.com\"", raw, StringComparison.Ordinal);
+        Assert.Contains("Version 2026.12", raw, StringComparison.Ordinal);
+        Assert.DoesNotContain("Vixly", raw[raw.IndexOf("<main", StringComparison.Ordinal)..], StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Ship with care.", (await owner.GetRawAsync("/fr/terms")).Raw, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetRawAsync("/en/privacy")).Response.StatusCode);
+        Assert.Contains("href=\"/en/terms\"", (await owner.GetRawAsync("/en")).Raw, StringComparison.Ordinal);
+        Assert.Contains("/en/terms", (await owner.GetRawAsync("/sitemap.xml")).Raw, StringComparison.Ordinal);
     }
 
     [SqlServerFact]
@@ -429,8 +532,8 @@ public sealed class OperationsTenantSiteHttpTests : IClassFixture<OperationsWebD
         await _host.RunDemoSeedAsync("demo-staff");
         await _host.RunDemoSeedAsync("demo-staff");
 
-        // The Owner and the Administrator need the code from the demo key; the front desk only the password.
-        foreach (string email in new[] { "grace@demo-staff.example", "admin@demo-staff.example" })
+        // Everyone needs the code from the demo key: Require MFA is for every staff member (owner, 2026-11-06).
+        foreach (string email in new[] { "grace@demo-staff.example", "admin@demo-staff.example", "staff@demo-staff.example" })
         {
             using CookieClient browser = _host.Browser("demo-staff.techcrafters.ltd");
             (HttpResponseMessage _, string landing) = await browser.GetAsync("/staff");
@@ -440,11 +543,6 @@ public sealed class OperationsTenantSiteHttpTests : IClassFixture<OperationsWebD
             await browser.PostAsync("/staff/sign-in/verify", verify, ("code", new OtpNet.Totp(OtpNet.Base32Encoding.ToBytes(demo.AuthenticatorKey)).ComputeTotp(DateTime.UtcNow)));
             Assert.NotNull(browser.Cookie(OperationsCookies.Session));
         }
-
-        using CookieClient desk = _host.Browser("demo-staff.techcrafters.ltd");
-        (HttpResponseMessage _, string page) = await desk.GetAsync("/staff");
-        await desk.PostAsync("/staff/sign-in", page, ("email", "staff@demo-staff.example"), ("password", demo.Password));
-        Assert.NotNull(desk.Cookie(OperationsCookies.Session));
 
         // The demo customer is active with a code and the demo password, once only.
         await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();

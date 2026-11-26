@@ -40,4 +40,7 @@ public interface IOperationsDeviceClient
     Task<OperationsPlatformCall<bool>> DenyAsync(OperationsPlatformActor actor, Guid deviceId, CancellationToken cancellationToken);
 
     Task<OperationsPlatformCall<bool>> ReleaseAsync(OperationsPlatformActor actor, Guid deviceId, string reason, CancellationToken cancellationToken);
+
+    // Owner, 2026-11-19 (P-6): the company takes back a release it asked for, before Control decides.
+    Task<OperationsPlatformCall<bool>> WithdrawReleaseAsync(OperationsPlatformActor actor, Guid deviceId, CancellationToken cancellationToken);
 }

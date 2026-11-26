@@ -31,9 +31,7 @@ public sealed class UpdateOperationsTenantSettingsRequest
 
     public OperationsDeliveryModes DeliveryModes { get; init; }
 
-    public bool RequireSecondFactorForAllStaff { get; init; }
-
-    // Require MFA Yes/No (owner, 2026-10-22); null leaves it as it is.
+    // Require MFA Yes/No (owner, 2026-10-22), for every staff member (owner, 2026-11-06); null leaves it as it is.
     public bool? RequireMfa { get; init; }
 
     // Inactivity sign-out in minutes (owner, 2026-10-27); null leaves each as it is.

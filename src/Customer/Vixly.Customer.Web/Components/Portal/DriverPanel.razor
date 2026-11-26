@@ -23,11 +23,11 @@ IMPORTANT NOTES:
     <p class="customer-portal__notice" data-driver-line>@CustomerDriverWords.Line(Driver, T)</p>
     @if (Driver.MapAttribution is not null && !Driver.Delivered)
     {
-        <link rel="stylesheet" href="/customer/lib/leaflet/leaflet.css" />
+        <link rel="stylesheet" href="@AssetUrl.Url("/customer/lib/leaflet/leaflet.css")" />
         <div class="customer-driver__map" data-driver-map style="height: 280px;" hidden="@(Driver.Latitude is null)"></div>
-        <script src="/customer/lib/leaflet/leaflet.js" defer></script>
+        <script src="@AssetUrl.Url("/customer/lib/leaflet/leaflet.js")" defer></script>
     }
-    <script src="/customer/js/customer-driver-map.js?v=20261023-1" defer></script>
+    <script src="@AssetUrl.Url("/customer/js/customer-driver-map.js")" defer></script>
 </section>
 
 @code {

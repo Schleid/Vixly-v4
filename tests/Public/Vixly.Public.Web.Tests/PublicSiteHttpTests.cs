@@ -64,6 +64,35 @@ public sealed class PublicSiteHttpTests
         Assert.DoesNotContain("blazor.web.js", page, StringComparison.Ordinal);
     }
 
+    // Owner, 2026-11-10: the demo video in each language on the home page; screenshots on the Features page; Vixly's support phone on Contact, from Control.
+    [Fact]
+    public async Task Home_HasTheDemoVideoInItsLanguage_FeaturesShowScreens_AndContactShowsTheSupportPhone()
+    {
+        await using PublicSiteTestHost host = await PublicSiteTestHost.StartAsync();
+        host.Platform.Answer(HttpMethod.Get, "registration/plans", HttpStatusCode.OK, PlansJson);
+        host.Platform.Answer(HttpMethod.Get, "registration/contact", HttpStatusCode.OK, "{\"phone\":\"+18664164371\",\"email\":\"support@example.test\"}");
+
+        string home = await host.Client().GetStringAsync("/es/");
+        Assert.Contains("src=\"/media/demo-es.mp4\"", home, StringComparison.Ordinal);
+        Assert.Contains("poster=\"/media/demo-poster-es.webp\"", home, StringComparison.Ordinal);
+        Assert.Contains("Vea Vixly en acción", WebUtility.HtmlDecode(home), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, (await host.Client().GetAsync("/media/demo-es.mp4")).StatusCode);
+
+        string features = WebUtility.HtmlDecode(await host.Client().GetStringAsync("/en/features"));
+        foreach (string area in new[] { "shipments", "parcels", "dispatch", "warehouse", "billing", "customers", "organization" })
+        {
+            Assert.Contains($"src=\"/images/screen-{area}.webp\"", features, StringComparison.Ordinal);
+            Assert.Equal(HttpStatusCode.OK, (await host.Client().GetAsync($"/images/screen-{area}.webp")).StatusCode);
+        }
+
+        Assert.Contains("The shipments list, with each shipment's state", features, StringComparison.Ordinal);
+        Assert.Contains("sketch-hero.webp", features, StringComparison.Ordinal);
+
+        string contact = WebUtility.HtmlDecode(await host.Client().GetStringAsync("/en/contact"));
+        Assert.Contains("href=\"tel:+18664164371\"", contact, StringComparison.Ordinal);
+        Assert.Contains("+1 866-416-4371", contact, StringComparison.Ordinal);
+    }
+
     [Fact]
     public async Task EveryPage_CarriesTheSecurityHeaders_WithACspForTheBotCheckAndCheckoutOnly()
     {

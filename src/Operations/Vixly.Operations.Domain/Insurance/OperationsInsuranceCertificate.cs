@@ -11,6 +11,7 @@ namespace Vixly.Operations.Domain.Insurance;
 // RESPONSIBILITIES:
 // - Issue a certificate when the customer insures; void it when the customer drops the cover or the shipment is cancelled
 // - Keep the declared value and premium once final
+// - Go on one declaration to the insurer, once final (claims step 3, 2026-11-08)
 //
 // IMPORTANT NOTES:
 // - One live certificate per shipment
@@ -53,6 +54,9 @@ public sealed class OperationsInsuranceCertificate : OperationsEntity
 
     public DateTimeOffset? VoidedUtc { get; private set; }
 
+    // The declaration to the insurer it went on (claims step 3, 2026-11-08); once only.
+    public Guid? DeclarationId { get; private set; }
+
     public bool IsLive => Status != OperationsCertificateStatus.Void;
 
     public static OperationsInsuranceCertificate Issue(Guid tenantId, string number, Guid shipmentId, Guid customerId, Guid planId, Guid? policyId,
@@ -85,12 +89,27 @@ public sealed class OperationsInsuranceCertificate : OperationsEntity
         }
     }
 
+    // The shipment was booked: its value and premium are fixed (design section 4). Nothing changes them after.
     public void MakeFinal(decimal declaredValue, decimal premium, string currencyCode, DateTimeOffset utcNow)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+
         if (Status == OperationsCertificateStatus.Provisional)
         {
-            (Status, DeclaredValue, Premium, CurrencyCode) = (OperationsCertificateStatus.Final, declaredValue, premium, currencyCode);
+            (Status, DeclaredValue, Premium, CurrencyCode) = (OperationsCertificateStatus.Final, Math.Max(0m, declaredValue), Math.Max(0m, premium), currencyCode.Trim().ToUpperInvariant());
             MarkAsModified(utcNow);
         }
+    }
+
+    // On a declaration to the insurer: only a final certificate, and only once.
+    internal void Declare(Guid declarationId, DateTimeOffset utcNow)
+    {
+        if (Status != OperationsCertificateStatus.Final || DeclarationId is not null || declarationId == Guid.Empty)
+        {
+            throw new Vixly.Shared.Kernel.Domain.DomainException(OperationsInsuranceErrors.DeclarationInvalid);
+        }
+
+        DeclarationId = declarationId;
+        MarkAsModified(utcNow);
     }
 }

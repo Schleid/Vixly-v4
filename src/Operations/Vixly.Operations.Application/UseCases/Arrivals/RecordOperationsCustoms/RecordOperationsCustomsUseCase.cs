@@ -120,19 +120,31 @@ public sealed class RecordOperationsCustomsUseCase
 
         IReadOnlyList<OperationsBundle> carried = await _dispatches.ListDispatchBundlesAsync(dispatch.Id, cancellationToken);
 
-        if (request.BundleId is { } bundleId && carried.All(item => item.Id != bundleId))
+        // Owner, 2026-11-05 (H-12): the small bundles of its hub bundles, received here, count as bundles here too.
+        IReadOnlyList<OperationsBundle> inners = carried.Any(item => item.IsHub)
+            ? await _dispatches.ListInnerBundlesAsync(carried.Where(item => item.IsHub).Select(item => item.Id).ToList(), cancellationToken)
+            : Array.Empty<OperationsBundle>();
+
+        if (request.BundleId is { } bundleId && carried.All(item => item.Id != bundleId) && inners.All(item => item.Id != bundleId))
         {
             return RecordOperationsCustomsResponse.Failure(OperationsArrivalErrors.NotFound);
         }
 
         // Only what is here (review): the bundles scanned in on this dispatch and still here, and the parcels here; never parcels gone on or not arrived.
         HashSet<Guid> arrived = (await _dispatches.ListLinksAsync(dispatch.Id, cancellationToken)).Where(link => link.ArrivedUtc is not null).Select(link => link.BundleId).ToHashSet();
-        Dictionary<Guid, OperationsBundle> hereBundles = carried.Where(bundle => arrived.Contains(bundle.Id) && bundle.CurrentWarehouseId == here.Id
-            && (request.BundleId is null || bundle.Id == request.BundleId)).ToDictionary(bundle => bundle.Id);
+        Dictionary<Guid, OperationsBundle> hereBundles = carried.Where(bundle => arrived.Contains(bundle.Id) && bundle.CurrentWarehouseId == here.Id)
+            .Concat(inners.Where(inner => inner.ArrivedUtc is not null && inner.CurrentWarehouseId == here.Id)).ToDictionary(bundle => bundle.Id);
+
+        // The bundle a parcel is in here: its own, or the hub bundle it was taken out of (H-9); a hub bundle asked for takes its small bundles with it.
+        OperationsBundle? Unit(OperationsParcel parcel) =>
+            parcel.BundleId is { } inBundle && hereBundles.TryGetValue(inBundle, out OperationsBundle? own) ? own
+            : parcel.HubBundleId is { } fromHub && hereBundles.TryGetValue(fromHub, out OperationsBundle? hub) ? hub
+            : null;
 
         // A bundle still closed: all its parcels; once opened, only the parcels scanned in here (review).
-        List<OperationsParcel> parcels = (await _dispatching.ParcelsAsync(dispatch, cancellationToken)).Where(parcel => parcel.BundleId is { } inBundle
-            && hereBundles.TryGetValue(inBundle, out OperationsBundle? bundle) && (bundle.OpenedUtc is null || parcel.WarehouseId == here.Id)).ToList();
+        List<OperationsParcel> parcels = (await _dispatching.ParcelsAsync(dispatch, cancellationToken)).Where(parcel => Unit(parcel) is { } bundle
+            && (request.BundleId is null || bundle.Id == request.BundleId || bundle.ParentBundleId == request.BundleId)
+            && (bundle.OpenedUtc is null || parcel.WarehouseId == here.Id)).ToList();
 
         if (parcels.Count == 0)
         {
@@ -153,7 +165,7 @@ public sealed class RecordOperationsCustomsUseCase
         string key = "cus:" + (request.RequestKey ?? Guid.NewGuid()).ToString("N") + ":";
 
         if (await _tracker.RecordManyAsync(going.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, code, arguments, utcNow,
-            key + parcel.Id.ToString("N"), OperationsTrackingActor.Staff, OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id }, parcel)).ToList(), cancellationToken) is { } failed)
+            key + parcel.Id.ToString("N"), OperationsTrackingActor.Staff, OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } failed)
         {
             _unitOfWork.DiscardChanges();
             return RecordOperationsCustomsResponse.Failure(failed);

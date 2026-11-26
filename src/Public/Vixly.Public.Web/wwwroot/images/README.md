@@ -71,3 +71,12 @@ Suffix: Style: refined architectural pencil and ink sketch on very pale warm ivo
 `sketch-customer-web-portal.webp` replaces the delivery handoff metaphor with a customer entering and reviewing data in a browser portal. Generated with the built-in imagegen tool, generation mode, then resized and encoded as WebP.
 
 Prompt: Premium architectural pencil-and-ink editorial sketch on pale ivory paper with slate linework and restrained cobalt watercolor. A business customer seated at an office desk, using a desktop browser portal. Monitor is the focal point: blue navigation sidebar, shipment entry form with input rectangles and primary button, shipment/invoice table rows below. Hands on keyboard and mouse show data entry. Landscape 4:3, readable at 500px. No legible interface text, branding, courier, delivery person, parcel handoff, loading bay or van.
+
+## Features page screenshots (Backend, 2026-11-10)
+
+`screen-shipments.webp`, `screen-parcels.webp`, `screen-dispatch.webp`, `screen-warehouse.webp`, `screen-billing.webp`, `screen-customers.webp`, `screen-organization.webp`: one per chapter of the Features page (`FeatureCatalogue.razor`), replacing the chapter sketches there (the intro and the home page keep their sketches).
+
+- Taken from the staging demo company's real screens and style sheets, rendered at 1600 × 1200 (4:3) and saved as WebP (about 50–115 KB each).
+- Cropped to one screen's main panel: no menu, settings or set-up pages. People, codes and the mailbox street are fictional demo data.
+- Each image has a short description in English, French and Spanish (`public.features.{area}.screen`).
+- To refresh them after a design change, take new ones of the same screens at the same size.

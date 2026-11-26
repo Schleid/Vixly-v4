@@ -12,6 +12,7 @@ namespace Vixly.Platform.Web.Features.Navigation;
 //
 // RESPONSIBILITIES:
 // - Load the count for one page, again at most every 30 seconds
+// - Refresh it every 30 seconds while the page is open, so a new item shows without a click (owner, 2026-11-08)
 //
 // IMPORTANT NOTES:
 // - No permission, no number; a failure shows no number rather than an error
@@ -19,6 +20,9 @@ namespace Vixly.Platform.Web.Features.Navigation;
 public sealed class NavCountPresenter : PlatformPresenter<NavCountState>
 {
     private static readonly TimeSpan Fresh = TimeSpan.FromSeconds(30);
+
+    // How often an open page asks again (owner, 2026-11-08: "Those badges must be live").
+    public static TimeSpan Every { get; } = TimeSpan.FromSeconds(30);
 
     private readonly GetPlatformAttentionCountUseCase _count;
 
@@ -40,6 +44,13 @@ public sealed class NavCountPresenter : PlatformPresenter<NavCountState>
             return;
         }
 
+        await RefreshAsync(attention);
+    }
+
+    // Asks again whatever the age of the last answer (the 30-second refresh).
+    public async Task RefreshAsync(PlatformAttention attention)
+    {
+        DateTimeOffset utcNow = _timeProvider.GetUtcNow();
         GetPlatformAttentionCountResponse? response = null;
         await RunUseCaseAsync(async (context, cancellationToken) =>
         {

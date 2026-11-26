@@ -93,6 +93,18 @@ IMPORTANT NOTES:
         })
     </VxMessage>
 }
+@if (Subscription.PendingChange is { } waiting)
+{
+    <VxMessage Type="VxMessageType.Info">
+        @VixlyText.Format(T, "ui.subscriptions.pending_change", new Dictionary<string, object>
+        {
+            ["plan"] = waiting.PlanName,
+            ["term"] = T[SubscriptionDisplay.TermKey(waiting.Term)].Value,
+            ["licences"] = waiting.Licences,
+            ["date"] = SubscriptionDisplay.Date(waiting.EffectiveUtc)
+        })
+    </VxMessage>
+}
 
 @code {
     [Parameter, EditorRequired]

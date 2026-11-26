@@ -479,8 +479,7 @@ public sealed partial class OperationsChargesHttpTests : IClassFixture<Operation
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient ada = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         await EnrolAsync(ada);
         return ada;
     }

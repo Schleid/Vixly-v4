@@ -1,7 +1,7 @@
 ---
 slug: customer-reviews
 title: Customer reviews: ask, publish or hide
-summary: Let customers review {brandName} in the customer portal, then choose which reviews appear on your website.
+summary: Let customers review your company in the customer portal, then choose which reviews appear on your website.
 section: setting-up
 order: 109
 permissions: [ops.brand.edit]
@@ -37,3 +37,16 @@ Your plan includes the customer portal.
 ## Good to know
 - Choose reviews honestly. U.S. rules on reviews forbid hiding negative reviews while suggesting the ones shown are all of them. Your home page shows them as "What our customers say", with no average rating and no count, so it never makes that claim.
 - Record a reason when you hide a review. Hide one for the same reasons whatever its stars: personal information, abusive words, not about your service, or a suspected fake.
+
+## Worked example
+Read the customer's submitted review, its language and public attribution before deciding to publish it. Check how the testimonial appears on the company website, then hide or unpublish it through the offered action if it should no longer be public. Keep an internal moderation decision distinct from changing the customer's actual words.
+
+## If the next action is unavailable
+Receiving a review is not automatically publishing it. A review visible in the customer portal can have a different publication state on the website. Do not invent a customer's review to fill an empty page; the website should show only the approved real content through its normal publication workflow.
+
+## On this screen
+1. What the customer said; 2. Name as the customer agreed to show it; 3. Place (optional).
+
+[![Customer reviews: ask, publish or hide](/help/media/operations-v2/en-customer-reviews.png)](/help/media/operations-v2/en-customer-reviews.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

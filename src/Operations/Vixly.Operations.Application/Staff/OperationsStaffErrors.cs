@@ -33,4 +33,14 @@ public static class OperationsStaffErrors
 
     // A PIN is set after a full sign-in, never from a badge or PIN session.
     public static Error PinNeedsFullSignIn { get; } = Error.Create("ops.staff.pin_needs_full_sign_in");
+
+    // Owner, 2026-11-05: an invitation sent again, to a corrected address when it was mistyped.
+    public static Error NotInvited { get; } = Error.Create("ops.staff.not_invited");
+
+    public static Error EmailInvalid { get; } = Error.Create("ops.staff.email_invalid");
+
+    public static Error InvitationResendLimit { get; } = Error.Create("ops.staff.invitation_resend_limit");
+
+    // The person and the new link are saved; only the email did not leave. Sending again is safe.
+    public static Error InvitationMailFailed { get; } = Error.Create("ops.staff.invitation_mail_failed");
 }

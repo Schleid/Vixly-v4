@@ -75,7 +75,8 @@ public sealed class ListOperationsTicketsUseCase
         Dictionary<Guid, string> people = (await _users.ListAsync(null, 1, 1000, cancellationToken)).Items.ToDictionary(user => user.Id, user => user.FullName);
         Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await _settings.FindAsync(cancellationToken);
         return ListOperationsTicketsResponse.Success(items, total, warehouses, scope.Keys.OrderBy(topic => topic).ToList(), people,
-            (settings?.TicketTakeHours ?? OperationsTicket.TakeHoursDefault, settings?.TicketResolveDays ?? OperationsTicket.ResolveDaysDefault));
+            (settings?.TicketTakeHours ?? OperationsTicket.TakeHoursDefault, settings?.TicketResolveDays ?? OperationsTicket.ResolveDaysDefault),
+            access.HasTenantWide(Vixly.Operations.Domain.Access.OperationsPermissions.SettingsEdit));
     }
 
     public const int PageSize = 25;

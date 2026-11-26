@@ -159,6 +159,21 @@ public sealed class OperationsSupportDesk
         return found.Result is "shipment" or "package" && warehouse is { } at ? (caller.Id, at, found.Shipment?.Id, found.ParcelId, found.Number) : null;
     }
 
+    // For a call ticket with no shipment (owner, 2026-11-06): the caller's account, and the warehouse whose team answers it, the caller's mailbox
+    // warehouse first, else the company's first warehouse.
+    public async Task<(Guid CustomerId, Guid WarehouseId)?> CallerPlaceAsync(Guid callerId, CancellationToken cancellationToken)
+    {
+        if (await _customers.GetAsync(callerId, cancellationToken) is not { } caller || caller.Status is OperationsCustomerStatus.Closed or OperationsCustomerStatus.Banned)
+        {
+            return null;
+        }
+
+        IReadOnlyList<OperationsWarehouse> warehouses = await _locations.ListWarehousesAsync(cancellationToken);
+        Guid? at = Vixly.Operations.Application.Customers.OperationsMailboxAddresses.For(caller, warehouses).Select(mailbox => (Guid?)mailbox.WarehouseId).FirstOrDefault()
+            ?? warehouses.Where(warehouse => warehouse.Status == OperationsLocationStatus.Active).Select(warehouse => (Guid?)warehouse.Id).FirstOrDefault();
+        return at is { } warehouseId ? (caller.Id, warehouseId) : null;
+    }
+
     private async Task<Found> FindAsync(OperationsCustomer? caller, string number, CancellationToken cancellationToken)
     {
         // Vixly's tracking number (its check digit fails on a typo, so it is never looked up then).

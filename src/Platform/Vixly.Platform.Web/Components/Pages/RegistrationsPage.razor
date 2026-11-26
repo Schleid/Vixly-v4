@@ -12,10 +12,11 @@ IMPORTANT NOTES:
 *@
 @page "/tenants/registrations"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
 <PageTitle>@T["ui.registrations.title"]</PageTitle>
-<p><a href="/tenants">@T["ui.tenants.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/tenants")">@Return.Label(T["ui.tenants.back"])</a></p>
 <h1>@T["ui.registrations.title"]</h1>
 <RegistrationList Search="@Search" Status="@Status" Page="@Page" />
 

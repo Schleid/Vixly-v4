@@ -27,3 +27,16 @@ Public pricing lets {brandName} decide which standard freight prices may be show
 
 ## What happens next
 Check the customer-facing prices after both settings are correct. A public list does not guarantee every shipment costs the displayed freight amount: applicable extras and shipment details still matter. Turning publication off is separate from taking a price list out of use for staff pricing.
+
+## Worked example
+First confirm the standard price list's service, route and effective prices. Mark that list for public publication, then verify that public pricing is enabled in company settings. Open the public pricing view as a visitor and check the intended service and route. A customer's negotiated price list remains private even when standard public prices are enabled.
+
+## If the next action is unavailable
+Two choices matter: the company-wide public-pricing setting and the list's publication choice. Saving only one does not publish every price. A future version is not today's price, and showing a public estimate is not a promise that every customer's final shipment costs the same amount.
+
+## On this screen
+1. Publish prices on the public website (the price lists marked to publish).
+
+[![Show prices on the website and portal](/help/media/operations-v2/en-publish-prices.png)](/help/media/operations-v2/en-publish-prices.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

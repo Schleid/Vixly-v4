@@ -12,7 +12,7 @@ sources:
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentFormPage.razor
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentDestinationFields.razor
   - src/Customer/Vixly.Customer.Web/Portal/CustomerShipmentEndpoints.cs
-updated: 2026-10-27
+updated: 2026-11-11
 review: ok
 signed_out: false
 ---
@@ -23,9 +23,9 @@ A shipment tells {brandName} where to send your goods after they reach the mailb
 1. Open **My packages** and choose **New shipment**.
 2. Choose the destination shown on the form. Select pickup or home delivery where offered. For home delivery, complete the recipient’s delivery address, not the mailbox address.
 3. Review **Service** if shown. Enter **Number of parcels** for the number of packages expected in this shipment. The expected value helps the estimate; it is not a payment.
-4. Check **Recipient** and **Recipient's phone (with the country code, for example +509)**. These belong to the person receiving the goods at the final destination.
+4. Check **Recipient** and **Recipient's phone (with the country code, for example +1)**. These belong to the person receiving the goods at the final destination.
 5. Review the optional choices. Choose insurance only after reading its terms and completing any acceptance shown.
-6. Under **Packages to put in it**, select the announced or received packages that belong in this shipment, if listed.
+6. Under **Packages to put in it**, select the announced or received packages that belong in this shipment, if listed. If none are listed, you can create the shipment for goods you bring to the company and add packages later.
 7. Check the destination and package selection, then choose **Create the shipment**.
 
 ## What happens next

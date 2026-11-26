@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ShipmentFormPage.razor
 
@@ -20,6 +20,7 @@ IMPORTANT NOTES:
 *@
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Contracts.Operations.Packages
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@(ShipmentId is null ? T["ui.shipments.new"] : T["ui.shipments.edit"])" SignedIn="true" Error="@Error" ReturnHere="@Here" TourStep="@TourStep">
@@ -137,14 +138,14 @@ IMPORTANT NOTES:
             }
             <div class="customer-portal__actions">
                 <button type="submit" class="vx-button vx-button--primary">@(ShipmentId is null ? T["ui.shipments.create"] : T["ui.shipments.save"])</button>
-                <a class="vx-button vx-button--secondary" href="@(ShipmentId is null ? "/customer/packages" : "/customer/packages/shipments/" + ShipmentId)">@T["ui.packages.back"]</a>
+                <a class="vx-button vx-button--secondary" data-vx-return="off" href="@Return.Href(ShipmentId is null ? "/customer/packages" : "/customer/packages/shipments/" + ShipmentId)">@Return.Label(T["ui.packages.back"])</a>
             </div>
         </form>
         @* Kept in view and centred in the window as the customer scrolls (owner, 2026-10-20). *@
         <div class="customer-portal__estimate-side"><ShipmentEstimatePanel /></div>
-        <script src="js/customer-estimate-side.js?v=20261020-1" defer></script>
+        <script src="@AssetUrl.Url("js/customer-estimate-side.js")" defer></script>
         </div>
-        <script src="js/customer-estimate.js?v=20261020-1" defer></script>
+        <script src="@AssetUrl.Url("js/customer-estimate.js")" defer></script>
     }
 </CustomerShell>
 

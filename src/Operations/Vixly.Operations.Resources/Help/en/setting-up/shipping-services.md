@@ -27,3 +27,16 @@ Shipping services control which delivery services {brandName} offers and how the
 
 ## What happens next
 Reopen the page to verify the offered services and their values. Offering a service does not automatically create its price list or dispatch schedule. Configure matching prices separately before relying on a quote. Readers without editable controls can review these choices without saving a change. A new label code shows on shipping labels printed from then on; labels already on parcels keep the old one.
+
+## Worked example
+Enable only services the company actually sells. For each offered service, review the customer-facing label, minimum and maximum business days, three-letter sorting label code and the available rating settings. Use the displayed volumetric unit when setting a divisor. Save, then verify both the customer's service choices and the warehouse's printed sorting information.
+
+## If the next action is unavailable
+Enabling a service does not create its route prices or a carrier arrangement. A custom label should not disguise a different service. If a service is missing from a shipment choice, check whether it is offered for the actual route and delivery mode instead of changing the shipment's destination to force it into the list.
+
+## On this screen
+1. Offered; 2. Your label (optional); 3. Label code.
+
+[![Shipping services](/help/media/operations-v2/en-shipping-services.png)](/help/media/operations-v2/en-shipping-services.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

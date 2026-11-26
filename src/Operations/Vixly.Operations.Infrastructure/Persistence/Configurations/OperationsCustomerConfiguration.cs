@@ -50,6 +50,9 @@ internal sealed class OperationsCustomerConfiguration : IEntityTypeConfiguration
         // Review item 3: the check across companies (a work email is never a customer email) looks up by email alone.
         builder.HasIndex(item => item.Email).HasDatabaseName("IX_Customers_Email_AnyTenant");
         builder.HasIndex(item => new { item.TenantId, item.Code }).IsUnique().HasFilter("[Code] IS NOT NULL");
+
+        // Owner, 2026-11-05 (C-1): one company account per company.
+        builder.HasIndex(item => new { item.TenantId, item.IsCompanyAccount }).IsUnique().HasFilter("[IsCompanyAccount] = 1").HasDatabaseName("IX_Customers_CompanyAccount");
         builder.HasIndex(item => new { item.TenantId, item.LastName, item.FirstName });
         builder.HasIndex(item => new { item.TenantId, item.Phone });
         // Slice 10: the company API and webhooks read in order of creation.

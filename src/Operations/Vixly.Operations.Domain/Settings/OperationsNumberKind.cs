@@ -46,5 +46,11 @@ public enum OperationsNumberKind
     Dispatch = 13,
 
     // Slice 7 step 3: a delivery route (RT).
-    Route = 14
+    Route = 14,
+
+    // Slice 5B step 2: a claim case (CL).
+    Claim = 15,
+
+    // Credit accounts (owner, 2026-11-11): a payment received on a credit account (RCP).
+    AccountPayment = 16
 }

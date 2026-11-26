@@ -21,5 +21,8 @@ public enum OperationsInvoiceKind
     SupplyOrder = 2,
 
     // Slice 7 step 2 (R-4, R-10): a shipment's destination charges and storage, billed at the pickup counter.
-    Destination = 3
+    Destination = 3,
+
+    // Credit accounts (owner, 2026-11-11): the month's interest on a credit account's overdue charges, charged to the account.
+    Interest = 4
 }

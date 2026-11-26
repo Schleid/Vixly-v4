@@ -12,7 +12,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/Site/SiteAirSeaHome.razor
   - src/Operations/Vixly.Operations.Web/Components/Editor/SiteTestimonialsPage.razor
 updated: 2026-11-03
-review: ok
+review: needs-review
 ---
 
 Le thème **Air et mer** fait de la page d'accueil de {brandName} une vraie page de vente. Chaque partie ne s'affiche que si vous lui donnez un contenu réel : rien n'est jamais inventé.
@@ -42,3 +42,16 @@ Le thème **Air et mer** fait de la page d'accueil de {brandName} une vraie page
 - Un témoignage n'est jamais modifié : pour le changer, supprimez-le et enregistrez-le de nouveau avec l'accord du client.
 - Les clients peuvent aussi donner leur avis sur {brandName} dans le portail client. Leurs avis arrivent dans la même liste : voir *Avis des clients : demander, publier ou masquer*.
 - Prévisualisez avant de publier : rien ne change pour les visiteurs avant la publication.
+
+## Exemple concret
+Renseignez vraies promesses, délais et services. Affichez tarifs et témoignages par leurs données approuvées et choix de visibilité. Prévisualisez langues et page publiée, sans promesse vide trompeuse.
+
+## Si l’action suivante est indisponible
+Un thème ne crée ni tarifs ni avis. N’inventez pas chiffres, citations ou garanties pour remplir le dessin. Texte, approbation d’avis et publication sont des tâches distinctes.
+
+## Sur cet écran
+1. Titre; 2. Courte présentation; 3. Description pour les moteurs de recherche.
+
+[![Votre page d'accueil : chiffres, tarifs et avis clients](/help/media/operations-v2/fr-website-marketing.png)](/help/media/operations-v2/fr-website-marketing.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

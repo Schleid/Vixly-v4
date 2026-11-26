@@ -1,6 +1,7 @@
 ﻿using Vixly.Platform.Application.Ports;
 using Vixly.Platform.Application.Queries;
 using Vixly.Platform.Application.Security;
+using Vixly.Platform.Application.UseCases.Leads;
 using Vixly.Platform.Application.UseCases.Payments;
 using Vixly.Platform.Application.UseCases.Sales;
 using Vixly.Platform.Application.UseCases.Tenants;
@@ -33,16 +34,20 @@ public sealed class GetPlatformAttentionCountUseCase
 
     private readonly PlatformTenantChanges _changes;
 
+    private readonly PlatformLeadAdministration _leads;
+
     public GetPlatformAttentionCountUseCase(
         PlatformSalesAdministration sales,
         IPlatformSubscriptionQueries queries,
         PlatformZelleAdministration zelle,
-        PlatformTenantChanges changes)
+        PlatformTenantChanges changes,
+        PlatformLeadAdministration leads)
     {
         _sales = sales ?? throw new ArgumentNullException(nameof(sales));
         _queries = queries ?? throw new ArgumentNullException(nameof(queries));
         _zelle = zelle ?? throw new ArgumentNullException(nameof(zelle));
         _changes = changes ?? throw new ArgumentNullException(nameof(changes));
+        _leads = leads ?? throw new ArgumentNullException(nameof(leads));
     }
 
     public async Task<GetPlatformAttentionCountResponse> ExecuteAsync(
@@ -74,6 +79,11 @@ public sealed class GetPlatformAttentionCountUseCase
                 return await _sales.HoldsAsync(context, PlatformPermissions.TenantsView, cancellationToken)
                     ? GetPlatformAttentionCountResponse.Success((await _changes.Requests.ListAsync(
                         new PlatformTenantChangeFilter(Vixly.Platform.Domain.Tenants.PlatformTenantChangeStatus.Pending, null), One, cancellationToken)).TotalCount)
+                    : GetPlatformAttentionCountResponse.Success(null);
+            case PlatformAttention.Leads:
+                return await _sales.HoldsAsync(context, PlatformPermissions.LeadsView, cancellationToken)
+                    ? GetPlatformAttentionCountResponse.Success((await _leads.Store.ListAsync(
+                        new PlatformSalesLeadFilter(Vixly.Platform.Domain.Sales.PlatformSalesLeadStatus.New, null), One, cancellationToken)).TotalCount)
                     : GetPlatformAttentionCountResponse.Success(null);
             default:
                 return GetPlatformAttentionCountResponse.Success(null);

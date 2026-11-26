@@ -18,6 +18,9 @@ public static class OperationsCustomerErrors
 {
     public static Error NameRequired { get; } = Error.Create("ops.customers.name_required");
 
+    // Owner, 2026-11-05 (C-2): the company's own account is used only for company shipments.
+    public static Error CompanyAccount { get; } = Error.Create("ops.customers.company_account");
+
     public static Error NameTooLong { get; } = Error.Create("ops.customers.name_too_long", ("maxLength", OperationsCustomerLimits.NameMaxLength));
 
     // Angle brackets or a web or email address: names go into emails, so they must not carry a link (review).

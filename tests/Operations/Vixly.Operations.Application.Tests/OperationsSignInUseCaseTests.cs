@@ -121,6 +121,10 @@ public sealed class OperationsSignInUseCaseTests
         OperationsUser staff = OperationsUser.InviteStaff(_kit.TenantId, "Ada Lovelace", EmailAddress.Create("ada@northwind.example"), LanguageCode.En, _kit.Clock.GetUtcNow());
         staff.AcceptInvitation(_kit.Services.Hash(Password), _kit.Clock.GetUtcNow());
         _kit.Store.Users.Add(staff);
+
+        // Require MFA = No: the password alone, so only the device decides here.
+        _kit.Store.Settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_kit.TenantId, _kit.Clock.GetUtcNow());
+        _kit.Store.Settings.ChangeRequireMfa(false, _kit.Clock.GetUtcNow());
         Guid device = _kit.Devices.Register("secret", "US");
         BeginOperationsSignInRequest request = new() { Email = "ada@northwind.example", Password = Password, DeviceId = device, DeviceSecret = "secret" };
 

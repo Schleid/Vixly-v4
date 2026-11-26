@@ -11,7 +11,7 @@ related: [plan-shipments, company-settings]
 sources:
   - src/Operations/Vixly.Operations.Application/Plans/OperationsPlanModules.cs
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerNewPage.razor
-updated: 2026-10-30
+updated: 2026-11-19
 review: ok
 ---
 
@@ -35,4 +35,17 @@ Without the customer portal, customers do not register themselves. Staff who man
 ## Good to know
 - The email is required and must not belong to another customer: notices and receipts go there.
 - When your plan includes the customer portal, customers register themselves and **New customer** is not shown.
-- Your plan is shown on **Billing**. To use a part your plan leaves out, ask for a larger plan.
+- Your plan is shown on **Billing, plan and licences**. To use a part your plan leaves out, change to a larger plan there.
+
+## Worked example
+Check which parts of the workspace the company's plan actually includes before setting up a staff procedure. When the customer portal is not part of the plan, use the offered staff customer-entry workflow and verify the customer's details there. Keep that staff entry distinct from a customer creating and confirming their own portal account.
+
+## If the next action is unavailable
+An absent module is not an invitation to use another company's account or an unrelated page. Enabling a role permission does not add a plan feature. Staff entry still needs the actual customer identity and contact details; do not create disposable duplicates for real customers merely because their expected portal screen is absent.
+
+## On this screen
+1. First name; 2. Last name; 3. Company (optional).
+
+[![What your plan includes, and entering customers](/help/media/operations-v2/en-plan-modules.png)](/help/media/operations-v2/en-plan-modules.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

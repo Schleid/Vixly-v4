@@ -15,7 +15,7 @@ IMPORTANT NOTES:
 *@
 @inject IStringLocalizer<OperationsText> T
 
-<link rel="stylesheet" href="/css/ops-delivery.css?v=20261022-1" />
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-delivery.css")" />
 
 <EditorShell Title="@T["ui.delivery.title"]" Company="@Company" Section="delivery" Error="@Error" Info="@Info">
     @if (Warehouses.Count > 1)

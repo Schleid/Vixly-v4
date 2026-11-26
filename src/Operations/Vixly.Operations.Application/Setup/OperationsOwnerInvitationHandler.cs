@@ -21,6 +21,7 @@ namespace Vixly.Operations.Application.Setup;
 // RESPONSIBILITIES:
 // - Read the owner contact and company names from Platform (GET /tenant)
 // - Create the Owner (Invited), the brand name and a 72-hour invitation link
+// - Create the company's own account with the company phone (owner, 2026-11-08): typed at the counter, it starts a company shipment
 // - Email the link to the tenant host in the tenant language
 //
 // IMPORTANT NOTES:
@@ -46,6 +47,8 @@ public sealed class OperationsOwnerInvitationHandler : IOperationsOutboxHandler
 
     private readonly OperationsAuditTrail _audit;
 
+    private readonly Vixly.Operations.Application.Customers.OperationsCompanyAccounts _companyAccounts;
+
     private readonly IOperationsUnitOfWork _unitOfWork;
 
     private readonly TimeProvider _timeProvider;
@@ -59,6 +62,7 @@ public sealed class OperationsOwnerInvitationHandler : IOperationsOutboxHandler
         IOperationsIdentityMailer mailer,
         IOperationsPortalLinks links,
         OperationsAuditTrail audit,
+        Vixly.Operations.Application.Customers.OperationsCompanyAccounts companyAccounts,
         IOperationsUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
@@ -70,6 +74,7 @@ public sealed class OperationsOwnerInvitationHandler : IOperationsOutboxHandler
         _mailer = mailer ?? throw new ArgumentNullException(nameof(mailer));
         _links = links ?? throw new ArgumentNullException(nameof(links));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
+        _companyAccounts = companyAccounts ?? throw new ArgumentNullException(nameof(companyAccounts));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
     }
@@ -102,6 +107,19 @@ public sealed class OperationsOwnerInvitationHandler : IOperationsOutboxHandler
         {
             brand = OperationsTenantBrand.Create(tenantId, account.DisplayName, utcNow);
             _brands.Add(brand);
+        }
+
+        // Only with a phone: without one nobody could find it; the counter makes it later from the company profile.
+        if (!string.IsNullOrWhiteSpace(account.CompanyPhone))
+        {
+            try
+            {
+                await _companyAccounts.EnsureAsync(tenantId, account.DisplayName, account.CompanyPhone, null, cancellationToken);
+            }
+            catch (DomainException)
+            {
+                // A name the account cannot carry: the invitation still goes; the counter makes the account later.
+            }
         }
 
         OperationsSecret secret = _secrets.NewToken();

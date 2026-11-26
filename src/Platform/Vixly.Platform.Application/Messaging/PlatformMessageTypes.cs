@@ -18,6 +18,9 @@ public static class PlatformMessageTypes
 
     public const string TenantSlugCorrected = "platform.tenant.slug_corrected.v1";
 
+    // For Operations (owner, 2026-11-26): prepare the data export of a company whose account ended.
+    public const string TenantDataExportRequested = "platform.tenant.export_requested.v1";
+
     public const string SubscriptionStarted = "platform.subscription.started.v1";
 
     public const string SubscriptionChanged = "platform.subscription.changed.v1";
@@ -39,6 +42,7 @@ public static class PlatformMessageTypes
     public const string SubscriptionChargeChanged = "platform.subscription.charge_changed.v1";
     public const string ApprovalRequested = "platform.sales.approval_requested.v1";
     public const string DiscountEnding = "platform.subscription.discount_ending.v1";
+    public const string LicenceNotice = "platform.subscription.licence_notice.v1";
     public const string BillingDocumentIssued = "platform.billing.document_issued.v1";
     public const string InvoicePaid = "platform.billing.invoice_paid.v1";
 

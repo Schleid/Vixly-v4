@@ -47,4 +47,5 @@ public sealed record PlatformTenantSubscriptionDetail(
     bool SetupFeeOverridden,
     PlatformDiscountItem? Discount,
     PlatformDiscountItem? PendingDiscount,
-    IReadOnlyList<PlatformOneTimeChargeItem> Charges);
+    IReadOnlyList<PlatformOneTimeChargeItem> Charges,
+    PlatformScheduledChangeItem? PendingChange = null);

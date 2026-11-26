@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: RepackBoxPage.razor
 
@@ -14,11 +14,12 @@ IMPORTANT NOTES:
 - A closed box goes into a bundle at the fill station with all its parcels
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.boxes.box_title", "number", Box.Number)" Company="@Company" Section="bundles" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 1.25rem;">
-        <a href="/staff/bundles/boxes" class="vx-button vx-button--secondary">← @T["ui.boxes.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/bundles/boxes")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.boxes.back"])</a>
         <div class="ops-list-bar__actions">
             @if (Box.Status != OperationsRepackBoxStatus.Voided)
             {

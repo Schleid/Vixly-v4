@@ -20,4 +20,5 @@ public sealed record OperationsBundleDraft(
     string? TypeName,
     OperationsBundleBasis Basis,
     decimal? TargetKg,
-    decimal? Divisor);
+    decimal? Divisor,
+    OperationsBundleKind Kind = OperationsBundleKind.Destination);

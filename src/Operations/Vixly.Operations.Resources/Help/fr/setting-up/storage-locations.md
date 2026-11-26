@@ -26,3 +26,16 @@ Les emplacements identifient les étagères ou zones utilisées par {brandName} 
 
 ## Et ensuite
 Le code d’un emplacement ne peut plus être modifié après sa création. Sa zone et sa disponibilité peuvent changer sans le renommer. Faites correspondre les étiquettes physiques au code enregistré. Ajouter un emplacement n’y déplace aucun colis et n’imprime pas d’étiquette d’étagère depuis cette page ; le rangement est une tâche distincte.
+
+## Exemple concret
+Dans le bon entrepôt, créez des codes lisibles sur les panneaux physiques et choisissez la zone correspondant à leur usage. Enregistrez et étiquetez l’emplacement. Au rangement, sélectionnez le même rayon dans le dossier du colis.
+
+## Si l’action suivante est indisponible
+Un rayon appartient à son entrepôt ; des codes identiques ailleurs sont distincts. Créer un rayon n’y déplace pas les cartons. Examinez les biens encore enregistrés avant de retirer un emplacement.
+
+## Sur cet écran
+1. Code; 2. Zone; 3. Ajouter.
+
+[![Emplacements de stockage et leurs codes](/help/media/operations-v2/fr-storage-locations.png)](/help/media/operations-v2/fr-storage-locations.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

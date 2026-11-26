@@ -39,6 +39,15 @@ IMPORTANT NOTES:
                         {
                             <option value="@OperationsBundleWords.DestinationValue(destination.Id, destination.Address.CountryCode)">@destination.Code · @destination.Name</option>
                         }
+                        @if (Hubs.Count > 0)
+                        {
+                            <optgroup label="@T["ui.bundles.hub_areas"]">
+                                @foreach (OperationsWarehouse hub in Hubs)
+                                {
+                                    <option value="@OperationsBundleWords.AreaValue(hub.Id)">@VixlyText.Format(T, "ui.bundles.area", "hub", hub.Code + " · " + hub.Name)</option>
+                                }
+                            </optgroup>
+                        }
                     </select>
                 </label>
             </div>
@@ -119,6 +128,9 @@ IMPORTANT NOTES:
     [Parameter] public IReadOnlyList<OperationsWarehouse> Warehouses { get; set; } = Array.Empty<OperationsWarehouse>();
 
     [Parameter] public IReadOnlyList<OperationsWarehouse> Destinations { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    // Owner, 2026-11-05 (H-3): a hub bundle for a hub's area, next to the warehouses.
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Hubs { get; set; } = Array.Empty<OperationsWarehouse>();
 
     [Parameter] public IReadOnlyList<string> Services { get; set; } = Array.Empty<string>();
 

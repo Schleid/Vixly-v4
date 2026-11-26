@@ -37,9 +37,12 @@ public sealed class GetOperationsCashierResponse
 
     public IReadOnlyList<OperationsWarehouse> Warehouses { get; private init; } = Array.Empty<OperationsWarehouse>();
 
-    public static GetOperationsCashierResponse Success(IReadOnlyList<Vixly.Operations.Domain.Customers.OperationsCustomer> matches, Vixly.Operations.Domain.Customers.OperationsCustomer? customer, IReadOnlyList<OperationsInvoice> invoices, IReadOnlyList<OperationsCashDrawer> drawers, IReadOnlyList<OperationsWarehouse> warehouses)
+    // The customer has a credit account: its balance (credit accounts, owner, 2026-11-11).
+    public decimal? AccountBalance { get; private init; }
+
+    public static GetOperationsCashierResponse Success(IReadOnlyList<Vixly.Operations.Domain.Customers.OperationsCustomer> matches, Vixly.Operations.Domain.Customers.OperationsCustomer? customer, IReadOnlyList<OperationsInvoice> invoices, IReadOnlyList<OperationsCashDrawer> drawers, IReadOnlyList<OperationsWarehouse> warehouses, decimal? accountBalance = null)
     {
-        return new GetOperationsCashierResponse { Succeeded = true, Matches = matches, Customer = customer, Invoices = invoices, Drawers = drawers, Warehouses = warehouses };
+        return new GetOperationsCashierResponse { Succeeded = true, Matches = matches, Customer = customer, Invoices = invoices, Drawers = drawers, Warehouses = warehouses, AccountBalance = accountBalance };
     }
 
     public static GetOperationsCashierResponse Failure(Error error)

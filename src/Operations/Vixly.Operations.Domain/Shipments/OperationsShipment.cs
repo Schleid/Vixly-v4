@@ -220,6 +220,11 @@ public sealed class OperationsShipment : OperationsEntity
         MarkAsModified(utcNow);
     }
 
+    // Owner, 2026-11-20: completed once every parcel is delivered or collected. Both happen only once it is paid or on account, so a completed shipment is never unpaid.
+    public DateTimeOffset? CompletedUtc => DeliveredUtc ?? PickedUpUtc;
+
+    public bool IsCompleted => CompletedUtc is not null;
+
     // Slice 7 (R-1): the customer was told it is ready for pickup (once).
     public DateTimeOffset? PickupNotifiedUtc { get; private set; }
 
@@ -295,6 +300,17 @@ public sealed class OperationsShipment : OperationsEntity
     public string? TrackingNumber { get; private set; }
 
     public DateTimeOffset? TrackingNumberUtc { get; private set; }
+
+    // Owner, 2026-11-05 (C-1, C-5): sent from the company's own account, by this member of staff; it is priced, then cleared as company use.
+    public bool IsCompanyUse { get; private set; }
+
+    public Guid? CompanyUseByUserId { get; private set; }
+
+    public void ForCompanyUse(Guid userId, DateTimeOffset utcNow)
+    {
+        (IsCompanyUse, CompanyUseByUserId) = (true, userId);
+        MarkAsModified(utcNow);
+    }
 
     // Paid, on account or collect: the tracking number is the proof that it may move on.
     public void GiveTrackingNumber(string trackingNumber, DateTimeOffset utcNow)

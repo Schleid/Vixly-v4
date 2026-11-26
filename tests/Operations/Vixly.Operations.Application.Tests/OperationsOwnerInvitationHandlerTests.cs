@@ -11,6 +11,7 @@ namespace Vixly.Operations.Application.Tests;
 //
 // RESPONSIBILITIES:
 // - Owner, brand and link from Platform data
+// - The company's own account, with the company phone (owner, 2026-11-08)
 // - Once only
 // - A missing owner contact or Platform down retries
 //
@@ -41,6 +42,21 @@ public sealed class OperationsOwnerInvitationHandlerTests
         Assert.Equal("Northwind Freight", mail.CompanyName);
         Assert.Equal(72, mail.Hours);
         Assert.Contains(_kit.Store.Audit, entry => entry.ActionCode == "ops.setup.owner_invited");
+    }
+
+    // Owner, 2026-11-08: set up with the company phone, so typing it at the counter starts a company shipment.
+    [Fact]
+    public async Task Setup_MakesTheCompanyAccount_WithTheCompanyPhone_Once()
+    {
+        _kit.PlatformKnowsTheOwner();
+
+        await _kit.InvitationHandler().HandleAsync(_kit.InvitationMessage(), CancellationToken.None);
+        await _kit.InvitationHandler().HandleAsync(_kit.InvitationMessage(), CancellationToken.None);
+
+        Vixly.Operations.Domain.Customers.OperationsCustomer account = Assert.Single(_kit.Customers.Customers);
+        Assert.True(account.IsCompanyAccount);
+        Assert.Equal(("Northwind Freight", "+50937001234", (string?)null), (account.FullName, account.Phone, account.PasswordHash));
+        Assert.Contains(_kit.Store.Audit, entry => entry.ActionCode == "ops.customers.company_account_created");
     }
 
     [Fact]

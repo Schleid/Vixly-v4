@@ -90,7 +90,11 @@ public sealed class GetOperationsBundleLabelUseCase
             : null;
 
         OperationsBundleLabel label = new((await _brands.FindDisplayNameAsync(cancellationToken)) ?? string.Empty, bundle.Number, warehouse.Code,
-            destination?.Code ?? bundle.DestinationCountryCode, bundle.ServiceCode, bundle.TypeName, bundle.ParcelCount, weight, size, bundle.Status == OperationsBundleStatus.Closed);
+            destination?.Code ?? bundle.DestinationCountryCode, bundle.ServiceCode, bundle.TypeName, bundle.ParcelCount, weight, size, bundle.Status == OperationsBundleStatus.Closed)
+        {
+            HubArea = bundle.IsHub,
+            DestinationName = destination is { HubWarehouseId: not null } ? destination.Name : null
+        };
         return GetOperationsBundleLabelResponse.Success(_renderer.RenderBundleLabel(label), bundle.Number);
     }
 }

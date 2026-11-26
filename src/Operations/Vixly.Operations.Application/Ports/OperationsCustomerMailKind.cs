@@ -67,6 +67,24 @@ public enum OperationsCustomerMailKind
     // A suspension that ends by itself on a given day.
     AccountSuspendedUntil = 34,
 
+    // Claims step 3 (owner, 2026-11-08): staff wrote on the customer's claim, or decided it.
+    ClaimMessage = 35,
+
+    ClaimDecided = 36,
+
+    // Credit accounts (owner, 2026-11-11): a payment received on the account, with the receipt on the portal.
+    AccountPayment = 37,
+
+    // The credit contract (owner, 2026-11-11, section 8): please sign, a reminder, the signed copy.
+    CreditSignatureRequested = 38,
+
+    CreditSignatureReminder = 39,
+
+    CreditContractSigned = 40,
+
     // Owner, 2026-10-28: a quote, with its PDF attached.
-    Quote = 25
+    Quote = 25,
+
+    // Owner, 2026-11-25: the company's new terms took effect; it asked to tell its customers.
+    TermsChanged = 41
 }

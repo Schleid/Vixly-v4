@@ -46,4 +46,21 @@ public static class OperationsCompanyErrors
     public static Error InvoiceNotPayable { get; } = Error.Create("ops.billing.invoice_not_payable");
 
     public static Error BillingRefused { get; } = Error.Create("ops.billing.refused");
+
+    // Owner, 2026-11-19 (plan and licences): Platform's refusals of a plan or licence change.
+    public static Error PlanAboveLimit { get; } = Error.Create("ops.billing.plan_above_limit");
+
+    public static Error PlanBelowMinimum { get; } = Error.Create("ops.billing.plan_below_minimum");
+
+    public static Error PlanBelowInUse { get; } = Error.Create("ops.billing.plan_below_in_use");
+
+    public static Error PlanChangeWaiting { get; } = Error.Create("ops.billing.plan_change_waiting");
+
+    public static Error PlanNothingToChange { get; } = Error.Create("ops.billing.plan_nothing_to_change");
+
+    public static Error PlanNotOffered { get; } = Error.Create("ops.billing.plan_not_offered");
+
+    public static Error PlanNoScheduledChange { get; } = Error.Create("ops.billing.plan_no_scheduled_change");
+
+    public static Error PlanInvalid { get; } = Error.Create("ops.billing.plan_invalid");
 }

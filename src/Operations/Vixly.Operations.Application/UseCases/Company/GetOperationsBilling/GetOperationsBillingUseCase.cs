@@ -27,14 +27,22 @@ public sealed class GetOperationsBillingUseCase
 
     private readonly IOperationsCompanyClient _company;
 
+    private readonly IOperationsDeviceClient _devices;
+
+    private readonly OperationsStepUp _stepUp;
+
     public GetOperationsBillingUseCase(
         OperationsAccess access,
         OperationsActors actors,
-        IOperationsCompanyClient company)
+        IOperationsCompanyClient company,
+        IOperationsDeviceClient devices,
+        OperationsStepUp stepUp)
     {
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _actors = actors ?? throw new ArgumentNullException(nameof(actors));
         _company = company ?? throw new ArgumentNullException(nameof(company));
+        _devices = devices ?? throw new ArgumentNullException(nameof(devices));
+        _stepUp = stepUp ?? throw new ArgumentNullException(nameof(stepUp));
     }
 
     public async Task<GetOperationsBillingResponse> ExecuteAsync(
@@ -63,7 +71,21 @@ public sealed class GetOperationsBillingUseCase
         (IReadOnlyList<OperationsInvoice> invoices, int invoiceCount) = await _company.ListInvoicesAsync(actor, Math.Max(request.Page, 1), PageSize, cancellationToken);
         (IReadOnlyList<OperationsBillingDocument> documents, int documentCount) = await _company.ListDocumentsAsync(actor, 1, PageSize, cancellationToken);
 
-        return GetOperationsBillingResponse.Success(new OperationsBillingView(subscription, invoices, invoiceCount, documents, documentCount));
+        // Owner, 2026-11-19 (plan and licences): the plans offered and the devices holding a licence, on the same page.
+        IReadOnlyList<OperationsPlanOption> plans = subscription is null ? Array.Empty<OperationsPlanOption>() : await _company.ListPlansAsync(actor, request.Language, cancellationToken);
+        IReadOnlyList<OperationsDevice>? devices = null;
+        OperationsDeviceSeats? seats = null;
+
+        if (access.HasTenantWide(OperationsPermissions.DevicesView))
+        {
+            OperationsPlatformCall<IReadOnlyList<OperationsDevice>> listed = await _devices.ListAsync(actor, cancellationToken);
+            OperationsPlatformCall<OperationsDeviceSeats> counted = await _devices.SeatsAsync(actor, cancellationToken);
+            devices = listed.Succeeded ? listed.Value : null;
+            seats = counted.Succeeded ? counted.Value : null;
+        }
+
+        return GetOperationsBillingResponse.Success(new OperationsBillingView(subscription, invoices, invoiceCount, documents, documentCount,
+            plans, devices, seats, await _stepUp.PasswordConfirmsAsync(access.User, cancellationToken)));
     }
 
     public const int PageSize = 20;

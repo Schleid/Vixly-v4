@@ -1,4 +1,5 @@
-/* Price lists (Slice 4B): "Add a band" adds one more row, as many as the company needs (up to 100); the base shows only for "base plus per unit". No data is stored. */
+/* Price lists (Slice 4B): "Add a band" adds one more row, as many as the company needs (up to 100); the base shows only for "base plus per unit".
+   Cancel (owner, 2026-11-06): the form's reset puts the fields back, then the panel closes and the added bands go. No data is stored. */
 (() => {
     'use strict';
     const MaxBands = 100;
@@ -24,10 +25,27 @@
             field.setAttribute('aria-label', (field.getAttribute('aria-label') || '').replace(/\d+$/, String(number + 1)));
             if (field instanceof HTMLSelectElement) field.selectedIndex = 0; else field.value = '';
         });
+        next.dataset.added = '';
         body.appendChild(next);
         sync(next);
         next.querySelector('input')?.focus();
         if (rows.length + 1 >= MaxBands) button.hidden = true;
+    });
+    document.addEventListener('click', event => {
+        const cancel = event.target.closest('[data-close-panel]');
+        const panel = cancel ? cancel.closest('details') : null;
+        if (!panel) return;
+        // After the browser's reset: drop the rows "Add a band" added, show the base as the reset kind says, close.
+        setTimeout(() => {
+            panel.querySelectorAll('tbody').forEach(body => {
+                const added = body.querySelectorAll('tr[data-band][data-added]');
+                added.forEach(row => row.remove());
+            });
+            panel.querySelectorAll('tr[data-band]').forEach(sync);
+            panel.querySelectorAll('[data-add-band]').forEach(button => { button.hidden = false; });
+            panel.open = false;
+            panel.querySelector('summary')?.focus();
+        }, 0);
     });
     document.querySelectorAll('tr[data-band]').forEach(sync);
     document.querySelectorAll('[data-add-band]').forEach(button => { button.hidden = false; });

@@ -55,8 +55,6 @@ IMPORTANT NOTES:
                 <dd>@summary.Counts.Pending</dd>
                 <dt>@T["ui.licensing.awaiting_review"]</dt>
                 <dd>@summary.Counts.AwaitingReview</dd>
-                <dt>@T["ui.licensing.allowance"]</dt>
-                <dd>@VixlyText.Format(T, "ui.licensing.allowance_value", "count", summary.ReleaseAllowance)</dd>
             </dl>
             <TenantLicenceList TenantId="@TenantId" Seats="@summary.SeatsBought" />
             @if (summary.Abilities.CanManage)

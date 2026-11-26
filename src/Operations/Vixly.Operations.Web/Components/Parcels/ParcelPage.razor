@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ParcelPage.razor
 
@@ -15,12 +15,13 @@ IMPORTANT NOTES:
 - Photos load through a checked address, never from the file store directly
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Parcel.Number ?? string.Empty)" Company="@Company" Section="parcels" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <a href="/staff/parcels" class="vx-button vx-button--secondary">@T["ui.parcels.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/parcels")" class="vx-button vx-button--secondary">@Return.Label(T["ui.parcels.back"])</a>
             <a class="vx-button vx-button--secondary" href="/staff/parcels/@Parcel.ParcelId/label" target="_blank" rel="noopener">@T["ui.parcels.print_label"]</a>
         </div>
         <div class="ops-list-bar__actions" style="display: flex; gap: 0.5rem; align-items: center;">

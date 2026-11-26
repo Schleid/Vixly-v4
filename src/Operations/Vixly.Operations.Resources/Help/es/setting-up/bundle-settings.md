@@ -25,3 +25,16 @@ Los ajustes definen las opciones que utiliza {brandName} para preparar carga agr
 
 ## Qué ocurre después
 Vuelva a abrir la página para confirmar los valores. Cambiar estos ajustes no coloca paquetes en agrupaciones, los reembala ni despacha carga. Esas tareas se realizan en sus pantallas operativas. Si el formulario es de solo lectura, consulte las opciones actuales sin esperar que guarde una modificación.
+
+## Ejemplo práctico
+Defina tipos con nombres de unidades físicas y el tratamiento del objetivo alcanzado. Revise mantener juntos o reembalar envíos consolidados. Guarde antes del siguiente lote y revise opciones.
+
+## Si la siguiente acción no está disponible
+El objetivo no es peso bruto real. La configuración no reabre lotes ni mueve paquetes. Quitar tipos deja sin tipo los nuevos, no borra unidades ya embaladas.
+
+## En esta pantalla
+1. Tipos de consolidado; 2. Avisar y aceptar el paquete; 3. Rechazar el paquete.
+
+[![Ajustes de agrupaciones](/help/media/operations-v2/es-bundle-settings.png)](/help/media/operations-v2/es-bundle-settings.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

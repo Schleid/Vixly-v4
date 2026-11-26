@@ -75,7 +75,7 @@ public sealed class GetOperationsDispatchesUseCase
         IReadOnlyList<OperationsDispatch> dispatches = await _dispatches.ListDispatchesAsync(ids, !all, 300, cancellationToken);
         IReadOnlyDictionary<Guid, int> free = await _dispatches.CountFreeBundlesAsync(ids, cancellationToken);
 
-        return GetOperationsDispatchesResponse.Success(warehouses, (await _locations.ListWarehousesAsync(cancellationToken)).Where(item => item.IsDestination).OrderBy(item => item.Code, StringComparer.Ordinal).ToList(),
+        return GetOperationsDispatchesResponse.Success(warehouses, (await _locations.ListWarehousesAsync(cancellationToken)).Where(item => item.IsDestination || item.IsHub).OrderBy(item => item.Code, StringComparer.Ordinal).ToList(),
             dispatches, (await _services.ListAsync(cancellationToken)).Where(item => item.Offered).Select(item => item.ServiceCode).Order(StringComparer.Ordinal).ToList(), free, settings.TimeZone);
     }
 }

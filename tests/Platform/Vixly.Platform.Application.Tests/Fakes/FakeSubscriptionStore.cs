@@ -220,6 +220,32 @@ internal sealed class FakeSubscriptionStore :
             .ToArray());
     }
 
+    public Task<IReadOnlyList<PlatformSubscription>> ListLicenceNoticeCandidatesAsync(int max, CancellationToken cancellationToken)
+    {
+        return Task.FromResult<IReadOnlyList<PlatformSubscription>>(Subscriptions
+            .Where(item => item.Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue && !item.CancelAtPeriodEnd && item.PeriodEndUtc != null
+                && !(item.LicenceNoticeForUtc == item.PeriodEndUtc && item.LicenceNoticeStage >= 3)
+                && Overrides.Any(over => over.PlatformTenantId == item.PlatformTenantId && over.Kind == PlatformPlanLimitKind.MaxLicensedDevices))
+            .Take(max)
+            .ToArray());
+    }
+
+    public List<(string To, Vixly.Platform.Application.Messaging.PlatformLicenceNoticeKind Kind, int InUse, int Limit, int Licences, DateTimeOffset Date)> LicenceNotices { get; } = new();
+
+    public Task SendLicenceNoticeAsync(
+        PlatformTenant tenant,
+        PlatformTenantContact recipient,
+        Vixly.Platform.Application.Messaging.PlatformLicenceNoticeKind kind,
+        int inUse,
+        int limit,
+        int licences,
+        DateTimeOffset dateUtc,
+        CancellationToken cancellationToken)
+    {
+        LicenceNotices.Add((recipient.Email.Value, kind, inUse, limit, licences, dateUtc));
+        return Task.CompletedTask;
+    }
+
     public Task<IReadOnlyList<PlatformSubscription>> ListWithUnnoticedDiscountsAsync(int max, CancellationToken cancellationToken)
     {
         return Task.FromResult<IReadOnlyList<PlatformSubscription>>(Subscriptions

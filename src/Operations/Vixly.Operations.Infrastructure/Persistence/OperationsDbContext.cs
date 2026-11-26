@@ -180,6 +180,9 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     // Slice 5F step 2: payments, cash drawers and refunds.
     public DbSet<Vixly.Operations.Domain.Billing.OperationsPayment> Payments => Set<Vixly.Operations.Domain.Billing.OperationsPayment>();
 
+    // Credit accounts (owner, 2026-11-11).
+    public DbSet<Vixly.Operations.Domain.Billing.OperationsAccountPayment> AccountPayments => Set<Vixly.Operations.Domain.Billing.OperationsAccountPayment>();
+
     public DbSet<Vixly.Operations.Domain.Billing.OperationsCashDrawer> CashDrawers => Set<Vixly.Operations.Domain.Billing.OperationsCashDrawer>();
 
     public DbSet<Vixly.Operations.Domain.Billing.OperationsRefund> Refunds => Set<Vixly.Operations.Domain.Billing.OperationsRefund>();
@@ -215,6 +218,23 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
 
     // Slice 5F step 2b: customers' credit accounts.
     public DbSet<Vixly.Operations.Domain.Billing.OperationsCreditAccount> CreditAccounts => Set<Vixly.Operations.Domain.Billing.OperationsCreditAccount>();
+
+    public DbSet<Vixly.Operations.Domain.Billing.OperationsCreditContract> CreditContracts => Set<Vixly.Operations.Domain.Billing.OperationsCreditContract>();
+
+    public DbSet<Vixly.Operations.Domain.Billing.OperationsCreditSignature> CreditSignatures => Set<Vixly.Operations.Domain.Billing.OperationsCreditSignature>();
+
+    // Owner, 2026-11-05 (E-2, E-3): employee discount levels, and each employee's.
+    public DbSet<Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountLevel> EmployeeDiscountLevels => Set<Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountLevel>();
+
+    public DbSet<Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscount> EmployeeDiscounts => Set<Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscount>();
+
+    // Owner, 2026-11-25: the company's terms and privacy notice for its customers, and their acceptances.
+    public DbSet<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument> CustomerTermsDocuments => Set<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument>();
+
+    public DbSet<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance> CustomerTermsAcceptances => Set<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance>();
+
+    // Owner, 2026-11-26: the company data exports.
+    public DbSet<Vixly.Operations.Domain.Exports.OperationsDataExport> DataExports => Set<Vixly.Operations.Domain.Exports.OperationsDataExport>();
 
     // Slice 6A: bundles and repack boxes.
     public DbSet<Vixly.Operations.Domain.Bundles.OperationsBundle> Bundles => Set<Vixly.Operations.Domain.Bundles.OperationsBundle>();
@@ -257,12 +277,18 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     // Slice 4D step 4: the customers' tickets about missing packages.
     public DbSet<Vixly.Operations.Domain.Tickets.OperationsTicket> Tickets => Set<Vixly.Operations.Domain.Tickets.OperationsTicket>();
 
+    // Slice 5B step 2: claim cases.
+    public DbSet<Vixly.Operations.Domain.Claims.OperationsClaim> Claims => Set<Vixly.Operations.Domain.Claims.OperationsClaim>();
+
     // Slice 5B: the company's insurance policies, its liability terms, the certificates of insured shipments.
     public DbSet<Vixly.Operations.Domain.Insurance.OperationsInsurancePolicy> InsurancePolicies => Set<Vixly.Operations.Domain.Insurance.OperationsInsurancePolicy>();
 
     public DbSet<Vixly.Operations.Domain.Insurance.OperationsLiabilityTerms> LiabilityTerms => Set<Vixly.Operations.Domain.Insurance.OperationsLiabilityTerms>();
 
     public DbSet<Vixly.Operations.Domain.Insurance.OperationsInsuranceCertificate> InsuranceCertificates => Set<Vixly.Operations.Domain.Insurance.OperationsInsuranceCertificate>();
+
+    // Claims step 3 (2026-11-08): the declarations to the insurer.
+    public DbSet<Vixly.Operations.Domain.Insurance.OperationsInsuranceDeclaration> InsuranceDeclarations => Set<Vixly.Operations.Domain.Insurance.OperationsInsuranceDeclaration>();
 
     public DbSet<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey> DataProtectionKeys => Set<Microsoft.AspNetCore.DataProtection.EntityFrameworkCore.DataProtectionKey>();
 

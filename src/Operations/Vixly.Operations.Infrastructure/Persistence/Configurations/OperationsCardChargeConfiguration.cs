@@ -39,9 +39,12 @@ internal sealed class OperationsCardChargeConfiguration : IEntityTypeConfigurati
                     tenders => tenders.Aggregate(0, (hash, tender) => HashCode.Combine(hash, tender.GetHashCode())),
                     tenders => tenders.ToList()))
             .IsRequired(false);
-        builder.HasOne<OperationsInvoice>().WithMany().HasForeignKey(charge => charge.InvoiceId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<OperationsInvoice>().WithMany().HasForeignKey(charge => charge.InvoiceId).IsRequired(false).OnDelete(DeleteBehavior.Restrict);
+        builder.Ignore(charge => charge.OnAccount);
         builder.HasOne<OperationsWarehouse>().WithMany().HasForeignKey(charge => charge.WarehouseId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasIndex(charge => charge.InvoiceId).IsUnique().HasFilter("[Status] = 1").HasDatabaseName("IX_CardCharges_InvoiceId_Started");
+        builder.HasIndex(charge => charge.InvoiceId).IsUnique().HasFilter("[Status] = 1 AND [InvoiceId] IS NOT NULL").HasDatabaseName("IX_CardCharges_InvoiceId_Started");
+        // Credit accounts (owner, 2026-11-11): one card payment at a time on a customer's account.
+        builder.HasIndex(charge => charge.CustomerId).IsUnique().HasFilter("[Status] = 1 AND [InvoiceId] IS NULL").HasDatabaseName("IX_CardCharges_Account_Started");
         builder.HasIndex(charge => new { charge.TenantId, charge.InvoiceId });
     }
 }

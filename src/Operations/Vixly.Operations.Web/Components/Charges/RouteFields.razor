@@ -1,4 +1,4 @@
-﻿@*
+@*
 =========================================================
 FILE: RouteFields.razor
 
@@ -14,7 +14,8 @@ IMPORTANT NOTES:
 - A warehouse chosen before and no longer listed stays chosen
 =========================================================
 *@
-<label>@T["ui.charges.route.origin"]
+<label class="@(CssClass ?? "ops-editor__form-span-3")">
+    <span>@T["ui.charges.route.origin"]</span>
     <select name="origin">
         <option value="">@T["ui.charges.route.any_origin"]</option>
         @* A warehouse no longer an origin stays chosen: saving never widens the route. *@
@@ -22,7 +23,8 @@ IMPORTANT NOTES:
         @foreach (OperationsWarehouse origin in Origins) { <option value="@origin.Id" selected="@(origin.Id == Origin)">@origin.Name · @origin.Address.City, @origin.Address.CountryCode</option> }
     </select>
 </label>
-<label>@T["ui.charges.route.destination"]
+<label class="@(CssClass ?? "ops-editor__form-span-3")">
+    <span>@T["ui.charges.route.destination"]</span>
     <select name="destination" required="@RequireDestination">
         @if (!RequireDestination) { <option value="">@T["ui.charges.route.any_destination"]</option> }
         @if (Destination is { } keptDestination && !Destinations.Any(destination => destination.Id == keptDestination)) { <option value="@keptDestination" selected>@T["ui.charges.route.kept"]</option> }
@@ -43,4 +45,6 @@ IMPORTANT NOTES:
 
     // A quote prices one destination; a price list or an extra may be for any.
     [Parameter] public bool RequireDestination { get; set; }
+
+    [Parameter] public string? CssClass { get; set; }
 }

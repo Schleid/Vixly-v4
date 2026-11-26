@@ -28,6 +28,19 @@ public interface IOperationsPaymentRepository
     // Tracked.
     Task<OperationsPayment?> GetPaymentAsync(Guid paymentId, CancellationToken cancellationToken);
 
+    // Credit accounts (owner, 2026-11-11): a payment on a credit account, its parts on the invoices, the account's latest.
+    void Add(OperationsAccountPayment payment);
+
+    Task<OperationsAccountPayment?> GetAccountPaymentAsync(Guid accountPaymentId, CancellationToken cancellationToken);
+
+    Task<OperationsAccountPayment?> FindAccountPaymentByKeyAsync(Guid requestKey, CancellationToken cancellationToken);
+
+    // Read only, newest first.
+    Task<IReadOnlyList<OperationsAccountPayment>> ListAccountPaymentsAsync(Guid customerId, int take, CancellationToken cancellationToken);
+
+    // Tracked, oldest first: the invoices' payments an account payment was split into.
+    Task<IReadOnlyList<OperationsPayment>> ListAccountPaymentPartsAsync(Guid accountPaymentId, CancellationToken cancellationToken);
+
     Task<OperationsPayment?> FindPaymentByKeyAsync(Guid requestKey, CancellationToken cancellationToken);
 
     Task<OperationsRefund?> FindRefundByKeyAsync(Guid requestKey, CancellationToken cancellationToken);

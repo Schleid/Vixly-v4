@@ -16,7 +16,11 @@ public sealed class OpenOperationsSupportRequestRequest
 {
     public Guid CallerId { get; init; }
 
+    // Vixly's or the carrier's number of a shipment or package found for the caller; empty for a ticket about the caller alone (owner, 2026-11-06).
     public string? Number { get; init; }
+
+    // Without a number: what the caller gives to identify the matter (a carrier's number not seen yet, an order number), kept as said.
+    public string? Reference { get; init; }
 
     public string? Text { get; init; }
 

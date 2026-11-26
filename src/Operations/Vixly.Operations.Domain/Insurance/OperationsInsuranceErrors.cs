@@ -37,4 +37,14 @@ public static class OperationsInsuranceErrors
 
     // A cover sits under a policy that covers its transport mode (review).
     public static Error PolicyModeInvalid { get; } = Error.Create("ops.insurance.policy_mode_invalid");
+
+    // Declarations to the insurer (claims step 3, 2026-11-08).
+    public static Error DeclarationInvalid { get; } = Error.Create("ops.insurance.declaration_invalid");
+
+    // The policy asks for no declaration, or the period has not ended yet.
+    public static Error DeclarationNotDue { get; } = Error.Create("ops.insurance.declaration_not_due");
+
+    public static Error DeclarationExists { get; } = Error.Create("ops.insurance.declaration_exists");
+
+    public static Error DeclarationSent { get; } = Error.Create("ops.insurance.declaration_sent");
 }

@@ -58,7 +58,10 @@ public sealed class AddOperationsCounterParcelUseCase
 
     private readonly Vixly.Operations.Application.Items.OperationsItemDeclaration _declaration;
 
+    private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
+
     public AddOperationsCounterParcelUseCase(
+        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees,
         OperationsCounterDesk desk,
         IOperationsReceivingRepository receiving,
         IOperationsTrackingRepository tracking,
@@ -74,6 +77,7 @@ public sealed class AddOperationsCounterParcelUseCase
     {
         _declaration = declaration ?? throw new ArgumentNullException(nameof(declaration));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
+        _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _receiving = receiving ?? throw new ArgumentNullException(nameof(receiving));
         _tracking = tracking ?? throw new ArgumentNullException(nameof(tracking));
@@ -109,6 +113,12 @@ public sealed class AddOperationsCounterParcelUseCase
         if (await _receiving.GetShipmentAsync(request.ShipmentId, cancellationToken) is not { } shipment)
         {
             return AddOperationsCounterParcelResponse.Failure(OperationsShipmentErrors.NotFound);
+        }
+
+        // Owner, 2026-11-05 (E-7): a colleague enters an employee's own shipment.
+        if (await _employees.IsOwnAsync(access!.User.Id, shipment.CustomerId, cancellationToken))
+        {
+            return AddOperationsCounterParcelResponse.Failure(Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountErrors.OwnAccount);
         }
 
         string key = "ctr:" + request.CommandKey;

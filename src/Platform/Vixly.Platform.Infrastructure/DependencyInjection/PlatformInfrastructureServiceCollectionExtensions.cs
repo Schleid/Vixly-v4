@@ -113,6 +113,7 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformSubscriptionRepository, PlatformSubscriptionRepository>();
         services.AddScoped<IPlatformLimitOverrideRepository, PlatformLimitOverrideRepository>();
         services.AddScoped<IPlatformShipmentUsageRepository, PlatformShipmentUsageRepository>();
+        services.AddScoped<IPlatformTenantDataExportRepository, PlatformTenantDataExportRepository>();
         services.AddScoped<IPlatformSalesSettingsRepository, PlatformSalesSettingsRepository>();
         services.AddScoped<IPlatformPromotionRepository, PlatformPromotionRepository>();
         services.AddScoped<IPlatformOfferRepository, PlatformOfferRepository>();
@@ -159,6 +160,10 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddHttpClient<IPlatformBotCheck, TurnstilePlatformBotCheck>(client => client.Timeout = TimeSpan.FromSeconds(10));
         services.AddOptions<Vixly.Platform.Infrastructure.Edge.PlatformEdgeOptions>().Bind(configuration.GetSection(Vixly.Platform.Infrastructure.Edge.PlatformEdgeOptions.SectionName));
         services.AddHttpClient<IPlatformEdgeClient, Vixly.Platform.Infrastructure.Edge.PlatformEdgeClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
+
+        // Owner, 2026-11-08: the deployed versions page asks every site its version, all at once, 3 seconds each at most.
+        services.AddOptions<Vixly.Platform.Infrastructure.Sites.PlatformSiteOptions>().Bind(configuration.GetSection(Vixly.Platform.Infrastructure.Sites.PlatformSiteOptions.SectionName));
+        services.AddHttpClient<IPlatformSiteVersions, Vixly.Platform.Infrastructure.Sites.PlatformSiteVersionReader>(client => client.Timeout = TimeSpan.FromSeconds(3));
 
         // Sales feed to TechOS (contract version 1, 2026-11-02).
         services.AddScoped<IPlatformSalesFeedRepository, PlatformSalesFeedRepository>();

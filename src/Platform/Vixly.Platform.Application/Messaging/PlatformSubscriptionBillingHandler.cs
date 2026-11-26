@@ -63,7 +63,7 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
         PlatformInvoiceKind? kind = change.EventCode switch
         {
             PlatformSubscriptionEventCodes.StartedAwaitingPayment or PlatformSubscriptionEventCodes.TrialEnded or PlatformSubscriptionEventCodes.TrialExpired => PlatformInvoiceKind.FirstPeriod,
-            PlatformSubscriptionEventCodes.Changed when change.ChargeNow > 0m => PlatformInvoiceKind.Change,
+            PlatformSubscriptionEventCodes.Changed or PlatformSubscriptionEventCodes.ChangeAwaitingPayment when change.ChargeNow > 0m => PlatformInvoiceKind.Change,
             PlatformSubscriptionEventCodes.Renewed => PlatformInvoiceKind.Renewal,
             _ => null
         };
@@ -81,7 +81,8 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
         }
 
         PlatformSubscription? subscription = await _subscriptions.GetAsync(change.PlatformSubscriptionId, cancellationToken);
-        PlatformPlan? plan = subscription is null ? null : await _plans.GetAsync(subscription.PlatformPlanId, cancellationToken);
+        // Owner, 2026-11-19: a change waiting for payment names the plan it moves to.
+        PlatformPlan? plan = subscription is null ? null : await _plans.GetAsync(change.PlatformPlanId, cancellationToken);
         PlatformTenant? tenant = await _tenants.GetAsync(change.PlatformTenantId, cancellationToken);
 
         if (subscription is null || plan is null || tenant is null)

@@ -300,7 +300,8 @@
 
 /* Status Pills */
 .customer-portal__status,
-.customer-ticket-status {
+.customer-ticket-status,
+.customer-claim-status {
     display: inline-flex;
     align-items: center;
     padding: 0.2rem 0.55rem;
@@ -314,24 +315,38 @@
     text-transform: capitalize;
 }
 .customer-portal__status[data-status="paid"],
-.customer-ticket-status[data-status="resolved"] {
+.customer-ticket-status[data-status="resolved"],
+.customer-claim-status[data-status="settled"] {
     background: var(--vx-color-status-completed-bg, #ecfdf5);
     color: var(--vx-color-status-completed, #047857);
     border-color: var(--vx-color-status-success-border, #a7f3d0);
 }
-.customer-portal__status[data-status="overdue"] {
+.customer-portal__status[data-status="overdue"],
+.customer-claim-status[data-status="waiting_for_you"] {
     background: var(--vx-color-status-exception-bg, #fff1f2);
     color: var(--vx-color-status-exception, #be123c);
     border-color: var(--vx-color-status-danger-border, #fecdd3);
 }
+.customer-claim-status[data-status="under_review"] {
+    background: var(--vx-color-status-staged-bg, #fffbeb);
+    color: var(--vx-color-status-staged, #b45309);
+    border-color: var(--vx-color-status-warning-border, #fde68a);
+}
+.customer-claim-status[data-status="decided"] {
+    background: var(--vx-color-status-transit-bg, #e0e7ff);
+    color: var(--vx-color-status-transit, #4338ca);
+    border-color: var(--vx-color-status-transit-border, #c7d2fe);
+}
 .customer-portal__status:is([data-status="issued"],[data-status="partially_paid"],[data-status="active"],[data-status="open"]),
-.customer-ticket-status[data-status="open"] {
+.customer-ticket-status[data-status="open"],
+.customer-claim-status[data-status="received"] {
     background: var(--vx-color-status-received-bg, #eff6ff);
     color: var(--vx-color-status-received, #1d4ed8);
     border-color: var(--vx-color-status-info-border, #bfdbfe);
 }
 .customer-portal__status:is([data-status="voided"],[data-status="cancelled"],[data-status="closed"]),
-.customer-ticket-status[data-status="closed"] {
+.customer-ticket-status[data-status="closed"],
+.customer-claim-status[data-status="closed"] {
     background: var(--vx-color-surface-sunken);
     color: var(--vx-color-text-muted);
     border-color: var(--vx-color-border);
@@ -708,4 +723,363 @@
 .customer-review-invite .customer-portal__actions form {
     margin: 0;
     display: inline-flex;
+}
+
+/* =========================================================
+   Claims Desk & Case Management (/customer/claims)
+   ========================================================= */
+.customer-claim-form {
+    max-width: 46rem;
+    padding: 1.5rem;
+    border: 1px solid var(--vx-color-border);
+    border-radius: 0.75rem;
+    background: var(--vx-color-surface);
+}
+
+.customer-field-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 640px) {
+    .customer-field-duo {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.customer-claim-files {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.customer-claim-files li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    border-radius: 0.45rem;
+    font-size: 0.8125rem;
+}
+
+/* =========================================================
+   The top bar stays at the top while the page scrolls, so Help, the languages and sign-out stay in reach (owner, 2026-11-10).
+   Wide screens only: on a phone the bar wraps to several lines and would hide the page.
+   ========================================================= */
+@media (min-width: 721px) {
+    .customer-portal__topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--vx-color-app);
+        box-shadow: 0 0 0 100vmax var(--vx-color-app);
+        clip-path: inset(0 -100vmax);
+    }
+}
+
+/* =========================================================
+   Customer Portal Terms & Privacy Acceptance
+   ========================================================= */
+
+/* Terms Changed Summary Card */
+.customer-terms__summary {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid var(--vx-color-primary, #0284c7);
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+}
+
+.customer-terms__summary h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0369a1;
+    margin: 0 0 0.5rem;
+}
+
+.customer-terms__summary p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #0c4a6e;
+}
+
+/* Terms Body Reader Panel */
+.customer-terms {
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.customer-terms h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin: 0 0 1rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+}
+
+.customer-terms__body {
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 1rem 1.25rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: var(--vx-color-text, #1e293b);
+}
+
+.customer-terms__body h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.customer-terms__body h3 {
+    font-size: 0.95rem;
+    font-weight: 650;
+    margin-top: 1rem;
+    margin-bottom: 0.35rem;
+}
+
+.customer-terms__body p {
+    margin: 0 0 0.85rem;
+}
+
+.customer-terms__body ul,
+.customer-terms__body ol {
+    margin: 0 0 0.85rem 1.25rem;
+    padding: 0;
+}
+
+/* Actions Bar */
+.customer-portal__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.25rem;
+    margin-bottom: 0.75rem;
+}
+
+.customer-portal__actions .vx-button {
+    min-height: 42px;
+    padding: 0 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    border-radius: 0.45rem;
+}
+
+/* Sign-up Checkbox */
+.customer-portal__check {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--vx-color-text, #0f172a);
+    cursor: pointer;
+    margin-top: 0.5rem;
+}
+
+.customer-portal__check input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    accent-color: var(--vx-color-primary, #0284c7);
+}
+
+/* =========================================================
+   Customer Portal: Account Payment & Credit Agreement Signing
+   ========================================================= */
+
+/* Pay Account Form */
+.customer-account-pay {
+    margin: 1.25rem 0;
+}
+
+.customer-account-pay__amounts {
+    border: 1px solid var(--vx-color-border, #cbd5e1);
+    border-radius: 0.5rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.customer-account-pay__amounts legend {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--vx-color-text, #0f172a);
+    padding: 0 0.5rem;
+}
+
+.customer-account-pay__amounts label {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.9375rem;
+    font-weight: 550;
+    color: var(--vx-color-text, #1e293b);
+    cursor: pointer;
+}
+
+.customer-account-pay__amounts label:has(input[type="radio"]) {
+    padding: 0.65rem 0.85rem;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.4rem;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.customer-account-pay__amounts label:has(input[type="radio"]:checked) {
+    border-color: var(--vx-color-primary, #0284c7);
+    background: color-mix(in srgb, var(--vx-color-primary, #0284c7) 6%, #ffffff);
+}
+
+.customer-account-pay__amounts input[type="radio"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    accent-color: var(--vx-color-primary, #0284c7);
+    margin: 0;
+}
+
+.customer-account-pay__amounts input[name="other"] {
+    height: 38px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-family: var(--vx-font-mono, monospace);
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.35rem;
+    background: #ffffff;
+    max-width: 14rem;
+}
+
+.customer-pay__methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.85rem;
+    margin: 1.25rem 0;
+}
+
+.customer-pay__methods .vx-button {
+    min-height: 44px;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    border-radius: 0.45rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Credit Agreement Signing (Mobile-First) */
+.customer-sign {
+    max-width: 44rem;
+}
+
+.customer-sign__terms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.65rem;
+}
+
+.customer-sign__terms dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--vx-color-text-subtle, #64748b);
+    margin-bottom: 0.25rem;
+}
+
+.customer-sign__terms dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.customer-sign__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin: 1.5rem 0;
+    padding: 1.5rem;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.5rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.customer-sign__agree {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--vx-color-text, #0f172a);
+    cursor: pointer;
+    line-height: 1.45;
+}
+
+.customer-sign__agree input[type="checkbox"] {
+    width: 1.2rem;
+    height: 1.2rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    accent-color: var(--vx-color-primary, #0284c7);
+}
+
+.customer-sign__form label:not(.customer-sign__agree) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 650;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.customer-sign__form input[name="name"] {
+    height: 42px;
+    padding: 0.5rem 0.85rem;
+    font-size: 1rem;
+    font-weight: 500;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.4rem;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.customer-sign__form button.vx-button {
+    min-height: 44px;
+    font-size: 1rem;
+    font-weight: 700;
+    border-radius: 0.45rem;
+    margin-top: 0.5rem;
 }

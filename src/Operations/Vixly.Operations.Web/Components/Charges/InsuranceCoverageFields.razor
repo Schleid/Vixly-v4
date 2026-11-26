@@ -14,25 +14,28 @@ IMPORTANT NOTES:
 - Read back by OperationsInsuranceForm
 =========================================================
 *@
-<div class="ops-charges-trio">
-    <!-- Card 1: Who covers -->
-    <fieldset class="ops-editor__panel">
-        <legend>@T["ui.insurance.cover"]</legend>
-        <label>@T["ui.insurance.cover.who"]
+<!-- Card 1: Who covers -->
+<fieldset class="ops-editor__panel ops-insurance-card ops-insurance-who-covers-card">
+    <legend>@T["ui.insurance.cover"]</legend>
+    <div class="ops-insurance-who-covers-grid">
+        <label><span>@T["ui.insurance.cover.who"]</span>
             <select name="cover">
                 @foreach (OperationsInsuranceCover cover in Enum.GetValues<OperationsInsuranceCover>()) { <option value="@cover" selected="@(cover == Coverage.Cover)">@T["ui.insurance.cover." + cover]</option> }
             </select>
         </label>
-        <label>@T["ui.insurance.insurer_name"] <input name="insurer_name" value="@Coverage.InsurerName" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
-        <label>@T["ui.insurance.policy_number"] <input name="policy_number" value="@Coverage.PolicyNumber" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
-        <label>@T["ui.insurance.insurer_contact"] <input name="insurer_contact" value="@Coverage.InsurerContact" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
-        <p class="ops-editor__hint">@T["ui.insurance.insurer_hint"]</p>
-    </fieldset>
+        <label><span>@T["ui.insurance.insurer_name"]</span> <input name="insurer_name" value="@Coverage.InsurerName" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
+        <label><span>@T["ui.insurance.policy_number"]</span> <input name="policy_number" value="@Coverage.PolicyNumber" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
+        <label><span>@T["ui.insurance.insurer_contact"]</span> <input name="insurer_contact" value="@Coverage.InsurerContact" maxlength="@OperationsInsuranceCoverage.NameMaxLength" /></label>
+    </div>
+    <p class="ops-editor__hint">@T["ui.insurance.insurer_hint"]</p>
+</fieldset>
 
+<!-- Screenshot 4: Risks Duo (Covered risks and Not covered side by side) -->
+<div class="ops-insurance-risks-duo" style="margin-top: 1rem;">
     <!-- Card 2: Covered risks -->
-    <fieldset class="ops-editor__panel">
+    <fieldset class="ops-editor__panel ops-insurance-card ops-insurance-covered-card">
         <legend>@T["ui.insurance.risks"]</legend>
-        <div class="ops-checkbox-group">
+        <div class="ops-insurance-covered-list">
             @foreach (OperationsInsuredRisks risk in new[] { OperationsInsuredRisks.Loss, OperationsInsuredRisks.Damage, OperationsInsuredRisks.Theft })
             {
                 <label class="ops-checkbox-label"><input type="checkbox" name="risks" value="@risk" checked="@Coverage.Risks.HasFlag(risk)" /> <span>@T["ui.insurance.risk." + risk]</span></label>
@@ -40,72 +43,114 @@ IMPORTANT NOTES:
         </div>
     </fieldset>
 
-    <!-- Card 3: Exclusions (Not covered) -->
-    <fieldset class="ops-editor__panel">
+    <!-- Card 3: Exclusions (Not covered: 4 columns, 3 items per column + 4th column for exclusion control) -->
+    <fieldset class="ops-editor__panel ops-insurance-card ops-insurance-not-covered-card">
         <legend>@T["ui.insurance.exclusions"]</legend>
-        <div class="ops-checkbox-group">
-            @foreach (OperationsInsuranceExclusions exclusion in Enum.GetValues<OperationsInsuranceExclusions>().Where(value => value is not (OperationsInsuranceExclusions.None or OperationsInsuranceExclusions.Standard)))
-            {
-                <label class="ops-checkbox-label"><input type="checkbox" name="exclusions" value="@exclusion" checked="@Coverage.Exclusions.HasFlag(exclusion)" /> <span>@T["ui.insurance.exclusion." + exclusion]</span></label>
-            }
+        <div class="ops-insurance-exclusions-4col">
+            <div class="ops-insurance-checkbox-col">
+                @foreach (OperationsInsuranceExclusions exclusion in ExclusionsCol1)
+                {
+                    <label class="ops-checkbox-label"><input type="checkbox" name="exclusions" value="@exclusion" checked="@Coverage.Exclusions.HasFlag(exclusion)" /> <span>@T["ui.insurance.exclusion." + exclusion]</span></label>
+                }
+            </div>
+            <div class="ops-insurance-checkbox-col">
+                @foreach (OperationsInsuranceExclusions exclusion in ExclusionsCol2)
+                {
+                    <label class="ops-checkbox-label"><input type="checkbox" name="exclusions" value="@exclusion" checked="@Coverage.Exclusions.HasFlag(exclusion)" /> <span>@T["ui.insurance.exclusion." + exclusion]</span></label>
+                }
+            </div>
+            <div class="ops-insurance-checkbox-col">
+                @foreach (OperationsInsuranceExclusions exclusion in ExclusionsCol3)
+                {
+                    <label class="ops-checkbox-label"><input type="checkbox" name="exclusions" value="@exclusion" checked="@Coverage.Exclusions.HasFlag(exclusion)" /> <span>@T["ui.insurance.exclusion." + exclusion]</span></label>
+                }
+            </div>
+            <div class="ops-insurance-custom-col">
+                <label>
+                    <span>@T["ui.insurance.other_exclusions"]</span>
+                    <textarea name="other_exclusions" rows="4" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.OtherExclusions</textarea>
+                </label>
+            </div>
         </div>
-        <label style="margin-top: 0.75rem;">@T["ui.insurance.other_exclusions"] <textarea name="other_exclusions" rows="2" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.OtherExclusions</textarea></label>
     </fieldset>
 </div>
 
-<div class="ops-charges-trio" style="margin-top: 1rem;">
+<!-- Liability and Payout Duo -->
+<div class="ops-insurance-liability-payout-duo" style="margin-top: 1rem;">
     <!-- Card 4: Liability -->
-    <fieldset class="ops-editor__panel">
+    <fieldset class="ops-editor__panel ops-insurance-card ops-insurance-liability-card">
         <legend>@T["ui.insurance.liability"]</legend>
-        <label>@VixlyText.Format(T, "ui.insurance.liability_per_unit", "unit", Unit) (@Currency) <input name="liability_per_unit" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.LiabilityPerUnit)" /></label>
-        <label>@T["ui.insurance.liability_per_shipment"] (@Currency) <input name="liability_per_shipment" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.LiabilityPerShipment)" /></label>
+        <label><span>@VixlyText.Format(T, "ui.insurance.liability_per_unit", "unit", Unit) (@Currency)</span> <input name="liability_per_unit" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.LiabilityPerUnit)" /></label>
+        <label><span>@T["ui.insurance.liability_per_shipment"] (@Currency)</span> <input name="liability_per_shipment" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.LiabilityPerShipment)" /></label>
         <p class="ops-editor__hint">@T["ui.insurance.liability_hint"]</p>
     </fieldset>
 
     <!-- Card 5: Payout -->
-    <fieldset class="ops-editor__panel">
+    <fieldset class="ops-editor__panel ops-insurance-card ops-insurance-payout-card">
         <legend>@T["ui.insurance.payout"]</legend>
-        <label>@T["ui.insurance.payout.basis"]
+        <label><span>@T["ui.insurance.payout.basis"]</span>
             <select name="payout">
                 @foreach (OperationsInsurancePayout payout in Enum.GetValues<OperationsInsurancePayout>()) { <option value="@payout" selected="@(payout == Coverage.Payout)">@T["ui.insurance.payout." + payout]</option> }
             </select>
         </label>
         <div class="ops-editor__inline-field" style="margin: 0.4rem 0;">
-            <label style="flex: 1 1 7rem;">@T["ui.insurance.deductible_amount"] (@Currency) <input name="deductible_amount" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.DeductibleAmount)" /></label>
-            <label style="flex: 1 1 7rem;">@T["ui.insurance.deductible_percent"] <input name="deductible_percent" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.DeductiblePercent)" /></label>
+            <label style="flex: 1 1 7rem;"><span>@T["ui.insurance.deductible_amount"] (@Currency)</span> <input name="deductible_amount" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.DeductibleAmount)" /></label>
+            <label style="flex: 1 1 7rem;"><span>@T["ui.insurance.deductible_percent"]</span> <input name="deductible_percent" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.DeductiblePercent)" /></label>
         </div>
-        <label>@T["ui.insurance.max_per_item"] (@Currency) <input name="max_per_item" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.MaxPerItem)" /></label>
-    </fieldset>
-
-    <!-- Card 6: Claims -->
-    <fieldset class="ops-editor__panel">
-        <legend>@T["ui.insurance.claims"]</legend>
-        <div class="ops-editor__inline-field" style="margin-bottom: 0.5rem;">
-            <label style="flex: 1 1 6rem;">@T["ui.insurance.damage_days"] <input name="damage_days" type="number" min="1" max="@OperationsInsuranceCoverage.MaxClaimDays" value="@Coverage.DamageClaimDays" required /></label>
-            <label style="flex: 1 1 6rem;">@T["ui.insurance.loss_days"] <input name="loss_days" type="number" min="1" max="@OperationsInsuranceCoverage.MaxClaimDays" value="@Coverage.LossClaimDays" required /></label>
-        </div>
-        <div class="ops-checkbox-group" style="margin: 0.5rem 0;">
-            @foreach (OperationsClaimProof proof in new[] { OperationsClaimProof.Invoice, OperationsClaimProof.Photos, OperationsClaimProof.NotedAtRelease })
-            {
-                <label class="ops-checkbox-label"><input type="checkbox" name="proof" value="@proof" checked="@Coverage.Proof.HasFlag(proof)" /> <span>@T["ui.insurance.proof." + proof]</span></label>
-            }
-        </div>
-        <label>@T["ui.insurance.filed_by"]
-            <select name="filed_by">
-                @foreach (OperationsClaimFiler filer in Enum.GetValues<OperationsClaimFiler>()) { <option value="@filer" selected="@(filer == Coverage.FiledBy)">@T["ui.insurance.filed_by." + filer]</option> }
-            </select>
-        </label>
+        <label><span>@T["ui.insurance.max_per_item"] (@Currency)</span> <input name="max_per_item" inputmode="decimal" value="@OperationsChargeWords.Number(Coverage.MaxPerItem)" /></label>
     </fieldset>
 </div>
 
-<!-- Card 7: Terms in Languages -->
-<fieldset class="ops-editor__panel" style="margin-top: 1rem;">
+<!-- Screenshot 5: Claims Card Row Organized -->
+<fieldset class="ops-editor__panel ops-insurance-card ops-insurance-claims-card" style="margin-top: 1rem;">
+    <legend>@T["ui.insurance.claims"]</legend>
+    <div class="ops-insurance-claims-row">
+        <div class="ops-insurance-claims-days-col">
+            <label>
+                <span>@T["ui.insurance.damage_days"]</span>
+                <input name="damage_days" type="number" min="1" max="@OperationsInsuranceCoverage.MaxClaimDays" value="@Coverage.DamageClaimDays" required />
+            </label>
+            <label>
+                <span>@T["ui.insurance.loss_days"]</span>
+                <input name="loss_days" type="number" min="1" max="@OperationsInsuranceCoverage.MaxClaimDays" value="@Coverage.LossClaimDays" required />
+            </label>
+        </div>
+        <div class="ops-insurance-claims-proof-col">
+            <div class="ops-insurance-claims-proof-checkboxes">
+                @foreach (OperationsClaimProof proof in new[] { OperationsClaimProof.Invoice, OperationsClaimProof.Photos, OperationsClaimProof.NotedAtRelease })
+                {
+                    <label class="ops-checkbox-label"><input type="checkbox" name="proof" value="@proof" checked="@Coverage.Proof.HasFlag(proof)" /> <span>@T["ui.insurance.proof." + proof]</span></label>
+                }
+            </div>
+        </div>
+        <div class="ops-insurance-claims-filer-col">
+            <label>
+                <span>@T["ui.insurance.filed_by"]</span>
+                <select name="filed_by">
+                    @foreach (OperationsClaimFiler filer in Enum.GetValues<OperationsClaimFiler>()) { <option value="@filer" selected="@(filer == Coverage.FiledBy)">@T["ui.insurance.filed_by." + filer]</option> }
+                </select>
+            </label>
+        </div>
+    </div>
+</fieldset>
+
+<!-- Last Card on Page: Terms in Languages Row Organized -->
+<fieldset class="ops-editor__panel ops-insurance-card ops-insurance-terms-card" style="margin-top: 1rem;">
     <legend>@T["ui.insurance.terms"]</legend>
     <p class="ops-editor__hint">@T["ui.insurance.terms_hint"]</p>
-    <div class="ops-charges-trio" style="margin-top: 0.5rem; margin-bottom: 0;">
-        <label>English <textarea name="terms_en" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsEn</textarea></label>
-        <label>Français <textarea name="terms_fr" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsFr</textarea></label>
-        <label>Español <textarea name="terms_es" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsEs</textarea></label>
+    <div class="ops-insurance-terms-row">
+        <label>
+            <span>English</span>
+            <textarea name="terms_en" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsEn</textarea>
+        </label>
+        <label>
+            <span>Français</span>
+            <textarea name="terms_fr" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsFr</textarea>
+        </label>
+        <label>
+            <span>Español</span>
+            <textarea name="terms_es" rows="3" maxlength="@OperationsInsuranceCoverage.TermsMaxLength">@Coverage.TermsEs</textarea>
+        </label>
     </div>
 </fieldset>
 
@@ -117,4 +162,25 @@ IMPORTANT NOTES:
     [Parameter] public string Currency { get; set; } = string.Empty;
 
     [Parameter] public string Unit { get; set; } = string.Empty;
+
+    private static readonly OperationsInsuranceExclusions[] ExclusionsCol1 = new[]
+    {
+        OperationsInsuranceExclusions.CashAndDocuments,
+        OperationsInsuranceExclusions.JewelryAndPreciousMetals,
+        OperationsInsuranceExclusions.Perishables
+    };
+
+    private static readonly OperationsInsuranceExclusions[] ExclusionsCol2 = new[]
+    {
+        OperationsInsuranceExclusions.LiveAnimals,
+        OperationsInsuranceExclusions.HazardousGoods,
+        OperationsInsuranceExclusions.FragileNotPackedByUs
+    };
+
+    private static readonly OperationsInsuranceExclusions[] ExclusionsCol3 = new[]
+    {
+        OperationsInsuranceExclusions.UsedElectronicsWithoutProof,
+        OperationsInsuranceExclusions.ImproperPacking,
+        OperationsInsuranceExclusions.CustomsSeizure
+    };
 }

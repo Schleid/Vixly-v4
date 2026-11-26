@@ -130,7 +130,7 @@ public static class OperationsInternalInvoiceEndpoints
                     OperationsCardChargeStatus.PaidNotApplied => "paid_not_applied",
                     OperationsCardChargeStatus.Cancelled => "cancelled",
                     _ => "started"
-                }, response.Amount, response.CurrencyCode, response.PageUrl))
+                }, response.Amount, response.CurrencyCode, response.PageUrl, response.OnAccount, response.AccountPaymentId))
                 : OperationsApiErrors.Problem(http, response.Error!);
         });
 
@@ -171,7 +171,127 @@ public static class OperationsInternalInvoiceEndpoints
                 : new CustomerCreditAccountDto(true, account.Status.ToString().ToLowerInvariant(), account.Limit, response.TermsDays, response.CurrencyCode, response.Position.Owed,
                     account.IsActive ? response.Position.Available : 0m, response.Position.Overdue,
                     response.Items.Select(item => new CustomerCreditItemDto(item.Id, item.Number, item.Reference, item.IssuedOn, item.DueOn, item.Owed, item.DueOn is { } due && due < today))
-                        .ToList()));
+                        .ToList(),
+                    response.Payments.Select(payment => new CustomerAccountPaymentDto(payment.Id, payment.Number, DateOnly.FromDateTime(payment.TakenUtc.UtcDateTime), payment.Total,
+                        payment.Waiting)).ToList(),
+                    response.Methods.Select(method => method switch
+                    {
+                        OperationsPaymentMethod.Card => "card",
+                        OperationsPaymentMethod.Zelle => "zelle",
+                        _ => "bank_transfer"
+                    }).ToList(), account.AwaitsSignature, account.SignatureId is not null));
+        });
+
+        // The credit contract (owner, 2026-11-11, section 8): what to sign, signing, the contract and the signed copy.
+        credit.MapGet("/signing", async (HttpContext http, Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditSigning.GetMyOperationsCreditSigningUseCase useCase,
+            CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditSigning.GetMyOperationsCreditSigningResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http),
+                new Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditSigning.GetMyOperationsCreditSigningRequest { SessionToken = OperationsInternalPackageEndpoints.Session(http) },
+                cancellationToken);
+
+            if (!response.Succeeded)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            Vixly.Operations.Application.Billing.OperationsCreditTermsSheet? sheet = response.Sheet;
+            return Results.Ok(new CustomerCreditSigningDto(response.AwaitsSignature, sheet?.CompanyName ?? string.Empty, sheet?.CustomerName ?? string.Empty, sheet?.Limit ?? 0m,
+                sheet?.TermsDays ?? 0, sheet?.CurrencyCode ?? string.Empty, sheet?.InterestRate, sheet?.InterestMinimum, sheet?.ContractVersion ?? 0, response.SignedUtc, response.HasSignedCopy));
+        });
+
+        credit.MapPost("/sign", async (HttpContext http, CustomerCreditSignBody body,
+            Vixly.Operations.Application.UseCases.Billing.SignMyOperationsCreditContract.SignMyOperationsCreditContractUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.SignMyOperationsCreditContract.SignMyOperationsCreditContractResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.SignMyOperationsCreditContract.SignMyOperationsCreditContractRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http), Agreed = body?.Agreed == true, TypedName = body?.TypedName
+                }, cancellationToken);
+            return response.Succeeded ? Results.Ok() : OperationsApiErrors.Problem(http, response.Error!);
+        });
+
+        credit.MapGet("/contract", async (HttpContext http, bool? signed,
+            Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditDocument.GetMyOperationsCreditDocumentUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditDocument.GetMyOperationsCreditDocumentResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditDocument.GetMyOperationsCreditDocumentRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http), Signed = signed == true
+                }, cancellationToken);
+
+            if (!response.Succeeded)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            http.Response.Headers.CacheControl = "private, no-store";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(response.Content, "application/pdf", response.FileName);
+        });
+
+        // Credit accounts (owner, 2026-11-11, section 6): pay the account by Zelle or bank transfer (details, then the report), or by card; the receipts.
+        credit.MapGet("/pay/{method}", async (HttpContext http, string method, decimal? amount, Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountUseCase useCase,
+            CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http), Method = Method(method), Amount = amount ?? 0m
+                }, cancellationToken);
+            return response.Succeeded
+                ? Results.Ok(new CustomerPayDto(response.Memo, response.Memo, response.Amount, response.CurrencyCode, response.Text, response.Tag, response.Contact, response.Name, response.HasQr))
+                : OperationsApiErrors.Problem(http, response.Error!);
+        });
+
+        credit.MapPost("/pay/{method}", async (HttpContext http, string method, CustomerAccountPayBody body,
+            Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http),
+                    Method = Method(method),
+                    Amount = body?.Amount ?? 0m,
+                    Report = true,
+                    Reference = body?.Reference,
+                    TermsAccepted = body?.TermsAccepted == true,
+                    RequestKey = body?.RequestKey ?? Guid.Empty
+                }, cancellationToken);
+            return response.Succeeded
+                ? Results.Ok(new CustomerPayReportDto(response.AccountPaymentId?.ToString("D") ?? string.Empty, response.PaymentNumber ?? string.Empty))
+                : OperationsApiErrors.Problem(http, response.Error!);
+        });
+
+        credit.MapPost("/card", async (HttpContext http, CustomerAccountCardBody body,
+            Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccountByCard.PayMyOperationsAccountByCardUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccountByCard.PayMyOperationsAccountByCardResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccountByCard.PayMyOperationsAccountByCardRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http), Amount = body?.Amount ?? 0m, ReturnUrlPrefix = body?.ReturnUrlPrefix ?? string.Empty
+                }, cancellationToken);
+            return response.Succeeded ? Results.Ok(new CustomerCardStartDto(response.ChargeId)) : OperationsApiErrors.Problem(http, response.Error!);
+        });
+
+        credit.MapGet("/payments/{accountPaymentId:guid}/pdf", async (HttpContext http, Guid accountPaymentId,
+            Vixly.Operations.Application.UseCases.Billing.GetMyOperationsAccountReceipt.GetMyOperationsAccountReceiptUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            Vixly.Operations.Application.UseCases.Billing.GetMyOperationsAccountReceipt.GetMyOperationsAccountReceiptResponse response = await useCase.ExecuteAsync(
+                OperationsInternalPackageEndpoints.Context(http), new Vixly.Operations.Application.UseCases.Billing.GetMyOperationsAccountReceipt.GetMyOperationsAccountReceiptRequest
+                {
+                    SessionToken = OperationsInternalPackageEndpoints.Session(http), AccountPaymentId = accountPaymentId
+                }, cancellationToken);
+
+            if (!response.Succeeded)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            http.Response.Headers.CacheControl = "private, no-store";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(response.Content, "application/pdf", response.FileName);
         });
 
         credit.MapGet("/statement", async (HttpContext http, GetMyOperationsCreditStatementUseCase useCase, CancellationToken cancellationToken) =>

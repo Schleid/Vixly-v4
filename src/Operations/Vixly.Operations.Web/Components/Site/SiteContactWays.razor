@@ -1,0 +1,69 @@
+﻿@*
+=========================================================
+FILE: SiteContactWays.razor
+
+PURPOSE:
+The ways to reach the company, as cards: call, WhatsApp and email.
+
+RESPONSIBILITIES:
+- Show a card for each way the company offers in the chosen country, and the general email
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText and the tenant texts; values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); every value is HTML-encoded by Razor
+- A way the company has not entered gets no card; no card at all: nothing rendered
+- Email opens the visitor's mail app (no form, owner 2026-11-19)
+=========================================================
+*@
+@using Vixly.Operations.Application.Site
+@inject IStringLocalizer<OperationsText> T
+
+@if (HasPhones || WhatsApp is not null || Email is not null)
+{
+    <section class="site-section site-contact-ways" aria-labelledby="ways-title">
+        <h2 id="ways-title">@T["site.contact.ways_title"]</h2>
+        <ul class="site-contact-ways__list">
+            @if (HasPhones)
+            {
+                <li class="site-contact-way site-contact-way--call">
+                    <span class="site-contact-way__icon"><SiteContactIcon Name="phone" /></span>
+                    <h3>@T["site.contact.call_title"]</h3>
+                    <p>@T["site.contact.call_text"]</p>
+                    <a class="site-button site-button--ghost" href="#call">@T["site.contact.call_action"]</a>
+                </li>
+            }
+            @if (WhatsApp is { } whatsApp)
+            {
+                <li class="site-contact-way site-contact-way--whatsapp">
+                    <span class="site-contact-way__icon"><SiteContactIcon Name="whatsapp" /></span>
+                    <h3>@T["site.contact.whatsapp_title"]</h3>
+                    <p>@T["site.contact.whatsapp_text"]</p>
+                    <a class="site-button site-button--ghost" href="https://wa.me/@whatsApp.TrimStart('+')" rel="noopener noreferrer" target="_blank">@T["site.contact.whatsapp_action"]</a>
+                </li>
+            }
+            @if (Email is { } email)
+            {
+                <li class="site-contact-way site-contact-way--email">
+                    <span class="site-contact-way__icon"><SiteContactIcon Name="email" /></span>
+                    <h3>@T["site.contact.email_title"]</h3>
+                    <p>@T["site.contact.email_text"]</p>
+                    <a class="site-button site-button--ghost" href="mailto:@email">@email</a>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsSitePage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsSiteContact Contact { get; set; } = null!;
+
+    private IEnumerable<OperationsPublicContact> Here => Page.Site.Contacts.Where(item => item.CountryCode == Contact.Country);
+
+    private bool HasPhones => Here.Any(item => item.Phones.Count > 0);
+
+    private string? WhatsApp => Here.Select(item => item.WhatsApp).FirstOrDefault(item => item is not null);
+
+    private string? Email => Page.Site.Settings.ContactEmail;
+}

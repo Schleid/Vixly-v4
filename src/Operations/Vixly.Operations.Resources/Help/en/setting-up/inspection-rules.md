@@ -26,3 +26,16 @@ Inspection setup defines the checks and restricted-item guidance used by {brandN
 
 ## What happens next
 Check the resulting rules and item entries. These settings guide inspection work; they do not inspect a package, resolve an existing hold or certify that goods may travel. Staff must still record the actual package check and follow the company’s instructions for restricted goods.
+
+## Worked example
+For an item requiring a permit, create a restricted-item entry with the name, declaration words in the languages customers use, applicable destinations and carriers, and the requirement staff must check. A prohibited item is different from one allowed after a requirement is met. Review the inspection-trigger rules and random share separately, then save and check the matching work at the station or queue.
+
+## If the next action is unavailable
+The suggested list is a starting copy, not a guarantee of current carrier or destination compliance. Empty destination/carrier restrictions mean wider applicability. Setting the random share to zero does not turn off matching rules. Do not change a rule merely to clear a specific held parcel without resolving its actual restriction.
+
+## On this screen
+1. Random share; 2. Rules; 3. Restricted items.
+
+[![Inspection rules and restricted items](/help/media/operations-v2/en-inspection-rules.png)](/help/media/operations-v2/en-inspection-rules.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

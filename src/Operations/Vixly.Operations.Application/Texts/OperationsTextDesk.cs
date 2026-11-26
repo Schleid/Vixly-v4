@@ -111,7 +111,8 @@ public sealed class OperationsTextDesk
         // Anything wrong before the text goes (review): the email goes instead.
         try
         {
-            if (notice == OperationsTextNotices.None || customer.NoticeChannel == OperationsNoticeChannel.Email || string.IsNullOrWhiteSpace(customer.Phone)
+            // The company's own account gets no customer notices (C-9), though it now has the company phone.
+            if (notice == OperationsTextNotices.None || customer.IsCompanyAccount || customer.NoticeChannel == OperationsNoticeChannel.Email || string.IsNullOrWhiteSpace(customer.Phone)
                 || !(await _features.GetAsync(customer.TenantId, cancellationToken)).TextMessages
                 || await _settings.FindAsync(cancellationToken) is not { } settings || !settings.TextNotices.HasFlag(notice)
                 || await _texts.GetProviderAsync(cancellationToken) is not { } found || found.TenantId != customer.TenantId

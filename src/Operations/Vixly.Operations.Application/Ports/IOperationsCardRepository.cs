@@ -37,6 +37,9 @@ public interface IOperationsCardRepository
 
     Task<OperationsCardCharge?> FindStartedAsync(Guid invoiceId, CancellationToken cancellationToken);
 
+    // Tracked: the card payment started on a customer's credit account, if any (owner, 2026-11-11).
+    Task<OperationsCardCharge?> FindStartedOnAccountAsync(Guid customerId, CancellationToken cancellationToken);
+
     // Review: the charges Stripe could still take money for, closed before the account is disconnected or replaced.
     Task<IReadOnlyList<OperationsCardCharge>> ListStartedAsync(CancellationToken cancellationToken);
 

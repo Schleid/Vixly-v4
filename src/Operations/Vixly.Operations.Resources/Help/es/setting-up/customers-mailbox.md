@@ -26,3 +26,16 @@ La dirección de recepción indica dónde deben entregar los clientes sus paquet
 
 ## Qué ocurre después
 Vuelva a abrir el almacén y confirme la selección guardada. Solo un almacén es la dirección de recepción de clientes; seleccionar este retira esa opción del anterior. Revise la dirección que ven los clientes antes de distribuir instrucciones. Cambiar los datos no redirige los paquetes enviados a una dirección anterior. Coordine los cambios con la atención al cliente y el equipo de recepción de su empresa.
+
+## Ejemplo práctico
+Elija el almacén receptor cuya dirección darán los clientes a vendedores. Compruebe calle, complemento, ciudad, región, código postal, país y contacto. En el portal, dirección identifica lugar y código de casillero identifica cliente. Explique incluir el código junto al nombre al comprar.
+
+## Si la siguiente acción no está disponible
+No elija el punto de recogida final como dirección de compra extranjera. Un código ausente o erróneo puede dejar la caja sin identificar. Cambiar el casillero empresarial no redirige un pedido ya enviado.
+
+## En esta pantalla
+1. Casillero de los clientes; 2. Dirección; 3. Ciudad.
+
+[![Elija la dirección de recepción de los clientes](/help/media/operations-v2/es-customers-mailbox.png)](/help/media/operations-v2/es-customers-mailbox.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

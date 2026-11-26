@@ -13,7 +13,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/SignIn/EnrolPage.razor
   - src/Operations/Vixly.Operations.Web/Components/SignIn/RecoveryCodesPage.razor
   - src/Operations/Vixly.Operations.Web/Components/SignIn/SignInPage.razor
-updated: 2026-10-25
+updated: 2026-11-05
 review: ok
 ---
 
@@ -28,4 +28,17 @@ The steps shown depend on the company’s sign-in requirements and whether this 
 4. Store any recovery codes shown before continuing. If the next page asks to register this device or wait for approval, follow that page’s instructions.
 
 ## What happens next
-After the required sign-in and device steps, you reach the staff workspace. You may see only the tasks assigned to your account. An invitation does not mean every company task is available to you. If the link has ended or does not belong to you, contact the person who invited you rather than using a colleague’s account.
+After the required sign-in and device steps, you reach the staff workspace. You may see only the tasks assigned to your account. An invitation does not mean every company task is available to you. If the link has ended or does not belong to you, contact the person who invited you rather than using a colleague’s account. They can send you a new link, to a corrected address if yours was mistyped; only the newest link works.
+
+## Worked example
+Open the invitation addressed to you, check the company shown and complete your own account setup. Use your own password and, when the screen requires it, enroll your authenticator and keep the supplied recovery information privately. Complete any device approval step shown before starting work. After sign-in, confirm that the company and available work match your invitation.
+
+## If the next action is unavailable
+An expired or mistyped invitation should be corrected and resent by the person managing invitations. Do not forward another person's invitation, share passwords or put recovery codes in a support screenshot. A pending device approval is a separate step from creating the staff account.
+
+## On this screen
+1. New password; 2. Continue.
+
+[![Your first sign-in](/help/media/operations-v2/en-first-sign-in.png)](/help/media/operations-v2/en-first-sign-in.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

@@ -135,6 +135,37 @@ public sealed class OperationsTicket : OperationsEntity
         return ticket;
     }
 
+    // A support agent's ticket for a caller with no shipment or package found (owner, 2026-11-06: "Agent should be able to create a ticket for staff on behalf
+    // of the customer"): a missing package not seen yet, a question about the account. The reference the caller gives is kept as it was said.
+    public static OperationsTicket ForCaller(Guid tenantId, Guid customerId, Guid warehouseId, string? reference, OperationsTicketTopic topic, Guid agentUserId, string? text,
+        DateTimeOffset utcNow)
+    {
+        string said = (reference ?? string.Empty).Trim();
+
+        if (customerId == Guid.Empty || warehouseId == Guid.Empty || agentUserId == Guid.Empty || said.Length > OperationsReceivingLimits.TrackingNumberMaxLength)
+        {
+            throw new DomainException(OperationsTicketErrors.DetailsInvalid);
+        }
+
+        if (!Enum.IsDefined(topic))
+        {
+            throw new DomainException(OperationsTicketErrors.TopicInvalid);
+        }
+
+        OperationsTicket ticket = new(tenantId, utcNow)
+        {
+            CustomerId = customerId,
+            WarehouseId = warehouseId,
+            TrackingNumber = said,
+            Topic = topic,
+            OpenedBy = OperationsTicketSource.Agent,
+            AgentUserId = agentUserId,
+            Status = OperationsTicketStatus.Open
+        };
+        ticket._messages.Add(new OperationsTicketMessage(true, agentUserId, Words(text) ?? throw new DomainException(OperationsTicketErrors.MessageInvalid), utcNow));
+        return ticket;
+    }
+
     // Staff open a ticket from a customer review (owner, 2026-11-03): for customer service (topic Other), about the customer's last finished shipment; never shown to the customer.
     public static OperationsTicket FromReview(Guid tenantId, Guid customerId, Guid warehouseId, Guid shipmentId, string reference, Guid staffUserId, string? text, DateTimeOffset utcNow)
     {

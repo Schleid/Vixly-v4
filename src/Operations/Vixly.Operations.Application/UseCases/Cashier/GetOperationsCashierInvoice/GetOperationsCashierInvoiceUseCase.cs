@@ -79,18 +79,22 @@ public sealed class GetOperationsCashierInvoiceUseCase
             return GetOperationsCashierInvoiceResponse.Failure(refused);
         }
 
-        if (await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken) is not { } invoice || warehouses.All(warehouse => warehouse.Id != invoice.WarehouseId))
+        // Owner, 2026-11-05: a freight-collect invoice is paid at its destination: there, by its cashiers, into their drawer.
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken);
+        Guid paidAt = invoice is null ? Guid.Empty : await _desk.PayingWarehouseAsync(invoice, cancellationToken);
+
+        if (invoice is null || warehouses.All(warehouse => warehouse.Id != paidAt))
         {
             return GetOperationsCashierInvoiceResponse.Failure(OperationsBillingErrors.InvoiceNotFound);
         }
 
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
-        OperationsWarehouse at = warehouses.First(warehouse => warehouse.Id == invoice.WarehouseId);
+        OperationsWarehouse at = warehouses.First(warehouse => warehouse.Id == paidAt);
         OperationsCreditAccount? account = settings.AllowCredit && (await _plan.IncludesAsync(Vixly.Operations.Application.Plans.OperationsPlanModules.CreditAccounts, cancellationToken)) ? await _credit.FindByCustomerAsync(invoice.CustomerId, cancellationToken) : null;
         OperationsCreditPosition? position = account is null ? null
             : (await _book.ReadAsync(account, invoice.CustomerId, OperationsCreditBook.Today(settings, _timeProvider.GetUtcNow()), cancellationToken)).Position;
         return GetOperationsCashierInvoiceResponse.Success(invoice, settings, OperationsPaymentNames.Accepted(settings),
-            await _payments.FindOpenDrawerAsync(access!.User.Id, invoice.WarehouseId, cancellationToken),
+            await _payments.FindOpenDrawerAsync(access!.User.Id, paidAt, cancellationToken),
             await _payments.ListInvoicePaymentsAsync(invoice.Id, cancellationToken), await _payments.ListInvoiceRefundsAsync(invoice.Id, cancellationToken),
             invoice.Refundable > 0m && access.CoversWarehouse(OperationsPermissions.PaymentsRefund, at.Id, at.BranchId), account, position,
             settings.Accepts(OperationsPaymentMethod.Card) && access.HandlesMoneyAt(at) && await _cards.GetProviderAsync(cancellationToken) is not null,

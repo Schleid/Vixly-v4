@@ -1,10 +1,11 @@
 ﻿@using Vixly.Operations.Web.Features.Help
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 @* =========================================================
    FILE: OperationsHelpBrowser.razor
 
    PURPOSE:
-   Renders text-only help and the reader's visible search results.
+   Renders illustrated help and the reader's visible search results.
 
    RESPONSIBILITIES:
    - Show localized sections, errors and related articles.
@@ -20,11 +21,11 @@
     else if (State.NotFound)
     {
         <h2>@T["ui.help.not_found"]</h2>
-        <p><a href="/staff/help">@T["ui.help.back"]</a></p>
+        <p><a data-vx-return="off" href="@Return.Href("/staff/help")">@Return.Label(T["ui.help.back"])</a></p>
     }
     else if (State.Article is { } article)
     {
-        <p><a href="/staff/help">@T["ui.help.back"]</a></p>
+        <p><a data-vx-return="off" href="@Return.Href("/staff/help")">@Return.Label(T["ui.help.back"])</a></p>
         <VxHelpArticle Title="@article.Metadata.Title" Html="@State.Html" RelatedLabel="@T["ui.help.related"]"
             Related="@State.Related.Select(item => new VxHelpRelatedLink(item.Metadata.Title, OperationsHelpCatalogue.Address(item.Language, item.Metadata.Slug))).ToArray()" />
     }

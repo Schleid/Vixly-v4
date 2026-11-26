@@ -23,4 +23,10 @@ public sealed record PlatformSubscriptionRenewal(
     decimal PeriodAmount,
     string CurrencyCode,
     decimal DiscountAmount = 0m,
-    PlatformSubscriptionEvent? DiscountEnded = null);
+    PlatformSubscriptionEvent? DiscountEnded = null)
+{
+    // Owner, 2026-11-19: a scheduled decrease dropped for devices still holding a licence (P-5); licences adjusted to the limit (P-11).
+    public PlatformSubscriptionEvent? ChangeDropped { get; init; }
+
+    public PlatformSubscriptionEvent? TrueUp { get; init; }
+}

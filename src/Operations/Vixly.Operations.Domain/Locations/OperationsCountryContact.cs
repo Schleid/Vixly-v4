@@ -11,10 +11,12 @@ namespace Vixly.Operations.Domain.Locations;
 // How customers in one serving country reach the tenant (Slice 1B).
 //
 // RESPONSIBILITIES:
-// - Hold the country, label, phone, WhatsApp, email, hours and order
+// - Hold the country, label, phone numbers and WhatsApp
 //
 // IMPORTANT NOTES:
-// - Shown under "Contact per country" and in the site JSON-LD
+// - Shown in the website footer, on the Locations page and in the site JSON-LD
+// - Owner, 2026-11-19: no email, hours or order here; the company has one general email and hours (Website → General contact),
+//   and countries are listed by name
 // =========================================================
 public sealed class OperationsCountryContact : OperationsEntity
 {
@@ -40,39 +42,30 @@ public sealed class OperationsCountryContact : OperationsEntity
 
     public string? WhatsApp { get; private set; }
 
-    public string? Email { get; private set; }
-
-    public string? Hours { get; private set; }
-
-    public int SortOrder { get; private set; }
-
     // Stored as one column: international numbers never contain the separator.
     private string PhonesText { get; set; }
 
     private const char Separator = ';';
 
-    public static OperationsCountryContact Create(Guid tenantId, string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp, string? email, string? hours, int sortOrder, DateTimeOffset utcNow)
+    public static OperationsCountryContact Create(Guid tenantId, string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp, DateTimeOffset utcNow)
     {
         OperationsCountryContact contact = new(tenantId, utcNow);
-        contact.Apply(countryCode, label, phones, whatsApp, email, hours, sortOrder);
+        contact.Apply(countryCode, label, phones, whatsApp);
         return contact;
     }
 
-    public void Update(string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp, string? email, string? hours, int sortOrder, DateTimeOffset utcNow)
+    public void Update(string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp, DateTimeOffset utcNow)
     {
-        Apply(countryCode, label, phones, whatsApp, email, hours, sortOrder);
+        Apply(countryCode, label, phones, whatsApp);
         MarkAsModified(utcNow);
     }
 
-    private void Apply(string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp, string? email, string? hours, int sortOrder)
+    private void Apply(string? countryCode, string? label, IEnumerable<string?> phones, string? whatsApp)
     {
         CountryCode = OperationsCountryCodes.Normalize(countryCode);
         Label = OperationsLocationText.Optional(label, OperationsLocationLimits.LabelMaxLength, OperationsLocationErrors.LabelTooLong);
         PhonesText = string.Join(Separator, Numbers(phones));
         WhatsApp = OperationsLocationText.Phone(whatsApp);
-        Email = OperationsLocationText.Email(email);
-        Hours = OperationsLocationText.Optional(hours, OperationsLocationLimits.HoursMaxLength, OperationsLocationErrors.HoursTooLong);
-        SortOrder = Math.Clamp(sortOrder, 0, 999);
     }
 
     private static List<string> Numbers(IEnumerable<string?> phones)

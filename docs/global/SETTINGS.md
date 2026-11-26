@@ -36,6 +36,7 @@
 | `PlatformSales:TechOs:Secret` | W, S | The secret TechOS holds for the Vixly source |
 | `PlatformSales:TechOs:Source` | | `vixly`, in Control's `appsettings.json`; an older `appsettings.json` without it turns the feed off |
 | `PlatformSubscriptionClock:Enabled`, `PlatformOutbox:Enabled` | | `true` (the hourly jobs and the email outbox) |
+| `PlatformSites:PlatformApiUrl`, `PlatformSites:OperationsApiUrl` | | The two APIs' addresses for *Deployed versions* (`https://api.vixly.ltd`, `https://ops-internal.vixly.ltd`; staging `…vixly.freeddns.org`), in Control's `appsettings.json`. Not secret. Empty: that row says *Address not set* |
 | `Edge:MaintenanceUrl` | | `https://api.vixly.ltd/__edge/maintenance`, once the Cloudflare Worker is set up ([setup](../../build/edge/maintenance-worker/README.md)). Empty: nothing sent (staging) |
 | `Edge:MaintenanceSecret` | S | 64 hexadecimal characters, the Worker's `EDGE_MAINTENANCE_SECRET` |
 
@@ -69,6 +70,7 @@
 | `Edge:BrandUrl` | | `https://api.vixly.ltd/__edge/brand`, once the Cloudflare Worker is set up. Empty: nothing sent (staging) |
 | `Edge:BrandSecret` | S | 64 hexadecimal characters, the Worker's `EDGE_BRAND_SECRET` |
 | `OperationsPrintHelper:AppName` | | `Vixly Print` |
+| `ConnectionStrings:OperationsTrainingReset` | S | **Staging only, optional.** The training data reset's own login (`vixly_training_reset`, made by `build/scripts/sql/one-off/2026-11-06-staging-training-reset-login.sql`): SELECT and DELETE on the `ops` schema, nothing else, **the same database** as `ConnectionStrings:Operations`. The site's own login may not delete the history; this one lets *Reset training data* work with nobody near the database (owner, 2026-11-06). Empty: the reset uses the site's login and stops with a message where the history is protected. Never on production (the training data does not exist there) |
 
 ## Operations API
 
@@ -121,7 +123,7 @@ Performance plan P-5 (owner, 2026-11-04). Neither is a secret; both are optional
 
 ## Keeping the sites awake
 
-SmarterASP gives no control over the app pools' idle time-out. An outside uptime monitor calls each site's `/health/live` every 5 minutes (release notes, section 42): `vixly.ltd`, `control.vixly.ltd`, `api.vixly.ltd`, one company address (`galeo.vixly.ltd`) and its `/customer`, and `ops-internal.vixly.ltd`. `/health/live` answers one word and reads nothing.
+SmarterASP gives no control over the app pools' idle time-out. An outside uptime monitor calls each site's `/health/live` every 5 minutes (release notes, section 42): `vixly.ltd`, `control.vixly.ltd`, `api.vixly.ltd`, one company address (`galeo.vixly.ltd`) and its `/customer`, and `ops-internal.vixly.ltd`. `/health/live` answers one word and reads nothing. Choose a service whose free plan allows business use (owner, 2026-11-06: UptimeRobot's free plan is for personal use only since November 2024; HetrixTools or StatusCake allow it).
 
 ## Making a caller key pair
 - **Pairs:** one per caller:

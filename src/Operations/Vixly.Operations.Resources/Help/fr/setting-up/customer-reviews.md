@@ -1,7 +1,7 @@
 ---
 slug: customer-reviews
 title: Avis des clients : demander, publier ou masquer
-summary: Laissez les clients donner leur avis sur {brandName} dans le portail client, puis choisissez les avis affichés sur votre site web.
+summary: Laissez les clients donner leur avis sur votre entreprise dans le portail client, puis choisissez les avis affichés sur votre site web.
 section: setting-up
 order: 109
 permissions: [ops.brand.edit]
@@ -12,7 +12,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/Editor/SiteTestimonialsPage.razor
   - src/Customer/Vixly.Customer.Web/Components/Portal/ReviewPage.razor
 updated: 2026-11-03
-review: ok
+review: needs-review
 ---
 
 Les clients qui ont utilisé votre service peuvent donner leur avis sur {brandName} dans le portail client. Vous décidez, avis par avis, de ce qui apparaît sur votre site web. Rien n'est publié avant que vous le publiiez, et vous ne modifiez jamais les mots d'un client.
@@ -37,3 +37,16 @@ Votre forfait comprend le portail client.
 ## Bon à savoir
 - Choisissez les avis honnêtement. Les règles américaines sur les avis interdisent de masquer les avis négatifs en laissant croire que ceux affichés sont tous les avis. Votre page d'accueil les présente comme « Ce que disent nos clients », sans note moyenne ni nombre d'avis : elle ne le prétend jamais.
 - Indiquez une raison quand vous masquez un avis. Masquez-en un pour les mêmes raisons, quelles que soient ses étoiles : informations personnelles, propos abusifs, sans rapport avec votre service ou faux présumé.
+
+## Exemple concret
+Lisez avis, langue et attribution publique avant publication. Vérifiez le témoignage sur le site puis masquez-le par l’action proposée si nécessaire. Distinguez modération interne et modification des mots du client.
+
+## Si l’action suivante est indisponible
+Recevoir ne publie pas automatiquement. Visibilité portail et publication site diffèrent. N’inventez pas d’avis pour remplir une page ; publiez seulement le contenu réel approuvé.
+
+## Sur cet écran
+1. Ce que le client a dit; 2. Nom tel que le client accepte de l’afficher; 3. Lieu (facultatif).
+
+[![Avis des clients : demander, publier ou masquer](/help/media/operations-v2/fr-customer-reviews.png)](/help/media/operations-v2/fr-customer-reviews.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

@@ -10,6 +10,7 @@ namespace Vixly.Operations.Web.Tests;
 //
 // RESPONSIBILITIES:
 // - Record each invitation
+// - Refuse invitations while FailInvitations is set, as a mail server with a wrong password would (owner, 2026-11-05)
 //
 // IMPORTANT NOTES:
 // - Tests only
@@ -32,6 +33,14 @@ internal sealed class FakeIdentityMailer : IOperationsIdentityMailer
 
     public List<OperationsShipmentCapMail> ShipmentCaps { get; } = new();
 
+    public List<OperationsDataExportMail> DataExports { get; } = new();
+
+    public Task SendDataExportAsync(OperationsDataExportMail mail, CancellationToken cancellationToken)
+    {
+        DataExports.Add(mail);
+        return Task.CompletedTask;
+    }
+
     public Task SendShipmentCapAsync(OperationsShipmentCapMail mail, CancellationToken cancellationToken)
     {
         ShipmentCaps.Add(mail);
@@ -50,8 +59,15 @@ internal sealed class FakeIdentityMailer : IOperationsIdentityMailer
         return Task.CompletedTask;
     }
 
+    public bool FailInvitations { get; set; }
+
     public Task SendOwnerInvitationAsync(OperationsOwnerInvitationMail mail, CancellationToken cancellationToken)
     {
+        if (FailInvitations)
+        {
+            throw new System.Net.Mail.SmtpException(System.Net.Mail.SmtpStatusCode.MailboxUnavailable, "authentication failed");
+        }
+
         Invitations.Add(mail);
         return Task.CompletedTask;
     }

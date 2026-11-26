@@ -40,6 +40,34 @@ internal sealed class OperationsBundleRepository : IOperationsBundleRepository
     public Task<OperationsBundle?> FindBundleByKeyAsync(Guid requestKey, CancellationToken cancellationToken) =>
         _context.Bundles.AsNoTracking().FirstOrDefaultAsync(bundle => bundle.RequestKey == requestKey, cancellationToken);
 
+    public Task<OperationsBundle?> FindBundleForUpdateAsync(string number, CancellationToken cancellationToken) =>
+        _context.Bundles.FirstOrDefaultAsync(bundle => bundle.Number == number, cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsBundle>> ListInnerBundlesAsync(IReadOnlyCollection<Guid> parentIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(parentIds);
+        return parentIds.Count == 0 ? Array.Empty<OperationsBundle>()
+            : await _context.Bundles.Where(bundle => bundle.ParentBundleId != null && parentIds.Contains(bundle.ParentBundleId.Value)).OrderBy(bundle => bundle.Number)
+                .Take(OperationsBundleLimits.MaxParcels).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<(OperationsParcel Parcel, OperationsShipment Shipment)>> ListToForwardAsync(Guid warehouseId, int take, CancellationToken cancellationToken)
+    {
+        var rows = await (from parcel in _context.Parcels.AsNoTracking()
+                          join shipment in _context.Shipments.AsNoTracking() on parcel.ShipmentId equals shipment.Id
+                          where parcel.WarehouseId == warehouseId && parcel.ForwardUtc != null && parcel.BundleId == null && parcel.Milestone < OperationsMilestone.ArrivedDestinationWarehouse
+                              && shipment.Status == OperationsShipmentStatus.Booked
+                          orderby parcel.ForwardUtc
+                          select new { parcel, shipment }).Take(take).ToListAsync(cancellationToken);
+
+        return rows.Select(row => (row.parcel, row.shipment)).ToList();
+    }
+
+    public async Task<IReadOnlyList<OperationsBundle>> ListWaitingBundlesAsync(Guid warehouseId, int take, CancellationToken cancellationToken) =>
+        await _context.Bundles.AsNoTracking().Where(bundle => bundle.CurrentWarehouseId == warehouseId && bundle.Status == OperationsBundleStatus.Closed && bundle.DispatchId == null
+                && bundle.OpenedUtc == null && bundle.DestinationWarehouseId != null && bundle.DestinationWarehouseId != warehouseId)
+            .OrderBy(bundle => bundle.ArrivedUtc).Take(take).ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<OperationsBundle>> ListBundlesAsync(IReadOnlyCollection<Guid> warehouseIds, int take, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(warehouseIds);
@@ -66,7 +94,9 @@ internal sealed class OperationsBundleRepository : IOperationsBundleRepository
         var rows = await (from parcel in _context.Parcels.AsNoTracking()
                           join shipment in _context.Shipments.AsNoTracking() on parcel.ShipmentId equals shipment.Id
                           where parcel.BundleId == null && parcel.WarehouseId != null && warehouseIds.Contains(parcel.WarehouseId.Value)
-                              && parcel.Milestone >= OperationsMilestone.Booked && parcel.Milestone < OperationsMilestone.Manifested && shipment.Status == OperationsShipmentStatus.Booked
+                              && ((parcel.Milestone >= OperationsMilestone.Booked && parcel.Milestone < OperationsMilestone.Manifested)
+                                  || (parcel.ForwardUtc != null && parcel.Milestone < OperationsMilestone.ArrivedDestinationWarehouse))
+                              && shipment.Status == OperationsShipmentStatus.Booked
                           orderby shipment.BookedUtc
                           select new { parcel, shipment }).Take(take).ToListAsync(cancellationToken);
 

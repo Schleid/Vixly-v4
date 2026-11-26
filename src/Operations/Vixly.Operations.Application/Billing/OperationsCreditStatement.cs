@@ -16,4 +16,13 @@ namespace Vixly.Operations.Application.Billing;
 // - Printed in the customer's language
 // =========================================================
 public sealed record OperationsCreditStatement(string CompanyName, OperationsCustomer Customer, OperationsCreditAccount Account, DateOnly Day, string CurrencyCode, int TermsDays,
-    IReadOnlyList<Domain.Billing.OperationsInvoice> Items, OperationsCreditPosition Position);
+    IReadOnlyList<Domain.Billing.OperationsInvoice> Items, OperationsCreditPosition Position)
+{
+    // Credit accounts (owner, 2026-11-11, section 7): the payments received this month.
+    public IReadOnlyList<OperationsAccountPayment> Payments { get; init; } = Array.Empty<OperationsAccountPayment>();
+
+    // Interest (owner, 2026-11-11, A-9): the rate and minimum of the signed account terms; none: no interest.
+    public decimal? InterestRate { get; init; }
+
+    public decimal? InterestMinimum { get; init; }
+}

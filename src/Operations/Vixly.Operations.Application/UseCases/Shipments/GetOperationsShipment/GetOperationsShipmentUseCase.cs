@@ -22,7 +22,8 @@ namespace Vixly.Operations.Application.UseCases.Shipments.GetOperationsShipment;
 // - Run the rule and return a response; never throw for an expected refusal
 //
 // IMPORTANT NOTES:
-// - Needs ops.shipments.view for the origin warehouse; the customer's name only for staff who may see customers
+// - Needs ops.shipments.view for the origin warehouse, or its destination warehouse (owner, 2026-11-05: the customer page lists
+//   both, and a shipment it lists always opens); the customer's name only for staff who may see customers
 // =========================================================
 public sealed class GetOperationsShipmentUseCase
 {
@@ -76,7 +77,10 @@ public sealed class GetOperationsShipmentUseCase
         }
 
         if (await _receiving.GetShipmentAsync(request.ShipmentId, cancellationToken) is not { } shipment
-            || await _scope.CoveredAsync(access, OperationsPermissions.ShipmentsView, shipment.OriginWarehouseId, cancellationToken) is not { } origin)
+            || await _locations.GetWarehouseAsync(shipment.OriginWarehouseId, cancellationToken) is not { } origin
+            || (await _scope.CoveredAsync(access, OperationsPermissions.ShipmentsView, origin.Id, cancellationToken) is null
+                && (shipment.DestinationWarehouseId is not { } toward
+                    || await _scope.CoveredAsync(access, OperationsPermissions.ShipmentsView, toward, cancellationToken) is null)))
         {
             return GetOperationsShipmentResponse.Failure(OperationsShipmentErrors.NotFound);
         }

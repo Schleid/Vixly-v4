@@ -27,3 +27,16 @@ La liste reflète les informations enregistrées. Un élément terminé signifie
 
 ## Et ensuite
 Les éléments terminés portent une coche. Lorsque tous les éléments initiaux sont terminés, la liste n’a plus besoin d’apparaître à l’accueil. La configuration reste accessible par la navigation habituelle. Terminer la liste ne réceptionne pas un colis, n’encaisse pas un paiement et n’approuve pas un appareil ; ces tâches sont distinctes.
+
+## Exemple concret
+Avant le premier client, réglez monnaie et unités, créez succursale et réception, choisissez la boîte, les services et tarifs. Configurez imprimantes, inspection, paiement et destination. Vérifiez site et invitations avec bons rôles. Revenez à la liste et utilisez l’aide de chaque tâche.
+
+## Si l’action suivante est indisponible
+Une tâche cochée ne teste pas tous les cas. Un entrepôt peut exister sans imprimante ou tarif nécessaire. Vérifiez un petit parcours de formation réception, devis et remise avec ces choix avant usage réel.
+
+## Sur cet écran
+1. Mon compte; 2. Dépôt client Effacer · client suivant Alt+N; 3. Réception entrepôt Livraisons des transporteurs au quai.
+
+[![Configurer votre entreprise étape par étape](/help/media/operations-v2/fr-setup-checklist.png)](/help/media/operations-v2/fr-setup-checklist.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

@@ -771,6 +771,12 @@ internal sealed class QuestPdfOperationsLabelRenderer : IOperationsLabelRenderer
     public byte[] RenderPaymentReceipt(Vixly.Operations.Application.Billing.OperationsPaymentReceipt receipt) =>
         OperationsPaymentReceiptLayout.Render(receipt ?? throw new ArgumentNullException(nameof(receipt)), _text, number => BarcodeSvg(number, 6), _logos?.Logo);
 
+    public byte[] RenderAccountReceipt(Vixly.Operations.Application.Billing.OperationsAccountReceipt receipt) =>
+        OperationsAccountReceiptLayout.Render(receipt ?? throw new ArgumentNullException(nameof(receipt)), _text, number => BarcodeSvg(number, 6), _logos?.Logo);
+
+    public byte[] RenderCreditTerms(Vixly.Operations.Application.Billing.OperationsCreditTermsSheet sheet) =>
+        OperationsCreditTermsLayout.Render(sheet ?? throw new ArgumentNullException(nameof(sheet)), _text, _logos?.Logo);
+
     public byte[] RenderBundleLabel(Vixly.Operations.Application.Bundles.OperationsBundleLabel label) =>
         OperationsBundleLabelLayout.Render(label ?? throw new ArgumentNullException(nameof(label)), _text, number => BarcodeSvg(number, 4));
 
@@ -779,6 +785,9 @@ internal sealed class QuestPdfOperationsLabelRenderer : IOperationsLabelRenderer
 
     public byte[] RenderDispatchManifest(Vixly.Operations.Application.Dispatch.OperationsDispatchManifest manifest) =>
         OperationsManifestLayout.RenderDispatch(manifest ?? throw new ArgumentNullException(nameof(manifest)), _text, _logos?.Logo);
+
+    public byte[] RenderInsuranceDeclaration(Vixly.Operations.Application.Insurance.OperationsDeclarationDocument declaration) =>
+        OperationsDeclarationLayout.Render(declaration ?? throw new ArgumentNullException(nameof(declaration)), _text, _logos?.Logo);
 
     public byte[] RenderBundleManifest(Vixly.Operations.Application.Dispatch.OperationsBundleManifest manifest) =>
         OperationsManifestLayout.RenderBundle(manifest ?? throw new ArgumentNullException(nameof(manifest)), _text, _logos?.Logo);

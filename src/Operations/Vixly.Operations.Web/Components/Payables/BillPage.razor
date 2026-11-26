@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: BillPage.razor
 
@@ -14,12 +14,13 @@ IMPORTANT NOTES:
 - A share typed with a dispatch number spreads on that dispatch's shipments by chargeable weight; with a shipment number it stays on that shipment
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Bill is null ? T["ui.bills.new"] : VixlyText.Format(T, "ui.bills.bill_title", new Dictionary<string, object> { ["party"] = Bill.PartyName, ["reference"] = Bill.Reference }))" Company="@Company" Section="bills" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <a href="/staff/bills" class="vx-button vx-button--secondary">@T["ui.bills.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/bills")" class="vx-button vx-button--secondary">@Return.Label(T["ui.bills.back"])</a>
         </div>
         @if (Bill is { } headerBill)
         {

@@ -40,6 +40,7 @@ internal sealed class OperationsWarehouseConfiguration : IEntityTypeConfiguratio
         // Slice 4C: as a destination.
         builder.Ignore(item => item.IsDestination);
         builder.Ignore(item => item.IsOrigin);
+        builder.Ignore(item => item.IsHub);
         builder.Ignore(item => item.HandlesMoney);
         // The customers' mailbox (owner, 2026-10-21): one per company.
         builder.Ignore(item => item.CanBeMailbox);

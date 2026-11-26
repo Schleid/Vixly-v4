@@ -90,7 +90,7 @@ public static class VixlySettingsCheck
         logger.LogCritical("{Site} is not started: {Count} required setting(s) are missing or wrong. Every request answers with the setup page.", site, report.Blocking.Count);
 
         string page = SetupPage(report);
-        app.MapGet("/health/live", () => Results.Text("Healthy"));
+        app.MapGet("/health/live", () => Results.Text("Healthy " + VixlyVersion.Current));
         app.MapFallback(async http =>
         {
             http.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;

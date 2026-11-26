@@ -127,7 +127,7 @@ public static class CustomerRateEndpoints
                 HomeDelivery = typed?.HomeDelivery ?? false,
                 Error = error
             })
-            : Results.Problem(statusCode: StatusCodes.Status503ServiceUnavailable);
+            : CustomerUnavailable.Page();
     }
 
     // A plain number (a dot for decimals), or nothing; anything else is sent as -1 so Operations refuses it.

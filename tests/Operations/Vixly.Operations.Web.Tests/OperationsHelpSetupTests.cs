@@ -78,9 +78,8 @@ public sealed class OperationsHelpSetupTests
     public void ChecklistOnlyLinksToPublishedSetupTopics()
     {
         OperationsHelpCatalogue help = OperationsHelpTestCatalogue.Create();
-        foreach (string code in new[] { "settings", "branch", "receiving_warehouse", "services" })
+        foreach (string code in new[] { "settings", "branch", "receiving_warehouse", "services", "site", "staff" })
             Assert.NotNull(help.Catalogue.Find("en", OperationsSetupHelpTopics.ForChecklist(code), new(OperationsPermissions.All, [])));
-        Assert.Empty(OperationsSetupHelpTopics.ForChecklist("site"));
-        Assert.Empty(OperationsSetupHelpTopics.ForChecklist("staff"));
+        Assert.Empty(OperationsSetupHelpTopics.ForChecklist("unknown"));
     }
 }

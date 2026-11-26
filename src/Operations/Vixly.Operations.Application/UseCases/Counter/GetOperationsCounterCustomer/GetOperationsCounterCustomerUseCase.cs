@@ -53,7 +53,7 @@ public sealed class GetOperationsCounterCustomerUseCase
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(request);
 
-        (OperationsAccessView? _, IReadOnlyList<OperationsWarehouse> counters, Error? refused) = await _desk.OpenAsync(context, cancellationToken);
+        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> counters, Error? refused) = await _desk.OpenAsync(context, cancellationToken);
 
         if (refused is not null)
         {
@@ -65,15 +65,26 @@ public sealed class GetOperationsCounterCustomerUseCase
             return GetOperationsCounterCustomerResponse.Failure(OperationsReceivingErrors.CustomerNotFound);
         }
 
+        // Owner, 2026-11-05 (C-2, C-3): the company's own account opens only for those who send company shipments, from where they do.
+        if (customer.IsCompanyAccount)
+        {
+            counters = counters.Where(counter => access!.CoversWarehouse(Vixly.Operations.Domain.Access.OperationsPermissions.CompanyShipmentsSend, counter.Id, counter.BranchId)).ToList();
+
+            if (counters.Count == 0)
+            {
+                return GetOperationsCounterCustomerResponse.Failure(OperationsReceivingErrors.CustomerNotFound);
+            }
+        }
+
         // A new shipment leaves from the receiving warehouse the clerk serves at: the customer brings the parcels there, no mailbox address needed.
         IReadOnlyList<OperationsChoice> origins = customer.Status == OperationsCustomerStatus.Active
             ? counters.Where(counter => counter.IsOrigin).Select(counter => new OperationsChoice(counter.Id, counter.Name, counter.Address.City + ", " + counter.Address.CountryCode)).ToList()
             : Array.Empty<OperationsChoice>();
 
         return GetOperationsCounterCustomerResponse.Success(OperationsCounterCustomer.Of(customer), await _desk.ShipmentsAsync(customer.Id, counters, cancellationToken), origins,
-            await _intake.DestinationsAsync(cancellationToken), await _intake.ServicesAsync(customer.Id, cancellationToken), await _intake.InsuranceAsync(cancellationToken),
+            await _intake.DestinationsAsync(cancellationToken), await _intake.ServicesAsync(customer.Id, cancellationToken), customer.IsCompanyAccount ? Array.Empty<Vixly.Operations.Domain.Charges.OperationsInsurancePlan>() : await _intake.InsuranceAsync(cancellationToken),
             await _intake.DeliveryModesAsync(cancellationToken), await _desk.StandingAsync(customer, cancellationToken), await _intake.CurrencyAsync(cancellationToken), _intake.UtcNow,
             (await _supplies.ListCustomerOrdersAsync(customer.Id, 20, cancellationToken)).Where(order => counters.Any(counter => counter.Id == order.WarehouseId)).Take(10).ToList(),
-            await _intake.AllowCollectAsync(cancellationToken));
+            !customer.IsCompanyAccount && await _intake.AllowCollectAsync(cancellationToken));
     }
 }

@@ -14,10 +14,11 @@ IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10)
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.drawers.report"]" Company="@Company" Section="cashier" Error="@Error" Info="@Info">
-    <p><a href="/staff/cashier/drawers">@T["ui.drawers.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff/cashier/drawers")">@Return.Label(T["ui.drawers.back"])</a></p>
     @if (Drawer is { } drawer)
     {
     <section class="ops-editor__panel" aria-labelledby="report-title">

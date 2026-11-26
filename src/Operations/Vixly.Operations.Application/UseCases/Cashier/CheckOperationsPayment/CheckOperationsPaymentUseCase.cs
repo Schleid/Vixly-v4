@@ -98,6 +98,22 @@ public sealed class CheckOperationsPaymentUseCase
         try
         {
             tender = payment.Check(invoice, request.TenderId, request.Received, request.Note, access!.User.Id, _timeProvider.GetUtcNow());
+
+            // Credit accounts (owner, 2026-11-11): one transfer paid several invoices on the account; it arrived (or not) for all of them.
+            if (payment.AccountPaymentId is { } accountPaymentId)
+            {
+                foreach (OperationsPayment part in await _payments.ListAccountPaymentPartsAsync(accountPaymentId, cancellationToken))
+                {
+                    foreach (OperationsPaymentTender sibling in part.Tenders.Where(other => other.Id != tender.Id && other.Status == OperationsTenderStatus.AwaitingConfirmation
+                        && other.Method == tender.Method && other.Reference == tender.Reference).ToList())
+                    {
+                        if (await _billing.GetInvoiceAsync(part.InvoiceId, cancellationToken) is { } partInvoice)
+                        {
+                            part.Check(partInvoice, sibling.Id, request.Received, request.Note, access.User.Id, _timeProvider.GetUtcNow());
+                        }
+                    }
+                }
+            }
         }
         catch (DomainException exception)
         {

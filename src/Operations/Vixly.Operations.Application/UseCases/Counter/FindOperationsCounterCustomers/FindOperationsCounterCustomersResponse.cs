@@ -27,9 +27,12 @@ public sealed class FindOperationsCounterCustomersResponse
 
     public IReadOnlyList<OperationsCounterCustomer> Customers { get; private init; } = Array.Empty<OperationsCounterCustomer>();
 
-    public static FindOperationsCounterCustomersResponse Success(IReadOnlyList<OperationsCounterCustomer> customers)
+    // Owner, 2026-11-05 (C-3): this person may start a company shipment here.
+    public bool CanSendCompany { get; private init; }
+
+    public static FindOperationsCounterCustomersResponse Success(IReadOnlyList<OperationsCounterCustomer> customers, bool canSendCompany = false)
     {
-        return new FindOperationsCounterCustomersResponse { Succeeded = true, Customers = customers };
+        return new FindOperationsCounterCustomersResponse { Succeeded = true, Customers = customers, CanSendCompany = canSendCompany };
     }
 
     public static FindOperationsCounterCustomersResponse Failure(Error error)

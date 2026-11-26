@@ -52,4 +52,7 @@ internal sealed class FakeDevices : IOperationsDeviceClient
 
     public Task<OperationsPlatformCall<bool>> ReleaseAsync(OperationsPlatformActor actor, Guid deviceId, string reason, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+
+    public Task<OperationsPlatformCall<bool>> WithdrawReleaseAsync(OperationsPlatformActor actor, Guid deviceId, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
 }

@@ -201,6 +201,21 @@ public sealed class PlatformLicensingAdministration
         return subscription.ScheduledChange is { } change ? Math.Min(subscription.Licences, change.TargetLicences) : subscription.Licences;
     }
 
+    // Owner, 2026-11-19 (P-10, P-11): no new device while the licences bought are above the limit in force (an override ended).
+    public async Task<int> SeatLimitAsync(PlatformSubscription? subscription, CancellationToken cancellationToken)
+    {
+        int seats = SeatLimit(subscription);
+
+        if (subscription is null || seats == 0
+            || await _subscriptions.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken) is not { } plan
+            || plan.Versions.FirstOrDefault(item => item.Id == subscription.PlanVersionId) is not { } version)
+        {
+            return seats;
+        }
+
+        return Math.Min(seats, await _subscriptions.MaxLicencesAsync(subscription.PlatformTenantId, version, cancellationToken));
+    }
+
     // New seats need an active account and full access (not read-only, not payment required).
     public async Task<(PlatformSubscription? Subscription, Error? Refusal)> ReadyForSeatAsync(Guid tenantId, CancellationToken cancellationToken)
     {

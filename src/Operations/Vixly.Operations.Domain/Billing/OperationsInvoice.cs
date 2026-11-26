@@ -93,6 +93,24 @@ public sealed class OperationsInvoice : OperationsEntity
 
     public string? Note { get; private set; }
 
+    // Owner, 2026-11-05 (E-5, E-6, E-9): the employee discount given on its lines, as it was: whose, the level's name and percent, how much, and whether the cap cut it.
+    public Guid? EmployeeDiscountUserId { get; private set; }
+
+    public string? EmployeeDiscountLevel { get; private set; }
+
+    public decimal? EmployeeDiscountPercent { get; private set; }
+
+    public decimal? EmployeeDiscountAmount { get; private set; }
+
+    public bool EmployeeDiscountCapped { get; private set; }
+
+    public void RecordEmployeeDiscount(Guid userId, string level, decimal percent, decimal amount, bool capped, DateTimeOffset utcNow)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(level);
+        (EmployeeDiscountUserId, EmployeeDiscountLevel, EmployeeDiscountPercent, EmployeeDiscountAmount, EmployeeDiscountCapped) = (userId, level, percent, amount, capped);
+        MarkAsModified(utcNow);
+    }
+
     // Freight collect: to pay at the destination; the shipment moves unpaid (owner, 2026-10-21).
     public bool PayAtDestination { get; private set; }
 
@@ -187,6 +205,14 @@ public sealed class OperationsInvoice : OperationsEntity
 
     public Guid? AccountDecidedByUserId { get; private set; }
 
+    // Credit accounts (owner, 2026-11-11): what was charged to the account and the day; the account's balance counts from these.
+    public decimal? ChargedAmount { get; private set; }
+
+    public DateOnly? ChargedOn { get; private set; }
+
+    // A charge on the account settles the invoice for the customer (owner, 2026-11-11): it is paid through the account.
+    public bool ChargedToAccount => OnAccount == OperationsAccountCharge.Charged && Status == OperationsInvoiceStatus.Issued;
+
     // Released for bundling and dispatch (F-3): paid, or charged to the account.
     public bool Released => PaymentState is OperationsPaymentState.Paid or OperationsPaymentState.OnAccount;
 
@@ -207,6 +233,7 @@ public sealed class OperationsInvoice : OperationsEntity
 
         (OnAccount, DueOn, AccountRequestedByUserId, AccountRequestedUtc) = (approved ? OperationsAccountCharge.Charged : OperationsAccountCharge.AwaitingApproval, approved ? dueOn : null, userId, utcNow);
         AccountDecidedByUserId = approved ? userId : null;
+        (ChargedAmount, ChargedOn) = approved ? (Owed, DateOnly.FromDateTime(utcNow.UtcDateTime)) : ((decimal?)null, (DateOnly?)null);
         MarkAsModified(utcNow);
     }
 
@@ -232,6 +259,7 @@ public sealed class OperationsInvoice : OperationsEntity
         }
 
         (OnAccount, DueOn, AccountDecidedByUserId) = (approve ? OperationsAccountCharge.Charged : OperationsAccountCharge.None, approve ? dueOn : null, userId);
+        (ChargedAmount, ChargedOn) = approve ? (Owed, DateOnly.FromDateTime(utcNow.UtcDateTime)) : ((decimal?)null, (DateOnly?)null);
         MarkAsModified(utcNow);
     }
 

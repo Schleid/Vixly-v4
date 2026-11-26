@@ -73,7 +73,7 @@ public sealed class CompletePlatformDeviceLinkUseCase
         PlatformSecret? secret = keyed ? null : _licensing.NewSecret();
         PlatformDevice device;
         PlatformDeviceEvent requested;
-        int limit = PlatformLicensingAdministration.SeatLimit(subscription);
+        int limit = await _licensing.SeatLimitAsync(subscription, cancellationToken);
 
         try
         {

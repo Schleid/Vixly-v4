@@ -86,10 +86,9 @@ public sealed class OperationsStaffHttpTests : IClassFixture<OperationsWebDataba
             ("fullName", "Ada Again"), ("email", "ADA@staffco.example"), ("language", "en"), ("roleId", role), ("scope", "tenant"));
         Assert.Contains("Someone on the staff already uses this email.", twice, StringComparison.Ordinal);
 
-        // Ada accepts; a role without device or staff rights needs no authenticator app
+        // Ada accepts and sets up her authenticator app: Require MFA is for every staff member (owner, 2026-11-06)
         using CookieClient ada = _host.Browser("staffco.techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         Assert.NotNull(ada.Cookie(OperationsCookies.Session));
         await EnrolAsync(ada);
 
@@ -203,6 +202,176 @@ public sealed class OperationsStaffHttpTests : IClassFixture<OperationsWebDataba
         Assert.DoesNotContain("data-stepup-continue", done, StringComparison.Ordinal);
         Assert.Null(owner.Cookie(OperationsCookies.StepUp));
         Assert.Equal(sent, _host.Mailer.Invitations.Count);
+    }
+
+    // Owner, 2026-11-05: "the email never reaches"; "give user a way to fix the email in case there was an error".
+    [SqlServerFact]
+    public async Task Invitation_ThatDidNotLeave_IsSentAgain_ToACorrectedAddress_AndOnlyTheNewestLinkWorks()
+    {
+        Guid tenant = NewTenant("typoco", "Typo Co");
+        (CookieClient browser, string _) = await OwnerAsync(tenant, "typoco");
+        using CookieClient owner = browser;
+
+        (HttpResponseMessage _, string people) = await owner.GetAsync("/staff/people");
+        string role = Regex.Match(people, "<option value=\"(?<id>[0-9a-f-]{36})\">Warehouse worker</option>").Groups["id"].Value;
+        int sent = _host.Mailer.Invitations.Count;
+
+        // The mail server refuses: the person is saved, and the page says so next to the way to send it again.
+        _host.Mailer.FailInvitations = true;
+        HttpResponseMessage invited;
+
+        try
+        {
+            (invited, string _) = await owner.PostAsync("/staff/people/invite", people,
+                ("fullName", "Jean Baptiste"), ("email", "jean@typoco.exampel"), ("language", "fr"), ("roleId", role), ("scope", "tenant"));
+        }
+        finally
+        {
+            _host.Mailer.FailInvitations = false;
+        }
+
+        Assert.EndsWith("?done=invited_not_sent", invited.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        string member = invited.Headers.Location!.OriginalString.Split('?')[0];
+        (HttpResponseMessage _, string page) = await owner.GetAsync(invited.Headers.Location!.OriginalString);
+        Assert.Contains("The invitation email could not be sent.", page, StringComparison.Ordinal);
+        Assert.Contains("action=\"" + member + "/invitation\"", page, StringComparison.Ordinal);
+        Assert.Contains("value=\"jean@typoco.exampel\"", page, StringComparison.Ordinal);
+        Assert.Equal(sent, _host.Mailer.Invitations.Count);
+
+        // Another staff member's address is refused; the corrected one gets the link.
+        (HttpResponseMessage _, string taken) = await owner.PostAsync(member + "/invitation", page, ("email", "grace@typoco.example"));
+        Assert.Contains("Someone on the staff already uses this email.", taken, StringComparison.Ordinal);
+        (HttpResponseMessage resent, string _) = await owner.PostAsync(member + "/invitation", page, ("email", "jean@typoco.example"));
+        Assert.Equal(member + "?done=invitation", resent.Headers.Location?.OriginalString);
+        Assert.Equal("jean@typoco.example", _host.Mailer.Invitations.Last().ToAddress);
+        string first = _host.Mailer.Invitations.Last().Link;
+        (HttpResponseMessage _, string corrected) = await owner.GetAsync(resent.Headers.Location!.OriginalString);
+        Assert.Contains("jean@typoco.example ·", corrected, StringComparison.Ordinal);
+        Assert.Contains("Only this newest link works.", corrected, StringComparison.Ordinal);
+
+        // Sent again: only the newest link works.
+        await owner.PostAsync(member + "/invitation", corrected, ("email", "jean@typoco.example"));
+        string newest = _host.Mailer.Invitations.Last().Link;
+        Assert.NotEqual(first, newest);
+
+        using CookieClient old = _host.Browser("typoco.techcrafters.ltd");
+        (HttpResponseMessage _, string oldPage) = await old.GetAsync(new Uri(first).PathAndQuery);
+        await old.PostAsync("/invitation", oldPage, ("token", Uri.UnescapeDataString(first.Split("token=")[1])), ("password", Password));
+        Assert.Null(old.Cookie(OperationsCookies.Session));
+
+        using CookieClient jean = _host.Browser("typoco.techcrafters.ltd");
+        await jean.AcceptInvitationAsync(newest, Password);
+        Assert.NotNull(jean.Cookie(OperationsCookies.Session));
+
+        // Set up: nothing left to send.
+        (HttpResponseMessage _, string active) = await owner.GetAsync(member);
+        Assert.DoesNotContain("/invitation\"", active, StringComparison.Ordinal);
+        (HttpResponseMessage _, string none) = await owner.PostAsync(member + "/invitation", active, ("email", "jean@typoco.example"));
+        Assert.Contains("there is no invitation to send", none, StringComparison.Ordinal);
+    }
+
+    // Review, 2026-11-05: sending the link again hands the person's roles to whoever reads that inbox, so it follows the rules of inviting them.
+    [SqlServerFact]
+    public async Task Invitation_IsSentAgain_OnlyBySomeoneWhoCouldInviteThePerson()
+    {
+        Guid tenant = NewTenant("hireco", "Hire Co");
+        (CookieClient browser, string _) = await OwnerAsync(tenant, "hireco");
+        using CookieClient owner = browser;
+
+        // A recruiter may invite and give roles, but holds nothing a warehouse worker or an Administrator gives.
+        (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/roles/new");
+        await owner.PostAsync("/staff/roles/save", form, ("name", "Recruiter"),
+            ("permissions", "ops.staff.view"), ("permissions", "ops.staff.invite"), ("permissions", "ops.roles.view"), ("permissions", "ops.roles.grant"));
+        (HttpResponseMessage _, string people) = await owner.GetAsync("/staff/people");
+        string Role(string name) => Regex.Match(people, "<option value=\"(?<id>[0-9a-f-]{36})\">" + name + "</option>").Groups["id"].Value;
+        async Task<string> InviteAsync(string name, string email, string role)
+        {
+            (HttpResponseMessage invited, string _) = await owner.PostAsync("/staff/people/invite", people,
+                ("fullName", name), ("email", email), ("language", "en"), ("roleId", Role(role)), ("scope", "tenant"));
+            return invited.Headers.Location!.OriginalString.Split('?')[0];
+        }
+
+        await InviteAsync("Rachel Recruiter", "rachel@hireco.example", "Recruiter");
+        string recruiterLink = _host.Mailer.Invitations.Last().Link;
+        string worker = await InviteAsync("Will Worker", "will@hireco.example", "Warehouse worker");
+        string administrator = await InviteAsync("Alma Admin", "alma@hireco.example", "Administrator");
+
+        // With Require MFA off, nobody sets up an app and the fresh confirmation is the password.
+        (HttpResponseMessage _, string settings) = await owner.GetAsync("/staff/settings");
+        (HttpResponseMessage saved, string _) = await owner.PostAsync("/staff/settings", settings,
+            ("currencyCode", "HTG"), ("weightUnit", "Pound"), ("dimensionUnit", "Inch"), ("allowCollect", "true"), ("pickup", "true"), ("homeDelivery", "true"),
+            ("shipmentPrefix", "SH"), ("receivingPrefix", "RC"), ("invoicePrefix", "INV"), ("paymentPrefix", "PAY"), ("requireMfa", "false"));
+        Assert.Equal("/staff/settings?done=1", saved.Headers.Location?.OriginalString);
+
+        using CookieClient rachel = _host.Browser("hireco.techcrafters.ltd");
+        (HttpResponseMessage _, string invitation) = await rachel.GetAsync(new Uri(recruiterLink).PathAndQuery);
+        (HttpResponseMessage accepted, string _) = await rachel.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(recruiterLink.Split("token=")[1])), ("password", Password));
+
+        Assert.DoesNotContain("/staff/sign-in/enrol", accepted.Headers.Location?.OriginalString ?? string.Empty, StringComparison.Ordinal);
+
+        Assert.NotNull(rachel.Cookie(OperationsCookies.Session));
+        await EnrolAsync(rachel);
+
+        int sent = _host.Mailer.Invitations.Count;
+        (HttpResponseMessage _, string workerPage) = await rachel.GetAsync(worker);
+        Assert.Contains("Will Worker", workerPage, StringComparison.Ordinal);
+        string refused = await ConfirmedAsync(rachel, Password, worker + "/invitation", workerPage, ("email", "rachel.friend@hireco.example"));
+        Assert.Contains("Your role does not allow this.", refused, StringComparison.Ordinal);
+
+        // An Administrator's invitation is the Owner's to send: not even offered.
+        (HttpResponseMessage _, string administratorPage) = await rachel.GetAsync(administrator);
+        Assert.DoesNotContain(administrator + "/invitation", administratorPage, StringComparison.Ordinal);
+        string ownerOnly = await ConfirmedAsync(rachel, Password, administrator + "/invitation", administratorPage, ("email", "rachel.friend@hireco.example"));
+        Assert.Contains("Only the company owner can do this.", ownerOnly, StringComparison.Ordinal);
+        Assert.Equal(sent, _host.Mailer.Invitations.Count);
+
+        // The Owner may: Will's address is untouched by the refusals.
+        (HttpResponseMessage _, string mine) = await owner.GetAsync(worker);
+        Assert.Contains("will@hireco.example ·", mine, StringComparison.Ordinal);
+        Assert.Contains(worker + "/invitation", mine, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-11-05: a fixed typo or a lost email, never a mail flood: five links an hour, the first invitation included.
+    [SqlServerFact]
+    public async Task Invitation_IsSentAgain_AtMostFiveTimesAnHour()
+    {
+        Guid tenant = NewTenant("floodco", "Flood Co");
+        (CookieClient browser, string _) = await OwnerAsync(tenant, "floodco");
+        using CookieClient owner = browser;
+
+        (HttpResponseMessage _, string people) = await owner.GetAsync("/staff/people");
+        string role = Regex.Match(people, "<option value=\"(?<id>[0-9a-f-]{36})\">Warehouse worker</option>").Groups["id"].Value;
+        (HttpResponseMessage invited, string _) = await owner.PostAsync("/staff/people/invite", people,
+            ("fullName", "Rose Pierre"), ("email", "rose@floodco.example"), ("language", "fr"), ("roleId", role), ("scope", "tenant"));
+        string member = invited.Headers.Location!.OriginalString.Split('?')[0];
+        (HttpResponseMessage _, string page) = await owner.GetAsync(member);
+
+        for (int send = 0; send < 4; send++)
+        {
+            (HttpResponseMessage resent, string _) = await owner.PostAsync(member + "/invitation", page, ("email", "rose@floodco.example"));
+            Assert.Equal(member + "?done=invitation", resent.Headers.Location?.OriginalString);
+        }
+
+        int sent = _host.Mailer.Invitations.Count;
+        (HttpResponseMessage _, string refused) = await owner.PostAsync(member + "/invitation", page, ("email", "rose@floodco.example"));
+        Assert.Contains("Wait a while before sending it again.", refused, StringComparison.Ordinal);
+        Assert.Equal(sent, _host.Mailer.Invitations.Count);
+    }
+
+    // Sends a form; when it asks for a fresh code, gives it and lets the action continue.
+    private static async Task<string> ConfirmedAsync(CookieClient browser, string code, string action, string page, params (string Name, string Value)[] fields)
+    {
+        (HttpResponseMessage response, string html) = await browser.PostAsync(action, page, fields);
+
+        if (response.Headers.Location?.OriginalString is not { } location || !location.StartsWith("/staff/confirm?", StringComparison.Ordinal))
+        {
+            return html;
+        }
+
+        (HttpResponseMessage _, string confirm) = await browser.GetAsync(location);
+        (HttpResponseMessage _, string continuing) = await browser.PostAsync("/staff/confirm", confirm, ("code", code), ("returnUrl", "/staff/people"), ("step", StepOf(confirm)));
+        (HttpResponseMessage _, string result) = await ContinueAsync(browser, continuing, action);
+        return result;
     }
 
     private static string StepOf(string page) => Regex.Match(page, "name=\"step\" value=\"(?<step>[0-9a-f]{32})\"").Groups["step"].Value;

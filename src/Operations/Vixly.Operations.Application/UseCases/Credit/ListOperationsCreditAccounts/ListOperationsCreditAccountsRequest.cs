@@ -14,5 +14,6 @@
 // =========================================================
 public sealed class ListOperationsCreditAccountsRequest
 {
-
+    // The credit contract (owner, 2026-11-11): only the accounts waiting for the customer's signature.
+    public bool NotSigned { get; init; }
 }

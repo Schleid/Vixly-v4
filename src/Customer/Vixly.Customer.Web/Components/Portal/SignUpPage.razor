@@ -23,7 +23,7 @@ IMPORTANT NOTES:
         <label>@T["ui.field.last_name"] <input name="lastName" value="@LastName" autocomplete="family-name" maxlength="100" required /></label>
         <label>@T["ui.field.company"] <input name="companyName" value="@CompanyName" autocomplete="organization" maxlength="150" /></label>
         <label>@T["ui.field.email"] <input type="email" name="email" value="@Email" autocomplete="email" maxlength="254" required /></label>
-        <label>@T["ui.field.phone"] <input type="tel" name="phone" value="@Phone" autocomplete="tel" maxlength="20" placeholder="+509…" required /></label>
+        <label>@T["ui.field.phone"] <input type="tel" name="phone" value="@Phone" autocomplete="tel" maxlength="20" required /></label>
         <label>@T["ui.field.language"]
             <select name="language">
                 <option value="en" selected="@(Language == "en")">English</option>
@@ -31,7 +31,20 @@ IMPORTANT NOTES:
                 <option value="es" selected="@(Language == "es")">Español</option>
             </select>
         </label>
-        <label>@T["ui.field.new_password"] <input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="64" required /></label>
+        <label>@T["ui.field.new_password"] <PasswordBox Id="customer-new-password" Name="password" Autocomplete="new-password" MinLength="12" /></label>
+        @* Owner, 2026-11-25: the company's terms and privacy notice, when it published them; acceptance is asked only when its terms need it. *@
+        @if (Brand?.TermsVersion is { Length: > 0 } version)
+        {
+            <label class="customer-portal__check"><input type="checkbox" name="terms" value="@version" required /> @T["ui.sign_up.terms_accept"]</label>
+        }
+        @if (Brand is { TermsShown: true } or { PrivacyShown: true })
+        {
+            <p class="customer-portal__hint">
+                @if (Brand.TermsShown) { <a href="@("/" + Language + "/terms")" target="_blank" rel="noopener">@T["ui.sign_up.terms_read"]</a> }
+                @if (Brand is { TermsShown: true, PrivacyShown: true }) { <span> · </span> }
+                @if (Brand.PrivacyShown) { <a href="@("/" + Language + "/privacy")" target="_blank" rel="noopener">@T["ui.sign_up.privacy_read"]</a> }
+            </p>
+        }
         @if (BotSiteKey is { Length: > 0 })
         {
             <div class="cf-turnstile" data-sitekey="@BotSiteKey" data-language="@Language"></div>

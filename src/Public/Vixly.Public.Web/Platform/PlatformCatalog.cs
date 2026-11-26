@@ -37,6 +37,12 @@ public sealed class PlatformCatalog
         return CachedAsync("plans:" + PublicLanguage.Current, () => _api.PlansAsync(cancellationToken));
     }
 
+    // Owner, 2026-11-10: the support phone for the Contact page, from Control (5 minutes).
+    public Task<PlatformApiResult<PlatformPublicContact>> ContactAsync(CancellationToken cancellationToken)
+    {
+        return CachedAsync("contact", () => _api.ContactAsync(cancellationToken));
+    }
+
     public Task<PlatformApiResult<PlatformLegalTermsInfo>> TermsAsync(CancellationToken cancellationToken)
     {
         string language = PublicLanguage.Current;

@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: SiteShell.razor
 
@@ -50,12 +50,12 @@ IMPORTANT NOTES:
     {
         <meta name="robots" content="noindex" />
     }
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-theme.css" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-theme.css")" />
     @if (OperationsSiteLooks.File(Settings.Font) is { } font)
     {
         <link rel="preload" href="@font" as="font" type="font/woff2" crossorigin />
     }
-    <link rel="stylesheet" href="/css/tenant-site.css?v=20261030-1" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/tenant-site.css")" />
     <style>:root { --site-primary: @Settings.PrimaryColour; --site-accent: @Settings.AccentColour; }</style>
     <script type="application/ld+json">@((MarkupString)OperationsSiteJsonLd.Build(Page, Description))</script>
 </head>
@@ -84,6 +84,7 @@ IMPORTANT NOTES:
             <a href="@(Page.Home)#track">@T["site.nav.track"]</a>
             <a href="@(Page.Home)/locations">@T["site.nav.locations"]</a>
             @if (Page.Site.PricingShown) { <a href="@(Page.Home)/pricing">@T["site.nav.pricing"]</a> }
+            <a href="@(Page.Home)/contact" aria-current="@(Page.Path == "/contact" ? "page" : null)">@T["site.nav.contact"]</a>
             @* Vixly Lite (owner, 2026-10-30): no customer portal in the plan, no sign-in links. *@
             @if (Page.Site.PortalShown)
             {
@@ -102,34 +103,41 @@ IMPORTANT NOTES:
         @ChildContent
     </main>
     <footer class="site-footer">
-        <div class="site-footer__about">
-            @if (FooterLogo is { } footerLogo)
-            {
-                <img class="@(Page.Image(Settings.LogoDarkImageId) is null ? "site-footer__logo site-footer__logo--plate" : "site-footer__logo")" src="@footerLogo" alt="@Page.Company" height="56" loading="lazy" />
-            }
-            else
-            {
-                <strong>@Page.Company</strong>
-            }
-            <p>@Page.Text(T, "footer_about", "site.default.footer_about")</p>
-        </div>
-        @if (Social.Any(link => link.Item2 is not null))
-        {
-        <ul class="site-footer__social">
-            @foreach ((string Label, string? Url) link in Social)
-            {
-                if (link.Url is not null)
+        <div class="site-footer__main">
+            <div class="site-footer__brand">
+                @if (FooterLogo is { } footerLogo)
                 {
-                    <li><a href="@link.Url" rel="noopener noreferrer me" target="_blank">@link.Label</a></li>
+                    <img class="@(Page.Image(Settings.LogoDarkImageId) is null ? "site-footer__logo site-footer__logo--plate" : "site-footer__logo")" src="@footerLogo" alt="@Page.Company" height="56" loading="lazy" />
                 }
-            }
-        </ul>
-        }
-        <p class="site-footer__links">
-            <a href="@(Page.Home)/locations">@T["site.nav.locations"]</a>
-            <a href="/staff" rel="nofollow">@T["site.nav.staff"]</a>
-        </p>
-        <p class="site-footer__rights">© @DateTime.UtcNow.Year @Page.Company</p>
+                else
+                {
+                    <strong class="site-footer__company">@Page.Company</strong>
+                }
+                <p class="site-footer__about">@Page.Text(T, "footer_about", "site.default.footer_about")</p>
+                @if (Social.Any(link => link.Item2 is not null))
+                {
+                    <ul class="site-footer__social">
+                        @foreach ((string Label, string? Url) link in Social)
+                        {
+                            if (link.Url is not null)
+                            {
+                                <li><a href="@link.Url" rel="noopener noreferrer me" target="_blank">@link.Label</a></li>
+                            }
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="site-footer__bottom">
+            <p class="site-footer__rights">© @DateTime.UtcNow.Year @Page.Company</p>
+            @* Contact page (owner, 2026-11-19): the footer keeps only the staff sign-in; contact details live on the Contact page. *@
+            <p class="site-footer__links">
+                @if (Page.Site.TermsShown) { <a href="@(Page.Home + "/terms")">@T["site.customer_terms.terms"]</a> }
+                @if (Page.Site.PrivacyShown) { <a href="@(Page.Home + "/privacy")">@T["site.customer_terms.privacy"]</a> }
+                <a href="/staff" rel="nofollow">@T["site.nav.staff"]</a>
+            </p>
+        </div>
     </footer>
 </body>
 </html>

@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: CustomerShell.razor
 
@@ -32,17 +32,20 @@ IMPORTANT NOTES:
     {
         <link rel="icon" href="/site/image/@favicon" />
     }
-    <link rel="stylesheet" href="_content/Vixly.Shared.UI/vixly-theme.css?v=20261018-customer3" />
-    <link rel="stylesheet" href="_content/Vixly.Shared.UI/vixly-primitives.css" />
-    <link rel="stylesheet" href="css/customer-portal.css?v=20261103-1" />
-    <link rel="stylesheet" href="css/customer-access.css?v=20261104-2" />
-    <link rel="stylesheet" href="css/customer-continuity.css?v=20261020-1" />
-    <link rel="stylesheet" href="css/customer-help.css?v=20261027-1" />
-    <link rel="stylesheet" href="css/customer-tour.css?v=20261027-1" />
-    <script src="_content/Vixly.Shared.UI/vixly-forms.js" defer></script>
+    <link rel="stylesheet" href="@AssetUrl.Url("_content/Vixly.Shared.UI/vixly-theme.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("_content/Vixly.Shared.UI/vixly-primitives.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-portal.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-access.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-continuity.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-help.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-tour.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("css/customer-password.css")" />
+    <script src="@AssetUrl.Url("_content/Vixly.Shared.UI/vixly-forms.js")" defer></script>
+    <script src="@AssetUrl.Url("_content/Vixly.Shared.UI/vixly-return.js")" defer></script>
+    <script src="@AssetUrl.Url("js/customer-password.js")" defer></script>
     @if (SignedIn)
     {
-        <script src="js/customer-session.js?v=20261027-1" defer></script>
+        <script src="@AssetUrl.Url("js/customer-session.js")" defer></script>
     }
     @if (BotSiteKey is { Length: > 0 })
     {
@@ -71,6 +74,10 @@ IMPORTANT NOTES:
                 <a href="/customer/" aria-current="@(ReturnHere == "/customer/" ? "page" : null)">@T["ui.nav.home"]</a>
                 <a href="/customer/packages" aria-current="@(ReturnHere.StartsWith("/customer/packages", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.packages"]</a>
                 <a href="/customer/tickets" aria-current="@(ReturnHere.StartsWith("/customer/tickets", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.tickets"]</a>
+                @if (Brand?.ClaimsOnPortal == true)
+                {
+                    <a href="/customer/claims" aria-current="@(ReturnHere.StartsWith("/customer/claims", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.claims"]</a>
+                }
                 <a href="/customer/invoices" aria-current="@(ReturnHere.StartsWith("/customer/invoices", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.invoices"]</a>
                 <a href="/customer/pricing" aria-current="@(ReturnHere == "/customer/pricing" ? "page" : null)">@T["ui.nav.pricing"]</a>
                 <a href="/customer/rates" aria-current="@(ReturnHere == "/customer/rates" ? "page" : null)">@T["ui.nav.rates"]</a>
@@ -98,7 +105,7 @@ IMPORTANT NOTES:
             }
         </div>
     </header>
-    <main id="main-content" class="customer-portal__main" aria-labelledby="page-title">
+    <main id="main-content" class="customer-portal__main" aria-labelledby="page-title" data-vx-return="@(SignedIn ? "" : null)">
         <header class="customer-portal__heading">
             <h1 id="page-title">@Title</h1>
             @if (!string.IsNullOrWhiteSpace(Subtitle))

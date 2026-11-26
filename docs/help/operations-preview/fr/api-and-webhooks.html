@@ -1,0 +1,23 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>V&#233;rifier l’acc&#232;s API et les webhooks</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#14243b;background:#f5f7fb;margin:0}main{max-width:940px;margin:24px auto;padding:32px;background:white;border-radius:12px}h1{line-height:1.2}h2{margin-top:2em}a{color:#1253a4}img{display:block;max-width:100%;height:auto;border:1px solid #d7e0ec;border-radius:8px}li{margin:.7em 0}li p{margin:.2em 0;color:#526074}.notice{padding:12px;background:#edf4ff;font-size:14px}table{display:block;overflow:auto}@media(max-width:600px){main{margin:0;padding:18px}}</style><main><h1>V&#233;rifier l’acc&#232;s API et les webhooks</h1><nav><a href="index.html">Aide des opérations</a></nav><p class="notice">Copie locale de relecture avec une entreprise fictive. Tous les sujets sont affich&#233;s ; dans l’application, ils d&#233;pendent de votre acc&#232;s. Les liens de travail n&#233;cessitent l’application en cours d’ex&#233;cution.</p><p>L’API permet aux programmes de lire les données de Bluewater Shipping ; les webhooks envoient des événements aux adresses configurées. L’API est en lecture seule.</p>
+<h2 id="etapes">Étapes</h2>
+<ol>
+<li>Ouvrez <strong>API et webhooks</strong> dans Paramètres.</li>
+<li>Examinez <strong>Clés d’API</strong>, noms, état et dernière utilisation. Ce sont des identifiants d’entreprise, pas un accès limité à un client.</li>
+<li>Examinez <strong>Webhooks</strong>, adresses, événements et activation.</li>
+<li>Consultez <strong>Dernières remises</strong> et les résultats récents avant de supposer la réception.</li>
+<li>Si les commandes sont proposées, vérifiez programme et destination avant création de clé, ajout d’adresse ou test.</li>
+<li>Les nouveaux identifiants ne s’affichent qu’une fois. Conservez-les de façon sûre ; jamais dans captures, exemples d’aide ou messages clients.</li>
+</ol>
+<h2 id="ce-qui-se-passe-ensuite">Ce qui se passe ensuite</h2>
+<p>Consulter la liste ne teste pas l’intégration. Révoquer ou désactiver affecte la connexion ; tester ou renvoyer transmet réellement un événement à l’adresse configurée.</p>
+<h2 id="exemple-concret">Exemple concret</h2>
+<p>Identifiez le programme avant création de clé et le service destinataire avant adresse webhook. Nommez clairement la connexion et vérifiez les événements. Conservez tout nouvel identifiant par la procédure sûre de l’entreprise. Pour un problème, vérifiez activation et résultat récent avant test ou renvoi proposé.</p>
+<h2 id="si-laction-suivante-est-indisponible">Si l’action suivante est indisponible</h2>
+<p>Une clé lit les données de l’entreprise, pas un seul client. Tester ou renvoyer transmet un événement à l’adresse. Un endpoint arrêté ou une clé révoquée demande la bonne décision, pas des secrets dans un ticket. L’API lit ; elle ne remplace pas le parcours de modification d’expédition.</p>
+<h2 id="sur-cet-ecran">Sur cet écran</h2>
+<ol>
+<li>Adresse; 2. Événements de suivi (reçu, parti, arrivé, prêt, livré…); 3. Ajouter.</li>
+</ol>
+<p><a href="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/fr-api-and-webhooks.png"><img src="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/fr-api-and-webhooks.png" alt="Vérifier l’accès API et les webhooks" /></a></p>
+<p>Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.</p>
+</main></html>

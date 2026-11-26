@@ -16,10 +16,11 @@ IMPORTANT NOTES:
 - Cash needs the person's open drawer at this warehouse
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Invoice?.Number ?? T["ui.cashier.title"].Value)" Company="@Company" Section="cashier" Error="@Error" Info="@Info">
-    <p><a href="/staff/cashier?customer=@Invoice?.CustomerId">@T["ui.cashier.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href($"/staff/cashier?customer={Invoice?.CustomerId}")">@Return.Label(T["ui.cashier.back"])</a></p>
     @if (Invoice is { } invoice && Settings is { } settings)
     {
     <section class="ops-editor__panel ops-cashier__summary" aria-labelledby="pay-title">
@@ -27,7 +28,12 @@ IMPORTANT NOTES:
         <InvoiceLines T="T" Invoice="invoice" />
         @if (invoice.PayAtDestination) { <p class="ops-editor__hint">@T["ui.invoice.pdf.pay_at_destination"]</p> }
     </section>
-    @if (invoice.Owed > 0m)
+    @if (invoice.ChargedToAccount && invoice.Owed > 0m)
+    {
+        @* Credit accounts (owner, 2026-11-11, A-1): charged to the account, it is paid with a payment on the account. *@
+        <p class="ops-editor__notice">@T["ui.cashier.charged_to_account"] <a href="/staff/cashier/accounts/@invoice.CustomerId">@T["ui.account_pay.title"]</a></p>
+    }
+    else if (invoice.Owed > 0m)
     {
     <BillAccountPanel Invoice="invoice" Account="Account" Position="Position" />
     @* Owner, 2026-10-27: freight collect is a payment term; chosen here while nothing is paid. *@
@@ -116,7 +122,7 @@ IMPORTANT NOTES:
         <p class="ops-editor__notice">@T["ui.payments.state." + OperationsPaymentWords.State(invoice.PaymentState)]</p>
     }
     @* Slice 5F step 3 (P-2): the customer pays on the customer screen: card on Stripe's page, or Zelle with its terms accepted there. *@
-    @if (invoice.Owed > 0m && Screens.Count > 0)
+    @if (invoice.Owed > 0m && !invoice.ChargedToAccount && Screens.Count > 0)
     {
         <Vixly.Operations.Web.Components.Screens.ScreenSendPanel T="T" Screens="Screens" InvoiceId="invoice.Id" Back="invoice" />
     }

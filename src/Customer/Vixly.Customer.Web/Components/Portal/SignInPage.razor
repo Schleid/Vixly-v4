@@ -31,7 +31,7 @@ IMPORTANT NOTES:
         <label>@T["ui.field.email"] <input type="email" name="email" value="@Email" autocomplete="username" maxlength="254" required /></label>
         <div class="customer-login__password">
             <label for="customer-password">@T["ui.field.password"]</label>
-            <input id="customer-password" type="password" name="password" autocomplete="current-password" maxlength="64" required />
+            <PasswordBox Id="customer-password" Name="password" Autocomplete="current-password" />
             <a href="/customer/forgot-password">@T["ui.forgot.link"]</a>
         </div>
         <button type="submit" class="vx-button vx-button--primary">@T["ui.sign_in.submit"]<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>

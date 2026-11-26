@@ -39,8 +39,8 @@ public static class OperationsCreditEndpoints
 
         RouteGroupBuilder staff = endpoints.MapGroup("/staff").RequireAuthorization().RequireFormToken();
 
-        staff.MapGet("/credit", async (HttpContext http, ListOperationsCreditAccountsUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
-            await AccountsAsync(http, null, list, brand, errors));
+        staff.MapGet("/credit", async (HttpContext http, string? filter, ListOperationsCreditAccountsUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+            await AccountsAsync(http, null, list, brand, errors, filter == "not_signed"));
 
         staff.MapPost("/credit/accounts", async (HttpContext http, [FromForm] Guid? customer, [FromForm] string? code, [FromForm] string? limit, [FromForm] string? terms,
             OpenOperationsCreditAccountUseCase open, ListOperationsCreditAccountsUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
@@ -50,7 +50,8 @@ public static class OperationsCreditEndpoints
                 CustomerId = customer,
                 CustomerCode = code,
                 Limit = OperationsCounterEndpoints.Amount(limit) ?? -1m,
-                TermsDays = Days(terms)
+                TermsDays = Days(terms),
+                PortalSlug = OperationsStaffResults.PortalSlug(http)
             }, http.RequestAborted);
             return response.Succeeded
                 ? Results.Redirect("/staff/credit/customers/" + response.CustomerId + "?done=opened")
@@ -70,7 +71,8 @@ public static class OperationsCreditEndpoints
                 Limit = OperationsCounterEndpoints.Amount(limit) ?? -1m,
                 TermsDays = Days(terms),
                 Status = Enum.TryParse(status, false, out OperationsCreditAccountStatus parsed) ? parsed : 0,
-                Reason = reason
+                Reason = reason,
+                PortalSlug = OperationsStaffResults.PortalSlug(http)
             }, http.RequestAborted);
             return response.Succeeded
                 ? Results.Redirect("/staff/credit/customers/" + customerId + "?done=changed")
@@ -102,14 +104,18 @@ public static class OperationsCreditEndpoints
             IStringLocalizer<OperationsText> texts) =>
             await SettingsAsync(http, null, done is null ? null : texts["ui.staff.done.saved"].Value, get, brand, errors));
 
-        staff.MapPost("/settings/credit", async (HttpContext http, [FromForm] string? terms, [FromForm] string? overLimit, [FromForm] bool? statements, SaveOperationsCreditSettingsUseCase save,
-            GetOperationsCreditSettingsUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        staff.MapPost("/settings/credit", async (HttpContext http, [FromForm] string? terms, [FromForm] string? overLimit, [FromForm] bool? statements, [FromForm] bool? interest,
+            [FromForm] string? interestRate, [FromForm] string? interestMinimum, SaveOperationsCreditSettingsUseCase save, GetOperationsCreditSettingsUseCase get,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
             SaveOperationsCreditSettingsResponse response = await save.ExecuteAsync(OperationsCurrentUser.Context(http), new SaveOperationsCreditSettingsRequest
             {
                 TermsDays = Days(terms) ?? -1,
                 OverLimit = Enum.TryParse(overLimit, false, out OperationsCreditOverLimit rule) ? rule : 0,
-                Statements = statements == true
+                Statements = statements == true,
+                ChargeInterest = interest == true,
+                InterestMonthlyRate = string.IsNullOrWhiteSpace(interestRate) ? null : Rate(interestRate) ?? -1m,
+                InterestMinimum = string.IsNullOrWhiteSpace(interestMinimum) ? null : OperationsCounterEndpoints.Amount(interestMinimum) ?? -1m
             }, http.RequestAborted);
             return response.Succeeded ? Results.Redirect("/staff/settings/credit?done=1") : await SettingsAsync(http, response.Error, null, get, brand, errors);
         });
@@ -117,13 +123,19 @@ public static class OperationsCreditEndpoints
         return endpoints;
     }
 
+    // A percentage typed: "1.5", "1,5" or "1.25".
+    private static decimal? Rate(string typed) =>
+        decimal.TryParse(typed.Trim().Replace(',', '.'), System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out decimal value) ? value : null;
+
     // Days typed: empty is none (the company's terms); anything unreadable is refused by the domain.
     private static int? Days(string? typed) =>
         string.IsNullOrWhiteSpace(typed) ? null : int.TryParse(typed.Trim(), System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int days) ? days : -1;
 
-    private static async Task<IResult> AccountsAsync(HttpContext http, Error? error, ListOperationsCreditAccountsUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors)
+    private static async Task<IResult> AccountsAsync(HttpContext http, Error? error, ListOperationsCreditAccountsUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors,
+        bool notSigned = false)
     {
-        ListOperationsCreditAccountsResponse response = await list.ExecuteAsync(OperationsCurrentUser.Context(http), new ListOperationsCreditAccountsRequest(), http.RequestAborted);
+        ListOperationsCreditAccountsResponse response = await list.ExecuteAsync(OperationsCurrentUser.Context(http), new ListOperationsCreditAccountsRequest { NotSigned = notSigned },
+            http.RequestAborted);
 
         if (!response.Succeeded && error is null)
         {
@@ -138,6 +150,7 @@ public static class OperationsCreditEndpoints
             response.CreditOn,
             response.CurrencyCode,
             response.Marked,
+            NotSigned = notSigned,
             Error = errors.Describe(error ?? response.Error)
         });
     }
@@ -163,6 +176,15 @@ public static class OperationsCreditEndpoints
             response.CompanyTermsDays,
             response.CurrencyCode,
             response.Today,
+            response.Payments,
+            response.CanReceive,
+            response.Signature,
+            response.ContractExists,
+            // The signing page on the portal, for the customer's phone at the counter (owner, 2026-11-11).
+            QrCode = response.Account is { AwaitsSignature: true } && OperationsStaffResults.PortalSlug(http) is { Length: > 0 } slug
+                ? OperationsCardEndpoints.QrDataUri(http.RequestServices.GetRequiredService<Vixly.Operations.Application.Customers.OperationsCustomerAccounts>()
+                    .PortalPage(slug, "/customer/account/sign"))
+                : null,
             Error = errors.Describe(error),
             Info = info
         });

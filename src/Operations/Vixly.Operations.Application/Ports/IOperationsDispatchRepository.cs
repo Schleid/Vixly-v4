@@ -58,6 +58,9 @@ public interface IOperationsDispatchRepository
     // The bundles on a dispatch, tracked for update.
     Task<IReadOnlyList<OperationsBundle>> ListDispatchBundlesAsync(Guid dispatchId, CancellationToken cancellationToken);
 
+    // Owner, 2026-11-05 (H-8): the small bundles riding inside these hub bundles, tracked for update.
+    Task<IReadOnlyList<OperationsBundle>> ListInnerBundlesAsync(IReadOnlyCollection<Guid> parentIds, CancellationToken cancellationToken);
+
     // Every parcel in the dispatch's bundles in one query: tracked (to record events) or read-only (for documents).
     Task<IReadOnlyList<Vixly.Operations.Domain.Tracking.OperationsParcel>> ListDispatchParcelsAsync(Guid dispatchId, bool forUpdate, CancellationToken cancellationToken);
 

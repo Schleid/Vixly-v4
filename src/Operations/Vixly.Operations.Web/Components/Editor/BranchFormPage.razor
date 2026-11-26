@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: BranchFormPage.razor
 
@@ -29,9 +29,9 @@ IMPORTANT NOTES:
         <fieldset class="ops-editor__panel-fieldset" style="grid-column: 1 / -1;">
             <legend>@T["ui.editor.branch.legal"]</legend>
             <p class="ops-editor__hint" style="grid-column: 1 / -1;">@T["ui.editor.branch.legal_hint"]</p>
-            <label>@T["ui.editor.branch.legal_name"] <input name="legalName" value="@Form.LegalName" maxlength="@OperationsBranch.LegalNameMaxLength" /></label>
-            <label>@T["ui.editor.branch.tax_number"] <input name="taxNumber" value="@Form.TaxNumber" maxlength="@OperationsBranch.TaxNumberMaxLength" /></label>
-            <label style="grid-column: 1 / -1;">@T["ui.editor.branch.legal_notes"] <textarea name="legalNotes" maxlength="@OperationsBranch.LegalNotesMaxLength" rows="3">@Form.LegalNotes</textarea></label>
+            <label class="ops-editor__form-span-3">@T["ui.editor.branch.legal_name"] <input name="legalName" value="@Form.LegalName" maxlength="@OperationsBranch.LegalNameMaxLength" /></label>
+            <label class="ops-editor__form-span-3">@T["ui.editor.branch.tax_number"] <input name="taxNumber" value="@Form.TaxNumber" maxlength="@OperationsBranch.TaxNumberMaxLength" /></label>
+            <label class="ops-editor__form-span-full">@T["ui.editor.branch.legal_notes"] <textarea name="legalNotes" maxlength="@OperationsBranch.LegalNotesMaxLength" rows="3">@Form.LegalNotes</textarea></label>
         </fieldset>
         <AddressFields Line1="@Form.Line1" Line2="@Form.Line2" City="@Form.City" Region="@Form.Region" PostalCode="@Form.PostalCode" CountryCode="@Form.CountryCode"
                        Optional="true" ShowCountry="false" Legend="ui.editor.branch.office" Hint="ui.editor.branch.office_hint" />

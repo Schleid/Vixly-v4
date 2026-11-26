@@ -30,6 +30,8 @@ internal sealed class FakeCustomerStore : IOperationsCustomerRepository
 
     public Task<OperationsCustomer?> FindByCodeAsync(string code, CancellationToken cancellationToken) => Task.FromResult(Customers.FirstOrDefault(customer => customer.Code == code));
 
+    public Task<OperationsCustomer?> FindCompanyAccountAsync(CancellationToken cancellationToken) => Task.FromResult(Customers.FirstOrDefault(customer => customer.IsCompanyAccount));
+
     public Task<IReadOnlyList<OperationsCustomer>> ListByIdsAsync(IReadOnlyCollection<Guid> customerIds, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<OperationsCustomer>>(Customers.Where(customer => customerIds.Contains(customer.Id)).ToList());
 

@@ -57,6 +57,9 @@ public sealed class PlatformApi
     public Task<PlatformApiResult<IReadOnlyList<PlatformPublicPlan>>> PlansAsync(CancellationToken cancellationToken)
         => SendAsync<IReadOnlyList<PlatformPublicPlan>>(new HttpRequestMessage(HttpMethod.Get, "registration/plans"), null, cancellationToken);
 
+    public Task<PlatformApiResult<PlatformPublicContact>> ContactAsync(CancellationToken cancellationToken)
+        => SendAsync<PlatformPublicContact>(new HttpRequestMessage(HttpMethod.Get, "registration/contact"), null, cancellationToken);
+
     public Task<PlatformApiResult<PlatformLegalTermsInfo>> TermsAsync(string language, CancellationToken cancellationToken)
         => SendAsync<PlatformLegalTermsInfo>(new HttpRequestMessage(HttpMethod.Get, "legal/terms?language=" + Uri.EscapeDataString(language)), null, cancellationToken);
 

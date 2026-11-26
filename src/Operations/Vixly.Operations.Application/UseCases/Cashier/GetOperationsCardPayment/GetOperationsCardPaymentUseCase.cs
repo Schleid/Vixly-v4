@@ -68,7 +68,8 @@ public sealed class GetOperationsCardPaymentUseCase
 
         // Partner agents only where their partner handles money (R-8).
         if (await _store.GetChargeAsync(request.ChargeId, cancellationToken) is not { } charge || warehouses.FirstOrDefault(warehouse => warehouse.Id == charge.WarehouseId) is not { } at
-            || !access!.HandlesMoneyAt(at) || await _billing.GetInvoiceAsync(charge.InvoiceId, cancellationToken) is not { } invoice)
+            || !access!.HandlesMoneyAt(at) || charge.InvoiceId is not { } invoiceId
+            || await _billing.GetInvoiceAsync(invoiceId, cancellationToken) is not { } invoice)
         {
             return GetOperationsCardPaymentResponse.Failure(OperationsCardErrors.ChargeNotFound);
         }

@@ -83,6 +83,9 @@ public interface IOperationsReceivingRepository
 
     Task<IReadOnlyList<OperationsShipment>> ListCustomerShipmentsAsync(Guid customerId, CancellationToken cancellationToken);
 
+    // These shipments, untracked, read in batches (the declaration to the insurer, claims step 3).
+    Task<IReadOnlyList<OperationsShipment>> ListShipmentsAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken);
+
     // Tracked: the customer may withdraw them with their shipment.
     // Slice 4D: the incoming packages list (pre-alerts of the warehouses), newest expected first, and its counts.
     Task<(IReadOnlyList<Vixly.Operations.Application.Receiving.OperationsIncomingRow> Items, int TotalCount)> ListIncomingAsync(

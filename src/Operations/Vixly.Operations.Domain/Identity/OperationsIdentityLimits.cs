@@ -44,5 +44,8 @@ public static class OperationsIdentityLimits
 
     public static readonly TimeSpan InvitationLifetime = TimeSpan.FromHours(72);
 
+    // Owner, 2026-11-05: an invitation sent again at most this many times an hour (a typo fixed, a lost email), never a mail flood.
+    public const int InvitationResendsPerHour = 5;
+
     public static readonly TimeSpan PasswordResetLifetime = TimeSpan.FromMinutes(60);
 }

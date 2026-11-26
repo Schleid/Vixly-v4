@@ -44,7 +44,11 @@ internal sealed class OperationsCustomerRepository : IOperationsCustomerReposito
         _context.Customers.FirstOrDefaultAsync(customer => customer.Id == customerId, cancellationToken);
 
     public Task<OperationsCustomer?> FindByCodeAsync(string code, CancellationToken cancellationToken) =>
-        _context.Customers.FirstOrDefaultAsync(customer => customer.Code == code, cancellationToken);
+        _context.Customers.FirstOrDefaultAsync(customer => customer.Code == code && !customer.IsCompanyAccount, cancellationToken);
+
+    // Owner, 2026-11-05 (C-1): the company's own account, tracked; none until the first company shipment.
+    public Task<OperationsCustomer?> FindCompanyAccountAsync(CancellationToken cancellationToken) =>
+        _context.Customers.FirstOrDefaultAsync(customer => customer.IsCompanyAccount, cancellationToken);
 
     public async Task<IReadOnlyList<OperationsCustomer>> ListByIdsAsync(IReadOnlyCollection<Guid> customerIds, CancellationToken cancellationToken) =>
         customerIds is { Count: > 0 }
@@ -106,7 +110,8 @@ internal sealed class OperationsCustomerRepository : IOperationsCustomerReposito
     {
         string value = (text ?? string.Empty).Trim();
         value = value.Length > MaxSearchLength ? value[..MaxSearchLength] : value;
-        IQueryable<OperationsCustomer> query = _context.Customers.AsNoTracking();
+        // The company's own account is never looked up (C-2).
+        IQueryable<OperationsCustomer> query = _context.Customers.AsNoTracking().Where(customer => !customer.IsCompanyAccount);
 
         if (EmailAddress.TryCreate(value, out EmailAddress? email))
         {
@@ -130,7 +135,7 @@ internal sealed class OperationsCustomerRepository : IOperationsCustomerReposito
 
     public async Task<(IReadOnlyList<OperationsCustomer> Items, int TotalCount)> ListAsync(string? search, int page, int pageSize, CancellationToken cancellationToken)
     {
-        IQueryable<OperationsCustomer> query = _context.Customers.AsNoTracking();
+        IQueryable<OperationsCustomer> query = _context.Customers.AsNoTracking().Where(customer => !customer.IsCompanyAccount);
         string text = search?.Trim() ?? string.Empty;
         text = text.Length > MaxSearchLength ? text[..MaxSearchLength] : text;
 

@@ -19,7 +19,7 @@ namespace Vixly.Operations.Web.Endpoints;
 // FILE: OperationsSiteEndpoints.cs
 //
 // PURPOSE:
-// The tenant public site: home, locations, tracking, images, robots and sitemap (Slice 1B).
+// The tenant public site: home, locations, contact, tracking, images, robots and sitemap (Slice 1B).
 //
 // RESPONSIBILITIES:
 // - / goes to the visitor language; /{language} pages in that language
@@ -68,6 +68,35 @@ public static class OperationsSiteEndpoints
             RenderAsync<SiteLocationsPage>(http, language, "/locations", preview == true, useCase, pricing, null, theme: theme));
 
         // The prices the company publishes (owner, 2026-10-21); not found while it does not.
+        // Contact page (owner, 2026-11-19): ?country= picks the country; without it, the visitor's country when the company is there.
+        // The choice and the opening status differ per visitor, so only the browser keeps the page.
+        endpoints.MapGet("/" + Language + "/contact", async (HttpContext http, string language, bool? preview, string? country, GetOperationsPublicSiteUseCase useCase,
+            GetOperationsPublicPricingUseCase pricing, TimeProvider clock) =>
+        {
+            IResult result = await RenderAsync<SiteContactPage>(http, language, "/contact", preview == true, useCase, pricing, new Dictionary<string, object?>
+            {
+                ["Country"] = country,
+                ["Visitor"] = Vixly.Shared.Hosting.VixlyClientCountry.Of(http),
+                ["UtcNow"] = clock.GetUtcNow()
+            });
+
+            if (preview != true)
+            {
+                http.Response.Headers.CacheControl = "private, max-age=60";
+            }
+
+            return result;
+        });
+
+        // Owner, 2026-11-25: the company's terms and privacy notice, once published; not found before.
+        endpoints.MapGet("/" + Language + "/terms", (HttpContext http, string language, GetOperationsPublicSiteUseCase useCase, GetOperationsPublicPricingUseCase pricing,
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms) =>
+            TermsAsync(http, language, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, useCase, pricing, terms));
+
+        endpoints.MapGet("/" + Language + "/privacy", (HttpContext http, string language, GetOperationsPublicSiteUseCase useCase, GetOperationsPublicPricingUseCase pricing,
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms) =>
+            TermsAsync(http, language, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Privacy, useCase, pricing, terms));
+
         endpoints.MapGet("/" + Language + "/pricing", (HttpContext http, string language, bool? preview, GetOperationsPublicSiteUseCase useCase, GetOperationsPublicPricingUseCase pricing) =>
             RenderAsync<SitePricingPage>(http, language, "/pricing", preview == true, useCase, pricing, null, true));
 
@@ -111,15 +140,35 @@ public static class OperationsSiteEndpoints
             return Results.Text(body, "text/plain", Encoding.UTF8);
         });
 
-        endpoints.MapGet("/sitemap.xml", async (HttpContext http, GetOperationsPublicPricingUseCase pricing) =>
+        endpoints.MapGet("/sitemap.xml", async (HttpContext http, GetOperationsPublicPricingUseCase pricing,
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms) =>
         {
             GetOperationsPublicPricingResponse prices = await pricing.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsPublicPricingRequest(), http.RequestAborted);
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsResponse legal = await terms.ExecuteAsync(
+                OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsRequest(), http.RequestAborted);
+            List<string> paths = new() { string.Empty, "/locations", "/contact" };
+
+            if (prices.Shown)
+            {
+                paths.Add("/pricing");
+            }
+
+            if (legal.TermsShown)
+            {
+                paths.Add("/terms");
+            }
+
+            if (legal.PrivacyShown)
+            {
+                paths.Add("/privacy");
+            }
+
             string origin = Origin(http);
             XNamespace ns = "http://www.sitemaps.org/schemas/sitemap/0.9";
             XNamespace xhtml = "http://www.w3.org/1999/xhtml";
             XElement urls = new(ns + "urlset", new XAttribute(XNamespace.Xmlns + "xhtml", xhtml));
 
-            foreach (string path in prices.Shown ? new[] { string.Empty, "/locations", "/pricing" } : new[] { string.Empty, "/locations" })
+            foreach (string path in paths)
             {
                 foreach (string language in OperationsSiteLanguages.All)
                 {
@@ -160,11 +209,33 @@ public static class OperationsSiteEndpoints
             return Results.NotFound();
         }
 
+        // Owner, 2026-11-25: the footer links the terms and privacy notice once they are published.
+        Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsResponse legal = await http.RequestServices
+            .GetRequiredService<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase>()
+            .ExecuteAsync(OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsRequest(),
+                http.RequestAborted);
         http.Response.Headers.CacheControl = response.Site.IsPreview ? "private, no-store" : "public, max-age=60";
         Dictionary<string, object?> parameters = extra ?? new Dictionary<string, object?>();
-        parameters["Page"] = new OperationsSitePage(response.Site with { PricingShown = prices.Shown, Pricing = prices.Pricing }, language, Origin(http), path) { Estimate = estimate };
+        parameters["Page"] = new OperationsSitePage(response.Site with { PricingShown = prices.Shown, Pricing = prices.Pricing, TermsShown = legal.TermsShown, PrivacyShown = legal.PrivacyShown },
+            language, Origin(http), path) { Estimate = estimate };
 
         return new RazorComponentResult<TPage>(parameters);
+    }
+
+    private static async Task<IResult> TermsAsync(HttpContext http, string language, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind kind,
+        GetOperationsPublicSiteUseCase useCase, GetOperationsPublicPricingUseCase pricing,
+        Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms)
+    {
+        Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsResponse found = await terms.ExecuteAsync(OperationsCurrentUser.Context(http),
+            new Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsRequest { Kind = kind }, http.RequestAborted);
+
+        if (found.Document is null)
+        {
+            return Results.NotFound();
+        }
+
+        return await RenderAsync<SiteCustomerTermsPage>(http, language, kind == Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms ? "/terms" : "/privacy", false,
+            useCase, pricing, new Dictionary<string, object?> { ["Document"] = found.Document });
     }
 
     private static string Origin(HttpContext http) => "https://" + http.Request.Host.Value;

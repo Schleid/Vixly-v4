@@ -44,7 +44,7 @@ internal sealed class OperationsApiReader : IOperationsApiReader
 
         return resource switch
         {
-            OperationsApiResource.Customers => (await Page(_context.Customers.AsNoTracking().Where(item => query.CustomerId == null || item.Id == query.CustomerId), query, take)
+            OperationsApiResource.Customers => (await Page(_context.Customers.AsNoTracking().Where(item => !item.IsCompanyAccount && (query.CustomerId == null || item.Id == query.CustomerId)), query, take)
                 .ToListAsync(cancellationToken)).Select(item => new OperationsApiRow(item.CreatedUtc, item.Id, Customer(item))).ToList(),
             OperationsApiResource.Shipments => (await Page(_context.Shipments.AsNoTracking()
                     .Where(item => (query.CustomerId == null || item.CustomerId == query.CustomerId)), query, take)

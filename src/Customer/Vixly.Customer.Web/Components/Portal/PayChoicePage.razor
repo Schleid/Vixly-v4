@@ -18,6 +18,7 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Billing
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Customer.Web.Portal
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@T["ui.pay.title"]" SignedIn="true" Error="@Error" ReturnHere="/customer/invoices">
@@ -42,7 +43,7 @@ IMPORTANT NOTES:
                     }
                 }
             </div>
-            <p><a href="/customer/invoices">@T["ui.pay.back"]</a></p>
+            <p><a data-vx-return="off" href="@Return.Href("/customer/invoices")">@Return.Label(T["ui.pay.back"])</a></p>
         </section>
     }
 </CustomerShell>

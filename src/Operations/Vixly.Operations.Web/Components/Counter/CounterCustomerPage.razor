@@ -25,6 +25,7 @@ IMPORTANT NOTES:
     <div class="ops-counter__main">
     <CounterFindBar />
     <CounterCustomerCard Customer="Customer" Standing="Standing" />
+    <Vixly.Operations.Web.Components.Customers.CustomerTermsPanel Status="Terms" CanRecord="true" />
     <section class="ops-editor__panel" aria-labelledby="counter-shipments">
         <h2 id="counter-shipments">@T["ui.counter.shipments"]</h2>
         @if (Shipments.Count == 0)
@@ -134,10 +135,10 @@ IMPORTANT NOTES:
                 <label class="ops-editor__form-span-3">@T["ui.counter.recipient_phone"] <input name="recipientPhone" type="tel" value="@Entered?.RecipientPhone" maxlength="20" required size="16" autocomplete="off" /></label>
                 @if (DeliveryModes.HasFlag(OperationsDeliveryModes.HomeDelivery))
                 {
-                    <fieldset class="ops-counter__address">
+                    <fieldset class="ops-counter__address ops-address-grid">
                         <legend>@T["ui.counter.address"]</legend>
-                        <label class="ops-editor__form-span-full">@T["ui.counter.line1"] <input name="line1" value="@Entered?.Line1" maxlength="100" /></label>
-                        <label class="ops-editor__form-span-full">@T["ui.counter.line2"] <input name="line2" value="@Entered?.Line2" maxlength="100" /></label>
+                        <label class="ops-editor__form-span-3">@T["ui.counter.line1"] <input name="line1" value="@Entered?.Line1" maxlength="100" /></label>
+                        <label class="ops-editor__form-span-3">@T["ui.counter.line2"] <input name="line2" value="@Entered?.Line2" maxlength="100" /></label>
                         <label class="ops-editor__form-span-3">@T["ui.counter.city"] <input name="city" value="@Entered?.City" maxlength="60" size="20" /></label>
                         <label class="ops-editor__form-span-3">@T["ui.counter.region"] <input name="region" value="@Entered?.Region" maxlength="60" size="16" /></label>
                         <label class="ops-editor__form-span-3">@T["ui.counter.postal"] <input name="postalCode" value="@Entered?.PostalCode" maxlength="20" size="10" /></label>
@@ -159,14 +160,14 @@ IMPORTANT NOTES:
                 <p><button type="submit" class="vx-button vx-button--primary">@T["ui.counter.create"]</button></p>
             </form>
         </details>
-        <script src="/js/ops-estimate.js?v=20261020-1" defer></script>
+        <script src="@AssetUrl.Url("/js/ops-estimate.js")" defer></script>
     }
     </div>
     @if (Origins.Count > 0 && Standing.Good)
     {
         <div class="ops-counter__side">
             <EstimatePanel Estimate="null" WeightUnit="WeightUnit" DimensionUnit="DimensionUnit" />
-            <script src="/js/ops-counter-side.js?v=20261020-1" defer></script>
+            <script src="@AssetUrl.Url("/js/ops-counter-side.js")" defer></script>
         </div>
     }
     </div>
@@ -209,6 +210,8 @@ IMPORTANT NOTES:
 
     [Parameter] public int? EnteredCount { get; set; }
 
+    [Parameter] public Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView? Terms { get; set; }
+
     [Parameter] public string? Error { get; set; }
 
     // Slice 5E: the customer's latest orders of supplies.
@@ -218,7 +221,8 @@ IMPORTANT NOTES:
     private readonly string Key = Guid.NewGuid().ToString("N");
 
     private string Status(OperationsCounterShipment shipment) =>
-        !shipment.HasInstructions ? T["ui.counter.status.waiting"].Value
+        shipment.CompletedUtc is not null ? T["ui.counter.status.completed"].Value
+        : !shipment.HasInstructions ? T["ui.counter.status.waiting"].Value
         : shipment.Status == OperationsShipmentStatus.Booked ? T["ui.counter.status.booked"].Value
         : shipment.ParcelCount is { } count && shipment.Entered > count ? T["ui.counter.status.more"].Value
         : T["ui.counter.status.open"].Value;

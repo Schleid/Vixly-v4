@@ -197,17 +197,35 @@ public sealed class OperationsTenantSiteUseCaseTests
             OperatedBy = OperationsDestinationOperator.Partner
         }, CancellationToken.None)).Error?.Code);
 
-        // Never a circle of hubs: Jacmel goes through Les Cayes, so Les Cayes cannot go through Jacmel.
+        // Owner, 2026-11-05 (H-1): a hub is served through nobody, so no chain and no circle: Jacmel, a hub, cannot go through Les Cayes,
+        // and Les Cayes cannot go through Jacmel.
         SaveOperationsWarehouseResponse jacmel = await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
         {
             BranchId = haiti.BranchId, Code = "JAK", Name = "Jacmel", Line1 = "5 Rue", City = "Jacmel", CountryCode = "HT", Roles = OperationsWarehouseRoles.DispatchHub,
             HubWarehouseId = hub.WarehouseId
         }, CancellationToken.None);
+        Assert.Equal("ops.destinations.hub_chain", jacmel.Error?.Code);
+        jacmel = await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
+        {
+            BranchId = haiti.BranchId, Code = "JAK", Name = "Jacmel", Line1 = "5 Rue", City = "Jacmel", CountryCode = "HT", Roles = OperationsWarehouseRoles.DispatchHub
+        }, CancellationToken.None);
         Assert.True(jacmel.Succeeded);
-        Assert.Equal("ops.destinations.hub_invalid", (await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
+        Assert.Equal("ops.destinations.hub_chain", (await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
         {
             WarehouseId = hub.WarehouseId, BranchId = haiti.BranchId, Code = "CAY", Name = "Les Cayes", Line1 = "1 Rue", City = "Les Cayes", CountryCode = "HT",
             Roles = OperationsWarehouseRoles.DispatchHub | OperationsWarehouseRoles.PickupPoint, HubWarehouseId = jacmel.WarehouseId
+        }, CancellationToken.None)).Error?.Code);
+
+        // A town is never served through another town, and a hub keeps its role while towns are served through it.
+        Assert.Equal("ops.destinations.hub_invalid", (await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
+        {
+            BranchId = haiti.BranchId, Code = "MIR", Name = "Miragoâne", Line1 = "3 Rue", City = "Miragoâne", CountryCode = "HT", Roles = OperationsWarehouseRoles.PickupPoint,
+            HubWarehouseId = saved.Id
+        }, CancellationToken.None)).Error?.Code);
+        Assert.Equal("ops.destinations.hub_in_use", (await warehouses.ExecuteAsync(_owner, new SaveOperationsWarehouseRequest
+        {
+            WarehouseId = hub.WarehouseId, BranchId = haiti.BranchId, Code = "CAY", Name = "Les Cayes", Line1 = "1 Rue", City = "Les Cayes", CountryCode = "HT",
+            Roles = OperationsWarehouseRoles.PickupPoint
         }, CancellationToken.None)).Error?.Code);
 
         OperationsPublicSite site = (await PublicSite(_kit.Context, preview: false)).Site!;
@@ -268,8 +286,8 @@ public sealed class OperationsTenantSiteUseCaseTests
         Assert.True((await Update()).Succeeded);
 
         GetOperationsPublicSiteRequest request = new() { Language = "en", Preview = true, Theme = OperationsSiteTheme.AirSea };
-        OperationsPublicSite owner = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features).ExecuteAsync(_owner, request, CancellationToken.None)).Site!;
-        OperationsPublicSite visitor = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features).ExecuteAsync(_kit.Context, request, CancellationToken.None)).Site!;
+        OperationsPublicSite owner = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(_owner, request, CancellationToken.None)).Site!;
+        OperationsPublicSite visitor = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(_kit.Context, request, CancellationToken.None)).Site!;
 
         Assert.Equal(OperationsSiteTheme.AirSea, owner.Settings.Theme);
         Assert.Equal(OperationsSiteTheme.Classic, visitor.Settings.Theme);
@@ -281,7 +299,7 @@ public sealed class OperationsTenantSiteUseCaseTests
     private OperationsOwnerCheck Owner() => new(_kit.Store);
 
     private Task<GetOperationsPublicSiteResponse> PublicSite(OperationsAuthorizationContext context, bool preview) =>
-        new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features).ExecuteAsync(context, new GetOperationsPublicSiteRequest { Language = "en", Preview = preview }, CancellationToken.None);
+        new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(context, new GetOperationsPublicSiteRequest { Language = "en", Preview = preview }, CancellationToken.None);
 
     private Task<UpdateOperationsSiteDraftResponse> Update(string? headline = null, string primary = "#1D4ED8", OperationsAuthorizationContext? context = null,
         OperationsSiteTheme? theme = null, OperationsSiteFont? font = null) =>

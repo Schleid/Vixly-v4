@@ -39,6 +39,17 @@ internal static class OperationsBundleLabelLayout
                 column.Spacing(6);
                 column.Item().Text(label.CompanyName).FontSize(10).SemiBold();
                 column.Item().Text(label.OriginCode + " > " + label.DestinationCode).FontSize(34).Bold();
+
+                // Owner, 2026-11-05 (H-14): a hub bundle says it is for the hub's area, to be opened and sorted there; a small bundle names its town.
+                if (label.HubArea)
+                {
+                    column.Item().Text(text["ui.bundles.label.hub_area"].Value).FontSize(16).Bold();
+                }
+                else if (label.DestinationName is { } town)
+                {
+                    column.Item().Text(town).FontSize(16).SemiBold();
+                }
+
                 column.Item().LineHorizontal(1.5f);
                 column.Item().Text(label.ServiceCode.Replace('_', ' ').ToUpperInvariant() + (label.TypeName is { } type ? " · " + type : string.Empty)).FontSize(14).SemiBold();
                 column.Item().Text(VixlyText.Format(text, "ui.bundles.label.parcels", "count", label.Parcels)).FontSize(13);

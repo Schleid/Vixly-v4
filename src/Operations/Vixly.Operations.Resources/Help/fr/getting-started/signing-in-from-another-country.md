@@ -29,3 +29,16 @@ Un appareil peut également être bloqué à l’entrée de l’espace. La confi
 
 ## Et ensuite
 Vous pouvez retrouver l’espace après les vérifications ou avoir besoin de l’assistance de l’entreprise pour l’appareil. N’enregistrez pas plusieurs appareils de remplacement, ne partagez pas un autre compte et ne promettez pas à un client que l’accès est rétabli avant de pouvoir ouvrir votre écran de travail.
+
+## Exemple concret
+Si un voyage entraîne une vérification, lisez entreprise et compte et utilisez votre propre authentificateur ou la confirmation proposée. Si l’appareil est bloqué, faites-le examiner. Reprenez seulement après résolution de l’exigence affichée.
+
+## Si l’action suivante est indisponible
+Actualiser, changer de compte ou emprunter un code ne constitue pas récupération. Utilisez le parcours prévu si vous ne pouvez pas vérifier. Communiquez le message sans mot de passe ni codes.
+
+## Sur cet écran
+1. code; 2. Vérifier.
+
+[![Vous connecter depuis un autre pays](/help/media/operations-v2/fr-signing-in-from-another-country.png)](/help/media/operations-v2/fr-signing-in-from-another-country.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

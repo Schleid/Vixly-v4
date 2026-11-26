@@ -16,6 +16,8 @@ public sealed class CaptureStartup : IStartupFilter
         app.Use(async (http, continuation) =>
         {
             http.Request.Host = new HostString("bluewater-shipping.localhost", 7444);
+            // A fictional session for isolated browser captures; never a real sign-in.
+            http.Request.Headers.Cookie = "__Secure-vx4-customer=help-demo; " + http.Request.Headers.Cookie;
             await continuation();
         });
         next(app);

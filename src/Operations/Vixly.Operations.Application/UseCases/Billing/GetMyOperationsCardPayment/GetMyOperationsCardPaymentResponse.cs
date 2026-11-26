@@ -38,9 +38,19 @@ public sealed class GetMyOperationsCardPaymentResponse
     // Stripe's page while it waits; none once paid or over.
     public string? PageUrl { get; private init; }
 
-    public static GetMyOperationsCardPaymentResponse Success(Guid invoiceId, string invoiceNumber, OperationsCardChargeStatus status, decimal amount, string currencyCode, string? pageUrl)
+    // Credit accounts (owner, 2026-11-11): paid on the account, and its receipt once recorded.
+    public bool OnAccount { get; private init; }
+
+    public Guid? AccountPaymentId { get; private init; }
+
+    public static GetMyOperationsCardPaymentResponse Success(Guid invoiceId, string invoiceNumber, OperationsCardChargeStatus status, decimal amount, string currencyCode, string? pageUrl,
+        bool onAccount = false, Guid? accountPaymentId = null)
     {
-        return new GetMyOperationsCardPaymentResponse { Succeeded = true, InvoiceId = invoiceId, InvoiceNumber = invoiceNumber, Status = status, Amount = amount, CurrencyCode = currencyCode, PageUrl = pageUrl };
+        return new GetMyOperationsCardPaymentResponse
+        {
+            Succeeded = true, InvoiceId = invoiceId, InvoiceNumber = invoiceNumber, Status = status, Amount = amount, CurrencyCode = currencyCode, PageUrl = pageUrl, OnAccount = onAccount,
+            AccountPaymentId = accountPaymentId
+        };
     }
 
     public static GetMyOperationsCardPaymentResponse Failure(Error error)

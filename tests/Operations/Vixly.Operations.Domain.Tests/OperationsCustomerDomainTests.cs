@@ -200,4 +200,31 @@ public sealed class OperationsCustomerDomainTests
         customer.ConfirmEmail("C00001", Now);
         return customer;
     }
+
+    // Owner, 2026-11-05 (C-1, C-2): the company's own account: named after the company, active with its code, no sign-in, and never changed or closed.
+    [Fact]
+    public void TheCompanyAccount_CannotSignIn_AndIsNeverChanged()
+    {
+        OperationsCustomer account = OperationsCustomer.CompanyAccount(Guid.NewGuid(), "Galaxy Freight", "C00042", null, DateTimeOffset.UtcNow);
+        Assert.Equal((true, "Galaxy Freight", OperationsCustomerStatus.Active, (string?)null), (account.IsCompanyAccount, account.FullName, account.Status, account.PasswordHash));
+        Assert.EndsWith(".invalid", account.Email.Value, StringComparison.Ordinal);
+        Assert.Equal(OperationsCustomerErrors.CompanyAccount, Assert.Throws<DomainException>(() =>
+            account.ChangeStatus(OperationsCustomerStatus.Suspended, "No", DateTimeOffset.UtcNow)).Error);
+        Assert.Equal(OperationsCustomerErrors.CompanyAccount, Assert.Throws<DomainException>(() => account.SetPassword("$2a$12$hash", DateTimeOffset.UtcNow)).Error);
+        Assert.Equal(OperationsCustomerErrors.CompanyAccount, Assert.Throws<DomainException>(() => account.SetCredit(true, "Why", DateTimeOffset.UtcNow)).Error);
+    }
+
+    // Owner, 2026-11-08: the company account carries the company phone and follows it; a phone that cannot be used is ignored; no customer ever takes this path.
+    [Fact]
+    public void TheCompanyAccount_FollowsTheCompanyPhone_AndNothingElse()
+    {
+        OperationsCustomer account = OperationsCustomer.CompanyAccount(Guid.NewGuid(), "Galaxy Freight", "C00042", "+509 3700-1234", DateTimeOffset.UtcNow);
+        Assert.Equal("+50937001234", account.Phone);
+        Assert.False(account.FollowCompanyPhone("+50937001234", DateTimeOffset.UtcNow));
+        Assert.False(account.FollowCompanyPhone("not a phone", DateTimeOffset.UtcNow));
+        Assert.True(account.FollowCompanyPhone("+50938005678", DateTimeOffset.UtcNow));
+        Assert.Equal("+50938005678", account.Phone);
+        Assert.Equal(string.Empty, OperationsCustomer.CompanyAccount(Guid.NewGuid(), "Galaxy Freight", "C00043", "12", DateTimeOffset.UtcNow).Phone);
+        Assert.Equal(OperationsCustomerErrors.CompanyAccount, Assert.Throws<DomainException>(() => Active().FollowCompanyPhone("+50937001234", DateTimeOffset.UtcNow)).Error);
+    }
 }

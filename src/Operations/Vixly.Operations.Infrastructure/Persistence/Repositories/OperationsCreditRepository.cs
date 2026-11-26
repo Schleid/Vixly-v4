@@ -44,6 +44,10 @@ internal sealed class OperationsCreditRepository : IOperationsCreditRepository
                 .OrderBy(invoice => invoice.IssuedUtc).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<OperationsInvoice>> ListChargedOwedAsync(Guid customerId, CancellationToken cancellationToken) =>
+        await Open(_context.Invoices.Where(invoice => invoice.CustomerId == customerId && invoice.OnAccount == OperationsAccountCharge.Charged)).OrderBy(invoice => invoice.IssuedUtc)
+            .Take(5_000).ToListAsync(cancellationToken);
+
     // Still owed (Owed, worked out in SQL): a paid invoice stays charged but is no longer on the account (review).
     private static IQueryable<OperationsInvoice> Open(IQueryable<OperationsInvoice> invoices) =>
         invoices.Where(invoice => invoice.Status == OperationsInvoiceStatus.Issued
@@ -61,6 +65,36 @@ internal sealed class OperationsCreditRepository : IOperationsCreditRepository
     public async Task<IReadOnlyList<OperationsInvoice>> ListAwaitingAsync(int take, CancellationToken cancellationToken) =>
         await Open(_context.Invoices.AsNoTracking().Where(invoice => invoice.OnAccount == OperationsAccountCharge.AwaitingApproval))
             .OrderBy(invoice => invoice.AccountRequestedUtc).Take(take).ToListAsync(cancellationToken);
+
+    public void Add(OperationsCreditContract contract) => _context.CreditContracts.Add(contract ?? throw new ArgumentNullException(nameof(contract)));
+
+    public void Add(OperationsCreditSignature signature) => _context.CreditSignatures.Add(signature ?? throw new ArgumentNullException(nameof(signature)));
+
+    public Task<OperationsCreditContract?> FindLatestContractAsync(CancellationToken cancellationToken) =>
+        _context.CreditContracts.AsNoTracking().OrderByDescending(contract => contract.Version).FirstOrDefaultAsync(cancellationToken);
+
+    public Task<OperationsCreditContract?> GetContractAsync(Guid contractId, CancellationToken cancellationToken) =>
+        _context.CreditContracts.AsNoTracking().FirstOrDefaultAsync(contract => contract.Id == contractId, cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsCreditContract>> ListContractsAsync(int take, CancellationToken cancellationToken) =>
+        await _context.CreditContracts.AsNoTracking().OrderByDescending(contract => contract.Version).Take(take).ToListAsync(cancellationToken);
+
+    public Task<OperationsCreditSignature?> GetSignatureAsync(Guid signatureId, CancellationToken cancellationToken) =>
+        _context.CreditSignatures.FirstOrDefaultAsync(signature => signature.Id == signatureId, cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsCreditAccount>> ListOpenAccountsAsync(int take, CancellationToken cancellationToken) =>
+        await _context.CreditAccounts.Where(account => account.Status != OperationsCreditAccountStatus.Closed).OrderBy(account => account.CreatedUtc).Take(take).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsCreditAccount>> ListAskedToSignBeforeAsync(DateTimeOffset before, int take, CancellationToken cancellationToken) =>
+        await _context.CreditAccounts.Where(account => account.SignatureRequestedUtc != null && account.SignatureRequestedUtc < before && account.SignatureReminders < 2)
+            .OrderBy(account => account.SignatureRequestedUtc).Take(take).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsInvoice>> ListChargesForInterestAsync(Guid customerId, DateOnly lastDay, DateTimeOffset changedSince, CancellationToken cancellationToken) =>
+        await _context.Invoices.AsNoTracking()
+            .Where(invoice => invoice.CustomerId == customerId && invoice.OnAccount == OperationsAccountCharge.Charged && invoice.Kind != OperationsInvoiceKind.Interest
+                && invoice.DueOn != null && invoice.DueOn < lastDay
+                && (invoice.Total - invoice.CreditedTotal - invoice.PaidTotal - invoice.PendingTotal + invoice.RefundedTotal > 0m || invoice.LastModifiedUtc >= changedSince))
+            .OrderBy(invoice => invoice.DueOn).Take(5_000).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<Guid>> ListTenantsWithAccountsAsync(CancellationToken cancellationToken) =>
         await _context.CreditAccounts.AsNoTracking().Where(account => account.Status != OperationsCreditAccountStatus.Closed).Select(account => account.TenantId).Distinct().OrderBy(id => id).Take(10_000)

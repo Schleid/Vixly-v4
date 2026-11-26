@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><AssemblyName>Vixly.OperationsHelpCapture</AssemblyName><RootNamespace>Vixly.OperationsHelpCapture</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\Operations\Vixly.Operations.Web\Vixly.Operations.Web.csproj" /></ItemGroup>
+</Project>

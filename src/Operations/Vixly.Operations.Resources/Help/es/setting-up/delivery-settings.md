@@ -25,3 +25,16 @@ Los ajustes definen cómo registra {brandName} la entrega a domicilio, los compr
 
 ## Qué ocurre después
 Lea el resultado y vuelva a abrir el formulario para confirmar las opciones. Un intento y una entrega satisfactoria son resultados distintos. El personal debe registrar el resultado real y sus comprobantes en el proceso de entrega. Seleccionar el cobro en efectivo aquí no recibe dinero ni liquida facturas.
+
+## Ejemplo práctico
+Elija teléfono o hoja firmada, pruebas, aviso de salida, efectivo y resultado de visitas fallidas. Revise planificación y pantalla de conductor antes de asignar una ruta real.
+
+## Si la siguiente acción no está disponible
+Sin efectivo contra entrega, un impago no se habilita por tener conductor. La firma en papel va en la hoja; la foto necesita teléfono. Defina fallos antes de repetir visitas.
+
+## En esta pantalla
+1. En una página del teléfono, sobre la marcha (los repartidores inician sesión); 2. En la hoja de ruta impresa; el personal registra los resultados después; 3. Una firma.
+
+[![Ajustes de entrega](/help/media/operations-v2/es-delivery-settings.png)](/help/media/operations-v2/es-delivery-settings.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

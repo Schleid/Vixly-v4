@@ -32,7 +32,13 @@ public sealed class GetMyOperationsCreditAccountUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly IOperationsPaymentRepository _payments;
+
+    private readonly Vixly.Operations.Application.Cards.OperationsCardDesk _cards;
+
     public GetMyOperationsCreditAccountUseCase(
+        IOperationsPaymentRepository payments,
+        Vixly.Operations.Application.Cards.OperationsCardDesk cards,
         OperationsCustomerAccounts accounts,
         IOperationsCreditRepository credit,
         OperationsCreditBook book,
@@ -44,6 +50,8 @@ public sealed class GetMyOperationsCreditAccountUseCase
         _book = book ?? throw new ArgumentNullException(nameof(book));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+        _payments = payments ?? throw new ArgumentNullException(nameof(payments));
+        _cards = cards ?? throw new ArgumentNullException(nameof(cards));
     }
 
     public async Task<GetMyOperationsCreditAccountResponse> ExecuteAsync(
@@ -62,6 +70,25 @@ public sealed class GetMyOperationsCreditAccountUseCase
         OperationsCreditAccount? account = await _credit.FindByCustomerAsync(signedIn.Customer.Id, cancellationToken);
         DateOnly today = OperationsCreditBook.Today(settings, _timeProvider.GetUtcNow());
         (IReadOnlyList<OperationsInvoice> items, OperationsCreditPosition position) = await _book.ReadAsync(account, signedIn.Customer.Id, today, cancellationToken);
-        return GetMyOperationsCreditAccountResponse.Success(account, items, position, account?.TermsOr(settings.CreditTermsDays) ?? settings.CreditTermsDays, settings.CurrencyCode, today);
+        // Credit accounts (owner, 2026-11-11, section 6): the latest payments, and the ways to pay the account here.
+        List<OperationsMyAccountPayment> payments = new();
+        List<OperationsPaymentMethod> methods = new();
+
+        if (account is not null)
+        {
+            foreach (OperationsAccountPayment payment in await _payments.ListAccountPaymentsAsync(signedIn.Customer.Id, 10, cancellationToken))
+            {
+                bool waiting = (await _payments.ListAccountPaymentPartsAsync(payment.Id, cancellationToken))
+                    .Any(part => part.Tenders.Any(tender => tender.Status == OperationsTenderStatus.AwaitingConfirmation));
+                payments.Add(new OperationsMyAccountPayment(payment.Id, payment.Number, payment.TakenUtc, payment.Total, waiting));
+            }
+
+            bool connected = await _cards.SecretKeyAsync(cancellationToken) is not null;
+            methods.AddRange(new[] { OperationsPaymentMethod.Card, OperationsPaymentMethod.Zelle, OperationsPaymentMethod.BankTransfer }
+                .Where(method => settings.OffersOnPortal(method, connected)));
+        }
+
+        return GetMyOperationsCreditAccountResponse.Success(account, items, position, account?.TermsOr(settings.CreditTermsDays) ?? settings.CreditTermsDays, settings.CurrencyCode, today,
+            payments, methods);
     }
 }

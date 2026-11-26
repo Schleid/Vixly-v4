@@ -19,6 +19,7 @@ namespace Vixly.Operations.Application.UseCases.Site.GetOperationsPublicSite;
 // IMPORTANT NOTES:
 // - Anonymous: the tenant comes from the host
 // - Only the Owner sees the draft; anyone else asking for a preview gets the published site
+// - The company's time zone comes with the site, for the contact page's opening status
 // =========================================================
 public sealed class GetOperationsPublicSiteUseCase
 {
@@ -30,12 +31,16 @@ public sealed class GetOperationsPublicSiteUseCase
 
     private readonly IOperationsPlanFeatures _features;
 
+    private readonly IOperationsSettingsRepository _settings;
+
     public GetOperationsPublicSiteUseCase(
         IOperationsSiteRepository site,
         IOperationsLocationRepository locations,
         OperationsOwnerCheck owner,
-        IOperationsPlanFeatures features)
+        IOperationsPlanFeatures features,
+        IOperationsSettingsRepository settings)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _features = features ?? throw new ArgumentNullException(nameof(features));
         _site = site ?? throw new ArgumentNullException(nameof(site));
         _locations = locations ?? throw new ArgumentNullException(nameof(locations));
@@ -71,9 +76,7 @@ public sealed class GetOperationsPublicSiteUseCase
             .ThenBy(location => location.Name, StringComparer.CurrentCulture)
             .ToList();
         IReadOnlyList<OperationsPublicContact> contacts = (await _locations.ListContactsAsync(cancellationToken))
-            .OrderBy(contact => contact.SortOrder)
-            .ThenBy(contact => contact.CountryCode, StringComparer.Ordinal)
-            .Select(contact => new OperationsPublicContact(contact.CountryCode, contact.Label, contact.Phones, contact.WhatsApp, contact.Email, contact.Hours))
+            .Select(contact => new OperationsPublicContact(contact.CountryCode, contact.Label, contact.Phones, contact.WhatsApp))
             .ToList();
 
         // What the plan does not include falls back to the defaults, for visitors and in the preview alike (W-4, Slice 1B).
@@ -104,7 +107,8 @@ public sealed class GetOperationsPublicSiteUseCase
         {
             PortalShown = features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.CustomerPortal),
             DeliveredPackages = delivered,
-            Testimonials = testimonials
+            Testimonials = testimonials,
+            TimeZone = (await _settings.FindAsync(cancellationToken))?.TimeZone
         });
     }
 

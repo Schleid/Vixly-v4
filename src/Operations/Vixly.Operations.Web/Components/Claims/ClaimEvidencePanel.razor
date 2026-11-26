@@ -1,0 +1,73 @@
+﻿@*
+=========================================================
+FILE: ClaimEvidencePanel.razor
+
+PURPOSE:
+The evidence of a claim (Slice 5B step 2, design section 5): what Vixly already knows of the parcels, beside the files added.
+
+RESPONSIBILITIES:
+- Each parcel: number (its page holds the photos and every scan), what was declared and its value, weight, received damaged, photos
+- The files: photos, the purchase invoice, the receipt signed at delivery; add one
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- PDF, PNG or JPEG up to 10 MB, checked by their first bytes
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="evidence">
+    <h2>@T["ui.claims.evidence"]</h2>
+    <OperationsTableViewport Label="@T["ui.claims.parcels"]">
+        <table class="ops-editor__table">
+            <thead>
+                <tr>
+                    <th scope="col">@T["ui.claims.parcel"]</th>
+                    <th scope="col">@T["ui.claims.contents"]</th>
+                    <th scope="col">@T["ui.claims.declared_value"]</th>
+                    <th scope="col">@T["ui.claims.weight_kg"]</th>
+                    <th scope="col">@T["ui.claims.condition"]</th>
+                    <th scope="col">@T["ui.claims.photos"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (OperationsClaimParcel parcel in Case.Parcels)
+                {
+                    <tr data-concerned="@(parcel.Concerned ? "true" : "false")">
+                        <td><a href="/staff/parcels/@parcel.Id" class="ops-editor__code">@parcel.Number</a>@if (parcel.Concerned && Claim.ParcelIds.Count > 0) { <span class="vx-badge vx-badge--invited">@T["ui.claims.concerned"]</span> }</td>
+                        <td>@parcel.Contents</td>
+                        <td>@ClaimWords.Money(parcel.DeclaredValue, Claim.CurrencyCode)</td>
+                        <td>@parcel.WeightKg?.ToString("0.##", CultureInfo.CurrentCulture)</td>
+                        <td>@if (parcel.ArrivedDamaged) { <span class="vx-badge vx-badge--suspended">@T["ui.claims.received_damaged"]</span> } else { <span>@T["ui.claims.received_fine"]</span> }</td>
+                        <td>@parcel.Photos</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </OperationsTableViewport>
+    @if (Claim.Files.Count > 0)
+    {
+        <ul class="ops-claim-files">
+            @foreach (OperationsClaimFile file in Claim.Files)
+            {
+                <li><a href="/staff/claims/@Claim.Id/files/@file.Id">@file.Name</a> · @file.Utc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) · @T[file.FromCustomer ? "ui.claims.by_customer" : "ui.claims.by_staff"]</li>
+            }
+        </ul>
+    }
+    @if (Claim.Status != OperationsClaimStatus.Closed && Claim.Files.Count < OperationsClaimLimits.MaxFiles)
+    {
+        <form method="post" action="/staff/claims/@Claim.Id/files" enctype="multipart/form-data" class="ops-list-bar">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required aria-label="@T["ui.claims.add_file"]" />
+            <button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.add_file"]</button>
+        </form>
+        <p class="ops-editor__hint">@T["ui.claims.file_hint"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+}

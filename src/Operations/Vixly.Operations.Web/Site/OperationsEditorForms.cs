@@ -53,6 +53,8 @@ public static class OperationsEditorForms
             LinkedInUrl = Text(form, "linkedin"),
             YouTubeUrl = Text(form, "youtube"),
             TikTokUrl = Text(form, "tiktok"),
+            ContactEmail = Text(form, "contactEmail"),
+            ContactHours = Enumerable.Range(0, Vixly.Operations.Domain.Branding.OperationsOpeningWeek.FieldCount).Select(index => Text(form, "hours" + index)).ToArray(),
             Theme = OptionalEnum<OperationsSiteTheme>(form, "theme"),
             Font = OptionalEnum<OperationsSiteFont>(form, "font"),
             Language = language,
@@ -175,10 +177,7 @@ public static class OperationsEditorForms
             CountryCode = Text(form, "countryCode") ?? string.Empty,
             Label = Text(form, "label"),
             Phones = (Text(form, "phones") ?? string.Empty).Split(new[] { '\r', '\n', ',' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-            WhatsApp = Text(form, "whatsApp"),
-            Email = Text(form, "email"),
-            Hours = Text(form, "hours"),
-            SortOrder = int.TryParse(Text(form, "sortOrder"), out int order) ? Math.Clamp(order, 0, 999) : 0
+            WhatsApp = Text(form, "whatsApp")
         };
     }
 
@@ -189,7 +188,7 @@ public static class OperationsEditorForms
         return new SaveOperationsCountryContactRequest
         {
             ContactId = contact.Id, CountryCode = contact.CountryCode, Label = contact.Label, Phones = contact.Phones,
-            WhatsApp = contact.WhatsApp, Email = contact.Email, Hours = contact.Hours, SortOrder = contact.SortOrder
+            WhatsApp = contact.WhatsApp
         };
     }
 
@@ -235,7 +234,7 @@ public static class OperationsEditorForms
         "service" => "site.services.title",
         "step" => "site.steps.title",
         "faq" => "site.faq.title",
-        "chip" or "time" or "figure" or "story" or "why" or "closing" => "ui.editor.site.group." + group,
+        "chip" or "time" or "figure" or "story" or "why" or "closing" or "contact" => "ui.editor.site.group." + group,
         _ => "ui.editor.site.texts"
     };
 

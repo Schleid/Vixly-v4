@@ -93,14 +93,23 @@ internal sealed class IdentityTestKit
 
     public OperationsSessionValidator Validator() => new(Store, Store, Services, Store, Clock);
 
-    public OperationsOwnerInvitationHandler InvitationHandler() => new(Platform, Store, Store, Store, Services, Services, Services, Audit, Store, Clock);
+    public OperationsOwnerInvitationHandler InvitationHandler() => new(Platform, Store, Store, Store, Services, Services, Services, Audit,
+        new Vixly.Operations.Application.Customers.OperationsCompanyAccounts(Customers, Store, new Vixly.Operations.Application.Settings.OperationsNumbering(new CountingNumbers(), Store, Scope, Clock), Audit, Clock),
+        Store, Clock);
+
+    private sealed class CountingNumbers : Vixly.Operations.Application.Ports.IOperationsNumberAllocator
+    {
+        private long _next;
+
+        public Task<long> NextAsync(Vixly.Operations.Domain.Settings.OperationsNumberKind kind, int year, CancellationToken cancellationToken) => Task.FromResult(++_next);
+    }
 
     public OperationsOutboxMessage InvitationMessage() =>
         OperationsOutboxMessage.Create(OperationsSetupMessages.OwnerInvitationRequested, TenantId, TenantId, "{}", Clock.GetUtcNow());
 
     public void PlatformKnowsTheOwner(string? ownerEmail = "grace@northwind.example")
     {
-        Platform.Accounts[TenantId] = new OperationsTenantAccount(TenantId, "northwind", "Northwind Freight LLC", "Northwind Freight", "fr", "Grace Hopper", ownerEmail);
+        Platform.Accounts[TenantId] = new OperationsTenantAccount(TenantId, "northwind", "Northwind Freight LLC", "Northwind Freight", "fr", "Grace Hopper", ownerEmail, "+50937001234");
     }
 
     // An owner who chose a password; with an authenticator app when asked.

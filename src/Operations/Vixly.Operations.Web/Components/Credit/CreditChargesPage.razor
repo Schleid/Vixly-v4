@@ -13,10 +13,11 @@ IMPORTANT NOTES:
 - A person never decides a charge they asked for
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.credit.charges_title"]" Company="@Company" Section="credit" Error="@Error" Info="@Info">
-    <p><a href="/staff/credit">@T["ui.credit.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff/credit")">@Return.Label(T["ui.credit.back"])</a></p>
     @if (Invoices.Count == 0)
     {
         <div class="ops-editor__empty"><p>@T["ui.credit.charges_none"]</p></div>

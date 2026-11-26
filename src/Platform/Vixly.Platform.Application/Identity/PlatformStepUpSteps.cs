@@ -56,12 +56,12 @@ public sealed class PlatformStepUpSteps
         _security = security ?? throw new ArgumentNullException(nameof(security));
     }
 
-    // Require MFA = No (owner, 2026-10-22): a person with no second factor confirms with the password.
+    // Require MFA = No (owner, 2026-10-22): everyone confirms with the password, also someone who set up a second factor (owner, 2026-11-06).
     public async Task<bool> PasswordConfirmsAsync(PlatformUser user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        return !user.HasSecondFactor && !PlatformSecuritySettings.Requires(await _security.GetAsync(cancellationToken));
+        return !PlatformSecuritySettings.Requires(await _security.GetAsync(cancellationToken));
     }
 
     public DateTimeOffset UtcNow => _timeProvider.GetUtcNow();

@@ -2,13 +2,15 @@
 
 | | |
 |---|---|
-| Status | **H4a verification in progress, 2026-10-25**. All 27 guides in en/fr/es and available setup links are built; see [verification](HELP-4A-VERIFICATION.md) for checks and remaining walkthroughs. Owner authorized starting after Public V2, overriding the original HELP-3 gate. Five parts, H4a to H4e, each need their own verification and sign-off. |
+| Status | **All H4a–H4e topics implemented locally, 2026-11-11**. There are 100 guides per language including later product additions. See [completion record](HELP-4-COMPLETION.md) and the part-specific verification records for checks, walkthrough limits and pending owner/native-language acceptance. No deployment performed. |
 | Application | `src/Operations/Vixly.Operations.Web`, staff side at `{company host}/staff` |
 | Articles | `src/Operations/Vixly.Operations.Resources/Help/{en,fr,es}/` |
 | Help address | `/staff/help` and `/staff/help/{slug}`, signed-in staff and partner agents |
 | Brand | The company: `{brandName}`. Never "Vixly". |
 
 ## 1. Purpose of this help
+
+Owner update, 2026-11-11: complete the remaining Operations chapters and place the work in the V4 folder. The catalogue now contains 100 guides per language. H4b's 16 illustrated topics are joined by the 39 new H4c–H4e topics and an illustration for the existing company-website guide: 100 illustrated topics and two secondary action screens, 306 localized image references. H4a and later product-owned additions remain present. Implementation is distinct from owner sign-off, native-language review and full live workflow acceptance. Start with [OPERATIONS-HELP.md](../../OPERATIONS-HELP.md) for the local review copy.
 
 Owner sequencing update, 2026-10-25: start Operations Version 1 after Public Version 2, without implying completion or sign-off of the remaining Control or Customer guides. Begin with H4a. Operations Version 1 is text-only; screenshot annotation is currently authorized for Public Version 2 only (ADR-0023 Amendment 1).
 
@@ -167,6 +169,7 @@ Permissions are any-of. The `ops.` prefix is omitted below and is written in ful
 ## 5. Notes for this stage
 
 - **Menu chapters (owner, 2026-10-22; Support 2026-10-29; Settings 2026-11-04).** The staff menu has six chapters: Front Office, Warehouse Operations, Back Office, Support, Settings and Technical. Settings holds the pages set up once (General settings, Invoices and taxes, Payment methods, the Credit, Pickup, Delivery, Bundle, Events, Inspection and Report settings); articles say "in the Settings part of the menu". The help home lists its sections in the order of `OperationsHelpCatalogue.Sections`, with Getting started first. Front desk is now called *Customer drop-off* and Receiving *Warehouse reception*: articles use these names.
+- **Hub bundles (owner, 2026-11-05).** Published early, ahead of their stages: `consolidation-and-dispatch/hub-bundles` (bundle rights, no route) and `at-destination/forwarding-from-a-hub` (bundle or receiving rights, route `/staff/forward`). `branches-and-warehouses` gained step 6 on *Served through*. Company shipments (2026-11-05): `at-the-counter/company-shipments` (send or approve rights, no route). Employee discounts (2026-11-05): `setting-up/employee-discounts` (manage right, route `/staff/settings/employee-discounts`). When H4c and H4d write their sections, keep these two and link the bundles and arrivals articles to them.
 - **Warehouse scope.** Many rights are given per warehouse. Articles say "at your warehouse" where the screens offer only the warehouses a person works at; never explain grants in a daily-work article.
 - **Partner agents** see only their articles. Their workspace has fewer pages; the `partner-agents-at-a-glance` article is their starting point.
 - **Settings decide what screens show** (payment methods, delivery modes, numbering, units, currency). Write "if {brandName} uses…" only where a screen changes; never assume one company's setup.

@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ArrivalPage.razor
 
@@ -16,6 +16,7 @@ IMPORTANT NOTES:
 - Every form carries the warehouse; the use cases check every right
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.arrivals.dispatch_title", "number", Number)" Company="@Company" Section="arrivals" Error="@Error" Info="@Info">
@@ -23,7 +24,7 @@ IMPORTANT NOTES:
         <div class="ops-record-header">
             <div class="ops-record-header__identity">
                 <span class="ops-record-header__back">
-                    <a class="vx-button vx-button--secondary" href="/staff/arrivals?warehouse=@Here.Id">← @T["ui.arrivals.back"]</a>
+                    <a class="vx-button vx-button--secondary" data-vx-return="off" href="@Return.Href($"/staff/arrivals?warehouse={Here.Id}")">← @Return.Label(T["ui.arrivals.back"])</a>
                 </span>
                 <h2 id="summary-title" class="ops-section-title">@Number</h2>
                 <span class="ops-editor__status" data-status="@Status.ToString().ToLowerInvariant()">@T["ui.dispatch.status." + Status]</span>
@@ -85,7 +86,13 @@ IMPORTANT NOTES:
                     {
                         string state = !bundle.Here ? "expected" : bundle.OpenedUtc is not null ? "opened" : bundle.EndsHere ? "arrived" : "passing";
                         <tr data-status="@state">
-                            <td class="ops-editor__identity-cell ops-editor__code">@bundle.Number</td>
+                            <td class="ops-editor__identity-cell ops-editor__code">
+                                @bundle.Number
+                                @if (bundle.Inside is { } inside)
+                                {
+                                    <span class="ops-editor__hint" style="display: block;">@VixlyText.Format(T, "ui.arrivals.inside", "number", inside)</span>
+                                }
+                            </td>
                             <td>@bundle.Destination</td>
                             <td><span class="ops-editor__status" data-status="@state">@T["ui.arrivals.bundle_state." + state]</span></td>
                             <td class="ops-editor__number">@bundle.ParcelsHere / @bundle.ParcelCount</td>

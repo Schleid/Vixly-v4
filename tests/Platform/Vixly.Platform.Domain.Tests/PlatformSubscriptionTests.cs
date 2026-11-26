@@ -179,7 +179,8 @@ public sealed class PlatformSubscriptionTests
         PlatformPlan basic = SubscriptionTestData.Published();
         PlatformSubscription subscription = SubscriptionTestData.Active(basic, licences: 5);
 
-        SubscriptionTestData.AssertCode("platform.subscriptions.below_active_licences", () => subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 3, 10, 4, MidPeriod));
+        // Owner, 2026-11-19 (P-4): a decrease below the licences in use is scheduled; the devices are released before the renewal.
+        Assert.Equal(PlatformSubscriptionChangeTiming.AtPeriodEnd, subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 3, 10, 4, MidPeriod).Timing);
         SubscriptionTestData.AssertCode("platform.subscriptions.nothing_to_change", () => subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 5, 10, 0, MidPeriod));
     }
 

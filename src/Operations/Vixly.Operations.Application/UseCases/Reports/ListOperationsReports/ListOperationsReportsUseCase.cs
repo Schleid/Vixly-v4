@@ -56,6 +56,7 @@ public sealed class ListOperationsReportsUseCase
         List<OperationsReportDefinition> reports = OperationsReportCatalog.All
             .Where(report => report.Finance ? finance : operations)
             .Where(report => !report.CompanyWide || access.HasTenantWide(report.Finance ? OperationsPermissions.ReportsFinance : OperationsPermissions.ReportsOperations))
+            .Where(report => report.Permission is null || access.HasTenantWide(report.Permission))
             .ToList();
         return ListOperationsReportsResponse.Success(reports, finance, access.Has(OperationsPermissions.CostsView));
     }

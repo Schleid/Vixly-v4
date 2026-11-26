@@ -48,7 +48,10 @@ public sealed class CreateOperationsCounterShipmentUseCase
 
     private readonly Vixly.Operations.Application.Plans.OperationsShipmentCap _cap;
 
+    private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
+
     public CreateOperationsCounterShipmentUseCase(
+        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees,
         OperationsCounterDesk desk,
         IOperationsCustomerRepository customers,
         OperationsShipmentIntake intake,
@@ -60,6 +63,7 @@ public sealed class CreateOperationsCounterShipmentUseCase
         Vixly.Operations.Application.Plans.OperationsShipmentCap cap)
     {
         _cap = cap ?? throw new ArgumentNullException(nameof(cap));
+        _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _intake = intake ?? throw new ArgumentNullException(nameof(intake));
@@ -96,6 +100,12 @@ public sealed class CreateOperationsCounterShipmentUseCase
             return CreateOperationsCounterShipmentResponse.Failure(OperationsCustomerErrors.NotActive);
         }
 
+        // Owner, 2026-11-05 (E-7): a colleague serves an employee sending from their own account.
+        if (await _employees.IsOwnAsync(access!.User.Id, customer.Id, cancellationToken))
+        {
+            return CreateOperationsCounterShipmentResponse.Failure(Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountErrors.OwnAccount);
+        }
+
         string? requestKey = Vixly.Operations.Application.Receiving.OperationsCommandKey.IsValid(request.RequestKey) ? request.RequestKey : null;
 
         // The same form sent twice: the shipment it created.
@@ -105,9 +115,20 @@ public sealed class CreateOperationsCounterShipmentUseCase
         }
 
         // From the counter's receiving warehouse, where the customer stands with the parcels.
-        if (!counters.Any(counter => counter.Id == request.WarehouseId && counter.IsOrigin))
+        if (counters.FirstOrDefault(counter => counter.Id == request.WarehouseId && counter.IsOrigin) is not { } origin)
         {
             return CreateOperationsCounterShipmentResponse.Failure(OperationsShipmentErrors.OriginInvalid);
+        }
+
+        // Owner, 2026-11-05 (C-3, C-9): a company shipment, by someone who sends them here; no insurance and no freight collect for itself.
+        if (customer.IsCompanyAccount && !access!.CoversWarehouse(Vixly.Operations.Domain.Access.OperationsPermissions.CompanyShipmentsSend, origin.Id, origin.BranchId))
+        {
+            return CreateOperationsCounterShipmentResponse.Failure(OperationsReceivingErrors.CustomerNotFound);
+        }
+
+        if (customer.IsCompanyAccount && (request.Draft.Insured || request.Draft.Collect))
+        {
+            return CreateOperationsCounterShipmentResponse.Failure(Vixly.Operations.Domain.Billing.OperationsBillingErrors.CompanyUseNotAllowed);
         }
 
         // At the counter the service is chosen with the customer: the shipment is priced from it (C-6).
@@ -138,6 +159,11 @@ public sealed class CreateOperationsCounterShipmentUseCase
             shipment = OperationsShipment.Request(context.RequiredTenantId, customer.Id, request.WarehouseId, instructions, utcNow);
             shipment.OpenedAtCounter();
             shipment.DeclareParcelCount(request.ParcelCount, 0, utcNow);
+
+            if (customer.IsCompanyAccount)
+            {
+                shipment.ForCompanyUse(access!.User.Id, utcNow);
+            }
         }
         catch (DomainException exception)
         {

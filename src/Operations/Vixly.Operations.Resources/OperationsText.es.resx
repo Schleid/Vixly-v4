@@ -911,7 +911,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>La contraseña actual no es correcta.</value>
   </data>
   <data name="ops.customers.phone_invalid" xml:space="preserve">
-    <value>Escriba el teléfono con el código del país, por ejemplo +509 3712 3456.</value>
+    <value>Escriba el teléfono con el código del país, por ejemplo +1 305 555 0123.</value>
   </data>
   <data name="ops.customers.reason_required" xml:space="preserve">
     <value>Escriba un motivo.</value>
@@ -1511,10 +1511,10 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Use como máximo {maxLength} caracteres para el nombre.</value>
   </data>
   <data name="ops.locations.phone_invalid" xml:space="preserve">
-    <value>Introduzca el número en formato internacional, por ejemplo +50922223333.</value>
+    <value>Introduzca el número en formato internacional, por ejemplo +13055550123.</value>
   </data>
   <data name="ops.locations.phone_not_valid" xml:space="preserve">
-    <value>{phone} no es un número en formato internacional, por ejemplo +50948605107.</value>
+    <value>{phone} no es un número en formato internacional, por ejemplo +13055550147.</value>
   </data>
   <data name="ops.locations.phones_required" xml:space="preserve">
     <value>Introduzca al menos un número de teléfono.</value>
@@ -1928,7 +1928,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Escriba el nombre del destinatario.</value>
   </data>
   <data name="ops.shipments.recipient_phone_invalid" xml:space="preserve">
-    <value>Escriba el teléfono del destinatario con el código del país, por ejemplo +509 3712 3456.</value>
+    <value>Escriba el teléfono del destinatario con el código del país, por ejemplo +1 305 555 0123.</value>
   </data>
   <data name="ops.shipments.service_changed" xml:space="preserve">
     <value>Servicio del envío cambiado</value>
@@ -2431,8 +2431,14 @@ El informe programado «{report}» ({period}) va adjunto.
   <data name="ui.access.payment_who" xml:space="preserve">
     <value>El Propietario o un Administrador puede pagar desde la página de facturación.</value>
   </data>
+  <data name="ui.access.read_only_since" xml:space="preserve">
+    <value>Hay una factura sin pagar: su empresa está en modo de solo lectura desde el {date}. Puede consultar, pero no modificar nada.</value>
+  </data>
+  <data name="ui.access.payment_required_from" xml:space="preserve">
+    <value>A partir del {date}, no se podrá hacer nada más hasta que se pague.</value>
+  </data>
   <data name="ui.access.read_only" xml:space="preserve">
-    <value>Su empresa está en modo de solo lectura: puede consultar, pero no modificar nada.</value>
+    <value>Hay una factura sin pagar: su empresa está en modo de solo lectura. Puede consultar, pero no modificar nada.</value>
   </data>
   <data name="ui.account.change_password" xml:space="preserve">
     <value>Cambiar mi contraseña</value>
@@ -2621,7 +2627,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Nunca</value>
   </data>
   <data name="ui.api.not_in_plan" xml:space="preserve">
-    <value>La API y los webhooks no están en su plan. Puede cambiar de plan en Facturación.</value>
+    <value>La API y los webhooks no están en su plan. Puede cambiar de plan en Empresa → Facturación, plan y licencias.</value>
   </data>
   <data name="ui.api.off" xml:space="preserve">
     <value>Desactivada</value>
@@ -3068,7 +3074,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Mensual</value>
   </data>
   <data name="ui.billing.title" xml:space="preserve">
-    <value>Facturación</value>
+    <value>Facturación, plan y licencias</value>
   </data>
   <data name="ui.billing.total" xml:space="preserve">
     <value>Total</value>
@@ -7159,14 +7165,11 @@ El informe programado «{report}» ({period}) va adjunto.
   <data name="ui.editor.contact.label" xml:space="preserve">
     <value>Etiqueta (opcional)</value>
   </data>
-  <data name="ui.editor.contact.order" xml:space="preserve">
-    <value>Orden</value>
-  </data>
   <data name="ui.editor.contact.phones" xml:space="preserve">
     <value>Números de teléfono</value>
   </data>
   <data name="ui.editor.contact.phones_hint" xml:space="preserve">
-    <value>Un número por línea, en formato internacional (+509…). Todos deben llegar a su centro de llamadas; se muestran en este orden.</value>
+    <value>Un número por línea, en formato internacional (+1…). Todos deben llegar a su centro de llamadas; se muestran en este orden.</value>
   </data>
   <data name="ui.editor.contact.whatsapp" xml:space="preserve">
     <value>Número de WhatsApp</value>
@@ -7199,7 +7202,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Servido a través de</value>
   </data>
   <data name="ui.editor.destination.hub_hint" xml:space="preserve">
-    <value>El hub es el primer punto tras la aduana, por ejemplo Les Cayes para Jérémie. La ruta no cambia el precio.</value>
+    <value>El hub es el primer punto tras la aduana, por ejemplo Les Cayes para Jérémie. Solo se ofrece un hub que no se sirve a través de nadie; un hub deja este campo vacío. La ruta no cambia el precio.</value>
   </data>
   <data name="ui.editor.destination.hub_kept" xml:space="preserve">
     <value>El centro actual (ya no es un centro en uso en este país)</value>
@@ -7277,7 +7280,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Historial</value>
   </data>
   <data name="ui.editor.nav.billing" xml:space="preserve">
-    <value>Facturación</value>
+    <value>Facturación, plan y licencias</value>
   </data>
   <data name="ui.editor.nav.bills" xml:space="preserve">
     <value>Facturas de proveedores</value>
@@ -7449,6 +7452,9 @@ El informe programado «{report}» ({period}) va adjunto.
   </data>
   <data name="ui.editor.preset.sunrise" xml:space="preserve">
     <value>Amanecer</value>
+  </data>
+  <data name="ui.editor.quick_search" xml:space="preserve">
+    <value>Teléfono, correo o código</value>
   </data>
   <data name="ui.editor.remove" xml:space="preserve">
     <value>Quitar</value>
@@ -9446,7 +9452,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Nombre</value>
   </data>
   <data name="ui.licences.release_title" xml:space="preserve">
-    <value>Liberar su licencia</value>
+    <value>Solicitar la liberación de su licencia</value>
   </data>
   <data name="ui.licences.scheduled" xml:space="preserve">
     <value>A partir del {date}, {seats} licencias: libere antes los dispositivos que sobren.</value>
@@ -9920,7 +9926,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Esperando aprobación de crédito</value>
   </data>
   <data name="ui.payments.state.on_account" xml:space="preserve">
-    <value>En cuenta</value>
+    <value>Cargado a la cuenta</value>
   </data>
   <data name="ui.payments.state.paid" xml:space="preserve">
     <value>Pagada</value>
@@ -10379,10 +10385,10 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>fotografiado</value>
   </data>
   <data name="ui.pickup.query" xml:space="preserve">
-    <value>Número, nombre o teléfono</value>
+    <value>Teléfono, número de envío o de seguimiento</value>
   </data>
   <data name="ui.pickup.query_hint" xml:space="preserve">
-    <value>El número del envío, el destinatario o la persona indicada, o los últimos dígitos de su teléfono.</value>
+    <value>El número de teléfono completo del destinatario, del remitente o de la persona indicada, o el número de envío o de seguimiento.</value>
   </data>
   <data name="ui.pickup.ready" xml:space="preserve">
     <value>Listos para recoger</value>
@@ -10955,7 +10961,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Lo que cada cliente debe hoy, según los días de atraso en el día elegido.</value>
   </data>
   <data name="ui.reports.about.sales" xml:space="preserve">
-    <value>Facturas emitidas (sin las anuladas), por período, servicio, ruta, cliente o almacén.</value>
+    <value>Facturas emitidas (sin las anuladas ni los envíos de la empresa), por período, servicio, ruta, cliente o almacén.</value>
   </data>
   <data name="ui.reports.about.shipments" xml:space="preserve">
     <value>Envíos creados y reservados, con sus paquetes y peso.</value>
@@ -12087,12 +12093,6 @@ El informe programado «{report}» ({period}) va adjunto.
   </data>
   <data name="ui.settings.public_pricing" xml:space="preserve">
     <value>Publicar los precios en el sitio público (las listas marcadas para publicar)</value>
-  </data>
-  <data name="ui.settings.require_second_factor" xml:space="preserve">
-    <value>Cuando se exige la autenticación en dos pasos: todo el personal debe usar una aplicación de autenticación</value>
-  </data>
-  <data name="ui.settings.second_factor_hint" xml:space="preserve">
-    <value>El Propietario y los Administradores siempre la necesitan. Activado, los demás la configuran en el próximo inicio de sesión.</value>
   </data>
   <data name="ui.settings.security" xml:space="preserve">
     <value>Seguridad</value>
@@ -13295,7 +13295,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>Ninguno</value>
   </data>
   <data name="ui.texts.not_in_plan" xml:space="preserve">
-    <value>Los avisos por SMS y WhatsApp no forman parte de su plan. El plan se cambia en Empresa → Facturación.</value>
+    <value>Los avisos por SMS y WhatsApp no forman parte de su plan. Puede cambiar de plan en Empresa → Facturación, plan y licencias.</value>
   </data>
   <data name="ui.texts.notice" xml:space="preserve">
     <value>Aviso</value>
@@ -13811,7 +13811,7 @@ El informe programado «{report}» ({period}) va adjunto.
     <value>No</value>
   </data>
   <data name="ui.settings.require_mfa_hint" xml:space="preserve">
-    <value>Sí: el propietario y los administradores siempre usan una aplicación de autenticación, y el resto del personal también si la casilla de abajo está marcada. No: nadie está obligado a configurarla; quienes no la tienen inician sesión con su contraseña y confirman con ella las acciones sensibles, y quienes la configuraron la siguen usando. Solo el propietario o un administrador pueden cambiarlo, después de confirmar su identidad.</value>
+    <value>Sí: todo el personal, incluidos el propietario y los administradores, usa una aplicación de autenticación; quien no la tiene la configura en su próximo inicio de sesión. No: no se pide ningún código; todos inician sesión con su contraseña y confirman con ella las acciones sensibles, incluso quienes configuraron una aplicación. El inicio de sesión sigue el cambio en el próximo inicio de sesión de cada persona. Solo el propietario o un administrador pueden cambiarlo, después de confirmar su identidad.</value>
   </data>
   <data name="ui.confirm.body_password" xml:space="preserve">
     <value>Esta acción requiere que vuelva a introducir su contraseña.</value>
@@ -16635,5 +16635,2876 @@ Su cuenta de {company} se cerró porque no se respetaron nuestras condiciones de
   <data name="ui.confirm.continue" xml:space="preserve">
     <value>Continuar</value>
     <comment>needs-review</comment>
+  </data>
+  <data name="ops.staff.not_invited" xml:space="preserve">
+    <value>Esta persona ya configuró su cuenta: no hay invitación que enviar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.staff.email_invalid" xml:space="preserve">
+    <value>Escriba un correo electrónico válido.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.staff.invitation_resend_limit" xml:space="preserve">
+    <value>La invitación se envió varias veces en la última hora. Espere un momento antes de enviarla de nuevo.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.staff.invitation_mail_failed" xml:space="preserve">
+    <value>No se pudo enviar el correo de invitación. La persona quedó guardada: inténtelo de nuevo en unos minutos con Enviar la invitación de nuevo. Si sigue fallando, contacte con soporte.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.staff.done.invitation" xml:space="preserve">
+    <value>La invitación se envió de nuevo. Solo funciona este enlace nuevo.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.staff.invitation" xml:space="preserve">
+    <value>Invitación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.staff.invitation_hint" xml:space="preserve">
+    <value>Esta persona aún no configuró su cuenta. Si el correo no llegó, caducó o fue a una dirección mal escrita, corrija la dirección si hace falta y envíelo de nuevo. El enlace nuevo vale 72 horas y reemplaza al anterior.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.staff.invitation_send" xml:space="preserve">
+    <value>Enviar la invitación de nuevo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.pickup.clear" xml:space="preserve">
+    <value>Borrar · siguiente cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.pickup.found" xml:space="preserve">
+    <value>Listo para esta persona</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.pickup.none_found" xml:space="preserve">
+    <value>Nada listo aquí para este número.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.pickup.search_invalid" xml:space="preserve">
+    <value>Escriba el número de teléfono completo del destinatario, del remitente o de la persona indicada, o el número de envío o de seguimiento.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.hub_required" xml:space="preserve">
+    <value>Elija como zona un hub activo, con el rol de hub, distinto de este almacén.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.hub_built_at_receiving" xml:space="preserve">
+    <value>Un consolidado de hub se prepara en un almacén que recibe los paquetes.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.only_hub_takes_bundles" xml:space="preserve">
+    <value>Rechazado: solo un consolidado de hub acepta un consolidado, y un consolidado de hub nunca va dentro de otro.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.inner_not_closed" xml:space="preserve">
+    <value>Rechazado: cierre primero este consolidado. Solo un consolidado cerrado va dentro de un consolidado de hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.inner_not_free" xml:space="preserve">
+    <value>Rechazado: este consolidado ya está en un consolidado de hub, en un despacho o ya viajó.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.inside_hub_bundle" xml:space="preserve">
+    <value>Este consolidado viaja dentro de un consolidado de hub: retírelo primero del consolidado de hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.box_for_town" xml:space="preserve">
+    <value>Rechazado: una caja para una ciudad va primero en el consolidado de esa ciudad. Una caja va suelta en un consolidado de hub solo para el propio hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.outside_area" xml:space="preserve">
+    <value>Rechazado: este paquete no va a un almacén de la zona de este hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.wrong_area" xml:space="preserve">
+    <value>Rechazado: esto va a {town}, servido a través de {hub}. No va en este consolidado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.bundles.town_outside_area" xml:space="preserve">
+    <value>Rechazado: esto va a {town}, que no está en la zona de este hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.destinations.hub_chain" xml:space="preserve">
+    <value>Un hub no se sirve a través de nadie, y solo un hub puede elegirse en Servido a través de: una ciudad nunca se sirve a través de otra ciudad.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.destinations.hub_in_use" xml:space="preserve">
+    <value>Otros almacenes se sirven a través de este: conserve su rol de hub, o elija primero otro hub para ellos.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.hub_areas" xml:space="preserve">
+    <value>Zonas de hub</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.area" xml:space="preserve">
+    <value>Zona {hub}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.label.hub_area" xml:space="preserve">
+    <value>ZONA DE HUB · abrir y clasificar en el hub</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.scan_parcel_or_bundle" xml:space="preserve">
+    <value>Escanee un paquete, una caja o un consolidado cerrado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.small_bundles" xml:space="preserve">
+    <value>Consolidados dentro</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.no_small_bundles" xml:space="preserve">
+    <value>Todavía no hay ningún consolidado dentro.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.area_towns" xml:space="preserve">
+    <value>Su zona: {towns}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.take_out_bundle" xml:space="preserve">
+    <value>Retirar el consolidado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.inside_hub" xml:space="preserve">
+    <value>Este consolidado viaja dentro del consolidado de hub {number}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.bundles.to_hub_bundle" xml:space="preserve">
+    <value>Abrir el consolidado de hub</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.arrivals.inside" xml:space="preserve">
+    <value>en {number}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.arrivals.done.small_bundle" xml:space="preserve">
+    <value>Consolidado {number} recibido cerrado: continúa desde aquí (vea Por reenviar).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.arrivals.done.small_bundle_here" xml:space="preserve">
+    <value>Consolidado {number} recibido: es para este almacén, ábralo y escanee sus paquetes.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.arrivals.done.parcel_forward" xml:space="preserve">
+    <value>{number} recibido: continúa hacia su ciudad (vea Por reenviar).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.nav.forward" xml:space="preserve">
+    <value>Por reenviar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.title" xml:space="preserve">
+    <value>Por reenviar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.intro" xml:space="preserve">
+    <value>Lo que espera en este hub para seguir hacia sus ciudades: los consolidados que llegaron cerrados y los paquetes sacados de su consolidado de hub. Un paquete solo sigue dentro de un consolidado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.hub" xml:space="preserve">
+    <value>Hub</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.show" xml:space="preserve">
+    <value>Mostrar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.no_hub" xml:space="preserve">
+    <value>Ninguno de sus almacenes es un hub.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.nothing" xml:space="preserve">
+    <value>Nada espera en {hub} para seguir.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.bundles" xml:space="preserve">
+    <value>Consolidados para poner en un despacho</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.parcels" xml:space="preserve">
+    <value>Paquetes para consolidar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.since" xml:space="preserve">
+    <value>Esperando desde</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.held" xml:space="preserve">
+    <value>Retenido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.plan_dispatch" xml:space="preserve">
+    <value>Preparar un despacho a {town}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.forward.start_bundle" xml:space="preserve">
+    <value>Empiece un consolidado para {town} y luego escanee sus paquetes en él.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.customers.company_account" xml:space="preserve">
+    <value>Es la cuenta de la propia empresa: solo sirve para los envíos de la empresa y nunca se modifica, suspende ni cierra.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.billing.not_company_shipment" xml:space="preserve">
+    <value>El uso interno solo se pide para un envío de la empresa.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.billing.company_use_own_shipment" xml:space="preserve">
+    <value>Otra persona lo aprueba: usted creó este envío de la empresa.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.billing.company_use_not_allowed" xml:space="preserve">
+    <value>No para un envío de la empresa: ni pago, ni seguro, ni suministros, ni flete por cobrar. Lo ya pagado se devuelve primero.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.area.company_shipments" xml:space="preserve">
+    <value>Envíos de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.ops.company_shipments.send" xml:space="preserve">
+    <value>Enviar envíos de la empresa en el mostrador</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.ops.company_shipments.approve" xml:space="preserve">
+    <value>Aprobar el uso interno</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_shipment" xml:space="preserve">
+    <value>Envío de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_account_hint" xml:space="preserve">
+    <value>La cuenta de la propia empresa: lo que sale de ella es un envío de la empresa.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use" xml:space="preserve">
+    <value>Uso interno</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_cleared" xml:space="preserve">
+    <value>Saldado como uso interno, aprobado por {name}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_requested" xml:space="preserve">
+    <value>Uso interno pedido por {name} ({reason}). Espera la aprobación.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_refused" xml:space="preserve">
+    <value>Uso interno rechazado por {name}. Pídalo de nuevo con un motivo; mientras tanto el envío espera como uno impago.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_reason" xml:space="preserve">
+    <value>Motivo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_request" xml:space="preserve">
+    <value>Pedir el uso interno</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.company_use_hint" xml:space="preserve">
+    <value>Otra persona lo aprueba para toda la empresa. Mientras tanto el envío espera como uno impago.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.counter.done.company_use" xml:space="preserve">
+    <value>Uso interno pedido: espera la aprobación.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.invoices.credit_kind.CompanyUse" xml:space="preserve">
+    <value>Uso interno</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.nav.credit_requests" xml:space="preserve">
+    <value>Créditos por aprobar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.company_shipments" xml:space="preserve">
+    <value>Envíos de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.company_shipments" xml:space="preserve">
+    <value>Cada envío de la empresa reservado en el período: su número, el motivo, quién lo pidió → quién lo aprobó; sus paquetes, el valor cotizado y su costo de transporte. No son ventas.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.cost" xml:space="preserve">
+    <value>Costo de transporte</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.level_invalid" xml:space="preserve">
+    <value>Dé al nivel un nombre corto, un porcentaje mayor que 0 y como máximo 100, y un tope mensual mayor que 0 (20 niveles como máximo).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.level_not_found" xml:space="preserve">
+    <value>Este nivel no está en uso.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.customer_not_found" xml:space="preserve">
+    <value>Ninguna cuenta de cliente activa tiene este código. Pida al empleado el código de su propia cuenta.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.customer_taken" xml:space="preserve">
+    <value>Esta cuenta de cliente ya es de otro empleado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.own_level" xml:space="preserve">
+    <value>Otro administrador da o cambia su propio descuento.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.own_account" xml:space="preserve">
+    <value>Es su propia cuenta: un compañero lo atiende, registra su envío y cobra su pago.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.employee_discounts.off" xml:space="preserve">
+    <value>Los descuentos para empleados están desactivados.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.area.employee_discounts" xml:space="preserve">
+    <value>Descuentos para empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.ops.employee_discounts.manage" xml:space="preserve">
+    <value>Gestionar los descuentos para empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.nav.employee_discounts" xml:space="preserve">
+    <value>Descuentos para empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.title" xml:space="preserve">
+    <value>Descuentos para empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.intro" xml:space="preserve">
+    <value>Un descuento para los empleados en sus propios envíos: sobre el flete y los cargos de la empresa, nunca sobre impuestos, seguro, cargos en destino ni suministros, y dentro de un tope mensual. Solo la propia cuenta del empleado, como remitente, lo recibe.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.on" xml:space="preserve">
+    <value>Descuentos para empleados activados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.save" xml:space="preserve">
+    <value>Guardar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.saved" xml:space="preserve">
+    <value>Guardado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.levels" xml:space="preserve">
+    <value>Niveles</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.name" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.percent" xml:space="preserve">
+    <value>Porcentaje</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.cap" xml:space="preserve">
+    <value>Tope mensual ({currency})</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.retire" xml:space="preserve">
+    <value>Retirar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.add_level" xml:space="preserve">
+    <value>Agregar un nivel</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.levels_hint" xml:space="preserve">
+    <value>Un cambio cuenta desde la próxima factura. Un nivel retirado ya no da descuento.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.employees" xml:space="preserve">
+    <value>Empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.employee" xml:space="preserve">
+    <value>Empleado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.account" xml:space="preserve">
+    <value>Cuenta propia</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.level" xml:space="preserve">
+    <value>Nivel</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.month" xml:space="preserve">
+    <value>Este mes / tope</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.stopped" xml:space="preserve">
+    <value>Detenido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.take_back" xml:space="preserve">
+    <value>Quitar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.account_code" xml:space="preserve">
+    <value>Su código de cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.give" xml:space="preserve">
+    <value>Dar el nivel</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.employee_discounts.give_hint" xml:space="preserve">
+    <value>El empleado le da el código de su propia cuenta de cliente. Nadie se da un nivel a sí mismo, y un empleado suspendido o retirado no recibe descuento.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.invoice.pdf.employee" xml:space="preserve">
+    <value>Descuento de empleado, {level} ({percent} %)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.invoice.pdf.employee_capped" xml:space="preserve">
+    <value>Descuento de empleado, {level} ({percent} %), hasta el tope del mes: el resto al precio normal.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.employee_discounts" xml:space="preserve">
+    <value>Descuentos para empleados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.employee_discounts" xml:space="preserve">
+    <value>Solo administradores. Por empleado y mes: las facturas con su descuento, el descuento dado y el tope mensual de su nivel.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.discount" xml:space="preserve">
+    <value>Descuento</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.cap" xml:space="preserve">
+    <value>Tope mensual</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.destination.hub_self" xml:space="preserve">
+    <value>Un hub no se sirve a través de nadie. Las ciudades que atiende lo eligen aquí, en su propia ficha.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.pickup.no_counter" xml:space="preserve">
+    <value>Ninguno de sus almacenes es un punto de retiro ni entrega a domicilio, así que no tiene mostrador de retiro.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.nav.training_data" xml:space="preserve">
+    <value>Datos de formación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.title" xml:space="preserve">
+    <value>Datos de formación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.intro" xml:space="preserve">
+    <value>Cuatro semanas de trabajo de práctica en cada área, para que cada aprendiz tenga con qué practicar. Las personas y empresas son ficticias; nunca sale ningún correo ni mensaje de texto.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.last" xml:space="preserve">
+    <value>Última ejecución</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.running" xml:space="preserve">
+    <value>Iniciado a las {time}: en curso. Tarda unos minutos.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.refresh" xml:space="preserve">
+    <value>Actualizar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.stopped" xml:space="preserve">
+    <value>Detenido en {step}: {code}. No se agregó nada después de ese paso.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.done" xml:space="preserve">
+    <value>Cargado el {time}: {customers} clientes, {shipments} envíos.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.logins" xml:space="preserve">
+    <value>Accesos al portal de clientes</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.logins_once" xml:space="preserve">
+    <value>Anótelos ahora: solo se muestran esta vez y cambian con cada restablecimiento.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.name" xml:space="preserve">
+    <value>Cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.email" xml:space="preserve">
+    <value>Correo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.password" xml:space="preserve">
+    <value>Contraseña</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.load_hint" xml:space="preserve">
+    <value>La empresa está vacía. Cargue los datos de formación para empezar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.load" xml:space="preserve">
+    <value>Cargar datos de formación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.reset_hint" xml:space="preserve">
+    <value>Al final de una formación, vuelva todo al inicio: se quita el trabajo de los aprendices y se cargan de nuevo las cuatro semanas. Las cuentas del personal y los roles se mantienen. Escriba {slug} para confirmar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.type_slug" xml:space="preserve">
+    <value>Dirección de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.reset" xml:space="preserve">
+    <value>Restablecer los datos de formación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.training.started" xml:space="preserve">
+    <value>Iniciado. Tarda unos minutos: actualice esta página para ver cuándo termina.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.closed" xml:space="preserve">
+    <value>Los datos de formación no están disponibles para esta empresa.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.not_allowed" xml:space="preserve">
+    <value>Solo los administradores de la empresa cargan o restablecen los datos de formación.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.running" xml:space="preserve">
+    <value>Ya hay una carga o un restablecimiento en curso. Espere a que termine.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.not_empty" xml:space="preserve">
+    <value>La empresa ya tiene clientes o envíos: restablézcala en su lugar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.slug_mismatch" xml:space="preserve">
+    <value>Escriba la dirección de la empresa exactamente como se muestra para restablecerla.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.stopped" xml:space="preserve">
+    <value>Los datos de formación se detuvieron antes del final.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.none_yet" xml:space="preserve">
+    <value>Aún no hay precios.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.status" xml:space="preserve">
+    <value>Estado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.from" xml:space="preserve">
+    <value>Inicio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.bands" xml:space="preserve">
+    <value>Precios</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.minimum" xml:space="preserve">
+    <value>Mínimo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.service" xml:space="preserve">
+    <value>Cargo de servicio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.consolidation" xml:space="preserve">
+    <value>Cargo de consolidado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.col.actions" xml:space="preserve">
+    <value>Acciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.earlier" xml:space="preserve">
+    <value>Precios anteriores ({count})</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.change" xml:space="preserve">
+    <value>Cambiar precios</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.published" xml:space="preserve">
+    <value>En el sitio web</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.section.fees" xml:space="preserve">
+    <value>Cargos por envío</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.section.when" xml:space="preserve">
+    <value>Fecha y aduana</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.section.route" xml:space="preserve">
+    <value>Servicio y ruta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.prices.section.who" xml:space="preserve">
+    <value>Para quién</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.support.caller_ticket_title" xml:space="preserve">
+    <value>Un ticket para esta persona</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.support.reference" xml:space="preserve">
+    <value>Su referencia, si la da (número de seguimiento del transportista, número de pedido)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.support.caller_ticket_hint" xml:space="preserve">
+    <value>No hace falta un envío ni un paquete: para un paquete aún no recibido o una pregunta sobre la cuenta. El personal ve la cuenta de la persona y actúa; usted no ve nada más.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.tickets.no_reference" xml:space="preserve">
+    <value>Sobre la cuenta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.editor.nav.claims" xml:space="preserve">
+    <value>Reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.area.claims" xml:space="preserve">
+    <value>Reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.ops.claims.handle" xml:space="preserve">
+    <value>Tramitar reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permissions.ops.claims.approve" xml:space="preserve">
+    <value>Aprobar liquidaciones de reclamaciones por encima del importe de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.audit.area.claims" xml:space="preserve">
+    <value>Reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.insurance_module.done.claims" xml:space="preserve">
+    <value>Ajustes de reclamaciones guardados.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.not_found" xml:space="preserve">
+    <value>No se encuentra esta reclamación.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.shipment_not_found" xml:space="preserve">
+    <value>Ningún envío con este número en un almacén donde usted tramita reclamaciones.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.details_invalid" xml:space="preserve">
+    <value>Revise lo ocurrido, el día en que se descubrió y el número.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.amount_invalid" xml:space="preserve">
+    <value>Escriba los importes como números simples (por ejemplo 125.50), dentro de lo decidido.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.text_invalid" xml:space="preserve">
+    <value>Escriba el texto (hasta la longitud permitida).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.too_many" xml:space="preserve">
+    <value>Esta reclamación llegó a su límite de entradas, archivos o recobros.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.another_open" xml:space="preserve">
+    <value>Ya hay una reclamación de este tipo abierta para este envío: añada en ella.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.closed" xml:space="preserve">
+    <value>Esta reclamación está liquidada o cerrada: ya no puede cambiar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.step_invalid" xml:space="preserve">
+    <value>Este paso no es posible ahora.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.not_decided" xml:space="preserve">
+    <value>Decida primero la reclamación del cliente (liquidada o denegada antes de cerrar).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.no_customer_claim" xml:space="preserve">
+    <value>La reclamación propia de la empresa no tiene cliente por quien decidir.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.approval_required" xml:space="preserve">
+    <value>Este importe necesita la aprobación de alguien que aprueba liquidaciones.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.file_invalid" xml:space="preserve">
+    <value>Añada un archivo PDF, PNG o JPEG de hasta 10 MB.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.recovery_not_found" xml:space="preserve">
+    <value>No se encuentra este recobro.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.open_recoveries" xml:space="preserve">
+    <value>Algunos recobros siguen abiertos o presentados: indique primero cómo van.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.claims.settings_invalid" xml:space="preserve">
+    <value>Escriba el importe como número simple y los días entre 1 y 730, o déjelos en blanco.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.title" xml:space="preserve">
+    <value>Reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status" xml:space="preserve">
+    <value>Paso</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.group.open" xml:space="preserve">
+    <value>Abiertas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.group.decided" xml:space="preserve">
+    <value>Decididas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.group.settled" xml:space="preserve">
+    <value>Liquidadas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.group.closed" xml:space="preserve">
+    <value>Cerradas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.group.all" xml:space="preserve">
+    <value>Todas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.none" xml:space="preserve">
+    <value>No hay reclamaciones aquí.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.number" xml:space="preserve">
+    <value>Reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.customer" xml:space="preserve">
+    <value>Cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.company_own" xml:space="preserve">
+    <value>Propia de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.kind" xml:space="preserve">
+    <value>Qué ocurrió</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.kind.Loss" xml:space="preserve">
+    <value>Perdido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.kind.Damage" xml:space="preserve">
+    <value>Dañado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.kind.Shortage" xml:space="preserve">
+    <value>Falta algo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.kind.Delay" xml:space="preserve">
+    <value>Con retraso</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.found_on" xml:space="preserve">
+    <value>Descubierto el</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.amount_claimed" xml:space="preserve">
+    <value>Importe reclamado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.deadline" xml:space="preserve">
+    <value>Plazo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.late" xml:space="preserve">
+    <value>Fuera de plazo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.needs_approval" xml:space="preserve">
+    <value>Por aprobar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.limit_hint" xml:space="preserve">
+    <value>Quien tramita liquida solo hasta {amount}; por encima, alguien que aprueba liquidaciones aprueba primero.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.no_limit_hint" xml:space="preserve">
+    <value>No hay importe de aprobación: cada liquidación se aprueba primero (Seguro, Ajustes de reclamaciones).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.open_title" xml:space="preserve">
+    <value>Abrir una reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.shipment_number" xml:space="preserve">
+    <value>Número de seguimiento, de envío o de paquete</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.description" xml:space="preserve">
+    <value>Qué ocurrió, como lo cuenta el cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.company_own_check" xml:space="preserve">
+    <value>Reclamación propia de la empresa (contra su aseguradora, un transportista o un socio), sin reclamación del cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.open" xml:space="preserve">
+    <value>Abrir la reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.open_hint" xml:space="preserve">
+    <value>Con el número de un paquete, la reclamación trata de ese paquete; si no, de todo el envío. Una reclamación por envío y tipo: el caso reúne todas las reclamaciones del incidente.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.case" xml:space="preserve">
+    <value>Reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.back" xml:space="preserve">
+    <value>Todas las reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.shipment" xml:space="preserve">
+    <value>Envío</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.opened" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.by_customer" xml:space="preserve">
+    <value>por el cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.by_staff" xml:space="preserve">
+    <value>por el personal</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.no_deadline" xml:space="preserve">
+    <value>Ninguno</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.notice_first" xml:space="preserve">
+    <value>Aviso que dar primero</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.reserve" xml:space="preserve">
+    <value>Reserva</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.offered" xml:space="preserve">
+    <value>Ofrecido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.paid_to_customer" xml:space="preserve">
+    <value>Pagado al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovered" xml:space="preserve">
+    <value>Recobrado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.net" xml:space="preserve">
+    <value>A cargo de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.evidence" xml:space="preserve">
+    <value>Pruebas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.parcels" xml:space="preserve">
+    <value>Paquetes</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.parcel" xml:space="preserve">
+    <value>Paquete</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.contents" xml:space="preserve">
+    <value>Contenido declarado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.declared_value" xml:space="preserve">
+    <value>Valor declarado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.weight_kg" xml:space="preserve">
+    <value>Peso (kg)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.condition" xml:space="preserve">
+    <value>Al recibir</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.photos" xml:space="preserve">
+    <value>Fotos</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.concerned" xml:space="preserve">
+    <value>Esta reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.received_damaged" xml:space="preserve">
+    <value>Recibido dañado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.received_fine" xml:space="preserve">
+    <value>Recibido en buen estado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.add_file" xml:space="preserve">
+    <value>Añadir un archivo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.file_hint" xml:space="preserve">
+    <value>Fotos, la factura de compra, el recibo firmado en la entrega: PDF, PNG o JPEG hasta 10 MB.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.cover" xml:space="preserve">
+    <value>Cobertura encontrada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.insured" xml:space="preserve">
+    <value>Asegurado: certificado {certificate}, bajo {policy}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.self_insured" xml:space="preserve">
+    <value>la cobertura propia de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.certificate" xml:space="preserve">
+    <value>Certificado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.not_insured" xml:space="preserve">
+    <value>No asegurado: se aplican las condiciones de responsabilidad de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.liability_limit" xml:space="preserve">
+    <value>máximo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.no_liability_terms" xml:space="preserve">
+    <value>sin condiciones de responsabilidad para este modo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility" xml:space="preserve">
+    <value>Dónde ocurrió y quién fue responsable</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.NotKnown" xml:space="preserve">
+    <value>No se sabe</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.OurWarehouse" xml:space="preserve">
+    <value>Nuestro almacén o centro</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.OurTeam" xml:space="preserve">
+    <value>Nuestro equipo</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.Transporter" xml:space="preserve">
+    <value>El transportista</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.Partner" xml:space="preserve">
+    <value>Un socio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility.Customs" xml:space="preserve">
+    <value>La aduana</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.suggested" xml:space="preserve">
+    <value>sugerido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.responsibility_note" xml:space="preserve">
+    <value>Nota sobre la responsabilidad</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.cover_note" xml:space="preserve">
+    <value>Nota si la cobertura encontrada no es la correcta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.step.open" xml:space="preserve">
+    <value>Volver a abierta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.step.waiting" xml:space="preserve">
+    <value>Esperando al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.step.review" xml:space="preserve">
+    <value>En revisión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.step.file" xml:space="preserve">
+    <value>Presentada a la aseguradora</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.insurer_reference" xml:space="preserve">
+    <value>Número de siniestro de la aseguradora</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.adjuster" xml:space="preserve">
+    <value>Perito</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.decision" xml:space="preserve">
+    <value>Decisión y liquidación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.outcome" xml:space="preserve">
+    <value>Decisión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.outcome.AcceptedInFull" xml:space="preserve">
+    <value>Aceptada en su totalidad</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.outcome.AcceptedInPart" xml:space="preserve">
+    <value>Aceptada en parte</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.outcome.Denied" xml:space="preserve">
+    <value>Denegada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.deductible" xml:space="preserve">
+    <value>Deducible</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.reduction" xml:space="preserve">
+    <value>Depreciación o límite aplicado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.offered_placeholder" xml:space="preserve">
+    <value>En blanco: lo reclamado menos lo anterior</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.reason_seen" xml:space="preserve">
+    <value>Motivo que ve el cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.decide" xml:space="preserve">
+    <value>Registrar la decisión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.approved_by" xml:space="preserve">
+    <value>Aprobado por</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settled" xml:space="preserve">
+    <value>Liquidado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.approval_above" xml:space="preserve">
+    <value>Por encima de {amount}: alguien que aprueba liquidaciones aprueba primero.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.approval_always" xml:space="preserve">
+    <value>Cada liquidación se aprueba primero (no hay importe de aprobación).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.approve" xml:space="preserve">
+    <value>Aprobar {amount}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.method" xml:space="preserve">
+    <value>Cómo se paga al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.method.CreditOnAccount" xml:space="preserve">
+    <value>Crédito en la cuenta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.method.Refund" xml:space="preserve">
+    <value>Reembolso</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.method.Other" xml:space="preserve">
+    <value>Otra forma</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.amount" xml:space="preserve">
+    <value>Importe</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settlement_reference" xml:space="preserve">
+    <value>Referencia</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settle" xml:space="preserve">
+    <value>Registrar la liquidación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settle_hint" xml:space="preserve">
+    <value>Se registra en la reclamación: el dinero pasa por Finanzas.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recoveries" xml:space="preserve">
+    <value>Lo que reclama la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party" xml:space="preserve">
+    <value>A</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party.CustomerCover" xml:space="preserve">
+    <value>La aseguradora de la cobertura del cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party.OperationsPolicy" xml:space="preserve">
+    <value>La aseguradora de la empresa</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party.Transporter" xml:space="preserve">
+    <value>El transportista</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party.Partner" xml:space="preserve">
+    <value>Un socio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party.Other" xml:space="preserve">
+    <value>Otra parte</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.asked" xml:space="preserve">
+    <value>Pedido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status" xml:space="preserve">
+    <value>Cómo va</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status.Open" xml:space="preserve">
+    <value>Por presentar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status.Filed" xml:space="preserve">
+    <value>Presentado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status.Paid" xml:space="preserve">
+    <value>Pagado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status.Denied" xml:space="preserve">
+    <value>Denegado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.recovery_status.Withdrawn" xml:space="preserve">
+    <value>Retirado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.their_reference" xml:space="preserve">
+    <value>Su número de expediente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.received" xml:space="preserve">
+    <value>Recibido</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.notice_by" xml:space="preserve">
+    <value>Avisar antes del</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.pursued_by_insurer" xml:space="preserve">
+    <value>La aseguradora lo reclama por su cuenta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.proposed" xml:space="preserve">
+    <value>Reclamaciones propuestas para este caso, según lo que se sabe:</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.add_proposed" xml:space="preserve">
+    <value>Añadirlas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.policy" xml:space="preserve">
+    <value>Bajo la póliza</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.no_policy" xml:space="preserve">
+    <value>Ninguna póliza</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.party_name" xml:space="preserve">
+    <value>Nombre</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.add_recovery" xml:space="preserve">
+    <value>Añadir</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.history" xml:space="preserve">
+    <value>Historial</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.the_customer" xml:space="preserve">
+    <value>El cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry_kind.Message" xml:space="preserve">
+    <value>Mensaje</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry_kind.Note" xml:space="preserve">
+    <value>Nota interna</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.opened" xml:space="preserve">
+    <value>Reclamación abierta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.assessed" xml:space="preserve">
+    <value>Evaluación guardada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.approved" xml:space="preserve">
+    <value>Liquidación aprobada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.recovery_added" xml:space="preserve">
+    <value>Reclamación añadida contra otra parte</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.recovery_changed" xml:space="preserve">
+    <value>Recobro actualizado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.Open" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.WaitingForCustomer" xml:space="preserve">
+    <value>Esperando al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.UnderReview" xml:space="preserve">
+    <value>En revisión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.FiledWithInsurer" xml:space="preserve">
+    <value>Presentada a la aseguradora</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.Decided" xml:space="preserve">
+    <value>Decidida</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.Settled" xml:space="preserve">
+    <value>Liquidada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.entry.status.Closed" xml:space="preserve">
+    <value>Cerrada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.Open" xml:space="preserve">
+    <value>Abierta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.WaitingForCustomer" xml:space="preserve">
+    <value>Esperando al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.UnderReview" xml:space="preserve">
+    <value>En revisión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.FiledWithInsurer" xml:space="preserve">
+    <value>Presentada a la aseguradora</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.Decided" xml:space="preserve">
+    <value>Decidida</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.Settled" xml:space="preserve">
+    <value>Liquidada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.status.Closed" xml:space="preserve">
+    <value>Cerrada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.write" xml:space="preserve">
+    <value>Escribir</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.send_message" xml:space="preserve">
+    <value>Enviar al cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.add_note" xml:space="preserve">
+    <value>Añadir una nota interna</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.write_hint" xml:space="preserve">
+    <value>Un mensaje es para el cliente, sin nombres del personal; una nota interna nunca se muestra al cliente.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.note_hint" xml:space="preserve">
+    <value>Las notas internas quedan en la empresa.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.close" xml:space="preserve">
+    <value>Cerrar la reclamación</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.close_hint" xml:space="preserve">
+    <value>Cuando no queda nada: la reclamación del cliente liquidada o denegada, y cada recobro pagado, denegado o retirado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.opened" xml:space="preserve">
+    <value>Reclamación abierta.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.saved" xml:space="preserve">
+    <value>Guardado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.decided" xml:space="preserve">
+    <value>Decisión registrada.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.approved" xml:space="preserve">
+    <value>Liquidación aprobada.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.settled" xml:space="preserve">
+    <value>Liquidación registrada.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.written" xml:space="preserve">
+    <value>Escrito.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.file" xml:space="preserve">
+    <value>Archivo añadido.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.recovery" xml:space="preserve">
+    <value>Recobro guardado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.done.closed" xml:space="preserve">
+    <value>Reclamación cerrada.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings" xml:space="preserve">
+    <value>Ajustes de reclamaciones</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.limit" xml:space="preserve">
+    <value>Quien tramita liquida solo hasta ({currency})</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.limit_hint" xml:space="preserve">
+    <value>Por encima, alguien que aprueba liquidaciones aprueba primero. En blanco: cada liquidación se aprueba. Cambiarlo le pide confirmar su identidad.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.loss_days" xml:space="preserve">
+    <value>Días para reclamar una pérdida</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.damage_days" xml:space="preserve">
+    <value>Días para reclamar un daño</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.shortage_days" xml:space="preserve">
+    <value>Días para reclamar un faltante</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.delay_days" xml:space="preserve">
+    <value>Días para reclamar un retraso</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.days_hint" xml:space="preserve">
+    <value>Daño y faltante cuentan desde la entrega; pérdida y retraso desde el día en que se registró el envío. En blanco: sin plazo. Una reclamación tardía se acepta igual, marcada fuera de plazo.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.add_recovery_title" xml:space="preserve">
+    <value>Reclamar a otra parte</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.code_in_use" xml:space="preserve">
+    <value>Una de sus sucursales o uno de sus almacenes ya usa este código (sucursales y almacenes comparten una misma lista de códigos). Cambie su código en Ubicaciones y vuelva a cargar.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.reset_not_allowed" xml:space="preserve">
+    <value>La base de datos no permite que este sitio borre el historial de la empresa. Pida a la persona que administra el servidor que configure el inicio de sesión de restablecimiento en este sitio (ConnectionStrings__OperationsTrainingReset) y vuelva a restablecer.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.reset_login_refused" xml:space="preserve">
+    <value>El inicio de sesión de restablecimiento no puede borrar en las tablas de la empresa. Necesita SELECT y DELETE en el esquema ops (vea las notas de la versión).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.reset_login_failed" xml:space="preserve">
+    <value>El inicio de sesión de restablecimiento no pudo conectarse a la base de datos. Revise el servidor, la base de datos, el usuario y la contraseña de ConnectionStrings__OperationsTrainingReset.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ops.training.reset_other_database" xml:space="preserve">
+    <value>El inicio de sesión de restablecimiento apunta a otra base de datos distinta de la de este sitio. No se borró nada.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.version" xml:space="preserve">
+    <value>Versión {version}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.arrivals" xml:space="preserve">
+    <value>Llegadas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.arrivals" xml:space="preserve">
+    <value>Cada envío recibido en sus almacenes: paquetes esperados y recibidos, lo que faltó o sobró, y el tiempo entre la llegada y la puesta a disposición.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.pickups" xml:space="preserve">
+    <value>Retiros</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.pickups" xml:space="preserve">
+    <value>Paquetes puestos a disposición y retirados, almacenaje facturado, y los paquetes que esperan su retiro ahora según el tiempo de espera.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.pickup_releases" xml:space="preserve">
+    <value>Entregas en el mostrador</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.pickup_releases" xml:space="preserve">
+    <value>Cada entrega en el mostrador de retiro: cuándo, dónde, el envío, quién lo retiró y el empleado que lo entregó.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.deliveries" xml:space="preserve">
+    <value>Entregas a domicilio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.deliveries" xml:space="preserve">
+    <value>Rutas de entrega por conductor, almacén o día: paradas, entregadas, fallidas, entregadas al primer intento, y el efectivo cobrado y entregado.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.report.delivery_failures" xml:space="preserve">
+    <value>Entregas fallidas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.about.delivery_failures" xml:space="preserve">
+    <value>Paradas de entrega fallidas según el motivo indicado por el conductor.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.by.Dispatch" xml:space="preserve">
+    <value>Envío</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.by.Driver" xml:space="preserve">
+    <value>Conductor</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.expected" xml:space="preserve">
+    <value>Esperados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.missing" xml:space="preserve">
+    <value>Faltantes</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.extra" xml:space="preserve">
+    <value>Sobrantes</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.open_discrepancies" xml:space="preserve">
+    <value>Aún abiertos</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.median_hours_to_ready" xml:space="preserve">
+    <value>Horas hasta disponible (mediana)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.collected" xml:space="preserve">
+    <value>Retirados</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.storage_billed" xml:space="preserve">
+    <value>Almacenaje facturado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.waiting_0_7" xml:space="preserve">
+    <value>En espera, 0–7 días</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.waiting_8_14" xml:space="preserve">
+    <value>En espera, 8–14 días</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.waiting_15_30" xml:space="preserve">
+    <value>En espera, 15–30 días</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.waiting_over_30" xml:space="preserve">
+    <value>En espera, más de 30 días</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.code_checked" xml:space="preserve">
+    <value>Código verificado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.routes" xml:space="preserve">
+    <value>Rutas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.stops" xml:space="preserve">
+    <value>Paradas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.failed" xml:space="preserve">
+    <value>Fallidas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.first_try_percent" xml:space="preserve">
+    <value>Primer intento %</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.cash_collected" xml:space="preserve">
+    <value>Efectivo cobrado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.cash_handed_in" xml:space="preserve">
+    <value>Efectivo entregado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.reports.column.cash_outstanding" xml:space="preserve">
+    <value>Efectivo no entregado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.claims.settings.portal" xml:space="preserve">
+    <value>Los clientes pueden abrir reclamaciones en el portal del cliente</value>
+  </data>
+  <data name="ui.claims.settings.portal_hint" xml:space="preserve">
+    <value>Desactivado: solo el personal abre reclamaciones. En ambos casos, los clientes ven en el portal las reclamaciones abiertas para ellos, leen sus mensajes y la decisión, y pueden responder.</value>
+  </data>
+  <data name="email.customer.claim_message.subject" xml:space="preserve">
+    <value>{company}: novedades sobre su reclamación</value>
+  </data>
+  <data name="email.customer.claim_message.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Nuestro equipo escribió en su reclamación. Léala aquí:
+
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.claim_decided.subject" xml:space="preserve">
+    <value>{company}: una decisión sobre su reclamación</value>
+  </data>
+  <data name="email.customer.claim_decided.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Hemos tomado una decisión sobre su reclamación. Vea la decisión y el motivo aquí:
+
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="ops.claims.portal_closed" xml:space="preserve">
+    <value>Los clientes no pueden abrir reclamaciones en el portal: la empresa no lo ha activado.</value>
+  </data>
+  <data name="ui.tickets.open_claim" xml:space="preserve">
+    <value>Abrir una reclamación</value>
+  </data>
+  <data name="ui.declarations.title" xml:space="preserve">
+    <value>Declaraciones al asegurador</value>
+  </data>
+  <data name="ui.declarations.document_title" xml:space="preserve">
+    <value>Declaración al asegurador</value>
+  </data>
+  <data name="ui.declarations.hint" xml:space="preserve">
+    <value>En cada periodo, los envíos asegurados registrados bajo esta póliza y aún no declarados. Prepárela cuando termine el periodo, envíe el archivo al asegurador y márquela como enviada.</value>
+  </data>
+  <data name="ui.declarations.prepare" xml:space="preserve">
+    <value>Preparar la declaración del {period}</value>
+  </data>
+  <data name="ui.declarations.none" xml:space="preserve">
+    <value>Aún no hay declaraciones.</value>
+  </data>
+  <data name="ui.declarations.period" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="ui.declarations.count" xml:space="preserve">
+    <value>Envíos</value>
+  </data>
+  <data name="ui.declarations.prepared" xml:space="preserve">
+    <value>Preparada</value>
+  </data>
+  <data name="ui.declarations.sent" xml:space="preserve">
+    <value>Enviada</value>
+  </data>
+  <data name="ui.declarations.sent_on" xml:space="preserve">
+    <value>Enviada</value>
+  </data>
+  <data name="ui.declarations.not_sent" xml:space="preserve">
+    <value>No enviada</value>
+  </data>
+  <data name="ui.declarations.mark_sent" xml:space="preserve">
+    <value>Marcar como enviada</value>
+  </data>
+  <data name="ui.declarations.nothing" xml:space="preserve">
+    <value>Nada que declarar en este periodo.</value>
+  </data>
+  <data name="ui.declarations.total" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="ui.declarations.column.certificate" xml:space="preserve">
+    <value>Certificado</value>
+  </data>
+  <data name="ui.declarations.column.shipment" xml:space="preserve">
+    <value>Envío</value>
+  </data>
+  <data name="ui.declarations.column.booked" xml:space="preserve">
+    <value>Registrado el</value>
+  </data>
+  <data name="ui.declarations.column.from" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="ui.declarations.column.to" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="ui.declarations.column.mode" xml:space="preserve">
+    <value>Modo</value>
+  </data>
+  <data name="ui.declarations.column.value" xml:space="preserve">
+    <value>Valor declarado</value>
+  </data>
+  <data name="ui.declarations.column.premium" xml:space="preserve">
+    <value>Prima</value>
+  </data>
+  <data name="ui.declarations.column.currency" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="ui.insurance_module.done.declaration" xml:space="preserve">
+    <value>La declaración se preparó.</value>
+  </data>
+  <data name="ui.insurance_module.done.declaration_sent" xml:space="preserve">
+    <value>La declaración está marcada como enviada.</value>
+  </data>
+  <data name="ops.insurance.declaration_invalid" xml:space="preserve">
+    <value>No se puede preparar esta declaración: un certificado no es definitivo o ya se declaró.</value>
+  </data>
+  <data name="ops.insurance.declaration_not_due" xml:space="preserve">
+    <value>Nada que preparar: la póliza no pide declaración, o el periodo aún no ha terminado.</value>
+  </data>
+  <data name="ops.insurance.declaration_exists" xml:space="preserve">
+    <value>La declaración de este periodo ya está preparada.</value>
+  </data>
+  <data name="ops.insurance.declaration_sent" xml:space="preserve">
+    <value>Esta declaración ya está marcada como enviada.</value>
+  </data>
+  <data name="ui.reports.report.claims_loss_ratio" xml:space="preserve">
+    <value>Reclamaciones: índice de siniestralidad</value>
+  </data>
+  <data name="ui.reports.about.claims_loss_ratio" xml:space="preserve">
+    <value>Primas de los envíos asegurados registrados en el periodo, frente a reclamaciones pagadas (el día de la liquidación), aún reservadas (abiertas en el periodo, sin liquidar) y recobradas (reclamaciones cerradas en el periodo). Índice = (pagado + reservado − recobrado) ÷ primas.</value>
+  </data>
+  <data name="ui.reports.report.claims_open" xml:space="preserve">
+    <value>Reclamaciones: abiertas por antigüedad</value>
+  </data>
+  <data name="ui.reports.about.claims_open" xml:space="preserve">
+    <value>Reclamaciones no cerradas en la fecha final, por almacén: cuántas, por días desde su apertura, y la reserva aún mantenida.</value>
+  </data>
+  <data name="ui.reports.report.claims_recoveries" xml:space="preserve">
+    <value>Reclamaciones: recobros</value>
+  </data>
+  <data name="ui.reports.about.claims_recoveries" xml:space="preserve">
+    <value>Lo que la empresa reclamó a su vez en las reclamaciones abiertas en el periodo, por destinatario: pedido, recibido y aún pendiente. Un recobro que el asegurador persigue él mismo no se cuenta.</value>
+  </data>
+  <data name="ui.reports.column.premiums" xml:space="preserve">
+    <value>Primas</value>
+  </data>
+  <data name="ui.reports.column.paid" xml:space="preserve">
+    <value>Pagado</value>
+  </data>
+  <data name="ui.reports.column.reserved" xml:space="preserve">
+    <value>Reservado</value>
+  </data>
+  <data name="ui.reports.column.recovered" xml:space="preserve">
+    <value>Recobrado</value>
+  </data>
+  <data name="ui.reports.column.loss_ratio" xml:space="preserve">
+    <value>Índice de siniestralidad</value>
+  </data>
+  <data name="ui.reports.column.open" xml:space="preserve">
+    <value>Abiertas</value>
+  </data>
+  <data name="ui.reports.column.days_8_30" xml:space="preserve">
+    <value>8–30 días</value>
+  </data>
+  <data name="ui.reports.column.reserve" xml:space="preserve">
+    <value>Reserva</value>
+  </data>
+  <data name="ui.reports.column.claims" xml:space="preserve">
+    <value>Reclamaciones</value>
+  </data>
+  <data name="ui.reports.column.asked" xml:space="preserve">
+    <value>Pedido</value>
+  </data>
+  <data name="ui.reports.column.outstanding" xml:space="preserve">
+    <value>Pendiente</value>
+  </data>
+  <data name="ops.credit.payment_above_balance" xml:space="preserve">
+    <value>El pago supera el saldo de la cuenta.</value>
+  </data>
+  <data name="ops.credit.payment_not_found" xml:space="preserve">
+    <value>No se encontró este pago en la cuenta.</value>
+  </data>
+  <data name="ui.account_pay.title" xml:space="preserve">
+    <value>Recibir un pago</value>
+  </data>
+  <data name="ui.account_pay.title_for" xml:space="preserve">
+    <value>Recibir un pago · {name}</value>
+  </data>
+  <data name="ui.account_pay.balance" xml:space="preserve">
+    <value>Saldo</value>
+  </data>
+  <data name="ui.account_pay.overdue" xml:space="preserve">
+    <value>Vencido</value>
+  </data>
+  <data name="ui.account_pay.available" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="ui.account_pay.nothing_owed" xml:space="preserve">
+    <value>No se debe nada en esta cuenta.</value>
+  </data>
+  <data name="ui.account_pay.hint" xml:space="preserve">
+    <value>Cualquier monto hasta el saldo. Paga primero los intereses y luego los cargos con el vencimiento más antiguo.</value>
+  </data>
+  <data name="ui.account_pay.fill_balance" xml:space="preserve">
+    <value>El saldo: {amount}</value>
+  </data>
+  <data name="ui.account_pay.fill_overdue" xml:space="preserve">
+    <value>Solo lo vencido: {amount}</value>
+  </data>
+  <data name="ui.account_pay.warehouse" xml:space="preserve">
+    <value>Recibido en</value>
+  </data>
+  <data name="ui.account_pay.left_after" xml:space="preserve">
+    <value>Saldo después</value>
+  </data>
+  <data name="ui.account_pay.err_nothing" xml:space="preserve">
+    <value>Agregue el monto recibido.</value>
+  </data>
+  <data name="ui.account_pay.take" xml:space="preserve">
+    <value>Recibir el pago</value>
+  </data>
+  <data name="ui.account_pay.items" xml:space="preserve">
+    <value>A qué se aplica un pago, en este orden</value>
+  </data>
+  <data name="ui.account_pay.recent" xml:space="preserve">
+    <value>Últimos pagos en la cuenta</value>
+  </data>
+  <data name="ui.account_pay.no_payments" xml:space="preserve">
+    <value>Todavía no hay pagos en la cuenta.</value>
+  </data>
+  <data name="ui.account_pay.receipt" xml:space="preserve">
+    <value>Recibo</value>
+  </data>
+  <data name="ui.account_pay.amount" xml:space="preserve">
+    <value>Monto</value>
+  </data>
+  <data name="ui.cashier.account_balance" xml:space="preserve">
+    <value>Saldo de la cuenta: {amount}</value>
+  </data>
+  <data name="ui.cashier.charged_to_account" xml:space="preserve">
+    <value>Cargado a la cuenta de crédito del cliente: se paga con un pago en la cuenta.</value>
+  </data>
+  <data name="ui.account_receipt.title" xml:space="preserve">
+    <value>Recibo de pago en cuenta</value>
+  </data>
+  <data name="ui.account_receipt.total" xml:space="preserve">
+    <value>Total recibido</value>
+  </data>
+  <data name="ui.account_receipt.awaiting" xml:space="preserve">
+    <value>Zelle y las transferencias cuentan cuando alguien confirma que llegó el dinero.</value>
+  </data>
+  <data name="ui.account_receipt.paid_title" xml:space="preserve">
+    <value>Lo que pagó</value>
+  </data>
+  <data name="ui.account_receipt.invoice" xml:space="preserve">
+    <value>Factura</value>
+  </data>
+  <data name="ui.account_receipt.reference" xml:space="preserve">
+    <value>Referencia</value>
+  </data>
+  <data name="ui.account_receipt.paid" xml:space="preserve">
+    <value>Pagado</value>
+  </data>
+  <data name="ui.account_receipt.left" xml:space="preserve">
+    <value>Queda por pagar</value>
+  </data>
+  <data name="ui.account_receipt.interest" xml:space="preserve">
+    <value>Intereses</value>
+  </data>
+  <data name="ui.account_receipt.balance_before" xml:space="preserve">
+    <value>Saldo anterior: {amount}</value>
+  </data>
+  <data name="ui.account_receipt.balance_after" xml:space="preserve">
+    <value>Saldo después: {amount}</value>
+  </data>
+  <data name="ui.account_receipt.available" xml:space="preserve">
+    <value>Disponible ahora: {amount}</value>
+  </data>
+  <data name="ui.account_receipt.before" xml:space="preserve">
+    <value>Saldo anterior</value>
+  </data>
+  <data name="ui.account_receipt.after" xml:space="preserve">
+    <value>Saldo después</value>
+  </data>
+  <data name="ui.account_receipt.available_now" xml:space="preserve">
+    <value>Disponible ahora</value>
+  </data>
+  <data name="ui.account_receipt.thanks" xml:space="preserve">
+    <value>Gracias por su pago.</value>
+  </data>
+  <data name="ui.account_receipt.pdf" xml:space="preserve">
+    <value>Imprimir el recibo</value>
+  </data>
+  <data name="ui.account_receipt.back" xml:space="preserve">
+    <value>Volver a la cuenta</value>
+  </data>
+  <data name="email.customer.account_payment.subject" xml:space="preserve">
+    <value>{company}: pago recibido, {amount}</value>
+  </data>
+  <data name="email.customer.account_payment.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Recibimos su pago de {amount} en su cuenta (recibo {number}). El saldo pendiente de su cuenta es {balance}.
+
+El recibo va adjunto. Puede ver su cuenta aquí:
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.account_payment.button" xml:space="preserve">
+    <value>Ver mi cuenta</value>
+  </data>
+  <data name="ui.statement.payments" xml:space="preserve">
+    <value>Pagos recibidos este mes</value>
+  </data>
+  <data name="ui.statement.limit_available" xml:space="preserve">
+    <value>Límite de crédito {limit} · Disponible {available}</value>
+  </data>
+  <data name="ui.credit.status.AwaitingSignature" xml:space="preserve">
+    <value>Esperando la firma del cliente</value>
+  </data>
+  <data name="ops.credit.contract_required" xml:space="preserve">
+    <value>Suba primero su contrato de crédito: no se puede abrir ninguna cuenta nueva sin él.</value>
+  </data>
+  <data name="ops.credit.contract_file_invalid" xml:space="preserve">
+    <value>Cada archivo debe ser un PDF de hasta 10 MB que se abra sin contraseña. Agregue al menos un idioma.</value>
+  </data>
+  <data name="ops.credit.nothing_to_sign" xml:space="preserve">
+    <value>No hay nada que firmar en esta cuenta.</value>
+  </data>
+  <data name="ops.credit.signature_invalid" xml:space="preserve">
+    <value>Marque la casilla y escriba su nombre completo para firmar.</value>
+  </data>
+  <data name="ui.contract.title" xml:space="preserve">
+    <value>Contrato de crédito</value>
+  </data>
+  <data name="ui.contract.done" xml:space="preserve">
+    <value>El contrato está subido.</value>
+  </data>
+  <data name="ui.contract.none" xml:space="preserve">
+    <value>Su empresa aún no tiene contrato de crédito. Súbalo en PDF para abrir cuentas de crédito.</value>
+  </data>
+  <data name="ui.contract.upload_first" xml:space="preserve">
+    <value>Subir su contrato</value>
+  </data>
+  <data name="ui.contract.upload_new" xml:space="preserve">
+    <value>Subir una nueva versión</value>
+  </data>
+  <data name="ui.contract.upload_hint" xml:space="preserve">
+    <value>Solo PDF, hasta 10 MB por idioma. En Word, elija Guardar como PDF. Al menos un idioma: un cliente cuyo idioma no tiene archivo ve el primero.</value>
+  </data>
+  <data name="ui.contract.file.en" xml:space="preserve">
+    <value>Inglés (PDF)</value>
+  </data>
+  <data name="ui.contract.file.fr" xml:space="preserve">
+    <value>Francés (PDF)</value>
+  </data>
+  <data name="ui.contract.file.es" xml:space="preserve">
+    <value>Español (PDF)</value>
+  </data>
+  <data name="ui.contract.ask_current" xml:space="preserve">
+    <value>Pedir a los clientes actuales que firmen (sus cuentas siguen funcionando mientras tanto)</value>
+  </data>
+  <data name="ui.contract.ask_everyone" xml:space="preserve">
+    <value>Pedir a cada cliente que firme de nuevo (si no, esta versión solo se aplica a cuentas nuevas)</value>
+  </data>
+  <data name="ui.contract.upload" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="ui.contract.sample_title" xml:space="preserve">
+    <value>Contrato de ejemplo</value>
+  </data>
+  <data name="ui.contract.sample_hint" xml:space="preserve">
+    <value>Un ejemplo en Word para adaptar con su abogado, guardar como PDF y subir. Es solo un ejemplo.</value>
+  </data>
+  <data name="ui.contract.sample.en" xml:space="preserve">
+    <value>Ejemplo en inglés (Word)</value>
+  </data>
+  <data name="ui.contract.sample.fr" xml:space="preserve">
+    <value>Ejemplo en francés (Word)</value>
+  </data>
+  <data name="ui.contract.sample.es" xml:space="preserve">
+    <value>Ejemplo en español (Word)</value>
+  </data>
+  <data name="ui.contract.versions" xml:space="preserve">
+    <value>Versiones</value>
+  </data>
+  <data name="ui.contract.version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="ui.contract.uploaded" xml:space="preserve">
+    <value>Subido</value>
+  </data>
+  <data name="ui.contract.files" xml:space="preserve">
+    <value>Archivos</value>
+  </data>
+  <data name="ui.contract.asked" xml:space="preserve">
+    <value>firma pedida a todos</value>
+  </data>
+  <data name="ui.contract.account_title" xml:space="preserve">
+    <value>Contrato</value>
+  </data>
+  <data name="ui.contract.signed_on" xml:space="preserve">
+    <value>Firmado el {date} por {name} (contrato versión {version})</value>
+  </data>
+  <data name="ui.contract.signed_copy" xml:space="preserve">
+    <value>Copia firmada (PDF)</value>
+  </data>
+  <data name="ui.contract.never_signed" xml:space="preserve">
+    <value>Abierta antes del contrato: sin firmar.</value>
+  </data>
+  <data name="ui.contract.waiting_new" xml:space="preserve">
+    <value>Esperando la firma del cliente desde el {date}: no se puede cargar nada a la cuenta hasta entonces.</value>
+  </data>
+  <data name="ui.contract.waiting_change" xml:space="preserve">
+    <value>Nuevas condiciones esperando la firma del cliente desde el {date}. La cuenta sigue funcionando con sus condiciones firmadas.</value>
+  </data>
+  <data name="ui.contract.pending" xml:space="preserve">
+    <value>En espera: límite {limit}, plazo {days} días.</value>
+  </data>
+  <data name="ui.contract.qr_alt" xml:space="preserve">
+    <value>Código QR a la página de firma</value>
+  </data>
+  <data name="ui.contract.qr_hint" xml:space="preserve">
+    <value>El cliente lo escanea con su teléfono, inicia sesión en el portal y firma allí.</value>
+  </data>
+  <data name="ui.contract.required" xml:space="preserve">
+    <value>Suba su contrato de crédito antes de abrir una cuenta.</value>
+  </data>
+  <data name="ui.contract.filter_not_signed" xml:space="preserve">
+    <value>Sin firmar</value>
+  </data>
+  <data name="ui.contract.filter_all" xml:space="preserve">
+    <value>Todas las cuentas</value>
+  </data>
+  <data name="ui.credit_terms.title" xml:space="preserve">
+    <value>Condiciones de la cuenta</value>
+  </data>
+  <data name="ui.credit_terms.attached" xml:space="preserve">
+    <value>Adjuntas al contrato de crédito, versión {version}.</value>
+  </data>
+  <data name="ui.credit_terms.customer" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="ui.credit_terms.limit" xml:space="preserve">
+    <value>Límite de crédito</value>
+  </data>
+  <data name="ui.credit_terms.terms" xml:space="preserve">
+    <value>Condiciones de pago</value>
+  </data>
+  <data name="ui.credit_terms.days" xml:space="preserve">
+    <value>{days} días</value>
+  </data>
+  <data name="ui.credit_terms.interest" xml:space="preserve">
+    <value>Intereses sobre montos vencidos</value>
+  </data>
+  <data name="ui.credit_terms.rate" xml:space="preserve">
+    <value>{rate} % al mes</value>
+  </data>
+  <data name="ui.credit_terms.no_interest" xml:space="preserve">
+    <value>Sin intereses</value>
+  </data>
+  <data name="ui.credit_terms.minimum" xml:space="preserve">
+    <value>Interés mínimo</value>
+  </data>
+  <data name="ui.credit_terms.no_minimum" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="ui.credit_terms.version" xml:space="preserve">
+    <value>Versión del contrato</value>
+  </data>
+  <data name="ui.credit_terms.date" xml:space="preserve">
+    <value>Fecha</value>
+  </data>
+  <data name="ui.credit_terms.applied" xml:space="preserve">
+    <value>Los pagos se aplican primero a los intereses y luego a los cargos con el vencimiento más antiguo.</value>
+  </data>
+  <data name="ui.credit_terms.footer" xml:space="preserve">
+    <value>Estas condiciones de la cuenta forman parte del contrato de crédito.</value>
+  </data>
+  <data name="ui.credit_terms.signature_title" xml:space="preserve">
+    <value>Firma electrónica</value>
+  </data>
+  <data name="ui.credit_terms.signed_by" xml:space="preserve">
+    <value>Firmado electrónicamente por {name} el {date}.</value>
+  </data>
+  <data name="ui.credit_terms.device" xml:space="preserve">
+    <value>Dirección del dispositivo: {address}</value>
+  </data>
+  <data name="ui.credit_terms.browser" xml:space="preserve">
+    <value>Navegador: {browser}</value>
+  </data>
+  <data name="ui.credit_terms.electronic" xml:space="preserve">
+    <value>El cliente aceptó firmar electrónicamente: marcó que leyó y acepta el contrato y estas condiciones de la cuenta, escribió su nombre completo y pulsó Firmar. Se le envió una copia por correo.</value>
+  </data>
+  <data name="email.customer.credit_sign.subject" xml:space="preserve">
+    <value>{company}: firme las condiciones de su cuenta</value>
+  </data>
+  <data name="email.customer.credit_sign.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Su cuenta de crédito necesita su firma. Lea el contrato y las condiciones de su cuenta y fírmelos en su teléfono o computadora:
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.credit_sign.button" xml:space="preserve">
+    <value>Leer y firmar</value>
+  </data>
+  <data name="email.customer.credit_sign_reminder.subject" xml:space="preserve">
+    <value>{company}: recordatorio, las condiciones de su cuenta esperan su firma</value>
+  </data>
+  <data name="email.customer.credit_sign_reminder.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Un recordatorio: las condiciones de su cuenta de crédito siguen esperando su firma. Toma un minuto en su teléfono:
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.credit_sign_reminder.button" xml:space="preserve">
+    <value>Leer y firmar</value>
+  </data>
+  <data name="email.customer.credit_signed.subject" xml:space="preserve">
+    <value>{company}: sus condiciones de cuenta firmadas</value>
+  </data>
+  <data name="email.customer.credit_signed.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Gracias por firmar. Su copia del contrato y de las condiciones de la cuenta va adjunta. También la encuentra en la página de su cuenta:
+{link}
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.credit_signed.button" xml:space="preserve">
+    <value>Ver mi cuenta</value>
+  </data>
+  <data name="ui.charges.line.Interest" xml:space="preserve">
+    <value>Intereses</value>
+  </data>
+  <data name="ui.charges.line.interest_for" xml:space="preserve">
+    <value>Intereses de {month}</value>
+  </data>
+  <data name="ui.credit_settings.interest_title" xml:space="preserve">
+    <value>Intereses sobre montos vencidos</value>
+  </data>
+  <data name="ui.credit_settings.interest" xml:space="preserve">
+    <value>Cobrar intereses sobre montos vencidos</value>
+  </data>
+  <data name="ui.credit_settings.interest_rate" xml:space="preserve">
+    <value>Tasa mensual (%)</value>
+  </data>
+  <data name="ui.credit_settings.interest_minimum" xml:space="preserve">
+    <value>Interés mínimo ({currency})</value>
+  </data>
+  <data name="ui.credit_settings.interest_hint" xml:space="preserve">
+    <value>Se calculan día por día sobre lo vencido y se cobran el día 1 por el mes anterior. Solo pagan intereses las cuentas cuyo cliente firmó condiciones con una tasa; un cambio aquí se aplica a las condiciones firmadas desde ahora. Verifique las tasas permitidas donde opera.</value>
+  </data>
+  <data name="ui.statement.interest" xml:space="preserve">
+    <value>Intereses sobre lo vencido: {rate} % al mes (mínimo {minimum})</value>
+  </data>
+  <data name="ui.billing.plan_title" xml:space="preserve">
+    <value>Plan y licencias</value>
+  </data>
+  <data name="ui.billing.price_per_licence" xml:space="preserve">
+    <value>{amount} por licencia</value>
+  </data>
+  <data name="ui.billing.licences_limit" xml:space="preserve">
+    <value>Su plan permite hasta {limit} licencias</value>
+  </data>
+  <data name="ui.billing.licence_count" xml:space="preserve">
+    <value>{count} licencias</value>
+  </data>
+  <data name="ui.billing.over_limit" xml:space="preserve">
+    <value>{inUse} dispositivos tienen una licencia; su plan permite {limit}. Solicite la liberación de {extra} dispositivos antes de su renovación. Hasta entonces no se pueden comprar licencias ni añadir dispositivos nuevos; en la renovación se facturan las licencias que sigan en uso por encima del límite.</value>
+  </data>
+  <data name="ui.billing.waiting" xml:space="preserve">
+    <value>{plan}, {term}, {licences} licencias espera el pago de la factura {invoice}. Se aplica en cuanto se paga la factura; si no se paga a su vencimiento, el cambio se cancela.</value>
+  </data>
+  <data name="ui.billing.waiting_no_invoice" xml:space="preserve">
+    <value>{plan}, {term}, {licences} licencias espera su factura. Aparecerá abajo en unos minutos; el cambio se aplica una vez pagada.</value>
+  </data>
+  <data name="ui.billing.pay_now" xml:space="preserve">
+    <value>Pagar ahora</value>
+  </data>
+  <data name="ui.billing.scheduled" xml:space="preserve">
+    <value>A partir del {date}: {plan}, {term}, {licences} licencias.</value>
+  </data>
+  <data name="ui.billing.scheduled_release" xml:space="preserve">
+    <value>Solicite la liberación de {count} dispositivos antes de esa fecha ({requested} solicitadas hasta ahora); si no, el cambio se cancela en la renovación.</value>
+  </data>
+  <data name="ui.billing.scheduled_cancel" xml:space="preserve">
+    <value>Cancelar el cambio previsto</value>
+  </data>
+  <data name="ui.billing.buy_title" xml:space="preserve">
+    <value>Comprar licencias</value>
+  </data>
+  <data name="ui.billing.buy_hint" xml:space="preserve">
+    <value>Elija el número total de licencias que desea, hasta {limit}. Para más, cambie a un plan mayor abajo.</value>
+  </data>
+  <data name="ui.billing.buy_count" xml:space="preserve">
+    <value>Licencias en total</value>
+  </data>
+  <data name="ui.billing.at_limit" xml:space="preserve">
+    <value>Su plan permite hasta {limit} licencias y ya las tiene todas. Para añadir más, cambie a un plan mayor abajo.</value>
+  </data>
+  <data name="ui.billing.preview" xml:space="preserve">
+    <value>Ver el precio</value>
+  </data>
+  <data name="ui.billing.change_title" xml:space="preserve">
+    <value>Cambiar de plan</value>
+  </data>
+  <data name="ui.billing.change_hint" xml:space="preserve">
+    <value>Su plan actual está marcado; los planes anteriores cuestan menos, los siguientes más. Un plan superior se factura ahora por el resto del periodo y se aplica una vez pagado. Un plan inferior, menos licencias u otra duración se aplica en su renovación.</value>
+  </data>
+  <data name="ui.billing.change_term" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="ui.billing.change_licences" xml:space="preserve">
+    <value>Licencias</value>
+  </data>
+  <data name="ui.billing.preview_title" xml:space="preserve">
+    <value>Antes de confirmar</value>
+  </data>
+  <data name="ui.billing.preview_now" xml:space="preserve">
+    <value>Se factura ahora: {amount}. El cambio se aplica en cuanto se paga esta factura.</value>
+  </data>
+  <data name="ui.billing.preview_now_free" xml:space="preserve">
+    <value>Nada que pagar ahora; el cambio se aplica de inmediato.</value>
+  </data>
+  <data name="ui.billing.preview_later" xml:space="preserve">
+    <value>Se aplica el {date}, en su renovación. No se factura nada ahora.</value>
+  </data>
+  <data name="ui.billing.preview_later_release" xml:space="preserve">
+    <value>Antes de esa fecha, solicite la liberación de {count} dispositivos; si no, el cambio se cancela en la renovación.</value>
+  </data>
+  <data name="ui.billing.preview_next" xml:space="preserve">
+    <value>Después {amount} por periodo (antes de impuestos).</value>
+  </data>
+  <data name="ui.billing.confirm" xml:space="preserve">
+    <value>Confirmar el cambio</value>
+  </data>
+  <data name="ui.billing.preview_back" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="ui.billing.done.plan_waiting" xml:space="preserve">
+    <value>Su factura se está preparando. Páguela para empezar a usar el cambio.</value>
+  </data>
+  <data name="ui.billing.done.plan_scheduled" xml:space="preserve">
+    <value>El cambio está previsto para su renovación.</value>
+  </data>
+  <data name="ui.billing.done.plan_changed" xml:space="preserve">
+    <value>Su plan se cambió.</value>
+  </data>
+  <data name="ui.billing.done.scheduled_cancelled" xml:space="preserve">
+    <value>Se canceló el cambio previsto.</value>
+  </data>
+  <data name="ui.billing.licences_title" xml:space="preserve">
+    <value>Licencias</value>
+  </data>
+  <data name="ui.billing.licences_hint" xml:space="preserve">
+    <value>Una licencia por dispositivo. Para liberar una licencia o detener un dispositivo perdido, abra el dispositivo.</value>
+  </data>
+  <data name="ui.licences.release_hint" xml:space="preserve">
+    <value>El dispositivo sigue funcionando y conserva su licencia hasta que se apruebe la solicitud.</value>
+  </data>
+  <data name="ui.licences.request_release" xml:space="preserve">
+    <value>Solicitar liberación</value>
+  </data>
+  <data name="ui.licences.block_title" xml:space="preserve">
+    <value>Bloquear este dispositivo (perdido o robado)</value>
+  </data>
+  <data name="ui.licences.block_hint" xml:space="preserve">
+    <value>Nadie podrá iniciar sesión desde él a partir de ahora. Su licencia sigue ocupada hasta que se apruebe la liberación.</value>
+  </data>
+  <data name="ui.licences.block" xml:space="preserve">
+    <value>Bloquear</value>
+  </data>
+  <data name="ui.licences.release_waiting" xml:space="preserve">
+    <value>La solicitud se está revisando. El dispositivo conserva su licencia hasta entonces; recibirá la respuesta por email.</value>
+  </data>
+  <data name="ui.licences.withdraw_release" xml:space="preserve">
+    <value>Retirar la solicitud</value>
+  </data>
+  <data name="ui.licences.status.lost_pending" xml:space="preserve">
+    <value>Bloqueado, liberación solicitada</value>
+  </data>
+  <data name="ui.licences.lost_waiting" xml:space="preserve">
+    <value>Nadie puede iniciar sesión desde este dispositivo. Su licencia sigue ocupada hasta que se revise la liberación; recibirá la respuesta por email.</value>
+  </data>
+  <data name="ops.billing.plan_above_limit" xml:space="preserve">
+    <value>Su plan no permite tantas licencias. Cambie a un plan mayor para añadir más.</value>
+  </data>
+  <data name="ops.billing.plan_below_minimum" xml:space="preserve">
+    <value>Ese plan necesita más licencias. Elija un número mayor.</value>
+  </data>
+  <data name="ops.billing.plan_below_in_use" xml:space="preserve">
+    <value>Más dispositivos tienen licencia que ese número. Solicite primero su liberación.</value>
+  </data>
+  <data name="ops.billing.plan_change_waiting" xml:space="preserve">
+    <value>Hay un cambio esperando el pago de su factura. Páguela, o espere a que se cancele, antes de pedir otro.</value>
+  </data>
+  <data name="ops.billing.plan_nothing_to_change" xml:space="preserve">
+    <value>Ese ya es su plan.</value>
+  </data>
+  <data name="ops.billing.plan_not_offered" xml:space="preserve">
+    <value>Ese plan o esa duración no se ofrece a su empresa.</value>
+  </data>
+  <data name="ops.billing.plan_no_scheduled_change" xml:space="preserve">
+    <value>No hay ningún cambio previsto.</value>
+  </data>
+  <data name="ops.billing.plan_invalid" xml:space="preserve">
+    <value>Elija un plan, una duración y un número de licencias.</value>
+  </data>
+  <data name="ui.billing.card.current" xml:space="preserve">
+    <value>Plan actual</value>
+  </data>
+  <data name="ui.billing.card.upgrade" xml:space="preserve">
+    <value>Superior</value>
+  </data>
+  <data name="ui.billing.card.downgrade" xml:space="preserve">
+    <value>Inferior</value>
+  </data>
+  <data name="ui.billing.card.monthly" xml:space="preserve">
+    <value>{amount} al mes por licencia</value>
+  </data>
+  <data name="ui.billing.card.annual" xml:space="preserve">
+    <value>o {amount} al año por licencia</value>
+  </data>
+  <data name="ui.billing.card.range" xml:space="preserve">
+    <value>De {min} a {max} licencias</value>
+  </data>
+  <data name="ui.billing.card.upgrade_to" xml:space="preserve">
+    <value>Pasar a {name}</value>
+  </data>
+  <data name="ui.billing.card.downgrade_to" xml:space="preserve">
+    <value>Bajar a {name}</value>
+  </data>
+  <data name="ui.editor.site.contact" xml:space="preserve">
+    <value>Contacto general</value>
+  </data>
+  <data name="ui.editor.site.contact_hint" xml:space="preserve">
+    <value>Se muestran en la página de contacto de su sitio, con los números que ingresa por país en Ubicaciones. Deje un campo vacío para ocultarlo.</value>
+  </data>
+  <data name="ui.editor.site.contact_email" xml:space="preserve">
+    <value>Email de contacto</value>
+  </data>
+  <data name="ui.editor.site.contact_hours" xml:space="preserve">
+    <value>Horario de la empresa</value>
+  </data>
+  <data name="ops.brand.contact_email_invalid" xml:space="preserve">
+    <value>Ingrese un email de contacto válido o déjelo vacío.</value>
+  </data>
+  <data name="ui.editor.contact.general_hint" xml:space="preserve">
+    <value>Solo los números se configuran por país. El email y el horario que ven sus clientes son su contacto general único, configurado en</value>
+  </data>
+  <data name="ui.editor.contact.general_link" xml:space="preserve">
+    <value>Sitio web → Contacto general</value>
+  </data>
+  <data name="site.nav.contact" xml:space="preserve">
+    <value>Contacto</value>
+  </data>
+  <data name="site.contact.title" xml:space="preserve">
+    <value>Contáctenos</value>
+  </data>
+  <data name="site.default.contact_headline" xml:space="preserve">
+    <value>Estamos aquí para ayudarle</value>
+  </data>
+  <data name="site.default.contact_intro" xml:space="preserve">
+    <value>¿Una pregunta sobre un paquete, su dirección o nuestras tarifas? Llámenos, escríbanos por WhatsApp o por correo: el equipo de {company} está para ayudarle.</value>
+  </data>
+  <data name="site.contact.open_now" xml:space="preserve">
+    <value>Abierto · cierra a las {time}</value>
+  </data>
+  <data name="site.contact.closed_today" xml:space="preserve">
+    <value>Cerrado · abre hoy a las {time}</value>
+  </data>
+  <data name="site.contact.closed_tomorrow" xml:space="preserve">
+    <value>Cerrado · abre mañana a las {time}</value>
+  </data>
+  <data name="site.contact.closed_day" xml:space="preserve">
+    <value>Cerrado · abre el {day} a las {time}</value>
+  </data>
+  <data name="site.contact.ways_title" xml:space="preserve">
+    <value>Cómo comunicarse con nosotros</value>
+  </data>
+  <data name="site.contact.call_title" xml:space="preserve">
+    <value>Llámenos</value>
+  </data>
+  <data name="site.contact.call_text" xml:space="preserve">
+    <value>Hable con nuestro equipo. Toque un número para llamar.</value>
+  </data>
+  <data name="site.contact.call_action" xml:space="preserve">
+    <value>Ver los números</value>
+  </data>
+  <data name="site.contact.whatsapp_title" xml:space="preserve">
+    <value>WhatsApp</value>
+  </data>
+  <data name="site.contact.whatsapp_text" xml:space="preserve">
+    <value>Envíenos un mensaje; respondemos lo antes posible.</value>
+  </data>
+  <data name="site.contact.whatsapp_action" xml:space="preserve">
+    <value>Abrir WhatsApp</value>
+  </data>
+  <data name="site.contact.email_title" xml:space="preserve">
+    <value>Escríbanos</value>
+  </data>
+  <data name="site.contact.email_text" xml:space="preserve">
+    <value>Escríbanos cuando quiera; respondemos en nuestro horario de atención.</value>
+  </data>
+  <data name="site.contact.where_title" xml:space="preserve">
+    <value>¿Dónde se encuentra?</value>
+  </data>
+  <data name="site.contact.where_hint" xml:space="preserve">
+    <value>Elija su país para ver nuestros números y los lugares cerca de usted.</value>
+  </data>
+  <data name="site.contact.choose" xml:space="preserve">
+    <value>Países</value>
+  </data>
+  <data name="site.contact.numbers" xml:space="preserve">
+    <value>Números de teléfono</value>
+  </data>
+  <data name="site.contact.no_numbers" xml:space="preserve">
+    <value>Aún no hay número para este país.</value>
+  </data>
+  <data name="site.contact.places" xml:space="preserve">
+    <value>Nuestras sedes</value>
+  </data>
+  <data name="site.contact.before_title" xml:space="preserve">
+    <value>Antes de escribirnos</value>
+  </data>
+  <data name="site.contact.before_more" xml:space="preserve">
+    <value>Todas las preguntas</value>
+  </data>
+  <data name="site.contact.hours_title" xml:space="preserve">
+    <value>Horario de atención</value>
+  </data>
+  <data name="site.contact.closed_all_day" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="site.contact.today_label" xml:space="preserve">
+    <value>hoy</value>
+  </data>
+  <data name="site.contact.none" xml:space="preserve">
+    <value>Nuestros datos de contacto aparecerán aquí pronto.</value>
+  </data>
+  <data name="ui.editor.site.group.contact" xml:space="preserve">
+    <value>Página de contacto</value>
+  </data>
+  <data name="ui.editor.text.contact.headline" xml:space="preserve">
+    <value>Título de la página de contacto</value>
+  </data>
+  <data name="ui.editor.text.contact.intro" xml:space="preserve">
+    <value>Introducción de la página de contacto</value>
+  </data>
+  <data name="ui.editor.site.hours_day" xml:space="preserve">
+    <value>Día</value>
+  </data>
+  <data name="ui.editor.site.hours_first" xml:space="preserve">
+    <value>Horario</value>
+  </data>
+  <data name="ui.editor.site.hours_second" xml:space="preserve">
+    <value>Segundo horario (opcional)</value>
+  </data>
+  <data name="ui.editor.site.hours_from" xml:space="preserve">
+    <value>apertura</value>
+  </data>
+  <data name="ui.editor.site.hours_to" xml:space="preserve">
+    <value>cierre</value>
+  </data>
+  <data name="ui.editor.site.hours_hint" xml:space="preserve">
+    <value>Deje un día vacío si está cerrado. Use el segundo horario para una pausa de almuerzo, por ejemplo de 08:00 a 12:00 y de 13:00 a 17:00. Cuando la Zona horaria de la empresa está definida, la página de contacto también indica si está abierto.</value>
+  </data>
+  <data name="ops.brand.hours_invalid" xml:space="preserve">
+    <value>Revise el horario: cada franja necesita un inicio y un fin, el fin después del inicio, y las dos franjas de un día no deben superponerse.</value>
+  </data>
+  <data name="ui.back.to" xml:space="preserve">
+    <value>Volver a {page}</value>
+  </data>
+  <data name="ui.back.plain" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="ui.shipments_desk.status.Completed" xml:space="preserve">
+    <value>Completado</value>
+  </data>
+  <data name="ui.shipments_desk.view.completed" xml:space="preserve">
+    <value>Completados</value>
+  </data>
+  <data name="ui.counter.status.completed" xml:space="preserve">
+    <value>Completado</value>
+  </data>
+  <data name="ui.customers.shipment_state.completed" xml:space="preserve">
+    <value>Completado</value>
+  </data>
+  <data name="ui.editor.nav.customer_terms" xml:space="preserve">
+    <value>Condiciones y privacidad</value>
+  </data>
+  <data name="ui.permissions.area.customer_terms" xml:space="preserve">
+    <value>Condiciones de los clientes</value>
+  </data>
+  <data name="ui.permissions.ops.customer_terms.manage" xml:space="preserve">
+    <value>Redactar y publicar las condiciones y el aviso de privacidad de los clientes</value>
+  </data>
+  <data name="ui.customer_terms.title" xml:space="preserve">
+    <value>Condiciones y privacidad</value>
+  </data>
+  <data name="ui.customer_terms.intro" xml:space="preserve">
+    <value>Sus condiciones del servicio y su aviso de privacidad para sus clientes. Nada cambia para sus clientes hasta que publique una versión.</value>
+  </data>
+  <data name="ui.customer_terms.kind.Terms" xml:space="preserve">
+    <value>Condiciones del servicio</value>
+  </data>
+  <data name="ui.customer_terms.kind.Privacy" xml:space="preserve">
+    <value>Aviso de privacidad</value>
+  </data>
+  <data name="ui.customer_terms.none" xml:space="preserve">
+    <value>Todavía no hay ninguna versión.</value>
+  </data>
+  <data name="ui.customer_terms.version" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="ui.customer_terms.state" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="ui.customer_terms.effective" xml:space="preserve">
+    <value>Entra en vigor</value>
+  </data>
+  <data name="ui.customer_terms.accepted" xml:space="preserve">
+    <value>Aceptada por</value>
+  </data>
+  <data name="ui.customer_terms.state.Draft" xml:space="preserve">
+    <value>Borrador</value>
+  </data>
+  <data name="ui.customer_terms.state.Scheduled" xml:space="preserve">
+    <value>Programada</value>
+  </data>
+  <data name="ui.customer_terms.state.InEffect" xml:space="preserve">
+    <value>En vigor</value>
+  </data>
+  <data name="ui.customer_terms.state.Replaced" xml:space="preserve">
+    <value>Sustituida</value>
+  </data>
+  <data name="ui.customer_terms.notice_only" xml:space="preserve">
+    <value>solo aviso</value>
+  </data>
+  <data name="ui.customer_terms.public_link" xml:space="preserve">
+    <value>Verla en su sitio web</value>
+  </data>
+  <data name="ui.customer_terms.open_draft" xml:space="preserve">
+    <value>Abrir el borrador</value>
+  </data>
+  <data name="ui.customer_terms.from" xml:space="preserve">
+    <value>Empezar desde</value>
+  </data>
+  <data name="ui.customer_terms.from.Template" xml:space="preserve">
+    <value>El texto inicial</value>
+  </data>
+  <data name="ui.customer_terms.from.Copy" xml:space="preserve">
+    <value>La versión en vigor</value>
+  </data>
+  <data name="ui.customer_terms.from.Blank" xml:space="preserve">
+    <value>Una página en blanco</value>
+  </data>
+  <data name="ui.customer_terms.new" xml:space="preserve">
+    <value>Nueva versión</value>
+  </data>
+  <data name="ui.customer_terms.back" xml:space="preserve">
+    <value>Volver a Condiciones y privacidad</value>
+  </data>
+  <data name="ui.customer_terms.language" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="ui.customer_terms.language.en" xml:space="preserve">
+    <value>Inglés</value>
+  </data>
+  <data name="ui.customer_terms.language.fr" xml:space="preserve">
+    <value>Francés</value>
+  </data>
+  <data name="ui.customer_terms.language.es" xml:space="preserve">
+    <value>Español</value>
+  </data>
+  <data name="ui.customer_terms.language_missing" xml:space="preserve">
+    <value>Aún no está redactada en este idioma: los clientes que lo leen ven el texto en inglés.</value>
+  </data>
+  <data name="ui.customer_terms.preview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="ui.customer_terms.text" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ui.customer_terms.summary" xml:space="preserve">
+    <value>Qué cambia (se muestra a los clientes)</value>
+  </data>
+  <data name="ui.customer_terms.not_advice" xml:space="preserve">
+    <value>El texto inicial es un punto de partida, no asesoramiento legal. Pida a su abogado que lo revise antes de publicar.</value>
+  </data>
+  <data name="ui.customer_terms.open_points" xml:space="preserve">
+    <value>Los puntos que debe decidir están marcados [[ … ]]. Sustituya cada uno: no se puede publicar una versión mientras quede alguno.</value>
+  </data>
+  <data name="ui.customer_terms.effective_hint" xml:space="preserve">
+    <value>Déjelo vacío para que entre en vigor al publicarla.</value>
+  </data>
+  <data name="ui.customer_terms.acceptance" xml:space="preserve">
+    <value>Los clientes deben aceptar esta versión</value>
+  </data>
+  <data name="ui.customer_terms.acceptance_hint" xml:space="preserve">
+    <value>Desmárquela para un cambio pequeño, como una errata o un teléfono nuevo: solo se informa a los clientes.</value>
+  </data>
+  <data name="ui.customer_terms.body" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ui.customer_terms.body_hint" xml:space="preserve">
+    <value>Empiece un título con ## y un elemento de lista con -. Las direcciones web y de correo se convierten en enlaces; las imágenes no se muestran.</value>
+  </data>
+  <data name="ui.customer_terms.save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="ui.customer_terms.publish_ask" xml:space="preserve">
+    <value>Al publicar, se pide a sus {count} clientes activos que acepten esta versión en su próximo inicio de sesión.</value>
+  </data>
+  <data name="ui.customer_terms.publish_notice" xml:space="preserve">
+    <value>Se informa a los clientes de esta versión; no tienen nada que aceptar.</value>
+  </data>
+  <data name="ui.customer_terms.publish_final" xml:space="preserve">
+    <value>Una versión publicada nunca se puede cambiar ni eliminar. Para cambiarla, empiece una nueva versión.</value>
+  </data>
+  <data name="ui.customer_terms.publish" xml:space="preserve">
+    <value>Publicar</value>
+  </data>
+  <data name="ui.customer_terms.delete" xml:space="preserve">
+    <value>Eliminar el borrador</value>
+  </data>
+  <data name="ui.customer_terms.started" xml:space="preserve">
+    <value>Borrador iniciado.</value>
+  </data>
+  <data name="ui.customer_terms.saved" xml:space="preserve">
+    <value>Guardado.</value>
+  </data>
+  <data name="ui.customer_terms.published" xml:space="preserve">
+    <value>Publicada.</value>
+  </data>
+  <data name="ui.customer_terms.deleted" xml:space="preserve">
+    <value>Borrador eliminado.</value>
+  </data>
+  <data name="site.customer_terms.terms" xml:space="preserve">
+    <value>Condiciones del servicio</value>
+  </data>
+  <data name="site.customer_terms.privacy" xml:space="preserve">
+    <value>Aviso de privacidad</value>
+  </data>
+  <data name="site.customer_terms.version" xml:space="preserve">
+    <value>Versión {version}</value>
+  </data>
+  <data name="site.customer_terms.since" xml:space="preserve">
+    <value>en vigor desde el {date}</value>
+  </data>
+  <data name="ops.customer_terms.kind_invalid" xml:space="preserve">
+    <value>Elija las condiciones del servicio o el aviso de privacidad.</value>
+  </data>
+  <data name="ops.customer_terms.version_invalid" xml:space="preserve">
+    <value>Dé a la versión un nombre de hasta 20 letras, cifras, puntos o guiones, como 2026.12.</value>
+  </data>
+  <data name="ops.customer_terms.version_taken" xml:space="preserve">
+    <value>Este nombre de versión ya se usa. Elija otro.</value>
+  </data>
+  <data name="ops.customer_terms.draft_exists" xml:space="preserve">
+    <value>Ya existe un borrador. Ábralo, o elimínelo para empezar de nuevo.</value>
+  </data>
+  <data name="ops.customer_terms.not_draft" xml:space="preserve">
+    <value>Esta versión está publicada y ya no se puede cambiar. Empiece una nueva versión.</value>
+  </data>
+  <data name="ops.customer_terms.not_found" xml:space="preserve">
+    <value>No se encontró esta versión.</value>
+  </data>
+  <data name="ops.customer_terms.language_invalid" xml:space="preserve">
+    <value>Elija inglés, francés o español.</value>
+  </data>
+  <data name="ops.customer_terms.text_too_long" xml:space="preserve">
+    <value>El texto es demasiado largo: menos de 100.000 caracteres.</value>
+  </data>
+  <data name="ops.customer_terms.summary_invalid" xml:space="preserve">
+    <value>Limite «qué cambia» a 500 caracteres.</value>
+  </data>
+  <data name="ops.customer_terms.english_required" xml:space="preserve">
+    <value>Redacte el texto en inglés antes de publicar: lo leen los clientes cuyo idioma falta.</value>
+  </data>
+  <data name="ops.customer_terms.markers_left" xml:space="preserve">
+    <value>Aún hay puntos marcados [[ … ]]. Sustitúyalos en todos los idiomas antes de publicar.</value>
+  </data>
+  <data name="ops.customer_terms.effective_invalid" xml:space="preserve">
+    <value>Elija hoy o un día posterior.</value>
+  </data>
+  <data name="ops.customer_terms.not_in_effect" xml:space="preserve">
+    <value>Estas condiciones no están en vigor.</value>
+  </data>
+  <data name="ops.customer_terms.actor_required" xml:space="preserve">
+    <value>Vuelva a iniciar sesión.</value>
+  </data>
+  <data name="email.customer.terms_changed.subject" xml:space="preserve">
+    <value>{company}: nuestras condiciones del servicio han cambiado</value>
+  </data>
+  <data name="email.customer.terms_changed.body" xml:space="preserve">
+    <value>Hola {name}:
+
+{company} tiene nuevas condiciones del servicio. Puede leerlas aquí:
+{link}
+
+Se aplican a los envíos reservados a partir de ahora.
+
+Gracias,
+{company}</value>
+  </data>
+  <data name="email.customer.terms_changed.button" xml:space="preserve">
+    <value>Leer las condiciones</value>
+  </data>
+  <data name="ui.customer_terms.email_customers" xml:space="preserve">
+    <value>Avisar a mis clientes activos por correo cuando entre en vigor</value>
+  </data>
+  <data name="ui.customer_terms.email_hint" xml:space="preserve">
+    <value>Los correos se envían por tandas, en unas horas.</value>
+  </data>
+  <data name="ui.customer_terms.customer.accepted" xml:space="preserve">
+    <value>Aceptadas</value>
+  </data>
+  <data name="ui.customer_terms.customer.not_accepted" xml:space="preserve">
+    <value>No aceptadas</value>
+  </data>
+  <data name="ui.customer_terms.customer.version" xml:space="preserve">
+    <value>La versión {version} está en vigor.</value>
+  </data>
+  <data name="ui.customer_terms.customer.counter_hint" xml:space="preserve">
+    <value>El cliente lee las condiciones y firma abajo, o firma una copia impresa que usted escanea. El mostrador nunca se bloquea por ello.</value>
+  </data>
+  <data name="ui.customer_terms.customer.print" xml:space="preserve">
+    <value>Abrir las condiciones para leerlas o imprimirlas</value>
+  </data>
+  <data name="ui.customer_terms.customer.sign_here" xml:space="preserve">
+    <value>El cliente firma aquí para aceptar las condiciones del servicio.</value>
+  </data>
+  <data name="ui.customer_terms.customer.record_signed" xml:space="preserve">
+    <value>Registrar la aceptación</value>
+  </data>
+  <data name="ui.customer_terms.customer.scan" xml:space="preserve">
+    <value>Papel firmado (PDF o foto)</value>
+  </data>
+  <data name="ui.customer_terms.customer.record_paper" xml:space="preserve">
+    <value>Registrar el papel firmado</value>
+  </data>
+  <data name="ui.customer_terms.customer.history" xml:space="preserve">
+    <value>Aceptaciones anteriores</value>
+  </data>
+  <data name="ui.customer_terms.customer.line" xml:space="preserve">
+    <value>Versión {version}, {date}, {source}</value>
+  </data>
+  <data name="ui.customer_terms.customer.proof" xml:space="preserve">
+    <value>Prueba</value>
+  </data>
+  <data name="ui.customer_terms.source.SignUp" xml:space="preserve">
+    <value>al registrarse</value>
+  </data>
+  <data name="ui.customer_terms.source.SignIn" xml:space="preserve">
+    <value>en el portal</value>
+  </data>
+  <data name="ui.customer_terms.source.Counter" xml:space="preserve">
+    <value>en el mostrador, firmado en pantalla</value>
+  </data>
+  <data name="ui.customer_terms.source.Paper" xml:space="preserve">
+    <value>en papel</value>
+  </data>
+  <data name="ops.customer_terms.evidence_invalid" xml:space="preserve">
+    <value>Dibuje la firma, o elija un PDF, PNG o JPEG de 5 MB como máximo.</value>
+  </data>
+  <data name="ops.customer_terms.already_accepted" xml:space="preserve">
+    <value>Este cliente ya aceptó estas condiciones.</value>
+  </data>
+  <data name="ops.customer_terms.acceptance_required" xml:space="preserve">
+    <value>El cliente debe aceptar primero las nuevas condiciones del servicio.</value>
+  </data>
+  <data name="ops.customer_terms.accept_at_sign_up" xml:space="preserve">
+    <value>Marque la casilla para aceptar las condiciones del servicio.</value>
+  </data>
+  <data name="ui.exports.title" xml:space="preserve">
+    <value>Exportar sus datos</value>
+  </data>
+  <data name="ui.exports.what" xml:space="preserve">
+    <value>Qué contiene la exportación</value>
+  </data>
+  <data name="ui.exports.holds" xml:space="preserve">
+    <value>Un archivo ZIP con todos los registros de su empresa en archivos CSV: clientes, envíos, paquetes, facturas, pagos, personal, ajustes e historial. Un archivo README explica cada archivo y columna.</value>
+  </data>
+  <data name="ui.exports.left_out" xml:space="preserve">
+    <value>No incluidos: contraseñas, códigos de acceso, claves y otros secretos, ni los propios archivos subidos (fotos, logotipos, documentos).</value>
+  </data>
+  <data name="ui.exports.how" xml:space="preserve">
+    <value>El archivo se prepara en segundo plano; recibirá un correo cuando esté listo. Se guarda 7 días y luego se elimina. Solo el propietario puede iniciarlo y descargarlo, con el código del autenticador solicitado de nuevo.</value>
+  </data>
+  <data name="ui.exports.start" xml:space="preserve">
+    <value>Preparar la exportación</value>
+  </data>
+  <data name="ui.exports.preparing" xml:space="preserve">
+    <value>La exportación se está preparando. Recibirá un correo cuando esté lista.</value>
+  </data>
+  <data name="ui.exports.asked" xml:space="preserve">
+    <value>La exportación se está preparando. Recibirá un correo cuando esté lista.</value>
+  </data>
+  <data name="ui.exports.last" xml:space="preserve">
+    <value>Última exportación</value>
+  </data>
+  <data name="ui.exports.ready" xml:space="preserve">
+    <value>{tables} archivos, {rows} filas, {size} MB. Disponible hasta el {date}.</value>
+  </data>
+  <data name="ui.exports.download" xml:space="preserve">
+    <value>Descargar la exportación</value>
+  </data>
+  <data name="ui.exports.status.waiting" xml:space="preserve">
+    <value>En espera</value>
+  </data>
+  <data name="ui.exports.status.building" xml:space="preserve">
+    <value>En preparación</value>
+  </data>
+  <data name="ui.exports.status.ready" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="ui.exports.status.failed" xml:space="preserve">
+    <value>Fallida</value>
+  </data>
+  <data name="ui.exports.status.expired" xml:space="preserve">
+    <value>Eliminada tras 7 días</value>
+  </data>
+  <data name="ops.exports.running" xml:space="preserve">
+    <value>Ya se está preparando una exportación.</value>
+  </data>
+  <data name="ops.exports.not_ready" xml:space="preserve">
+    <value>Esta exportación no está disponible.</value>
+  </data>
+  <data name="ops.exports.not_found" xml:space="preserve">
+    <value>Esta exportación no existe.</value>
+  </data>
+  <data name="ops.exports.failed" xml:space="preserve">
+    <value>No se pudo preparar la exportación. Inténtelo de nuevo; si vuelve a fallar, contacte con soporte.</value>
+  </data>
+  <data name="ops.exports.interrupted" xml:space="preserve">
+    <value>La exportación se interrumpió. Iníciela de nuevo.</value>
+  </data>
+  <data name="ops.exports.readme.title" xml:space="preserve">
+    <value>Exportación de datos de {company}, realizada el {date}</value>
+  </data>
+  <data name="ops.exports.readme.format" xml:space="preserve">
+    <value>Cada archivo es una tabla CSV: UTF-8, separada por comas, con una fila de encabezado. Las fechas y horas están en UTC (ISO 8601). Los valores que empiezan por = + - o @ llevan un apóstrofo delante para que las hojas de cálculo no los ejecuten.</value>
+  </data>
+  <data name="ops.exports.readme.names" xml:space="preserve">
+    <value>Los nombres de archivos y columnas son los de la base de datos, en inglés. Las columnas que terminan en Id enlazan los registros: por ejemplo, CustomerId en Shipments.csv es el Id de una fila de Customers.csv.</value>
+  </data>
+  <data name="ops.exports.readme.left_out" xml:space="preserve">
+    <value>No incluidos: contraseñas, códigos de acceso, claves y otros secretos, tablas técnicas y archivos subidos (fotos, logotipos, documentos).</value>
+  </data>
+  <data name="ops.exports.readme.files" xml:space="preserve">
+    <value>Archivos (filas) y sus columnas:</value>
+  </data>
+  <data name="email.data_export_started.subject" xml:space="preserve">
+    <value>{company}: su exportación de datos se está preparando</value>
+  </data>
+  <data name="email.data_export_started.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Ha solicitado una exportación de todos los datos de su empresa. Se está preparando; recibirá otro correo cuando esté lista.
+
+Si no la ha solicitado, cambie su contraseña y contacte con soporte.</value>
+  </data>
+  <data name="email.data_export_ready.subject" xml:space="preserve">
+    <value>{company}: su exportación de datos está lista</value>
+  </data>
+  <data name="email.data_export_ready.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Su exportación de datos está lista. Inicie sesión y descárguela desde Empresa, Exportar sus datos. Se guarda hasta el {expires} y luego se elimina.
+
+{link}</value>
+  </data>
+  <data name="email.data_export_ready.button" xml:space="preserve">
+    <value>Abrir la exportación</value>
+  </data>
+  <data name="email.data_export_failed.subject" xml:space="preserve">
+    <value>{company}: no se pudo preparar su exportación de datos</value>
+  </data>
+  <data name="email.data_export_failed.body" xml:space="preserve">
+    <value>Hola {name}:
+
+No se pudo preparar su exportación de datos. Iníciela de nuevo desde Empresa, Exportar sus datos; si vuelve a fallar, contacte con soporte.
+
+{link}</value>
+  </data>
+  <data name="email.data_export_link.subject" xml:space="preserve">
+    <value>{company}: los datos de su empresa</value>
+  </data>
+  <data name="email.data_export_link.body" xml:space="preserve">
+    <value>Hola {name}:
+
+Como solicitó, aquí tiene una exportación de todos los datos de su empresa, en archivos CSV dentro de un archivo ZIP. El enlace funciona hasta el {expires}; manténgalo privado.
+
+{link}</value>
+  </data>
+  <data name="email.data_export_link.button" xml:space="preserve">
+    <value>Descargar los datos</value>
+  </data>
+  <data name="ops.exports.link_gone" xml:space="preserve">
+    <value>Este enlace ha caducado o no es válido. Los enlaces de exportación de datos funcionan 7 días. Contacte con soporte para pedir uno nuevo.</value>
+  </data>
+  <data name="ops.exports.no_owner" xml:space="preserve">
+    <value>La empresa no tiene un correo de propietario al que enviar la exportación.</value>
   </data>
 </root>

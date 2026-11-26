@@ -25,10 +25,13 @@ public sealed class GetOperationsMenuUseCase
 
     private readonly Vixly.Operations.Application.Billing.OperationsBillingDesk _desk;
 
+    private readonly Vixly.Operations.Application.Training.IOperationsTrainingGate _training;
+
     public GetOperationsMenuUseCase(OperationsOwnerCheck owner, Vixly.Operations.Application.Ports.IOperationsPlanFeatures features,
         Vixly.Operations.Application.Ports.IOperationsDashboardReader counts,
-        Vixly.Operations.Application.Billing.OperationsBillingDesk desk)
+        Vixly.Operations.Application.Billing.OperationsBillingDesk desk, Vixly.Operations.Application.Training.IOperationsTrainingGate training)
     {
+        _training = training ?? throw new ArgumentNullException(nameof(training));
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _features = features ?? throw new ArgumentNullException(nameof(features));
         _counts = counts ?? throw new ArgumentNullException(nameof(counts));
@@ -89,8 +92,17 @@ public sealed class GetOperationsMenuUseCase
             }
         }
 
+        // Owner, 2026-11-06: the Training data page only for a company's administrators on staging, for a company tagged `training`.
+        IReadOnlyList<string> hidden = Vixly.Operations.Application.Plans.OperationsPlanModules.HiddenPages(features);
+
+        if (!(access.HasTenantWide(OperationsPermissions.SettingsEdit) && access.HasTenantWide(OperationsPermissions.RolesEditPermissions)
+            && await _training.IsOpenAsync(context.RequiredTenantId, cancellationToken)))
+        {
+            hidden = hidden.Append(Vixly.Operations.Application.Training.IOperationsTrainingGate.Page).ToList();
+        }
+
         return GetOperationsMenuResponse.Success(OperationsPermissions.All.Where(access.Has).ToHashSet(StringComparer.Ordinal), access.IsOwner, access.IsAdministrator,
-            Vixly.Operations.Application.Plans.OperationsPlanModules.HiddenPages(features), !features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.CustomerPortal),
+            hidden, !features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.CustomerPortal),
             features.ModulesOff).WithCounts(counts);
     }
 }

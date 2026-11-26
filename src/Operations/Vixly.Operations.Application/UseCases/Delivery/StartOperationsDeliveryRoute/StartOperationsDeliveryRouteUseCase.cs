@@ -130,7 +130,7 @@ public sealed class StartOperationsDeliveryRouteUseCase
 
         if (await _tracker.RecordManyAsync(view.Parcels.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.OutForDelivery,
             new Dictionary<string, string>(StringComparer.Ordinal), utcNow, "out:" + route.Id.ToString("N") + ":" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff,
-            OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id }, parcel)).ToList(), cancellationToken) is { } failed)
+            OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id, LocationCode = view.Warehouse.Code }, parcel)).ToList(), cancellationToken) is { } failed)
         {
             _unitOfWork.DiscardChanges();
             return StartOperationsDeliveryRouteResponse.Failure(failed);

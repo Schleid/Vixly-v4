@@ -17,6 +17,7 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<PlatformText> T
 @inject PlatformErrorText Errors
 @inject NavigationManager Navigation
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 @if (!Presenter.State.Loaded)
 {
@@ -57,7 +58,7 @@ else
 
         if (Presenter.State.CreatedRoleId is Guid created)
         {
-            Navigation.NavigateTo("/roles/" + created);
+            Navigation.NavigateTo(Return.Keep("/roles/" + created), replace: true);
         }
     }
 }

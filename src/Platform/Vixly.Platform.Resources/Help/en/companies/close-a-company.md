@@ -12,7 +12,8 @@ sources:
   - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantLifecycle.razor
   - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantMoves.cs
   - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantLifecyclePresenter.cs
-updated: 2026-10-23
+  - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantDataExport.razor
+updated: 2026-11-26
 review: ok
 ---
 
@@ -28,3 +29,6 @@ Deactivate a company when its Vixly company account should no longer remain acti
 The company becomes deactivated and the change remains in its history. Do not describe the action as deleting the company's records. A later reactivation is a separate decision with its own confirmation.
 
 If the action is unavailable, reload the company and review its latest status. Use **Cancel** to leave an unfinished confirmation without applying the move.
+
+## The company's data after it closes
+Within 30 days after the account ends, the company may ask for all its data. On the company page, **Data export** shows the requests; choose **Prepare a data export**. Operations prepares the file and emails a download link to the Owner on file; the link works for 7 days. The section then shows where the link was sent and until when, or why it failed. You never see the data or the link. One export at a time.

@@ -100,6 +100,12 @@ public static class CustomerReviewEndpoints
         CustomerCall<CustomerReviewDto> call = reviewCall.Result;
         CustomerCall<CustomerProfileDto> me = meCall.Result;
 
+        // Operations down: try again later, still signed in (app review 2026-11-08).
+        if (me.Unavailable)
+        {
+            return CustomerUnavailable.Page();
+        }
+
         if (call.ErrorCode == "ops.customers.session_required" || me.Value is null)
         {
             CustomerSessionCookie.Delete(http.Response);

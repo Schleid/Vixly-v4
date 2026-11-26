@@ -26,6 +26,16 @@ IMPORTANT NOTES:
     </p>
     <p class="pub-hint">@T["public.home.audience_line"]</p>
 </section>
+@* Owner, 2026-11-10: a one-minute demo video near the top, one file per language (captions in the picture, no sound). *@
+<section class="pub-section pub-demo" aria-labelledby="home-demo">
+    <h2 id="home-demo">@T["public.home.demo.title"]</h2>
+    <p class="pub-lead">@T["public.home.demo.lead"]</p>
+    <video class="pub-demo__video" controls muted playsinline preload="none" poster="@($"/media/demo-poster-{PublicLanguage.Current}.webp")" width="1280" height="800" aria-describedby="home-demo-note">
+        <source src="@($"/media/demo-{PublicLanguage.Current}.mp4")" type="video/mp4" />
+        @T["public.home.demo.fallback"]
+    </video>
+    <p class="pub-hint" id="home-demo-note">@T["public.home.demo.note"]</p>
+</section>
 <section class="pub-section" aria-labelledby="home-modules">
     <h2 id="home-modules">@T["public.home.modules.title"]</h2>
     <p class="pub-lead">@T["public.home.modules.lead"]</p>

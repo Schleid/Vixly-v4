@@ -41,8 +41,21 @@ public static class OperationsBundleWords
             : Vixly.Shared.Localization.VixlyText.Format(text, "ui.bundles.home_delivery", "country", countryCode);
     }
 
-    // The form value of a destination: a warehouse, or a country for home delivery.
+    // Owner, 2026-11-05 (H-3, H-14): a hub bundle is named after its hub's area.
+    public static string Destination(IStringLocalizer<OperationsText> text, OperationsBundle bundle, IEnumerable<OperationsWarehouse> warehouses)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(bundle);
+        ArgumentNullException.ThrowIfNull(warehouses);
+        return bundle.IsHub && warehouses.FirstOrDefault(warehouse => warehouse.Id == bundle.DestinationWarehouseId) is { } hub
+            ? Vixly.Shared.Localization.VixlyText.Format(text, "ui.bundles.area", "hub", hub.Code + " · " + hub.Name)
+            : Destination(text, bundle.DestinationWarehouseId, bundle.DestinationCountryCode, warehouses);
+    }
+
+    // The form value of a destination: a warehouse, or a country for home delivery; a hub's area for a hub bundle (H-3).
     public static string DestinationValue(Guid? warehouseId, string countryCode) => warehouseId is { } id ? "w:" + id.ToString("N") : "c:" + countryCode;
+
+    public static string AreaValue(Guid hubId) => "h:" + hubId.ToString("N");
 
     public static string Fill(IStringLocalizer<OperationsText> text, OperationsBundle bundle, OperationsWeightUnit unit)
     {

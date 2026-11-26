@@ -64,11 +64,12 @@ public sealed class ApprovePlatformDeviceUseCase
         }
 
         PlatformTenantLicensing seats = await _licensing.SeatsAsync(device.PlatformTenantId, cancellationToken);
+        int limit = await _licensing.SeatLimitAsync(subscription, cancellationToken);
 
         try
         {
             _licensing.Record(device, device.Approve(PlatformLicensingAdministration.ActorOf(context), _licensing.UtcNow), seats,
-                PlatformLicensingAdministration.SeatLimit(subscription), null, "platform.licensing.device_approved", null);
+                limit, null, "platform.licensing.device_approved", null);
         }
         catch (DomainException exception)
         {

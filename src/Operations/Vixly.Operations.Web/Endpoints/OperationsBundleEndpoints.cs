@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Vixly.Operations.Application.UseCases.Bundles.GetOperationsBundles;
+using Vixly.Operations.Application.UseCases.Bundles.GetOperationsForward;
 using Vixly.Operations.Application.UseCases.Bundles.AddToOperationsBundleList;
 using Vixly.Operations.Application.UseCases.Bundles.RemoveFromOperationsBundleList;
 using Vixly.Operations.Application.UseCases.Bundles.CreateOperationsBundle;
@@ -64,8 +65,10 @@ public static class OperationsBundleEndpoints
             CreateOperationsBundleResponse response = await create.ExecuteAsync(OperationsCurrentUser.Context(http), new CreateOperationsBundleRequest
             {
                 WarehouseId = warehouse ?? Guid.Empty,
-                DestinationWarehouseId = destination is { Length: 34 } && destination.StartsWith("w:", StringComparison.Ordinal) && Guid.TryParseExact(destination[2..], "N", out Guid to) ? to : null,
+                DestinationWarehouseId = destination is { Length: 34 } && (destination.StartsWith("w:", StringComparison.Ordinal) || destination.StartsWith("h:", StringComparison.Ordinal))
+                    && Guid.TryParseExact(destination[2..], "N", out Guid to) ? to : null,
                 CountryCode = destination is { Length: 4 } && destination.StartsWith("c:", StringComparison.Ordinal) ? destination[2..] : null,
+                HubArea = destination is { Length: 34 } && destination.StartsWith("h:", StringComparison.Ordinal),
                 ServiceCode = service,
                 TypeName = type,
                 Basis = Enum.TryParse(basis, false, out OperationsBundleBasis parsed) && Enum.IsDefined(parsed) ? parsed : OperationsBundleBasis.Free,
@@ -73,6 +76,31 @@ public static class OperationsBundleEndpoints
                 RequestKey = Guid.TryParseExact(key, "N", out Guid formKey) ? formKey : null
             }, http.RequestAborted);
             return response.Succeeded ? Results.Redirect("/staff/bundles/" + response.BundleId + "?done=created") : await DeskAsync(http, response.Error, null, get, brand, errors);
+        });
+
+        // Owner, 2026-11-05 (H-10): what waits at a hub to go on to its towns.
+        staff.MapGet("/forward", async (HttpContext http, Guid? warehouse, GetOperationsForwardUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            GetOperationsForwardResponse response = await get.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsForwardRequest { WarehouseId = warehouse }, http.RequestAborted);
+
+            if (!response.Succeeded && OperationsBundleErrors.NotFound.Equals(response.Error))
+            {
+                return Results.NotFound();
+            }
+
+            return OperationsStaffResults.Page<ForwardPage>(http, new
+            {
+                Company = await OperationsStaffResults.CompanyAsync(http, brand),
+                response.Hubs,
+                response.Here,
+                response.Groups,
+                response.CanManage,
+                response.CanDispatch,
+                response.Types,
+                response.WeightUnit,
+                response.Divisors,
+                Error = errors.Describe(response.Error)
+            });
         });
 
         staff.MapGet("/bundles/{bundleId:guid}", async (HttpContext http, Guid bundleId, string? done, GetOperationsBundleUseCase get, GetOperationsSignInBrandUseCase brand,
@@ -169,11 +197,11 @@ public static class OperationsBundleEndpoints
             return Results.Redirect("/staff/bundles/" + bundleId + "/fill?note=" + note + (response.ParcelId is { } parcelId ? "&parcel=" + parcelId : string.Empty));
         });
 
-        staff.MapPost("/bundles/{bundleId:guid}/take-out", async (HttpContext http, Guid bundleId, [FromForm] Guid? parcel, [FromForm] Guid? box, TakeOutOfOperationsBundleUseCase takeOut,
-            GetOperationsBundleUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        staff.MapPost("/bundles/{bundleId:guid}/take-out", async (HttpContext http, Guid bundleId, [FromForm] Guid? parcel, [FromForm] Guid? box, [FromForm] Guid? inner,
+            TakeOutOfOperationsBundleUseCase takeOut, GetOperationsBundleUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
             TakeOutOfOperationsBundleResponse response = await takeOut.ExecuteAsync(OperationsCurrentUser.Context(http),
-                new TakeOutOfOperationsBundleRequest { BundleId = bundleId, ParcelId = parcel, BoxId = box }, http.RequestAborted);
+                new TakeOutOfOperationsBundleRequest { BundleId = bundleId, ParcelId = parcel, BoxId = box, InnerBundleId = inner }, http.RequestAborted);
             return response.Succeeded ? Results.Redirect("/staff/bundles/" + bundleId + "/fill?note=out") : await FillAsync(http, bundleId, null, response.Error, null, get, brand, errors);
         });
 
@@ -335,6 +363,9 @@ public static class OperationsBundleEndpoints
             response.DimensionUnit,
             response.List,
             response.Candidates,
+            response.Inner,
+            response.Area,
+            response.Parent,
             Error = errors.Describe(error),
             Info = info
         });
@@ -359,6 +390,8 @@ public static class OperationsBundleEndpoints
             response.Focus,
             response.WeightUnit,
             response.List,
+            response.Inner,
+            response.Area,
             Error = errors.Describe(error),
             Info = info
         });

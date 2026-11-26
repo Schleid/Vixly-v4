@@ -65,7 +65,12 @@ public sealed class OpenOperationsArrivalBundleUseCase
             return OpenOperationsArrivalBundleResponse.Failure(OperationsArrivalErrors.NotFound);
         }
 
-        if ((await _dispatches.ListDispatchBundlesAsync(dispatch.Id, cancellationToken)).FirstOrDefault(item => item.Id == request.BundleId) is not { } bundle
+        IReadOnlyList<OperationsBundle> carried = await _dispatches.ListDispatchBundlesAsync(dispatch.Id, cancellationToken);
+
+        // A small bundle for this warehouse, out of its hub bundle (owner, 2026-11-05, answer 3), is opened here too.
+        if ((carried.FirstOrDefault(item => item.Id == request.BundleId)
+                ?? (carried.Any(item => item.IsHub) ? (await _dispatches.ListInnerBundlesAsync(carried.Where(item => item.IsHub).Select(item => item.Id).ToList(), cancellationToken))
+                    .FirstOrDefault(item => item.Id == request.BundleId) : null)) is not { } bundle
             || bundle.ArrivedUtc is null || bundle.CurrentWarehouseId != here.Id || !OperationsArrivalDesk.EndsAt(here, bundle))
         {
             return OpenOperationsArrivalBundleResponse.Failure(OperationsArrivalErrors.NotHere);

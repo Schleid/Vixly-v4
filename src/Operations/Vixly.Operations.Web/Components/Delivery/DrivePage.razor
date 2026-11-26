@@ -14,7 +14,7 @@ IMPORTANT NOTES:
 *@
 @inject IStringLocalizer<OperationsText> T
 
-<link rel="stylesheet" href="/css/ops-delivery.css?v=20261022-1" />
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-delivery.css")" />
 
 <EditorShell Title="@T["ui.drive.title"]" Company="@Company" Section="drive" Error="@Error">
     <section class="ops-editor__panel" aria-labelledby="mine-title">
@@ -45,7 +45,7 @@ IMPORTANT NOTES:
         }
     </section>
     <DriveQueueText />
-    <script src="/js/ops-drive.js?v=20261023-1" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-drive.js")" defer></script>
 </EditorShell>
 
 @code {

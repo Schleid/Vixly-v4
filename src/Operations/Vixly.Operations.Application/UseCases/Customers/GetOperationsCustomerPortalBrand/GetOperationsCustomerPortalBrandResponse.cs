@@ -30,9 +30,12 @@ public sealed class GetOperationsCustomerPortalBrandResponse
     // Customer reviews (owner, 2026-11-03): the portal shows "Review us" only when the company asks.
     public bool AskForReviews { get; private init; }
 
-    public static GetOperationsCustomerPortalBrandResponse Success(OperationsBrandSettings? settings, bool askForReviews = false)
+    // Claims step 3 (owner, 2026-11-08): the portal offers to open a claim only when the company lets customers do it.
+    public bool ClaimsOnPortal { get; private init; }
+
+    public static GetOperationsCustomerPortalBrandResponse Success(OperationsBrandSettings? settings, bool askForReviews = false, bool claimsOnPortal = false)
     {
-        return new GetOperationsCustomerPortalBrandResponse { Succeeded = true, Settings = settings, AskForReviews = askForReviews };
+        return new GetOperationsCustomerPortalBrandResponse { Succeeded = true, Settings = settings, AskForReviews = askForReviews, ClaimsOnPortal = claimsOnPortal };
     }
 
     public static GetOperationsCustomerPortalBrandResponse Failure(Error error)

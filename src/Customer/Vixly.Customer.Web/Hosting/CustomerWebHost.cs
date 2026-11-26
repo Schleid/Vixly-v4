@@ -50,6 +50,8 @@ public static class CustomerWebHost
         // Performance plan P-1 (owner, 2026-11-04): SQL commands and outgoing calls per request; slow requests logged.
         Vixly.Shared.Hosting.Diagnostics.VixlyRequestTiming.AddVixlyRequestTiming(builder.Services, builder.Configuration);
         builder.Services.AddVixlyForwardedHeaders(builder.Configuration);
+        // Owner, 2026-11-07: stylesheet and script addresses carry a fingerprint of their content, never a version typed by hand.
+        Vixly.Shared.Hosting.Assets.VixlyAssetUrlsServiceCollectionExtensions.AddVixlyAssetUrls(builder.Services);
         builder.Services.AddOptions<CustomerHostingOptions>().Bind(builder.Configuration.GetSection(CustomerHostingOptions.SectionName));
         builder.Services.AddOptions<CustomerOperationsOptions>().Bind(builder.Configuration.GetSection(CustomerOperationsOptions.SectionName));
         builder.Services.AddSingleton(TimeProvider.System);
@@ -83,6 +85,9 @@ public static class CustomerWebHost
             options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
         });
         builder.Services.AddRazorComponents();
+
+        // Back links return to the page they were opened from (owner, 2026-11-19).
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.AddVixlyReturn<Vixly.Customer.Web.Portal.CustomerReturnPages>(builder.Services);
         builder.Services.AddSingleton<Vixly.Customer.Web.Features.Help.CustomerHelpCatalogue>();
 
         configure?.Invoke(builder);
@@ -131,6 +136,12 @@ public static class CustomerWebHost
         app.UseRateLimiter();
         app.UseAntiforgery();
 
+        // Owner, 2026-11-25: a call refused for new terms not yet accepted shows the terms instead of the page asked.
+        Vixly.Customer.Web.Portal.CustomerTermsEndpoints.UseCustomerTermsFirst(app);
+
+        // After a form is sent, the page it redirects to keeps the origin (owner, 2026-11-19).
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.UseVixlyReturnRedirects(app, "/customer");
+
         app.MapStaticAssets();
         app.MapVixlyHealth();
         Vixly.Customer.Web.Portal.CustomerPortalEndpoints.MapCustomerPortalEndpoints(app);
@@ -141,8 +152,11 @@ public static class CustomerWebHost
         Vixly.Customer.Web.Portal.CustomerTrackEndpoints.MapCustomerTrackEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerRateEndpoints.MapCustomerRateEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerTicketEndpoints.MapCustomerTicketEndpoints(app);
+        Vixly.Customer.Web.Portal.CustomerClaimEndpoints.MapCustomerClaimEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerReviewEndpoints.MapCustomerReviewEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerInvoiceEndpoints.MapCustomerInvoiceEndpoints(app);
+        Vixly.Customer.Web.Portal.CustomerAccountEndpoints.MapCustomerAccountEndpoints(app);
+        Vixly.Customer.Web.Portal.CustomerTermsEndpoints.MapCustomerTermsEndpoints(app);
         // Any method: a failed form post comes back here as a post (2026-10-18).
         app.MapVixlyErrorPage(
             http =>

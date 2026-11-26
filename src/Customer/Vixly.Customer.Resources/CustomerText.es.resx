@@ -78,7 +78,7 @@
     <value>La contraseña actual no es correcta.</value>
   </data>
   <data name="ops.customers.phone_invalid" xml:space="preserve">
-    <value>Escriba el teléfono con el código del país, por ejemplo +509 3712 3456.</value>
+    <value>Escriba el teléfono con el código del país, por ejemplo +1 305 555 0123.</value>
   </data>
   <data name="ops.customers.session_ended" xml:space="preserve">
     <value>Su sesión terminó. Inicie sesión de nuevo.</value>
@@ -237,7 +237,7 @@
     <value>Escriba el nombre del destinatario.</value>
   </data>
   <data name="ops.shipments.recipient_phone_invalid" xml:space="preserve">
-    <value>Escriba el teléfono del destinatario con el código del país, por ejemplo +509 3712 3456.</value>
+    <value>Escriba el teléfono del destinatario con el código del país, por ejemplo +1 305 555 0123.</value>
   </data>
   <data name="ops.shipments.service_invalid" xml:space="preserve">
     <value>Elija un servicio de la lista.</value>
@@ -522,7 +522,7 @@
     <value>Contraseña</value>
   </data>
   <data name="ui.field.phone" xml:space="preserve">
-    <value>Teléfono, con el código del país (por ejemplo +509 3712 3456)</value>
+    <value>Teléfono, con el código del país (por ejemplo +1 305 555 0123)</value>
   </data>
   <data name="ui.forgot.link" xml:space="preserve">
     <value>¿Olvidó su contraseña?</value>
@@ -732,7 +732,7 @@
     <value>Esperando aprobación</value>
   </data>
   <data name="ui.invoices.state.on_account" xml:space="preserve">
-    <value>En su cuenta</value>
+    <value>Cargado a la cuenta</value>
   </data>
   <data name="ui.invoices.state.paid" xml:space="preserve">
     <value>pagada</value>
@@ -1410,7 +1410,7 @@
     <value>Destinatario</value>
   </data>
   <data name="ui.shipments.recipient_phone" xml:space="preserve">
-    <value>Teléfono del destinatario (con el código del país, por ejemplo +509)</value>
+    <value>Teléfono del destinatario (con el código del país, por ejemplo +1)</value>
   </data>
   <data name="ui.shipments.recipient_title" xml:space="preserve">
     <value>Quién lo recibe</value>
@@ -1486,6 +1486,9 @@
   </data>
   <data name="ui.tenant.unavailable.body" xml:space="preserve">
     <value>No pudimos cargar esta página. Inténtelo de nuevo en unos minutos.</value>
+  </data>
+  <data name="ui.tenant.unavailable.retry" xml:space="preserve">
+    <value>Intentar de nuevo</value>
   </data>
   <data name="ui.tenant.unavailable.title" xml:space="preserve">
     <value>Inténtelo de nuevo</value>
@@ -2079,5 +2082,403 @@
   <data name="ops.brand.testimonial_name_required" xml:space="preserve">
     <value>Falta su nombre en su perfil.</value>
     <comment>needs-review</comment>
+  </data>
+  <data name="ui.nav.claims" xml:space="preserve">
+    <value>Reclamaciones</value>
+  </data>
+  <data name="ui.claims.title" xml:space="preserve">
+    <value>Mis reclamaciones</value>
+  </data>
+  <data name="ui.claims.how_to_open" xml:space="preserve">
+    <value>Para reportar un envío perdido, dañado o con retraso, ábralo desde</value>
+  </data>
+  <data name="ui.claims.none" xml:space="preserve">
+    <value>No tiene reclamaciones.</value>
+  </data>
+  <data name="ui.claims.number" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="ui.claims.opened" xml:space="preserve">
+    <value>Abierta el</value>
+  </data>
+  <data name="ui.claims.shipment" xml:space="preserve">
+    <value>Envío</value>
+  </data>
+  <data name="ui.claims.kind" xml:space="preserve">
+    <value>Qué ocurrió</value>
+  </data>
+  <data name="ui.claims.kind.damage" xml:space="preserve">
+    <value>Dañado</value>
+  </data>
+  <data name="ui.claims.kind.loss" xml:space="preserve">
+    <value>Perdido</value>
+  </data>
+  <data name="ui.claims.kind.shortage" xml:space="preserve">
+    <value>Falta algo</value>
+  </data>
+  <data name="ui.claims.kind.delay" xml:space="preserve">
+    <value>Con retraso</value>
+  </data>
+  <data name="ui.claims.status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="ui.claims.status.received" xml:space="preserve">
+    <value>Recibida</value>
+  </data>
+  <data name="ui.claims.status.waiting_for_you" xml:space="preserve">
+    <value>Esperando su respuesta</value>
+  </data>
+  <data name="ui.claims.status.under_review" xml:space="preserve">
+    <value>En revisión</value>
+  </data>
+  <data name="ui.claims.status.decided" xml:space="preserve">
+    <value>Decidida</value>
+  </data>
+  <data name="ui.claims.status.settled" xml:space="preserve">
+    <value>Pagada</value>
+  </data>
+  <data name="ui.claims.status.closed" xml:space="preserve">
+    <value>Cerrada</value>
+  </data>
+  <data name="ui.claims.new" xml:space="preserve">
+    <value>Abrir una reclamación</value>
+  </data>
+  <data name="ui.claims.open_on_shipment" xml:space="preserve">
+    <value>Abrir una reclamación</value>
+  </data>
+  <data name="ui.claims.parcel" xml:space="preserve">
+    <value>Paquete</value>
+  </data>
+  <data name="ui.claims.parcel_all" xml:space="preserve">
+    <value>Todo el envío</value>
+  </data>
+  <data name="ui.claims.found_on" xml:space="preserve">
+    <value>Detectado el</value>
+  </data>
+  <data name="ui.claims.amount" xml:space="preserve">
+    <value>Importe reclamado ({currency})</value>
+  </data>
+  <data name="ui.claims.description" xml:space="preserve">
+    <value>Qué ocurrió, con sus palabras</value>
+  </data>
+  <data name="ui.claims.file" xml:space="preserve">
+    <value>Foto o documento</value>
+  </data>
+  <data name="ui.claims.file_hint" xml:space="preserve">
+    <value>Fotos de los daños, la factura de compra o el recibo firmado en la entrega: PDF, PNG o JPEG, hasta 10 MB.</value>
+  </data>
+  <data name="ui.claims.submit" xml:space="preserve">
+    <value>Enviar la reclamación</value>
+  </data>
+  <data name="ui.claims.back_shipment" xml:space="preserve">
+    <value>Volver al envío</value>
+  </data>
+  <data name="ui.claims.claim" xml:space="preserve">
+    <value>Reclamación {number}</value>
+  </data>
+  <data name="ui.claims.back" xml:space="preserve">
+    <value>Todas mis reclamaciones</value>
+  </data>
+  <data name="ui.claims.waiting_hint" xml:space="preserve">
+    <value>Necesitamos más información: responda abajo o añada un archivo.</value>
+  </data>
+  <data name="ui.claims.claimed" xml:space="preserve">
+    <value>Importe reclamado</value>
+  </data>
+  <data name="ui.claims.decision" xml:space="preserve">
+    <value>La decisión</value>
+  </data>
+  <data name="ui.claims.outcome" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="ui.claims.outcome.accepted" xml:space="preserve">
+    <value>Aceptada</value>
+  </data>
+  <data name="ui.claims.outcome.partly_accepted" xml:space="preserve">
+    <value>Aceptada en parte</value>
+  </data>
+  <data name="ui.claims.outcome.denied" xml:space="preserve">
+    <value>Rechazada</value>
+  </data>
+  <data name="ui.claims.reason" xml:space="preserve">
+    <value>Por qué</value>
+  </data>
+  <data name="ui.claims.deductible" xml:space="preserve">
+    <value>Deducible</value>
+  </data>
+  <data name="ui.claims.reduction" xml:space="preserve">
+    <value>Depreciación o límite</value>
+  </data>
+  <data name="ui.claims.offered" xml:space="preserve">
+    <value>Importe ofrecido</value>
+  </data>
+  <data name="ui.claims.settled" xml:space="preserve">
+    <value>Pagado {amount} ({method}) el {date}.</value>
+  </data>
+  <data name="ui.claims.method.credit_on_account" xml:space="preserve">
+    <value>crédito en su cuenta</value>
+  </data>
+  <data name="ui.claims.method.refund" xml:space="preserve">
+    <value>reembolso</value>
+  </data>
+  <data name="ui.claims.method.other" xml:space="preserve">
+    <value>otro</value>
+  </data>
+  <data name="ui.claims.messages" xml:space="preserve">
+    <value>Mensajes</value>
+  </data>
+  <data name="ui.claims.no_messages" xml:space="preserve">
+    <value>Aún no hay mensajes.</value>
+  </data>
+  <data name="ui.claims.from_you" xml:space="preserve">
+    <value>Usted:</value>
+  </data>
+  <data name="ui.claims.from_company" xml:space="preserve">
+    <value>Nuestro equipo:</value>
+  </data>
+  <data name="ui.claims.reply" xml:space="preserve">
+    <value>Su mensaje</value>
+  </data>
+  <data name="ui.claims.send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="ui.claims.files" xml:space="preserve">
+    <value>Sus archivos</value>
+  </data>
+  <data name="ui.claims.no_files" xml:space="preserve">
+    <value>Aún no hay archivos.</value>
+  </data>
+  <data name="ui.claims.add_file" xml:space="preserve">
+    <value>Añadir el archivo</value>
+  </data>
+  <data name="ui.claims.done.opened" xml:space="preserve">
+    <value>Su reclamación se envió. Le responderemos aquí.</value>
+  </data>
+  <data name="ui.claims.done.sent" xml:space="preserve">
+    <value>Su mensaje se envió.</value>
+  </data>
+  <data name="ui.claims.done.added" xml:space="preserve">
+    <value>El archivo se añadió.</value>
+  </data>
+  <data name="ops.claims.not_found" xml:space="preserve">
+    <value>No se encontró esta reclamación.</value>
+  </data>
+  <data name="ops.claims.shipment_not_found" xml:space="preserve">
+    <value>Este envío no se encontró en su cuenta.</value>
+  </data>
+  <data name="ops.claims.details_invalid" xml:space="preserve">
+    <value>Revise qué ocurrió y la fecha en que se detectó (no en el futuro).</value>
+  </data>
+  <data name="ops.claims.amount_invalid" xml:space="preserve">
+    <value>Indique el importe que reclama, mayor que cero.</value>
+  </data>
+  <data name="ops.claims.text_invalid" xml:space="preserve">
+    <value>Describa qué ocurrió, en 2000 caracteres como máximo.</value>
+  </data>
+  <data name="ops.claims.too_many" xml:space="preserve">
+    <value>Esta reclamación alcanzó el máximo de archivos o mensajes. Contáctenos.</value>
+  </data>
+  <data name="ops.claims.another_open" xml:space="preserve">
+    <value>Ya hay una reclamación abierta sobre esto: escriba en ella.</value>
+  </data>
+  <data name="ops.claims.closed" xml:space="preserve">
+    <value>Esta reclamación está cerrada.</value>
+  </data>
+  <data name="ops.claims.file_invalid" xml:space="preserve">
+    <value>El archivo debe ser un PDF, PNG o JPEG de 10 MB como máximo.</value>
+  </data>
+  <data name="ops.claims.portal_closed" xml:space="preserve">
+    <value>Aquí no se pueden abrir reclamaciones en línea. Contáctenos.</value>
+  </data>
+  <data name="ui.password.show" xml:space="preserve">
+    <value>Mostrar la contraseña</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.password.hide" xml:space="preserve">
+    <value>Ocultar la contraseña</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.account_pay.title" xml:space="preserve">
+    <value>Pagar mi cuenta</value>
+  </data>
+  <data name="ui.account_pay.how_much" xml:space="preserve">
+    <value>¿Cuánto desea pagar?</value>
+  </data>
+  <data name="ui.account_pay.balance" xml:space="preserve">
+    <value>El saldo: {amount}</value>
+  </data>
+  <data name="ui.account_pay.overdue" xml:space="preserve">
+    <value>Lo vencido: {amount}</value>
+  </data>
+  <data name="ui.account_pay.other" xml:space="preserve">
+    <value>Otro monto</value>
+  </data>
+  <data name="ui.account_pay.other_amount" xml:space="preserve">
+    <value>Monto ({currency})</value>
+  </data>
+  <data name="ui.account_pay.hint" xml:space="preserve">
+    <value>Cualquier monto hasta el saldo. Paga primero los cargos más antiguos.</value>
+  </data>
+  <data name="ui.account_pay.err_amount" xml:space="preserve">
+    <value>Indique el monto a pagar, por ejemplo 250.00.</value>
+  </data>
+  <data name="ui.account_pay.nothing_owed" xml:space="preserve">
+    <value>No se debe nada en su cuenta.</value>
+  </data>
+  <data name="ui.account_pay.no_way" xml:space="preserve">
+    <value>Para pagar su cuenta, contáctenos: todavía no se ofrece aquí ninguna forma de pago.</value>
+  </data>
+  <data name="ui.account_pay.back" xml:space="preserve">
+    <value>Volver a mi cuenta</value>
+  </data>
+  <data name="ui.account_pay.memo_hint" xml:space="preserve">
+    <value>Envíe exactamente este monto y escriba su código de cliente en el memo o la referencia, para que el pago vaya a su cuenta.</value>
+  </data>
+  <data name="ui.account_pay.wait_hint" xml:space="preserve">
+    <value>Su cuenta muestra el pago en espera hasta que la empresa vea llegar el dinero.</value>
+  </data>
+  <data name="ui.account_pay.reported" xml:space="preserve">
+    <value>Gracias. Su pago {number} en su cuenta espera la confirmación de la empresa.</value>
+  </data>
+  <data name="ui.account_pay.receipt" xml:space="preserve">
+    <value>Ver el recibo</value>
+  </data>
+  <data name="ui.account_pay.recent" xml:space="preserve">
+    <value>Últimos pagos</value>
+  </data>
+  <data name="ui.account_pay.receipt_number" xml:space="preserve">
+    <value>Recibo</value>
+  </data>
+  <data name="ui.account_pay.amount" xml:space="preserve">
+    <value>Monto</value>
+  </data>
+  <data name="ui.account_pay.waiting" xml:space="preserve">
+    <value>Esperando confirmación</value>
+  </data>
+  <data name="ops.credit.payment_above_balance" xml:space="preserve">
+    <value>El monto supera el saldo de su cuenta.</value>
+  </data>
+  <data name="ops.credit.not_found" xml:space="preserve">
+    <value>No tiene una cuenta de crédito.</value>
+  </data>
+  <data name="ops.payments.amount_invalid" xml:space="preserve">
+    <value>Indique el monto a pagar, por ejemplo 250.00.</value>
+  </data>
+  <data name="ui.credit.state.awaitingsignature" xml:space="preserve">
+    <value>Esperando su firma</value>
+  </data>
+  <data name="ui.credit_sign.title" xml:space="preserve">
+    <value>Firmar las condiciones de mi cuenta</value>
+  </data>
+  <data name="ui.credit_sign.needed" xml:space="preserve">
+    <value>Su cuenta de crédito necesita su firma.</value>
+  </data>
+  <data name="ui.credit_sign.limit" xml:space="preserve">
+    <value>Límite de crédito</value>
+  </data>
+  <data name="ui.credit_sign.terms" xml:space="preserve">
+    <value>Condiciones de pago</value>
+  </data>
+  <data name="ui.credit_sign.days" xml:space="preserve">
+    <value>{days} días</value>
+  </data>
+  <data name="ui.credit_sign.interest" xml:space="preserve">
+    <value>Intereses sobre montos vencidos</value>
+  </data>
+  <data name="ui.credit_sign.rate" xml:space="preserve">
+    <value>{rate} % al mes</value>
+  </data>
+  <data name="ui.credit_sign.no_interest" xml:space="preserve">
+    <value>Sin intereses</value>
+  </data>
+  <data name="ui.credit_sign.minimum" xml:space="preserve">
+    <value>Interés mínimo</value>
+  </data>
+  <data name="ui.credit_sign.no_minimum" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="ui.credit_sign.version" xml:space="preserve">
+    <value>Condiciones de la cuenta del contrato de crédito de {company}, versión {version}.</value>
+  </data>
+  <data name="ui.credit_sign.read" xml:space="preserve">
+    <value>Leer el contrato</value>
+  </data>
+  <data name="ui.credit_sign.agree" xml:space="preserve">
+    <value>He leído y acepto el contrato y estas condiciones de la cuenta</value>
+  </data>
+  <data name="ui.credit_sign.name" xml:space="preserve">
+    <value>Su nombre completo</value>
+  </data>
+  <data name="ui.credit_sign.legal" xml:space="preserve">
+    <value>Escribir su nombre y pulsar Firmar es su firma. Se le enviará una copia por correo.</value>
+  </data>
+  <data name="ui.credit_sign.sign" xml:space="preserve">
+    <value>Firmar</value>
+  </data>
+  <data name="ui.credit_sign.signed_on" xml:space="preserve">
+    <value>Firmó las condiciones de su cuenta el {date}.</value>
+  </data>
+  <data name="ui.credit_sign.nothing" xml:space="preserve">
+    <value>No hay nada que firmar.</value>
+  </data>
+  <data name="ui.credit_sign.my_contract" xml:space="preserve">
+    <value>Mi contrato (PDF)</value>
+  </data>
+  <data name="ui.credit_sign.done" xml:space="preserve">
+    <value>Gracias: las condiciones de su cuenta están firmadas. Una copia va en camino a su correo.</value>
+  </data>
+  <data name="ops.credit.nothing_to_sign" xml:space="preserve">
+    <value>No hay nada que firmar en su cuenta.</value>
+  </data>
+  <data name="ops.credit.signature_invalid" xml:space="preserve">
+    <value>Marque la casilla y escriba su nombre completo para firmar.</value>
+  </data>
+  <data name="ui.back.to" xml:space="preserve">
+    <value>Volver a {page}</value>
+  </data>
+  <data name="ui.back.plain" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="ui.terms.title" xml:space="preserve">
+    <value>Nuestras condiciones han cambiado</value>
+  </data>
+  <data name="ui.terms.intro" xml:space="preserve">
+    <value>{company} tiene nuevas condiciones del servicio. Léalas y acéptelas para continuar.</value>
+  </data>
+  <data name="ui.terms.changed" xml:space="preserve">
+    <value>Qué cambia</value>
+  </data>
+  <data name="ui.terms.version" xml:space="preserve">
+    <value>Condiciones del servicio, versión {version}</value>
+  </data>
+  <data name="ui.terms.accept" xml:space="preserve">
+    <value>Acepto</value>
+  </data>
+  <data name="ui.terms.sign_out" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="ui.terms.why" xml:space="preserve">
+    <value>Sus paquetes que ya tenemos siguen su camino. Si cierra sesión, esta página volverá en su próximo inicio de sesión.</value>
+  </data>
+  <data name="ui.terms.notice_terms" xml:space="preserve">
+    <value>Nuestras condiciones del servicio se actualizaron. Léalas.</value>
+  </data>
+  <data name="ui.terms.notice_privacy" xml:space="preserve">
+    <value>Nuestro aviso de privacidad se actualizó. Léalo.</value>
+  </data>
+  <data name="ui.sign_up.terms_accept" xml:space="preserve">
+    <value>He leído y acepto las condiciones del servicio</value>
+  </data>
+  <data name="ui.sign_up.terms_read" xml:space="preserve">
+    <value>Leer las condiciones del servicio</value>
+  </data>
+  <data name="ui.sign_up.privacy_read" xml:space="preserve">
+    <value>Leer el aviso de privacidad</value>
+  </data>
+  <data name="ops.customer_terms.accept_at_sign_up" xml:space="preserve">
+    <value>Marque la casilla para aceptar las condiciones del servicio. Si la página llevaba tiempo abierta, puede que acaben de cambiar: vuelva a leerlas.</value>
+  </data>
+  <data name="ops.customer_terms.not_in_effect" xml:space="preserve">
+    <value>Estas condiciones acaban de ser sustituidas. Lea las nuevas y acéptelas.</value>
   </data>
 </root>

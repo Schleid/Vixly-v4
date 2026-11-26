@@ -36,6 +36,9 @@ internal sealed class OperationsTenantSettingsConfiguration : IEntityTypeConfigu
         builder.Property(item => item.BoxPrefix).HasMaxLength(OperationsSettingsLimits.PrefixMaxLength).IsUnicode(false).IsRequired().HasDefaultValue("CB");
         builder.Property(item => item.DisabledEventCauses).HasMaxLength(400).IsUnicode(false);
         builder.Property(item => item.DestinationStorageFeePerDay).HasPrecision(12, 2);
+        builder.Property(item => item.ClaimApprovalLimit).HasPrecision(18, 4);
+        builder.Property(item => item.InterestMonthlyRate).HasPrecision(6, 3);
+        builder.Property(item => item.InterestMinimum).HasPrecision(14, 2);
         builder.Property(item => item.DispatchPrefix).HasMaxLength(OperationsSettingsLimits.PrefixMaxLength).IsUnicode(false).IsRequired().HasDefaultValue("DSP");
         builder.Property(item => item.TrackingPrefix).HasMaxLength(2).IsUnicode(false).IsRequired().HasDefaultValue(Vixly.Operations.Domain.Shipments.OperationsTrackingNumbers.DefaultPrefix);
         builder.Property(item => item.BundleTypes).HasMaxLength((Vixly.Operations.Domain.Bundles.OperationsBundleLimits.TypeMaxLength + 1) * Vixly.Operations.Domain.Bundles.OperationsBundleLimits.MaxTypes);

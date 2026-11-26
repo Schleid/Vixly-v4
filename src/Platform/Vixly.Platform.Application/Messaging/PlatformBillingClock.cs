@@ -54,7 +54,24 @@ public sealed class PlatformBillingClock
 
             _billing.Record(null, invoice, marked, "platform.billing.invoice_past_due", null);
 
-            if (invoice.Kind is PlatformInvoiceKind.Renewal or PlatformInvoiceKind.Change && invoice.PlatformSubscriptionId is Guid subscriptionId
+            // Owner, 2026-11-19: a change the company asked for and did not pay lapses; its invoice is voided; the subscription is not past due for it.
+            if (invoice.Kind == PlatformInvoiceKind.Change && invoice.PlatformSubscriptionId is Guid changedId
+                && await _subscriptions.Subscriptions.GetAsync(changedId, cancellationToken) is { PendingChange: { } waitingChange } waiting
+                && invoice.IssuedUtc >= waitingChange.RequestedUtc
+                && await _subscriptions.Plans.GetAsync(waiting.PlatformPlanId, cancellationToken) is { } waitingPlan)
+            {
+                if (waiting.LapsePendingChange(invoice.Number, utcNow) is { } lapsed)
+                {
+                    _subscriptions.RecordChange(null, waiting, waitingPlan, lapsed, null, "platform.subscriptions.change_lapsed");
+                }
+
+                if (invoice.VoidUnpaidChange(await _billing.NextNumberAsync(PlatformBillingDocumentKind.CreditNote, cancellationToken), utcNow) is { } voided)
+                {
+                    _billing.Record(null, invoice, voided.Event, "platform.billing.invoice_voided", null);
+                    await _billing.StoreCreditDocumentAsync(invoice, voided.Credit, cancellationToken);
+                }
+            }
+            else if (invoice.Kind is PlatformInvoiceKind.Renewal or PlatformInvoiceKind.Change && invoice.PlatformSubscriptionId is Guid subscriptionId
                 && await _subscriptions.Subscriptions.GetAsync(subscriptionId, cancellationToken) is { } subscription
                 && await _subscriptions.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken) is { } plan
                 && subscription.MarkPastDue(invoice.Number, utcNow) is { } pastDue)

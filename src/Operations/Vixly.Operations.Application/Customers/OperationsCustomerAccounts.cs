@@ -182,7 +182,7 @@ public sealed class OperationsCustomerAccounts
         SendAsync(customer, kind, link, new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken);
 
     public async Task SendAsync(OperationsCustomer customer, OperationsCustomerMailKind kind, string link, IReadOnlyDictionary<string, string> extra, IReadOnlyDictionary<string, string> worded,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, (string Name, string ContentType, byte[] Content)? attachment = null)
     {
         ArgumentNullException.ThrowIfNull(customer);
         ArgumentNullException.ThrowIfNull(extra);
@@ -196,7 +196,7 @@ public sealed class OperationsCustomerAccounts
             return;
         }
 
-        await _mailer.SendAsync(new OperationsCustomerMail(kind, customer.Email.Value, customer.FullName, customer.PreferredLanguage, company, link) { Extra = extra, Worded = worded },
+        await _mailer.SendAsync(new OperationsCustomerMail(kind, customer.Email.Value, customer.FullName, customer.PreferredLanguage, company, link) { Extra = extra, Worded = worded, Attachment = attachment },
             cancellationToken);
     }
 

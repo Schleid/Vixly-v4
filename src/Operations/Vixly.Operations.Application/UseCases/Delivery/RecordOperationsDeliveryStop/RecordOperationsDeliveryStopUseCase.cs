@@ -274,7 +274,7 @@ public sealed class RecordOperationsDeliveryStopUseCase
 
             if (await _tracker.RecordManyAsync(parcels.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.Delivered,
                 new Dictionary<string, string>(StringComparer.Ordinal), utcNow, "delivered:" + stop.Id.ToString("N") + ":" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff,
-                OperationsTrackingSource.Manual) { ActorUserId = userId }, parcel)).ToList(), cancellationToken) is { } failed)
+                OperationsTrackingSource.Manual) { ActorUserId = userId, LocationCode = view.Warehouse.Code }, parcel)).ToList(), cancellationToken) is { } failed)
             {
                 _unitOfWork.DiscardChanges();
                 return RecordOperationsDeliveryStopResponse.Failure(failed);
@@ -349,7 +349,7 @@ public sealed class RecordOperationsDeliveryStopUseCase
 
         if (await _tracker.RecordManyAsync(parcels.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.DeliveryFailed,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["failure"] = stop.FailureReason! }, utcNow, "failed:" + key + ":" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff,
-            OperationsTrackingSource.Manual) { ActorUserId = userId, Note = stop.Note }, parcel)).ToList(), cancellationToken) is { } failed)
+            OperationsTrackingSource.Manual) { ActorUserId = userId, Note = stop.Note, LocationCode = view.Warehouse.Code }, parcel)).ToList(), cancellationToken) is { } failed)
         {
             _unitOfWork.DiscardChanges();
             return RecordOperationsDeliveryStopResponse.Failure(failed);
@@ -375,7 +375,7 @@ public sealed class RecordOperationsDeliveryStopUseCase
 
             if (await _tracker.RecordManyAsync(last.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.ReadyForPickup,
                 new Dictionary<string, string>(StringComparer.Ordinal) { ["place"] = here.Name }, then, "ready:" + key + ":" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff,
-                OperationsTrackingSource.Manual) { ActorUserId = userId }, parcel)).ToList(), cancellationToken) is { } notReady)
+                OperationsTrackingSource.Manual) { ActorUserId = userId, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } notReady)
             {
                 _unitOfWork.DiscardChanges();
                 return RecordOperationsDeliveryStopResponse.Failure(notReady);
@@ -393,7 +393,7 @@ public sealed class RecordOperationsDeliveryStopUseCase
         else if (last.Count > 0
             && await _tracker.RecordManyAsync(last.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.DeliveryReturning,
                 new Dictionary<string, string>(StringComparer.Ordinal), then, "returning:" + key + ":" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff,
-                OperationsTrackingSource.Manual) { ActorUserId = userId }, parcel)).ToList(), cancellationToken) is { } notReturning)
+                OperationsTrackingSource.Manual) { ActorUserId = userId, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } notReturning)
         {
             _unitOfWork.DiscardChanges();
             return RecordOperationsDeliveryStopResponse.Failure(notReturning);

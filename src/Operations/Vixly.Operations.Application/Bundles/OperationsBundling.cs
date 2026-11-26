@@ -42,17 +42,26 @@ public sealed class OperationsBundling
     }
 
     // Why the parcel cannot be packed yet: not in a final shipment (or no longer travelling), on hold or waiting for an inspection; none when it can.
+    // Owner, 2026-11-05 (H-10, H-12): out of its hub bundle at the hub, it is packed again for its town, once customs no longer holds it.
     public static Vixly.Shared.Kernel.Errors.Error? Ready(OperationsParcel parcel, OperationsShipment? shipment)
     {
         ArgumentNullException.ThrowIfNull(parcel);
+        bool forwarding = Forwarding(parcel);
 
-        if (shipment is not { IsBooked: true } || parcel.ShipmentId != shipment.Id || parcel.Milestone is not (>= OperationsMilestone.Booked and < OperationsMilestone.Manifested))
+        if (shipment is not { IsBooked: true } || parcel.ShipmentId != shipment.Id
+            || (forwarding ? parcel.Milestone is not (>= OperationsMilestone.DepartedOrigin and < OperationsMilestone.ArrivedDestinationWarehouse)
+                : parcel.Milestone is not (>= OperationsMilestone.Booked and < OperationsMilestone.Manifested)))
         {
             return OperationsBundleErrors.NotFinal;
         }
 
-        return parcel.State.IsBlocked || parcel.HoldReasons != OperationsHoldReasons.None || parcel.Flags.HasFlag(OperationsParcelFlags.AwaitingCheck) ? OperationsBundleErrors.Blocked : null;
+        return parcel.State.IsBlocked || parcel.HoldReasons != OperationsHoldReasons.None || parcel.Flags.HasFlag(OperationsParcelFlags.AwaitingCheck)
+            || (forwarding && parcel.Flags.HasFlag(OperationsParcelFlags.CustomsHeld)) ? OperationsBundleErrors.Blocked : null;
     }
+
+    // Waiting at a hub to be forwarded, in no bundle yet (H-10).
+    public static bool Forwarding(OperationsParcel parcel) =>
+        (parcel ?? throw new ArgumentNullException(nameof(parcel))).ForwardUtc is not null && parcel.BundleId is null;
 
     // Still to pay, waiting for finance or for the credit department: held from bundling (F-3). Charged to a credit account, it is released (K-4); a voided invoice asks nothing.
     // May leave the origin: freight collect, or nothing unpaid (paid or billed on account) (owner, 2026-10-21).

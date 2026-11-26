@@ -377,6 +377,33 @@ public sealed partial class OperationsInspectionHttpTests : IClassFixture<Operat
         Assert.Equal(1, await context.TrackingEvents.CountAsync(item => item.Code == OperationsTrackingCodes.Disposed));
     }
 
+    // Owner, 2026-11-25: terms published with "tell my active customers by email" reach each active customer once, through the hourly job and the outbox.
+    [SqlServerFact]
+    public async Task NewTerms_AreEmailedOnce_WhenTheCompanyAsks()
+    {
+        Guid tenant = NewTenant("termsmail", "Terms Mail");
+        using CookieClient owner = await OwnerAsync("termsmail");
+        await CustomerAsync(tenant, "lee.terms@example.com");
+        await CustomerAsync(tenant, "kim.terms@example.com");
+
+        (HttpResponseMessage _, string list) = await owner.GetAsync("/staff/settings/terms");
+        string draft = (await owner.PostAsync("/staff/settings/terms/new", list, ("kind", "Terms"), ("version", "1"), ("from", "Blank"))).Response.Headers.Location!.OriginalString.Split('?')[0];
+        (HttpResponseMessage _, string page) = await owner.GetAsync(draft);
+        await owner.PostAsync(draft + "/save", page, ("version", "1"), ("acceptance", "true"), ("effective", ""), ("language", "en"), ("body", "Our terms."), ("summary", ""));
+        (HttpResponseMessage _, string ready) = await owner.GetAsync(draft);
+        Assert.Contains("Tell my active customers by email when it takes effect", ready, StringComparison.Ordinal);
+        Assert.Equal("/staff/settings/terms?done=published", (await owner.PostAsync(draft + "/publish", ready, ("email", "true"))).Response.Headers.Location?.OriginalString);
+
+        OperationsUnclaimedWorker job = _host.Services.GetRequiredService<OperationsUnclaimedWorker>();
+        Assert.Equal(2, await job.RunAsync(CancellationToken.None));
+        Assert.Equal(0, await job.RunAsync(CancellationToken.None));
+
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        Assert.Equal(2, await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().OutboxMessages
+            .CountAsync(item => item.Type == Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsMessages.Changed));
+    }
+
     // Slice 3E: the customer answers holds online; staff review the answers; reminders go out; unclaimed packages are decided.
     [SqlServerFact]
     public async Task CustomerAnswers_AreReviewed_RemindersGoOut_AndUnclaimedPackagesAreDecided()
@@ -608,8 +635,7 @@ public sealed partial class OperationsInspectionHttpTests : IClassFixture<Operat
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient ada = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         await EnrolAsync(ada);
         return ada;
     }

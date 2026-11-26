@@ -13,10 +13,11 @@ IMPORTANT NOTES:
 - The last 200 movements
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.supplies.stock.history"]" Company="@Company" Section="supplies_stock" Error="@Error">
-    <p><a href="/staff/supplies/stock?warehouse=@Warehouse?.Id">@T["ui.supplies.stock.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href($"/staff/supplies/stock?warehouse={Warehouse?.Id}")">@Return.Label(T["ui.supplies.stock.back"])</a></p>
     @if (Supply is { } supply && Warehouse is { } warehouse)
     {
     <section class="ops-editor__panel" aria-labelledby="movements-title">

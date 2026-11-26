@@ -88,7 +88,41 @@ internal sealed class FakeCompanyClient : IOperationsCompanyClient
     }
 
     public Task<OperationsSubscription?> GetSubscriptionAsync(OperationsPlatformActor actor, string language, CancellationToken cancellationToken) =>
-        Task.FromResult<OperationsSubscription?>(new OperationsSubscription("Growth", "past_due", "monthly", 10, 4, 149m, "USD", null, DateTimeOffset.UtcNow.AddDays(12), false));
+        Task.FromResult<OperationsSubscription?>(new OperationsSubscription("Growth", "past_due", "monthly", 10, 4, 149m, "USD", null, DateTimeOffset.UtcNow.AddDays(12), false,
+            "GROWTH", 14.9m, 149m, 12));
+
+    public static readonly Guid GrowthPlanId = Guid.Parse("5d0c1a2b-0000-4000-8000-000000000003");
+
+    // Owner, 2026-11-19 (plan and licences): the plan changes Operations asked for.
+    public List<(Guid PlanId, string Term, int Licences)> PlanChanges { get; } = new();
+
+    public Task<IReadOnlyList<OperationsPlanOption>> ListPlansAsync(OperationsPlatformActor actor, string language, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<OperationsPlanOption>>(new[] { new OperationsPlanOption(GrowthPlanId, "GROWTH", "Growth", "USD", 14.9m, 149m, 2, 12) });
+
+    public Task<OperationsPlatformCall<OperationsPlanQuote>> PreviewPlanChangeAsync(OperationsPlatformActor actor, Guid planId, string term, int licences, CancellationToken cancellationToken) =>
+        Task.FromResult(Quote(planId, term, licences));
+
+    public Task<OperationsPlatformCall<OperationsPlanQuote>> ChangePlanAsync(OperationsPlatformActor actor, Guid planId, string term, int licences, CancellationToken cancellationToken)
+    {
+        OperationsPlatformCall<OperationsPlanQuote> quote = Quote(planId, term, licences);
+
+        if (quote.Succeeded)
+        {
+            PlanChanges.Add((planId, term, licences));
+        }
+
+        return Task.FromResult(quote);
+    }
+
+    public Task<OperationsPlatformCall<bool>> CancelScheduledChangeAsync(OperationsPlatformActor actor, CancellationToken cancellationToken) =>
+        Task.FromResult(OperationsPlatformCall<bool>.Refused(OperationsCompanyErrors.PlanNoScheduledChange));
+
+    // More licences are charged now; above the plan's 12 the change is refused, as Platform does.
+    private static OperationsPlatformCall<OperationsPlanQuote> Quote(Guid planId, string term, int licences) =>
+        planId != GrowthPlanId ? OperationsPlatformCall<OperationsPlanQuote>.Refused(OperationsCompanyErrors.PlanNotOffered)
+        : licences > 12 ? OperationsPlatformCall<OperationsPlanQuote>.Refused(OperationsCompanyErrors.PlanAboveLimit)
+        : OperationsPlatformCall<OperationsPlanQuote>.Ok(new OperationsPlanQuote(licences > 10 ? "now" : "at_period_end", "GROWTH", term, licences,
+            licences > 10 ? 7.45m * (licences - 10) : 0m, 14.9m * licences, 14.9m * licences, "USD", DateTimeOffset.UtcNow));
 
     public Task<(IReadOnlyList<OperationsInvoice> Items, int TotalCount)> ListInvoicesAsync(OperationsPlatformActor actor, int page, int pageSize, CancellationToken cancellationToken) =>
         Task.FromResult<(IReadOnlyList<OperationsInvoice>, int)>((new[] { new OperationsInvoice(InvoiceId, "VX-2026-0042", "issued", "USD", 149m, 149m, DateTimeOffset.UtcNow.AddDays(-20), DateTimeOffset.UtcNow.AddDays(-5), true, false) }, 1));

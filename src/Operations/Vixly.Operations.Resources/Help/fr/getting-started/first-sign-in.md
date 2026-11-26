@@ -13,7 +13,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/SignIn/EnrolPage.razor
   - src/Operations/Vixly.Operations.Web/Components/SignIn/RecoveryCodesPage.razor
   - src/Operations/Vixly.Operations.Web/Components/SignIn/SignInPage.razor
-updated: 2026-10-25
+updated: 2026-11-05
 review: needs-review
 ---
 
@@ -28,4 +28,17 @@ Les étapes affichées dépendent des exigences de connexion de l’entreprise e
 4. Conservez les codes de récupération affichés avant de continuer. Si la page suivante demande d’enregistrer l’appareil ou d’attendre une approbation, suivez ses instructions.
 
 ## Et ensuite
-Après les étapes de connexion et d’appareil requises, vous atteignez l’espace du personnel. Seules les tâches attribuées à votre compte peuvent apparaître. Une invitation ne donne pas accès à toutes les tâches de l’entreprise. Si le lien a expiré ou ne vous appartient pas, contactez la personne qui vous a invité plutôt que d’utiliser le compte d’un collègue.
+Après les étapes de connexion et d’appareil requises, vous atteignez l’espace du personnel. Seules les tâches attribuées à votre compte peuvent apparaître. Une invitation ne donne pas accès à toutes les tâches de l’entreprise. Si le lien a expiré ou ne vous appartient pas, contactez la personne qui vous a invité plutôt que d’utiliser le compte d’un collègue. Elle peut vous renvoyer un lien, à une adresse corrigée si la vôtre était mal saisie ; seul le lien le plus récent fonctionne.
+
+## Exemple concret
+Ouvrez votre invitation, vérifiez l’entreprise et configurez votre compte. Utilisez votre mot de passe et l’authentificateur demandé ; conservez les informations de récupération en privé. Terminez l’approbation d’appareil affichée puis vérifiez entreprise et travail disponibles.
+
+## Si l’action suivante est indisponible
+Une invitation expirée ou erronée doit être corrigée et renvoyée par son gestionnaire. Ne partagez invitation, mot de passe ou codes dans une capture. L’approbation de l’appareil diffère de la création du compte.
+
+## Sur cet écran
+1. Nouveau mot de passe; 2. Continuer.
+
+[![Votre première connexion](/help/media/operations-v2/fr-first-sign-in.png)](/help/media/operations-v2/fr-first-sign-in.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

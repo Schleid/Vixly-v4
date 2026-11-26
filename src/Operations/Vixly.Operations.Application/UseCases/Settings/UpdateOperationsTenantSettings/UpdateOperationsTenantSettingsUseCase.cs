@@ -69,10 +69,7 @@ public sealed class UpdateOperationsTenantSettingsUseCase
 
         OperationsTenantSettings? saved = await _settings.FindAsync(cancellationToken);
 
-        // Turning off the staff second-factor rule weakens security: it needs a fresh code (step-up).
-        // Changing the billing currency is sensitive too (design section 3).
-        bool weakens = saved?.RequireSecondFactorForAllStaff == true && !request.RequireSecondFactorForAllStaff;
-
+        // Changing the billing currency is sensitive (design section 3).
         // Require MFA (owner, 2026-10-22): only the Owner and Administrators change it, always with a fresh confirmation.
         bool mfaChanges = request.RequireMfa is bool wanted && wanted != (saved?.RequireMfa ?? true);
 
@@ -84,7 +81,7 @@ public sealed class UpdateOperationsTenantSettingsUseCase
             || customerIdle != (saved?.CustomerIdleMinutes ?? OperationsSettingsLimits.CustomerIdleMinutesDefault)
             || idleWarn != (saved?.IdleWarnMinutes ?? OperationsSettingsLimits.IdleWarnMinutesDefault);
         bool currencyChanges = !string.Equals((saved?.CurrencyCode ?? OperationsTenantSettings.DefaultCurrency), request.CurrencyCode?.Trim(), StringComparison.OrdinalIgnoreCase);
-        (OperationsAccessView? access, Error? refused) = await _access.RequireAsync(context, OperationsPermissions.SettingsEdit, weakens || currencyChanges || mfaChanges || idleChanges, cancellationToken);
+        (OperationsAccessView? access, Error? refused) = await _access.RequireAsync(context, OperationsPermissions.SettingsEdit, currencyChanges || mfaChanges || idleChanges, cancellationToken);
 
         if (refused is not null)
         {
@@ -117,7 +114,6 @@ public sealed class UpdateOperationsTenantSettingsUseCase
             settings.ChangePrefixes(request.ShipmentPrefix, request.ReceivingPrefix, request.InvoicePrefix, request.PaymentPrefix, request.CustomerPrefix ?? settings.CustomerPrefix, request.ParcelPrefix ?? settings.ParcelPrefix,
                 request.SupplyOrderPrefix ?? settings.SupplyOrderPrefix, request.CreditNotePrefix ?? settings.CreditNotePrefix, request.BundlePrefix ?? settings.BundlePrefix,
                 request.BoxPrefix ?? settings.BoxPrefix, request.DispatchPrefix ?? settings.DispatchPrefix, utcNow);
-            settings.RequireSecondFactor(request.RequireSecondFactorForAllStaff, utcNow);
 
             if (request.TrackingPrefix is not null)
             {
@@ -170,7 +166,6 @@ public sealed class UpdateOperationsTenantSettingsUseCase
         credit = settings.AllowCredit,
         publicPricing = settings.PublicPricing,
         delivery = settings.DeliveryModes.ToString(),
-        secondFactorForAll = settings.RequireSecondFactorForAllStaff,
         requireMfa = settings.RequireMfa,
         idle = new[] { settings.StaffIdleMinutes, settings.CustomerIdleMinutes, settings.IdleWarnMinutes },
         prefixes = new[] { settings.ShipmentPrefix, settings.ReceivingPrefix, settings.InvoicePrefix, settings.PaymentPrefix, settings.CustomerPrefix, settings.ParcelPrefix, settings.SupplyOrderPrefix, settings.CreditNotePrefix,

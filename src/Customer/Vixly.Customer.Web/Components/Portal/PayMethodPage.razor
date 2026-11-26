@@ -3,7 +3,7 @@
 FILE: PayMethodPage.razor
 
 PURPOSE:
-Pay an invoice on the portal by Zelle or bank transfer (owner, 2026-10-27).
+Pay an invoice on the portal by Zelle or bank transfer (owner, 2026-10-27), or the customer's credit account (owner, 2026-11-11).
 
 RESPONSIBILITIES:
 - Zelle: the QR picture, tag, email or phone and name, and the company's terms to accept
@@ -19,9 +19,10 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Billing
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Customer.Web.Portal
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
-<CustomerShell Brand="@Brand" Title="@T["ui.pay.method." + Method]" SignedIn="true" Error="@Error" ReturnHere="/customer/invoices">
+<CustomerShell Brand="@Brand" Title="@T["ui.pay.method." + Method]" SignedIn="true" Error="@Error" ReturnHere="@Back">
     @if (Pay is { } pay)
     {
         <section class="customer-portal__panel customer-pay" data-pay-method="@Method">
@@ -50,10 +51,11 @@ IMPORTANT NOTES:
                     </dl>
                 }
             </div>
-            <p class="customer-portal__hint">@T["ui.pay.memo_hint"]</p>
-            <form method="post" action="/customer/invoices/@InvoiceId/pay/@Method" class="customer-pay__form">
+            <p class="customer-portal__hint">@T[Amount is null ? "ui.pay.memo_hint" : "ui.account_pay.memo_hint"]</p>
+            <form method="post" action="@(Action ?? "/customer/invoices/" + InvoiceId + "/pay/" + Method)" class="customer-pay__form">
                 <AntiforgeryToken />
                 <input type="hidden" name="key" value="@Key" />
+                @if (Amount is not null) { <input type="hidden" name="amount" value="@Amount" /> }
                 @if (Method == CustomerPayMethods.Zelle)
                 {
                     <div class="customer-pay__terms">@pay.Text</div>
@@ -62,13 +64,13 @@ IMPORTANT NOTES:
                 <label>@T["ui.pay.reference." + Method] <input name="reference" maxlength="60" required autocomplete="off" value="@Reference" /></label>
                 <button type="submit" class="vx-button vx-button--primary">@T["ui.pay.sent"]</button>
             </form>
-            <p class="customer-portal__hint">@T["ui.pay.wait_hint"]</p>
-            <p><a href="/customer/invoices">@T["ui.pay.back"]</a></p>
+            <p class="customer-portal__hint">@T[Amount is null ? "ui.pay.wait_hint" : "ui.account_pay.wait_hint"]</p>
+            <p><a data-vx-return="off" href="@Return.Href(Back)">@Return.Label(T["ui.pay.back"])</a></p>
         </section>
     }
     else
     {
-        <p><a href="/customer/invoices">@T["ui.pay.back"]</a></p>
+        <p><a data-vx-return="off" href="@Return.Href(Back)">@Return.Label(T["ui.pay.back"])</a></p>
     }
 </CustomerShell>
 
@@ -87,4 +89,11 @@ IMPORTANT NOTES:
     [Parameter] public string? Reference { get; set; }
 
     [Parameter] public string? Error { get; set; }
+
+    // Credit accounts (owner, 2026-11-11): the account's form, the amount chosen, and where to go back.
+    [Parameter] public string? Action { get; set; }
+
+    [Parameter] public string? Amount { get; set; }
+
+    [Parameter] public string Back { get; set; } = "/customer/invoices";
 }

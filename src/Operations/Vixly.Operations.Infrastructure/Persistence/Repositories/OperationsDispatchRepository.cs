@@ -90,16 +90,35 @@ internal sealed class OperationsDispatchRepository : IOperationsDispatchReposito
         await _context.Bundles.Where(bundle => _context.DispatchBundles.Any(link => link.DispatchId == dispatchId && link.BundleId == bundle.Id)).OrderBy(bundle => bundle.Number)
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<OperationsBundle>> ListInnerBundlesAsync(IReadOnlyCollection<Guid> parentIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(parentIds);
+        return parentIds.Count == 0 ? Array.Empty<OperationsBundle>()
+            : await _context.Bundles.Where(bundle => bundle.ParentBundleId != null && parentIds.Contains(bundle.ParentBundleId.Value)).OrderBy(bundle => bundle.Number)
+                .ToListAsync(cancellationToken);
+    }
+
+    // Owner, 2026-11-05 (H-8, H-9): with what rode inside its hub bundles: the small bundles' parcels, and the loose parcels since taken out at the hub.
     public async Task<IReadOnlyList<Vixly.Operations.Domain.Tracking.OperationsParcel>> ListDispatchParcelsAsync(Guid dispatchId, bool forUpdate, CancellationToken cancellationToken)
     {
-        // No AsNoTracking inside: it would apply to the whole query and lose the parcels' new state.
-        IQueryable<Vixly.Operations.Domain.Tracking.OperationsParcel> parcels = _context.Parcels
-            .Where(parcel => _context.DispatchBundles.Any(link => link.DispatchId == dispatchId && link.BundleId == parcel.BundleId));
-        return await (forUpdate ? parcels : parcels.AsNoTracking()).ToListAsync(cancellationToken);
+        // The bundle ids first (a few), so the parcels are read through their bundle indexes.
+        List<Guid> carried = await _context.DispatchBundles.AsNoTracking().Where(link => link.DispatchId == dispatchId).Select(link => link.BundleId).ToListAsync(cancellationToken);
+        return carried.Count == 0 ? Array.Empty<Vixly.Operations.Domain.Tracking.OperationsParcel>() : await ParcelsOfAsync(carried, forUpdate, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Vixly.Operations.Domain.Tracking.OperationsParcel>> ListBundleParcelsAsync(Guid bundleId, CancellationToken cancellationToken) =>
-        await _context.Parcels.AsNoTracking().Where(parcel => parcel.BundleId == bundleId).ToListAsync(cancellationToken);
+        await ParcelsOfAsync(new List<Guid> { bundleId }, false, cancellationToken);
+
+    private async Task<IReadOnlyList<Vixly.Operations.Domain.Tracking.OperationsParcel>> ParcelsOfAsync(List<Guid> top, bool forUpdate, CancellationToken cancellationToken)
+    {
+        List<Guid> all = top.Concat(await _context.Bundles.AsNoTracking().Where(bundle => bundle.ParentBundleId != null && top.Contains(bundle.ParentBundleId.Value))
+            .Select(bundle => bundle.Id).ToListAsync(cancellationToken)).ToList();
+
+        // No AsNoTracking inside: it would apply to the whole query and lose the parcels' new state.
+        IQueryable<Vixly.Operations.Domain.Tracking.OperationsParcel> parcels = _context.Parcels
+            .Where(parcel => (parcel.BundleId != null && all.Contains(parcel.BundleId.Value)) || (parcel.HubBundleId != null && top.Contains(parcel.HubBundleId.Value)));
+        return await (forUpdate ? parcels : parcels.AsNoTracking()).ToListAsync(cancellationToken);
+    }
 
     public async Task<IReadOnlyList<Vixly.Operations.Domain.Shipments.OperationsShipment>> ListShipmentsAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken)
     {
@@ -117,7 +136,7 @@ internal sealed class OperationsDispatchRepository : IOperationsDispatchReposito
     public async Task<IReadOnlyList<OperationsBundle>> ListFittingBundlesAsync(Guid warehouseId, Guid? destinationWarehouseId, string countryCode, string serviceCode, int take,
         CancellationToken cancellationToken) =>
         await _context.Bundles.AsNoTracking().Where(bundle => (bundle.CurrentWarehouseId ?? bundle.WarehouseId) == warehouseId && bundle.Status == OperationsBundleStatus.Closed
-                && bundle.DispatchId == null && bundle.OpenedUtc == null
+                && bundle.DispatchId == null && bundle.OpenedUtc == null && (bundle.ParentBundleId == null || bundle.ArrivedUtc != null)
                 && (bundle.CurrentWarehouseId == null || (bundle.DestinationWarehouseId != null && bundle.DestinationWarehouseId != bundle.CurrentWarehouseId)) && bundle.DestinationWarehouseId == destinationWarehouseId && bundle.DestinationCountryCode == countryCode && bundle.ServiceCode == serviceCode)
             .OrderBy(bundle => bundle.ClosedUtc).Take(take).ToListAsync(cancellationToken);
 
@@ -125,7 +144,7 @@ internal sealed class OperationsDispatchRepository : IOperationsDispatchReposito
     {
         ArgumentNullException.ThrowIfNull(warehouseIds);
         return await _context.Bundles.AsNoTracking().Where(bundle => warehouseIds.Contains(bundle.CurrentWarehouseId ?? bundle.WarehouseId) && bundle.Status == OperationsBundleStatus.Closed
-                && bundle.DispatchId == null && bundle.OpenedUtc == null
+                && bundle.DispatchId == null && bundle.OpenedUtc == null && (bundle.ParentBundleId == null || bundle.ArrivedUtc != null)
                 && (bundle.CurrentWarehouseId == null || (bundle.DestinationWarehouseId != null && bundle.DestinationWarehouseId != bundle.CurrentWarehouseId)))
             .GroupBy(bundle => bundle.CurrentWarehouseId ?? bundle.WarehouseId).Select(group => new { group.Key, Count = group.Count() }).ToDictionaryAsync(item => item.Key, item => item.Count, cancellationToken);
     }

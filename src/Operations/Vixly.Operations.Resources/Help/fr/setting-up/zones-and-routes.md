@@ -27,3 +27,16 @@ Le trajet limite les déplacements auxquels un tarif ou supplément s’applique
 
 ## Et ensuite
 Rouvrez le tarif ou supplément pour confirmer son trajet. Un entrepôt précédemment choisi peut rester sélectionné même s’il n’est plus proposé ; lisez l’indication de choix conservé sans supposer que le trajet devient illimité. Ces paramètres définissent l’application des prix. Ils ne créent aucun départ, ne déplacent aucun colis et n’organisent pas les arrêts d’un chauffeur.
+
+## Exemple concret
+Un prix réservé à MIA vers PAP utilise ces choix de trajet. Laissez origine ou destination générale seulement si ce tarif vise réellement ce périmètre. Vérifiez aussi le code pour une liste client. Comparez les données du devis à tous ces choix.
+
+## Si l’action suivante est indisponible
+Un trajet large peut servir de repli sans liste spécifique. Un ancien choix conservé peut ne plus être proposé. N’élargissez pas uniquement pour masquer un tarif absent ; confirmez la validité commerciale.
+
+## Sur cet écran
+1. De (lieu de dépôt) Toute origine MIA · Miami receiving warehouse · Doral, US Port-au-Prince pickup point · Por; 2. Vers Toute destination Port-au-Prince pickup point · Port-au-Prince, HT.
+
+[![Choisir le trajet d’un tarif](/help/media/operations-v2/fr-zones-and-routes.png)](/help/media/operations-v2/fr-zones-and-routes.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

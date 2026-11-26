@@ -15,6 +15,8 @@ namespace Vixly.Platform.Infrastructure.Tests;
 // - Text is encoded; links and addresses are clickable; "- " lines become a list
 // - The message carries the plain text and the HTML, and the logo as an embedded image
 // - The button words come from the email's own ".button" key
+// - Nothing hidden, and white text only on cells carrying their colour as bgcolor (hosting provider and TechOS, 2026-11-05:
+//   both read as hidden text by spam filters)
 //
 // IMPORTANT NOTES:
 // - Runs without SMTP: the message is built, not sent
@@ -47,6 +49,35 @@ public sealed class VixlyEmailTests
         Assert.Contains("border-top:6px solid #0B5FA5", html, StringComparison.Ordinal);
         Assert.Contains("width=\"132\" height=\"44\" alt=\"Galeo Logistics\"", html, StringComparison.Ordinal);
         Assert.Equal((240, 12), (tooWide.WideLogo!.HeaderWidth, tooWide.WideLogo.ShownHeight));
+    }
+
+    [Fact]
+    public void WhiteText_SitsOnlyOnCellsWithABgcolor_AndNothingIsHidden()
+    {
+        string[] pages =
+        {
+            VixlyEmail.Html("Invitation", "Hello Ada,\n\nhttps://control.test/invitation?token=a\n\nThanks", Brand, Words, "en", "Choose my password"),
+            VixlyEmail.Html("Ready", "Hello\n\nhttps://galeo.test/c/1", new VixlyEmailBrand("Galeo Logistics", "#0B5FA5", "#0B5FA5", new byte[] { 1 }), Words, "en", "See my shipment"),
+            VixlyEmail.Html("Ready", "Hello\n\nhttps://galeo.test/c/1", new VixlyEmailBrand("Galeo Logistics", "#0B5FA5", "#0B5FA5", null, new VixlyEmailLogo(new byte[] { 1 }, "image/png", 600, 200)), Words, "en", "See my shipment")
+        };
+
+        foreach (string html in pages)
+        {
+            Assert.DoesNotMatch("(?i)display:\\s*none|opacity:\\s*0|visibility:\\s*hidden|font-size:\\s*[01]px|max-height:\\s*0|color:\\s*transparent", html);
+            Assert.DoesNotMatch("(?i)<a [^>]*background", html);
+
+            System.Text.RegularExpressions.MatchCollection white = System.Text.RegularExpressions.Regex.Matches(html, "(?i)<(?<tag>td|a)\\b[^>]*(?<![-\\w])color:\\s*#fff(fff)?\\b[^>]*>");
+            Assert.NotEmpty(white);
+
+            foreach (System.Text.RegularExpressions.Match element in white)
+            {
+                // The cell itself, or for a link the cell it sits in, carries the colour as an attribute.
+                string cell = element.Groups["tag"].Value.Equals("td", StringComparison.OrdinalIgnoreCase)
+                    ? element.Value
+                    : html[..element.Index][html[..element.Index].LastIndexOf("<td", StringComparison.OrdinalIgnoreCase)..];
+                Assert.Matches("(?i)^<td[^>]*\\bbgcolor=\"#[0-9a-f]{6}\"", cell);
+            }
+        }
     }
 
     [Fact]

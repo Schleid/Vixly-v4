@@ -157,7 +157,7 @@ IMPORTANT NOTES:
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (OperationsCountryContact contact in Contacts)
+                        @foreach (OperationsCountryContact contact in Contacts.OrderBy(item => OperationsCountries.Name(T, item.CountryCode), StringComparer.CurrentCulture).ThenBy(item => item.Label, StringComparer.CurrentCulture))
                         {
                             <tr>
                                 <td>

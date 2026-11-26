@@ -12,7 +12,7 @@ sources:
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentFormPage.razor
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentDestinationFields.razor
   - src/Customer/Vixly.Customer.Web/Portal/CustomerShipmentEndpoints.cs
-updated: 2026-10-27
+updated: 2026-11-11
 review: needs-review
 signed_out: false
 ---
@@ -23,9 +23,9 @@ Une expédition indique à {brandName} où envoyer vos marchandises après leur 
 1. Ouvrez **Mes colis** et choisissez **Nouvel envoi**.
 2. Choisissez la destination affichée. Sélectionnez retrait ou livraison à domicile si proposés. Pour le domicile, renseignez l’adresse du destinataire, pas celle de réception des achats.
 3. Vérifiez **Service** si affiché. Dans **Nombre de colis**, indiquez le nombre de colis attendus dans cette expédition. La valeur prévue aide l’estimation ; ce n’est pas un paiement.
-4. Vérifiez **Destinataire** et **Téléphone du destinataire (avec l'indicatif, par exemple +509)**. Il s’agit de la personne recevant les marchandises à destination finale.
+4. Vérifiez **Destinataire** et **Téléphone du destinataire (avec l'indicatif, par exemple +1)**. Il s’agit de la personne recevant les marchandises à destination finale.
 5. Examinez les options. Choisissez une assurance après avoir lu les conditions et complété l’acceptation demandée.
-6. Dans **Colis à y mettre**, sélectionnez les colis annoncés ou reçus concernés, s’ils apparaissent.
+6. Dans **Colis à y mettre**, sélectionnez les colis annoncés ou reçus concernés, s’ils apparaissent. Si aucun colis n’est proposé, vous pouvez créer l’expédition pour des marchandises que vous apportez à l’entreprise et ajouter des colis plus tard.
 7. Vérifiez destination et colis puis choisissez **Créer l'envoi**.
 
 ## Et ensuite

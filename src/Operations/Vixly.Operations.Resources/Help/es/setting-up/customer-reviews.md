@@ -1,7 +1,7 @@
 ---
 slug: customer-reviews
 title: Opiniones de clientes: pedir, publicar u ocultar
-summary: Permita que los clientes opinen sobre {brandName} en el portal de clientes y elija qué opiniones aparecen en su sitio web.
+summary: Permita que los clientes opinen sobre su empresa en el portal de clientes y elija qué opiniones aparecen en su sitio web.
 section: setting-up
 order: 109
 permissions: [ops.brand.edit]
@@ -12,7 +12,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/Editor/SiteTestimonialsPage.razor
   - src/Customer/Vixly.Customer.Web/Components/Portal/ReviewPage.razor
 updated: 2026-11-03
-review: ok
+review: needs-review
 ---
 
 Los clientes que usaron su servicio pueden opinar sobre {brandName} en el portal de clientes. Usted decide, opinión por opinión, qué aparece en su sitio web. Nada se publica hasta que usted lo publique, y nunca cambia las palabras de un cliente.
@@ -37,3 +37,16 @@ Su plan incluye el portal de clientes.
 ## Bueno saber
 - Elija las opiniones con honestidad. Las normas de EE. UU. sobre opiniones prohíben ocultar las negativas dando a entender que las mostradas son todas. Su página de inicio las presenta como «Lo que dicen nuestros clientes», sin calificación promedio ni cantidad, así que nunca lo afirma.
 - Indique un motivo cuando oculte una opinión. Oculte una por los mismos motivos sin importar sus estrellas: información personal, palabras abusivas, no trata de su servicio o posiblemente falsa.
+
+## Ejemplo práctico
+Lea reseña, idioma y atribución antes de publicar. Revise el testimonio en el sitio y ocúltelo mediante su acción si corresponde. Distinga moderación interna de alterar palabras del cliente.
+
+## Si la siguiente acción no está disponible
+Recibir no publica automáticamente. Visibilidad del portal y del sitio difieren. No invente reseñas para llenar una página; publique contenido real aprobado.
+
+## En esta pantalla
+1. Lo que dijo el cliente; 2. Nombre como el cliente aceptó mostrarlo; 3. Lugar (opcional).
+
+[![Opiniones de clientes: pedir, publicar u ocultar](/help/media/operations-v2/es-customer-reviews.png)](/help/media/operations-v2/es-customer-reviews.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

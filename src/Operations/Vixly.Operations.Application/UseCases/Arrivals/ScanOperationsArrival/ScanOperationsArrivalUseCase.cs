@@ -27,6 +27,8 @@ namespace Vixly.Operations.Application.UseCases.Arrivals.ScanOperationsArrival;
 // - ops.arrivals.receive at the warehouse the dispatch is bound for (R-11)
 // - A repeat scan writes nothing and says so
 // - Something not on the dispatch is noted as extra, never received (R-2)
+// - At a hub (owner, 2026-11-05, H-9): a hub bundle opens on its first scan; a small bundle in it is received closed, to forward;
+//   a loose parcel for a town is received to forward, one for this warehouse arrives
 // =========================================================
 public sealed class ScanOperationsArrivalUseCase
 {
@@ -109,13 +111,30 @@ public sealed class ScanOperationsArrivalUseCase
             {
                 bool again = links[bundle.Id].ArrivedUtc is not null;
                 failed = await _desk.ArriveBundleAsync(dispatch, links[bundle.Id], bundle, here, userId, cancellationToken);
+
+                // A hub bundle is opened as it is received, for what is inside to be scanned (H-9).
+                if (failed is null && bundle.IsHub && bundle.CurrentWarehouseId == here.Id)
+                {
+                    failed = await _desk.OpenBundleAsync(dispatch, bundle, here, userId, cancellationToken);
+                }
+
                 (outcome, code) = (again ? "bundle_again" : "bundle", bundle.Number);
             }
             else if (await _dispatches.FindBundleForUpdateAsync(code, cancellationToken) is { } stray)
             {
-                // Not on this dispatch: noted for the staff to sort out (R-2).
-                await _desk.NoteAsync(dispatch, here, new[] { (OperationsDiscrepancyKind.ExtraBundle, (Guid?)stray.Id, (Guid?)null, stray.Number) }, cancellationToken);
-                (outcome, code, failed) = ("extra_bundle", stray.Number, null);
+                if (stray.ParentBundleId is { } parentId && carried.FirstOrDefault(item => item.Id == parentId) is { } hubParent)
+                {
+                    // A small bundle out of its hub bundle (H-9): received closed, to forward; one for this warehouse is opened like any bundle that ends here.
+                    bool again = stray.ArrivedUtc is not null;
+                    failed = await _desk.ArriveInnerAsync(dispatch, links[hubParent.Id], hubParent, stray, here, userId, cancellationToken);
+                    (outcome, code) = (again ? "bundle_again" : OperationsArrivalDesk.EndsAt(here, stray) ? "small_bundle_here" : "small_bundle", stray.Number);
+                }
+                else
+                {
+                    // Not on this dispatch: noted for the staff to sort out (R-2).
+                    await _desk.NoteAsync(dispatch, here, new[] { (OperationsDiscrepancyKind.ExtraBundle, (Guid?)stray.Id, (Guid?)null, stray.Number) }, cancellationToken);
+                    (outcome, code, failed) = ("extra_bundle", stray.Number, null);
+                }
             }
             else
             {
@@ -131,7 +150,57 @@ public sealed class ScanOperationsArrivalUseCase
 
                 code = box?.Number ?? items[0].Number ?? code;
 
-                if (carried.FirstOrDefault(item => item.Id == items[0].BundleId) is not { } inside)
+                // Where it travelled on this dispatch: a bundle on it, a small bundle inside a hub bundle on it, or a hub bundle it was taken out of here since.
+                OperationsBundle? inside = carried.FirstOrDefault(item => item.Id == items[0].BundleId) ?? carried.FirstOrDefault(item => item.Id == items[0].HubBundleId);
+                OperationsBundle? small = inside is null && items[0].BundleId is { } smallId && carried.Any(item => item.IsHub)
+                    ? (await _dispatches.ListInnerBundlesAsync(carried.Where(item => item.IsHub).Select(item => item.Id).ToList(), cancellationToken)).FirstOrDefault(item => item.Id == smallId)
+                    : null;
+                inside ??= small is null ? null : carried.First(item => item.Id == small.ParentBundleId);
+
+                if (inside is not null && small is not null && !OperationsArrivalDesk.EndsAt(here, small))
+                {
+                    // Inside a small bundle for a town: the small bundle is received, closed; nothing inside it is taken out here (H-9).
+                    bool again = small.ArrivedUtc is not null;
+                    failed = await _desk.ArriveInnerAsync(dispatch, links[inside.Id], inside, small, here, userId, cancellationToken);
+                    (outcome, code) = (again ? "bundle_again" : "small_bundle", small.Number);
+                }
+                else if (inside is not null && small is not null)
+                {
+                    // Inside a small bundle for this warehouse (answer 3): it is opened, and the parcel arrives.
+                    failed = await _desk.ArriveInnerAsync(dispatch, links[inside.Id], inside, small, here, userId, cancellationToken);
+                    bool again = (await _tracking.FindByKeysAsync(items.Select(item => OperationsArrivalDesk.ParcelKey(dispatch, item, true)).ToList(), cancellationToken)).Count >= items.Count;
+                    failed ??= await _desk.OpenBundleAsync(dispatch, small, here, userId, cancellationToken)
+                        ?? (await _desk.ArriveParcelsAsync(dispatch, items, here, true, userId, cancellationToken)).Refused;
+
+                    if (failed is null)
+                    {
+                        (failed, ready) = await _desk.ReadyAsync(items, here, userId, request.PortalSlug, settings, cancellationToken);
+                    }
+
+                    outcome = again ? "parcel_again" : "parcel";
+                }
+                else if (inside is { IsHub: true })
+                {
+                    // Loose in a hub bundle (H-9): for this warehouse it arrives; for a town it is here in transit, to forward.
+                    failed = await _desk.ArriveBundleAsync(dispatch, links[inside.Id], inside, here, userId, cancellationToken)
+                        ?? (inside.CurrentWarehouseId != here.Id ? OperationsArrivalErrors.MovedOn : null)
+                        ?? await _desk.OpenBundleAsync(dispatch, inside, here, userId, cancellationToken);
+                    Vixly.Operations.Domain.Shipments.OperationsShipment? shipment = items[0].ShipmentId is { } shipmentId
+                        ? (await _dispatches.ListShipmentsAsync(new[] { shipmentId }, cancellationToken)).FirstOrDefault()
+                        : null;
+                    bool endsHere = shipment is null || OperationsArrivalDesk.EndsAt(here, shipment.DestinationWarehouseId, shipment.DestinationCountryCode);
+                    bool again = (await _tracking.FindByKeysAsync(items.Select(item => OperationsArrivalDesk.ParcelKey(dispatch, item, endsHere)).ToList(), cancellationToken)).Count
+                        >= items.Count;
+                    failed ??= await _desk.ArriveLooseAsync(dispatch, inside, items, here, endsHere, userId, cancellationToken);
+
+                    if (failed is null && endsHere)
+                    {
+                        (failed, ready) = await _desk.ReadyAsync(items, here, userId, request.PortalSlug, settings, cancellationToken);
+                    }
+
+                    outcome = again ? "parcel_again" : endsHere ? "parcel" : "parcel_forward";
+                }
+                else if (inside is null)
                 {
                     await _desk.NoteAsync(dispatch, here, items.Select(extra => (OperationsDiscrepancyKind.ExtraParcel, extra.BundleId, (Guid?)extra.Id, extra.Number ?? code)).ToList(),
                         cancellationToken);

@@ -10,6 +10,7 @@ using Vixly.Operations.Application.UseCases.Counter.FindOperationsCounterCustome
 using Vixly.Operations.Application.UseCases.Counter.GetOperationsCounterCustomer;
 using Vixly.Operations.Application.UseCases.Counter.GetOperationsCounterDeclaration;
 using Vixly.Operations.Application.UseCases.Counter.GetOperationsCounterShipment;
+using Vixly.Operations.Application.UseCases.Billing.RequestOperationsCompanyUse;
 using Vixly.Operations.Application.UseCases.Counter.SaveOperationsCounterSignature;
 using Vixly.Operations.Application.UseCases.SignIn.GetOperationsSignInBrand;
 using Vixly.Operations.Resources;
@@ -27,7 +28,7 @@ namespace Vixly.Operations.Web.Endpoints;
 // The front-desk counter (Slice 5C): find the customer, see their shipments, create one, enter its parcels.
 //
 // RESPONSIBILITIES:
-// - /staff/counter: find a customer by phone, email or customer code; one match opens them
+// - /staff/counter: find a customer by phone, email or customer code; one match opens them (the company phone opens the company's own account, owner 2026-11-08)
 // - /staff/counter/customers/{id}: the customer, all their shipments, a new shipment
 // - /staff/counter/shipments/{id}: the shipment, its parcels against the count, the amount; enter a parcel; correct the count
 //
@@ -64,6 +65,20 @@ public static class OperationsCounterEndpoints
             });
         });
 
+        staff.MapPost("/shipments/{shipmentId:guid}/company-use", async (HttpContext http, Guid shipmentId, [FromForm] string? reason, [FromForm] string? key,
+            RequestOperationsCompanyUseUseCase request, GetOperationsCounterShipmentUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            RequestOperationsCompanyUseResponse response = await request.ExecuteAsync(OperationsCurrentUser.Context(http), new RequestOperationsCompanyUseRequest
+            {
+                ShipmentId = shipmentId,
+                Reason = reason,
+                RequestKey = Guid.TryParseExact(key, "N", out Guid formKey) ? formKey : Guid.Empty
+            }, http.RequestAborted);
+            return response.Succeeded
+                ? Results.Redirect("/staff/counter/shipments/" + shipmentId + "?done=company_use")
+                : await ShipmentAsync(http, shipmentId, response.Error, null, null, get, brand, errors);
+        });
+
         staff.MapGet("/customers/{customerId:guid}", async (HttpContext http, Guid customerId, GetOperationsCounterCustomerUseCase get, GetOperationsSignInBrandUseCase brand,
             OperationsErrorText errors) =>
             await CustomerAsync(http, customerId, null, null, null, get, brand, errors));
@@ -92,7 +107,7 @@ public static class OperationsCounterEndpoints
             await ShipmentAsync(http, shipmentId, OperationsScreenEndpoints.Refusal(screen) ?? OperationsShippingLabelEndpoints.Known(error),
                 done == "labels_sent" ? OperationsShippingLabelEndpoints.LabelsSent(text, count, waiting)
                 : screen == "sent" ? text["ui.screens.sent"].Value
-                : done is "created" or "added" or "booked" or "count" or "insurance" or "signed" ? text["ui.counter.done." + done].Value
+                : done is "created" or "added" or "booked" or "count" or "insurance" or "signed" or "company_use" ? text["ui.counter.done." + done].Value
                 : done is "collect_on" or "collect_off" ? text["ui.collect.done." + done].Value
                 : done is "supply" or "supply_short" or "line" ? text["ui.counter.supplies.done." + done].Value : null, null, get, brand, errors));
 
@@ -307,9 +322,18 @@ public static class OperationsCounterEndpoints
             Orders = response.Orders,
             SuppliesOn = (await http.RequestServices.GetRequiredService<Vixly.Operations.Web.Security.OperationsAllowed>().GetAsync())
                 .Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.Supplies),
+            // Owner, 2026-11-25: whether the customer accepted the company's terms; the counter can record it.
+            Terms = await TermsAsync(http, customerId),
             Error = errors.Describe(error)
         });
     }
+
+    internal static async Task<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView?> TermsAsync(HttpContext http, Guid customerId) =>
+        (await http.RequestServices.GetRequiredService<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusUseCase>()
+            .ExecuteAsync(OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusRequest
+            {
+                CustomerId = customerId
+            }, http.RequestAborted)).Status;
 
     // Owner, 2026-11-01: more items typed for the box; a row without words is left out, without a quantity it counts one.
     private static IReadOnlyList<Vixly.Operations.Application.Items.OperationsItemDraft> MoreItems(IFormCollection form)
@@ -376,6 +400,7 @@ public static class OperationsCounterEndpoints
             UtcNow = response.UtcNow,
             Panel = response.Panel,
             Invoice = response.Invoice,
+            response.CompanyUse,
             Parcels = response.Parcels,
             Estimate = response.Estimate,
             CurrencyCode = response.CurrencyCode,

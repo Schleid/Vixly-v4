@@ -37,7 +37,7 @@ public sealed class OperationsHelpCatalogue
     {
         Sections = Sections.ToHashSet(StringComparer.Ordinal), Routes = routes,
         Permissions = OperationsPermissions.All.ToHashSet(StringComparer.Ordinal),
-        Conditions = new HashSet<string> { "partner_agents", "text_messages", "tenant_api", "website_theme", "website_content" },
+        Conditions = new HashSet<string> { "partner_agents", "text_messages", "tenant_api", "website_theme", "website_content", "training_data", "owner_or_admin" },
         Tokens = new HashSet<string> { "brandName", "portalAddress" }, TenantBranded = true,
         ArticleAddress = Address
     };

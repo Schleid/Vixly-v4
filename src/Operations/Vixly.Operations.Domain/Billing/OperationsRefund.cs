@@ -53,9 +53,11 @@ public sealed class OperationsRefund : OperationsEntity
     public Guid RequestKey { get; private set; }
 
     public static OperationsRefund Give(Guid tenantId, OperationsInvoice invoice, string number, OperationsPaymentMethod method, decimal amount, string? reason, string? reference,
-        OperationsCashDrawer? drawer, Guid byUserId, Guid requestKey, DateTimeOffset utcNow)
+        OperationsCashDrawer? drawer, Guid byUserId, Guid requestKey, DateTimeOffset utcNow, Guid? at = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
+        // Given back where it is paid: a freight-collect invoice at its destination (owner, 2026-11-05).
+        Guid place = at ?? invoice.WarehouseId;
 
         if (!Enum.IsDefined(method) || amount <= 0m || decimal.Round(amount, 2) != amount)
         {
@@ -67,7 +69,7 @@ public sealed class OperationsRefund : OperationsEntity
             throw new DomainException(OperationsPaymentErrors.RefundTooHigh);
         }
 
-        if (method == OperationsPaymentMethod.Cash && (drawer is not { Status: OperationsCashDrawerStatus.Open } || drawer.WarehouseId != invoice.WarehouseId || drawer.UserId != byUserId))
+        if (method == OperationsPaymentMethod.Cash && (drawer is not { Status: OperationsCashDrawerStatus.Open } || drawer.WarehouseId != place || drawer.UserId != byUserId))
         {
             throw new DomainException(OperationsPaymentErrors.DrawerRequired);
         }
@@ -82,7 +84,7 @@ public sealed class OperationsRefund : OperationsEntity
         {
             Number = number,
             InvoiceId = invoice.Id,
-            WarehouseId = invoice.WarehouseId,
+            WarehouseId = place,
             Method = method,
             Amount = amount,
             Reason = OperationsBillingLimits.Text(reason, OperationsBillingLimits.ReasonMaxLength, OperationsPaymentErrors.TextInvalid)

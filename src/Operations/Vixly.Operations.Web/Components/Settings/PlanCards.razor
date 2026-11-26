@@ -1,0 +1,84 @@
+﻿@*
+=========================================================
+FILE: PlanCards.razor
+
+PURPOSE:
+Change plan as one card per plan: the current plan, the plans below it (downgrade) and above it (upgrade) (owner, 2026-11-19).
+
+RESPONSIBILITIES:
+- Order the plans offered by price per licence, the current one marked
+- On each card: prices, the licence range, the term and licences to ask for, and the price preview
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); values come from the endpoint
+- A card only previews; nothing changes until the preview is confirmed with the second factor
+- Upgrade is charged now and applies once paid; downgrade waits for the renewal (Platform decides the timing)
+=========================================================
+*@
+@using Vixly.Operations.Application.Company
+@using Vixly.Operations.Application.Ports
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel ops-plan-change" id="change">
+    <h2>@T["ui.billing.change_title"]</h2>
+    <p class="ops-editor__hint">@T["ui.billing.change_hint"]</p>
+    <div class="ops-plan-cards">
+        @foreach ((OperationsPlanOption option, string relation) in Cards)
+        {
+            <article class="ops-plan-card" data-relation="@relation">
+                <header class="ops-plan-card__header">
+                    <h3>@option.Name</h3>
+                    <span class="ops-editor__status" data-status="@relation">@T["ui.billing.card." + relation]</span>
+                </header>
+                <p class="ops-plan-card__price">@VixlyText.Format(T, "ui.billing.card.monthly", "amount", Money(option.MonthlyPricePerLicence, option.CurrencyCode))</p>
+                <p class="ops-editor__hint">@VixlyText.Format(T, "ui.billing.card.annual", "amount", Money(option.AnnualPricePerLicence, option.CurrencyCode))</p>
+                <p class="ops-editor__hint">@VixlyText.Format(T, "ui.billing.card.range", new Dictionary<string, object> { ["min"] = option.MinimumLicences, ["max"] = option.MaxLicences })</p>
+                <form method="post" action="/staff/billing/plan/preview" class="ops-plan-card__form">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="plan" value="@option.PlanId" />
+                    <label class="ops-plan-card__field">
+                        <span class="ops-plan-card__label">@T["ui.billing.change_term"]</span>
+                        <select name="term" class="ops-plan-card__select">
+                            @foreach (string term in Vixly.Operations.Application.UseCases.Company.ChangeOperationsPlan.ChangeOperationsPlanUseCase.Terms)
+                            {
+                                <option value="@term" selected="@(term == View.Subscription!.Term)">@T["ui.billing.term." + term]</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="ops-plan-card__field">
+                        <span class="ops-plan-card__label">@T["ui.billing.change_licences"]</span>
+                        <input name="licences" type="number" min="@option.MinimumLicences" max="@option.MaxLicences" value="@Licences(option)" required class="ops-plan-card__input" />
+                    </label>
+                    <button type="submit" class="vx-button @(relation == "upgrade" ? "vx-button--primary" : "vx-button--secondary") ops-plan-card__button">
+                        @(relation == "current" ? T["ui.billing.preview"].Value : VixlyText.Format(T, "ui.billing.card." + relation + "_to", "name", option.Name))
+                    </button>
+                </form>
+            </article>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OperationsBillingView View { get; set; } = null!;
+
+    // Cheapest first; the current plan in its place, those before it are downgrades, those after it upgrades.
+    private IEnumerable<(OperationsPlanOption, string)> Cards
+    {
+        get
+        {
+            List<OperationsPlanOption> plans = (View.Plans ?? Array.Empty<OperationsPlanOption>())
+                .OrderBy(item => item.MonthlyPricePerLicence).ThenBy(item => item.MaxLicences).ThenBy(item => item.Name, StringComparer.CurrentCulture).ToList();
+            int current = plans.FindIndex(item => item.PlanId == View.CurrentPlan?.PlanId);
+
+            for (int index = 0; index < plans.Count; index++)
+            {
+                yield return (plans[index], index == current ? "current" : current >= 0 && index < current ? "downgrade" : "upgrade");
+            }
+        }
+    }
+
+    // The licences the company has now, kept within the plan's range.
+    private int Licences(OperationsPlanOption option) => Math.Clamp(View.Subscription?.Licences ?? option.MinimumLicences, option.MinimumLicences, Math.Max(option.MinimumLicences, option.MaxLicences));
+
+    private static string Money(decimal amount, string currency) => amount.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " " + currency;
+}

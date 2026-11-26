@@ -7,7 +7,7 @@ namespace Vixly.Operations.Web.Features.Help;
 // FILE: OperationsHelpPresenter.cs
 //
 // PURPOSE:
-// Loads text-only help for the current company and staff reader.
+// Loads help for the current company and staff reader.
 //
 // RESPONSIBILITIES:
 // - Filter direct, search and related requests before rendering.

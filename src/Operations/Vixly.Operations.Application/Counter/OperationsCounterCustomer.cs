@@ -19,7 +19,10 @@ public sealed record OperationsCounterCustomer(Guid Id, string? Code, string Nam
     public static OperationsCounterCustomer Of(OperationsCustomer customer)
     {
         ArgumentNullException.ThrowIfNull(customer);
-        return new OperationsCounterCustomer(customer.Id, customer.Code, customer.FirstName + " " + customer.LastName, customer.CompanyName, customer.Phone, customer.Email.Value,
-            customer.Status);
+        return new OperationsCounterCustomer(customer.Id, customer.Code, customer.FullName, customer.CompanyName, customer.Phone, customer.Email.Value,
+            customer.Status) { IsCompanyAccount = customer.IsCompanyAccount };
     }
+
+    // Owner, 2026-11-05 (C-1, C-3): the company's own account, for company shipments.
+    public bool IsCompanyAccount { get; init; }
 }

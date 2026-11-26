@@ -99,6 +99,20 @@ public sealed class SaveOperationsWarehouseUseCase
             return SaveOperationsWarehouseResponse.Failure(OperationsDestinationErrors.HubInvalid);
         }
 
+        // Owner, 2026-11-05 (H-1): only a hub is named, and a hub is served through nobody, so a town never hangs off another town.
+        if (request.HubWarehouseId is { } namedHub && ((request.Roles & OperationsWarehouseRoles.DispatchHub) != 0
+            || (await _locations.GetWarehouseAsync(namedHub, cancellationToken))?.HubWarehouseId is not null))
+        {
+            return SaveOperationsWarehouseResponse.Failure(OperationsDestinationErrors.HubChain);
+        }
+
+        // A hub that other warehouses are served through keeps its hub role until they name another (H-1).
+        if (request.WarehouseId is { } kept && (request.Roles & OperationsWarehouseRoles.DispatchHub) == 0
+            && (await _locations.ListWarehousesAsync(cancellationToken)).Any(item => item.Id != kept && item.HubWarehouseId == kept))
+        {
+            return SaveOperationsWarehouseResponse.Failure(OperationsDestinationErrors.HubInUse);
+        }
+
         // Never a circle of hubs: the chain above the chosen hub must not come back to this warehouse.
         if (request.HubWarehouseId is { } chainStart && request.WarehouseId is { } self && await HubChainReachesAsync(chainStart, self, cancellationToken))
         {

@@ -28,3 +28,16 @@ Les tarifs donnent à {brandName} les prix du transport pour un service, un traj
 
 ## Et ensuite
 Vérifiez l’historique après l’enregistrement. Une version déjà commencée est en lecture seule ; créez une nouvelle version datée pour changer les prix. Une version future peut être retirée avant son début. Confirmez la date avant d’utiliser le tarif dans un devis. Publier les prix est un choix distinct de leur enregistrement.
+
+## Exemple concret
+Choisissez service et trajet exacts puis tarif standard ou code client vérifié. Ajoutez une version avec sa date de début et les champs de calcul du service. Distinguez version active et future. Testez un devis du bon trajet et client avant d’annoncer le montant.
+
+## Si l’action suivante est indisponible
+Une liste peut n’avoir aucune version applicable à la date. Un tarif client peut primer sur le standard. Modifier une version future n’explique pas le prix actuel. Vérifiez trajet, client et date ensemble.
+
+## Sur cet écran
+1. Service Aérien standard; 2. À partir de 1; 3. Montant 1.
+
+[![Tarifs et versions](/help/media/operations-v2/fr-price-lists.png)](/help/media/operations-v2/fr-price-lists.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

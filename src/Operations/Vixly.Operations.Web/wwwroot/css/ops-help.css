@@ -20,3 +20,10 @@
 .ops-help__list li { padding-block: var(--vx-space-4); border-bottom: var(--vx-border-width) solid var(--vx-color-border); }
 .ops-help__list a { font-weight: 600; }
 .ops-help__list p { margin-block: var(--vx-space-2) 0; color: var(--vx-color-text-muted); }
+
+.ops-help .vx-help-article img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--vx-space-4);
+}

@@ -18,6 +18,7 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<PlatformText> T
 @inject PlatformErrorText Errors
 @inject NavigationManager Navigation
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 @if (!Presenter.State.Loaded)
 {
@@ -78,7 +79,7 @@ else
 
         if (Presenter.State.InvitedUserId is Guid invited)
         {
-            Navigation.NavigateTo("/users/" + invited);
+            Navigation.NavigateTo(Return.Keep("/users/" + invited), replace: true);
         }
     }
 }

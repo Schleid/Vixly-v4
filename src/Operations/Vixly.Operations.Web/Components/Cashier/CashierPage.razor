@@ -50,6 +50,11 @@ IMPORTANT NOTES:
     {
         <section class="ops-editor__panel" aria-labelledby="customer-title">
             <h2 id="customer-title">@customer.FirstName @customer.LastName@(customer.Code is { } code ? " · " + code : string.Empty)</h2>
+            @* Credit accounts (owner, 2026-11-11): a payment of any amount on the account. *@
+            @if (AccountBalance is { } balance)
+            {
+                <p class="ops-cashier__account">@VixlyText.Format(T, "ui.cashier.account_balance", "amount", balance.ToString("N2", CultureInfo.CurrentCulture)) · <a class="vx-button vx-button--secondary" href="/staff/cashier/accounts/@customer.Id">@T["ui.account_pay.title"]</a></p>
+            }
             @if (Invoices.Count == 0)
             {
                 <p>@T["ui.cashier.nothing_to_pay"]</p>
@@ -68,7 +73,7 @@ IMPORTANT NOTES:
                                     <td>@OperationsInvoiceWords.Day(invoice.IssuedOn)</td>
                                     <td class="ops-editor__number">@OperationsInvoiceWords.Money(Math.Max(invoice.Owed, 0m), invoice.CurrencyCode)</td>
                                     <td><span class="ops-editor__status" data-status="@OperationsPaymentWords.State(invoice.PaymentState)">@T["ui.payments.state." + OperationsPaymentWords.State(invoice.PaymentState)]</span></td>
-                                    <td>@if (invoice.Owed > 0m) { <a class="vx-button vx-button--primary" href="/staff/cashier/invoices/@invoice.Id">@T["ui.cashier.pay"]</a> }</td>
+                                    <td>@if (invoice.ChargedToAccount) { <a href="/staff/cashier/accounts/@customer.Id">@T["ui.account_pay.title"]</a> } else if (invoice.Owed > 0m) { <a class="vx-button vx-button--primary" href="/staff/cashier/invoices/@invoice.Id">@T["ui.cashier.pay"]</a> }</td>
                                 </tr>
                             }
                         </tbody>
@@ -93,6 +98,9 @@ IMPORTANT NOTES:
     [Parameter] public IReadOnlyList<OperationsCashDrawer> Drawers { get; set; } = Array.Empty<OperationsCashDrawer>();
 
     [Parameter] public IReadOnlyList<OperationsWarehouse> Warehouses { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    // The customer's credit account balance, when it has one (credit accounts, owner, 2026-11-11).
+    [Parameter] public decimal? AccountBalance { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

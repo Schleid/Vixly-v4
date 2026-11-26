@@ -27,3 +27,16 @@ Les services déterminent les prestations proposées par {brandName} et leur pr�
 
 ## Et ensuite
 Rouvrez la page pour confirmer les services et leurs valeurs. Proposer un service ne crée pas automatiquement son tarif ni son calendrier de départ. Configurez les prix correspondants avant d’utiliser un devis. Sans champs modifiables, vous pouvez consulter les choix sans enregistrer de changement. Un nouveau code étiquette apparaît sur les étiquettes imprimées ensuite ; celles déjà posées sur les colis gardent l’ancien.
+
+## Exemple concret
+Activez seulement les services réellement vendus. Vérifiez libellé client, jours ouvrables minimum et maximum, code de tri à trois lettres et réglages tarifaires. Utilisez l’unité volumétrique affichée. Enregistrez puis vérifiez choix client et tri imprimé.
+
+## Si l’action suivante est indisponible
+Activer ne crée ni tarifs du trajet ni accord transporteur. Un libellé ne doit pas masquer un autre service. En cas d’absence, vérifiez trajet et mode de livraison plutôt que changer la destination pour forcer le choix.
+
+## Sur cet écran
+1. Proposé; 2. Votre libellé (facultatif); 3. Code étiquette.
+
+[![Services d’expédition](/help/media/operations-v2/fr-shipping-services.png)](/help/media/operations-v2/fr-shipping-services.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

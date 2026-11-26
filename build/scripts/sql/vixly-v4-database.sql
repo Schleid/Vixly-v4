@@ -101,7 +101,7 @@ GO
 -- =========================================================
 -- 2. PLATFORM PLANE (schema [platform])
 -- Generated from the EF migrations of
--- Vixly.Platform.Infrastructure: InitialIdentity, SecondFactorsSessionsAudit, DataProtectionKeys, SignInChallenges, SessionStepUpFailures, PasskeyCeremonies, Tenants, Subscriptions, CommercialFlexibility, Billing, Payments, Collections, Licensing, Zelle, Legal, Contracts, Leads, TenantChanges, OwnerSupport, DeviceOriginAndSignInCountry, SecuritySettings, JobRuns, MaintenanceWindows, EmployeeNumbers, IdleSettings, ShipmentCap, PlanModules, SalesFeedAndCheckout
+-- Vixly.Platform.Infrastructure: InitialIdentity, SecondFactorsSessionsAudit, DataProtectionKeys, SignInChallenges, SessionStepUpFailures, PasskeyCeremonies, Tenants, Subscriptions, CommercialFlexibility, Billing, Payments, Collections, Licensing, Zelle, Legal, Contracts, Leads, TenantChanges, OwnerSupport, DeviceOriginAndSignInCountry, SecuritySettings, JobRuns, MaintenanceWindows, EmployeeNumbers, IdleSettings, ShipmentCap, PlanModules, SalesFeedAndCheckout, PlanAndLicences, TenantDataExports
 -- =========================================================
 IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
 BEGIN
@@ -4654,10 +4654,146 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [LicenceNoticeForUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [LicenceNoticeStage] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingByUserId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingEffectiveUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingLicences] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingPlanId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingTerm] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PendingVersionId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119135123_PlanAndLicences'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261119135123_PlanAndLicences', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126173242_TenantDataExports'
+)
+BEGIN
+    CREATE TABLE [platform].[TenantDataExports] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlatformTenantId] uniqueidentifier NOT NULL,
+        [RequestedByUserId] uniqueidentifier NOT NULL,
+        [Status] int NOT NULL,
+        [SentTo] nvarchar(320) NULL,
+        [ExpiresUtc] datetimeoffset NULL,
+        [ReportedUtc] datetimeoffset NULL,
+        [FailureCode] nvarchar(100) NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        CONSTRAINT [PK_TenantDataExports] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_TenantDataExports_Tenants_PlatformTenantId] FOREIGN KEY ([PlatformTenantId]) REFERENCES [platform].[Tenants] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_TenantDataExports_Users_RequestedByUserId] FOREIGN KEY ([RequestedByUserId]) REFERENCES [platform].[Users] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126173242_TenantDataExports'
+)
+BEGIN
+    CREATE INDEX [IX_TenantDataExports_PlatformTenantId_CreatedUtc] ON [platform].[TenantDataExports] ([PlatformTenantId], [CreatedUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126173242_TenantDataExports'
+)
+BEGIN
+    CREATE INDEX [IX_TenantDataExports_RequestedByUserId] ON [platform].[TenantDataExports] ([RequestedByUserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126173242_TenantDataExports'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261126173242_TenantDataExports', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
 -- =========================================================
 -- 3. OPERATIONS PLANE (schema [ops])
 -- Generated from the EF migrations of
--- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews
+-- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews, HubBundles, CompanyShipments, EmployeeDiscounts, Claims, ClaimsOnPortal, InsuranceDeclarations, CreditAccountPayments, AccountCardPayments, CreditContracts, CreditInterest, SiteContact, CountryContactPhonesOnly, SiteContactHours, CustomerTerms, CustomerTermsEmails, CompanyDataExport
 -- =========================================================
 IF OBJECT_ID(N'[ops].[__EFMigrationsHistory]') IS NULL
 BEGIN
@@ -15802,6 +15938,1416 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Parcels] ADD [ForwardUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Parcels] ADD [HubBundleId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Bundles] ADD [Kind] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Bundles] ADD [ParentBundleId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    CREATE INDEX [IX_Parcels_HubBundleId] ON [ops].[Parcels] ([HubBundleId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Parcels_TenantId_HubBundleId] ON [ops].[Parcels] ([TenantId], [HubBundleId]) WHERE [HubBundleId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Parcels_TenantId_WarehouseId_ForwardUtc] ON [ops].[Parcels] ([TenantId], [WarehouseId], [ForwardUtc]) WHERE [ForwardUtc] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    CREATE INDEX [IX_Bundles_ParentBundleId] ON [ops].[Bundles] ([ParentBundleId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Bundles_TenantId_ParentBundleId] ON [ops].[Bundles] ([TenantId], [ParentBundleId]) WHERE [ParentBundleId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Bundles] ADD CONSTRAINT [FK_Bundles_Bundles_ParentBundleId] FOREIGN KEY ([ParentBundleId]) REFERENCES [ops].[Bundles] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    ALTER TABLE [ops].[Parcels] ADD CONSTRAINT [FK_Parcels_Bundles_HubBundleId] FOREIGN KEY ([HubBundleId]) REFERENCES [ops].[Bundles] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106000918_HubBundles'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261106000918_HubBundles', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106010758_CompanyShipments'
+)
+BEGIN
+    ALTER TABLE [ops].[Shipments] ADD [CompanyUseByUserId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106010758_CompanyShipments'
+)
+BEGIN
+    ALTER TABLE [ops].[Shipments] ADD [IsCompanyUse] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106010758_CompanyShipments'
+)
+BEGIN
+    ALTER TABLE [ops].[Customers] ADD [IsCompanyAccount] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106010758_CompanyShipments'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_Customers_CompanyAccount] ON [ops].[Customers] ([TenantId], [IsCompanyAccount]) WHERE [IsCompanyAccount] = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106010758_CompanyShipments'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261106010758_CompanyShipments', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [EmployeeDiscounts] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [EmployeeDiscountAmount] decimal(14,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [EmployeeDiscountCapped] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [EmployeeDiscountLevel] nvarchar(40) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [EmployeeDiscountPercent] decimal(5,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [EmployeeDiscountUserId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE TABLE [ops].[EmployeeDiscountLevels] (
+        [Id] uniqueidentifier NOT NULL,
+        [Name] nvarchar(40) NOT NULL,
+        [Percent] decimal(5,2) NOT NULL,
+        [MonthlyCap] decimal(14,2) NOT NULL,
+        [IsRetired] bit NOT NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_EmployeeDiscountLevels] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE TABLE [ops].[EmployeeDiscounts] (
+        [Id] uniqueidentifier NOT NULL,
+        [UserId] uniqueidentifier NOT NULL,
+        [CustomerId] uniqueidentifier NOT NULL,
+        [LevelId] uniqueidentifier NOT NULL,
+        [GivenByUserId] uniqueidentifier NOT NULL,
+        [Month] int NOT NULL,
+        [MonthUsed] decimal(14,2) NOT NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_EmployeeDiscounts] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_EmployeeDiscounts_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_EmployeeDiscounts_EmployeeDiscountLevels_LevelId] FOREIGN KEY ([LevelId]) REFERENCES [ops].[EmployeeDiscountLevels] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Invoices_TenantId_EmployeeDiscountUserId_IssuedOn] ON [ops].[Invoices] ([TenantId], [EmployeeDiscountUserId], [IssuedOn]) WHERE [EmployeeDiscountUserId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE INDEX [IX_EmployeeDiscountLevels_TenantId] ON [ops].[EmployeeDiscountLevels] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE INDEX [IX_EmployeeDiscountLevels_TenantId_IsRetired] ON [ops].[EmployeeDiscountLevels] ([TenantId], [IsRetired]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE INDEX [IX_EmployeeDiscounts_CustomerId] ON [ops].[EmployeeDiscounts] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE INDEX [IX_EmployeeDiscounts_LevelId] ON [ops].[EmployeeDiscounts] ([LevelId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE INDEX [IX_EmployeeDiscounts_TenantId] ON [ops].[EmployeeDiscounts] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_EmployeeDiscounts_TenantId_CustomerId] ON [ops].[EmployeeDiscounts] ([TenantId], [CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_EmployeeDiscounts_TenantId_UserId] ON [ops].[EmployeeDiscounts] ([TenantId], [UserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106014202_EmployeeDiscounts'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261106014202_EmployeeDiscounts', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimApprovalLimit] decimal(18,4) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimDamageDays] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimDelayDays] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimLossDays] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimShortageDays] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE TABLE [ops].[Claims] (
+        [Id] uniqueidentifier NOT NULL,
+        [Number] varchar(30) NOT NULL,
+        [CustomerId] uniqueidentifier NULL,
+        [ShipmentId] uniqueidentifier NOT NULL,
+        [WarehouseId] uniqueidentifier NOT NULL,
+        [Kind] int NOT NULL,
+        [FoundOn] date NOT NULL,
+        [Description] nvarchar(2000) NOT NULL,
+        [CurrencyCode] varchar(3) NOT NULL,
+        [AmountClaimed] decimal(18,4) NULL,
+        [Status] int NOT NULL,
+        [OpenedByCustomer] bit NOT NULL,
+        [OpenedByUserId] uniqueidentifier NULL,
+        [DeadlineOn] date NULL,
+        [Late] bit NOT NULL,
+        [Responsibility] int NOT NULL,
+        [ResponsibilityNote] nvarchar(1000) NULL,
+        [Reserve] decimal(18,4) NULL,
+        [CoverNote] nvarchar(1000) NULL,
+        [InsurerReference] nvarchar(60) NULL,
+        [Adjuster] nvarchar(200) NULL,
+        [Outcome] int NULL,
+        [DecisionReason] nvarchar(1000) NULL,
+        [Deductible] decimal(18,4) NULL,
+        [Reduction] decimal(18,4) NULL,
+        [Offered] decimal(18,4) NULL,
+        [DecidedByUserId] uniqueidentifier NULL,
+        [DecidedUtc] datetimeoffset NULL,
+        [ApprovedByUserId] uniqueidentifier NULL,
+        [ApprovedUtc] datetimeoffset NULL,
+        [ApprovedAmount] decimal(18,4) NULL,
+        [SettlementMethod] int NULL,
+        [SettledAmount] decimal(18,4) NULL,
+        [SettlementReference] nvarchar(60) NULL,
+        [SettledByUserId] uniqueidentifier NULL,
+        [SettledUtc] datetimeoffset NULL,
+        [ClosedUtc] datetimeoffset NULL,
+        [LastCommandKey] varchar(60) NULL,
+        [RowVersion] rowversion NULL,
+        [ParcelIds] nvarchar(max) NOT NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        [Entries] nvarchar(max) NULL,
+        [Files] nvarchar(max) NULL,
+        [Recoveries] nvarchar(max) NULL,
+        CONSTRAINT [PK_Claims] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_Claims_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_Claims_Shipments_ShipmentId] FOREIGN KEY ([ShipmentId]) REFERENCES [ops].[Shipments] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_Claims_Warehouses_WarehouseId] FOREIGN KEY ([WarehouseId]) REFERENCES [ops].[Warehouses] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_CustomerId] ON [ops].[Claims] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_ShipmentId] ON [ops].[Claims] ([ShipmentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_TenantId] ON [ops].[Claims] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_TenantId_CustomerId_CreatedUtc] ON [ops].[Claims] ([TenantId], [CustomerId], [CreatedUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_Claims_TenantId_Number] ON [ops].[Claims] ([TenantId], [Number]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_TenantId_ShipmentId_Kind_Status] ON [ops].[Claims] ([TenantId], [ShipmentId], [Kind], [Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_TenantId_WarehouseId_Status_CreatedUtc] ON [ops].[Claims] ([TenantId], [WarehouseId], [Status], [CreatedUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    CREATE INDEX [IX_Claims_WarehouseId] ON [ops].[Claims] ([WarehouseId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261106110547_Claims'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261106110547_Claims', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108215953_ClaimsOnPortal'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ClaimsOnPortal] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108215953_ClaimsOnPortal'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261108215953_ClaimsOnPortal', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    ALTER TABLE [ops].[InsuranceCertificates] ADD [DeclarationId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE TABLE [ops].[InsuranceDeclarations] (
+        [Id] uniqueidentifier NOT NULL,
+        [PolicyId] uniqueidentifier NOT NULL,
+        [PeriodFrom] date NOT NULL,
+        [PeriodTo] date NOT NULL,
+        [Count] int NOT NULL,
+        [PreparedByUserId] uniqueidentifier NOT NULL,
+        [SentUtc] datetimeoffset NULL,
+        [SentByUserId] uniqueidentifier NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_InsuranceDeclarations] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_InsuranceDeclarations_InsurancePolicies_PolicyId] FOREIGN KEY ([PolicyId]) REFERENCES [ops].[InsurancePolicies] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE INDEX [IX_InsuranceCertificates_DeclarationId] ON [ops].[InsuranceCertificates] ([DeclarationId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE INDEX [IX_InsuranceCertificates_TenantId_PolicyId_Status_DeclarationId] ON [ops].[InsuranceCertificates] ([TenantId], [PolicyId], [Status], [DeclarationId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE INDEX [IX_InsuranceDeclarations_PolicyId] ON [ops].[InsuranceDeclarations] ([PolicyId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE INDEX [IX_InsuranceDeclarations_TenantId] ON [ops].[InsuranceDeclarations] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_InsuranceDeclarations_TenantId_PolicyId_PeriodFrom] ON [ops].[InsuranceDeclarations] ([TenantId], [PolicyId], [PeriodFrom]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    ALTER TABLE [ops].[InsuranceCertificates] ADD CONSTRAINT [FK_InsuranceCertificates_InsuranceDeclarations_DeclarationId] FOREIGN KEY ([DeclarationId]) REFERENCES [ops].[InsuranceDeclarations] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261108222141_InsuranceDeclarations'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261108222141_InsuranceDeclarations', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    ALTER TABLE [ops].[Payments] ADD [AccountPaymentId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [ChargedAmount] decimal(14,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    ALTER TABLE [ops].[Invoices] ADD [ChargedOn] date NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    EXEC(N'
+    UPDATE i SET
+        i.[ChargedOn] = CAST(i.[AccountRequestedUtc] AS date),
+        i.[ChargedAmount] = i.[Total] - i.[CreditedTotal] + i.[RefundedTotal]
+            - ISNULL((SELECT SUM(p.[Total]) FROM [ops].[Payments] p WHERE p.[InvoiceId] = i.[Id] AND p.[TakenUtc] < i.[AccountRequestedUtc]), 0)
+    FROM [ops].[Invoices] i
+    WHERE i.[OnAccount] = 2 AND i.[ChargedOn] IS NULL AND i.[AccountRequestedUtc] IS NOT NULL;')
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE TABLE [ops].[AccountPayments] (
+        [Id] uniqueidentifier NOT NULL,
+        [Number] varchar(20) NOT NULL,
+        [CustomerId] uniqueidentifier NOT NULL,
+        [WarehouseId] uniqueidentifier NOT NULL,
+        [Channel] int NOT NULL,
+        [TakenByUserId] uniqueidentifier NULL,
+        [TakenUtc] datetimeoffset NOT NULL,
+        [CurrencyCode] char(3) NOT NULL,
+        [Total] decimal(14,2) NOT NULL,
+        [BalanceBefore] decimal(14,2) NOT NULL,
+        [RequestKey] uniqueidentifier NOT NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        [Tenders] nvarchar(max) NULL,
+        CONSTRAINT [PK_AccountPayments] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_AccountPayments_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_AccountPayments_Warehouses_WarehouseId] FOREIGN KEY ([WarehouseId]) REFERENCES [ops].[Warehouses] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_Payments_AccountPaymentId] ON [ops].[Payments] ([AccountPaymentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_Payments_TenantId_AccountPaymentId] ON [ops].[Payments] ([TenantId], [AccountPaymentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_AccountPayments_CustomerId] ON [ops].[AccountPayments] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_AccountPayments_TenantId] ON [ops].[AccountPayments] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_AccountPayments_TenantId_CustomerId_TakenUtc] ON [ops].[AccountPayments] ([TenantId], [CustomerId], [TakenUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_AccountPayments_TenantId_Number] ON [ops].[AccountPayments] ([TenantId], [Number]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_AccountPayments_TenantId_RequestKey] ON [ops].[AccountPayments] ([TenantId], [RequestKey]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    CREATE INDEX [IX_AccountPayments_WarehouseId] ON [ops].[AccountPayments] ([WarehouseId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    ALTER TABLE [ops].[Payments] ADD CONSTRAINT [FK_Payments_AccountPayments_AccountPaymentId] FOREIGN KEY ([AccountPaymentId]) REFERENCES [ops].[AccountPayments] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111070324_CreditAccountPayments'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261111070324_CreditAccountPayments', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111072921_AccountCardPayments'
+)
+BEGIN
+    DROP INDEX [IX_CardCharges_InvoiceId_Started] ON [ops].[CardCharges];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111072921_AccountCardPayments'
+)
+BEGIN
+    DECLARE @var31 nvarchar(max);
+    SELECT @var31 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[CardCharges]') AND [c].[name] = N'InvoiceId');
+    IF @var31 IS NOT NULL EXEC(N'ALTER TABLE [ops].[CardCharges] DROP CONSTRAINT ' + @var31 + ';');
+    ALTER TABLE [ops].[CardCharges] ALTER COLUMN [InvoiceId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111072921_AccountCardPayments'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_CardCharges_Account_Started] ON [ops].[CardCharges] ([CustomerId]) WHERE [Status] = 1 AND [InvoiceId] IS NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111072921_AccountCardPayments'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_CardCharges_InvoiceId_Started] ON [ops].[CardCharges] ([InvoiceId]) WHERE [Status] = 1 AND [InvoiceId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111072921_AccountCardPayments'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261111072921_AccountCardPayments', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [HasPendingTerms] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [PendingLimit] decimal(14,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [PendingTermsDays] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [SignatureId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [SignatureReminders] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [SignatureRequestedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [SignedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE TABLE [ops].[CreditContracts] (
+        [Id] uniqueidentifier NOT NULL,
+        [Version] int NOT NULL,
+        [UploadedByUserId] uniqueidentifier NOT NULL,
+        [FileKeyEn] varchar(300) NULL,
+        [FileKeyFr] varchar(300) NULL,
+        [FileKeyEs] varchar(300) NULL,
+        [AskedEveryone] bit NOT NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_CreditContracts] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE TABLE [ops].[CreditSignatures] (
+        [Id] uniqueidentifier NOT NULL,
+        [AccountId] uniqueidentifier NOT NULL,
+        [CustomerId] uniqueidentifier NOT NULL,
+        [ContractId] uniqueidentifier NOT NULL,
+        [ContractVersion] int NOT NULL,
+        [Language] varchar(5) NOT NULL,
+        [Limit] decimal(14,2) NOT NULL,
+        [TermsDays] int NOT NULL,
+        [InterestRate] decimal(6,3) NULL,
+        [InterestMinimum] decimal(14,2) NULL,
+        [TypedName] nvarchar(160) NOT NULL,
+        [SignedUtc] datetimeoffset NOT NULL,
+        [IpAddress] varchar(64) NULL,
+        [UserAgent] nvarchar(400) NULL,
+        [SignedFileKey] varchar(300) NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_CreditSignatures] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_CreditSignatures_CreditAccounts_AccountId] FOREIGN KEY ([AccountId]) REFERENCES [ops].[CreditAccounts] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CreditSignatures_CreditContracts_ContractId] FOREIGN KEY ([ContractId]) REFERENCES [ops].[CreditContracts] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CreditSignatures_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_CreditAccounts_TenantId_SignatureRequestedUtc] ON [ops].[CreditAccounts] ([TenantId], [SignatureRequestedUtc]) WHERE [SignatureRequestedUtc] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditContracts_TenantId] ON [ops].[CreditContracts] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CreditContracts_TenantId_Version] ON [ops].[CreditContracts] ([TenantId], [Version]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditSignatures_AccountId] ON [ops].[CreditSignatures] ([AccountId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditSignatures_ContractId] ON [ops].[CreditSignatures] ([ContractId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditSignatures_CustomerId] ON [ops].[CreditSignatures] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditSignatures_TenantId] ON [ops].[CreditSignatures] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    CREATE INDEX [IX_CreditSignatures_TenantId_AccountId_SignedUtc] ON [ops].[CreditSignatures] ([TenantId], [AccountId], [SignedUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111080327_CreditContracts'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261111080327_CreditContracts', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111083448_CreditInterest'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [ChargeInterest] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111083448_CreditInterest'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [InterestMinimum] decimal(14,2) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111083448_CreditInterest'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [InterestMonthlyRate] decimal(6,3) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111083448_CreditInterest'
+)
+BEGIN
+    ALTER TABLE [ops].[CreditAccounts] ADD [InterestMonth] varchar(7) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261111083448_CreditInterest'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261111083448_CreditInterest', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119182734_SiteContact'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantBrands] ADD [Draft_ContactEmail] nvarchar(254) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119182734_SiteContact'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantBrands] ADD [Draft_ContactHours] nvarchar(120) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119182734_SiteContact'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantBrands] ADD [Published_ContactEmail] nvarchar(254) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119182734_SiteContact'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantBrands] ADD [Published_ContactHours] nvarchar(120) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119182734_SiteContact'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261119182734_SiteContact', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119190609_CountryContactPhonesOnly'
+)
+BEGIN
+    DECLARE @var32 nvarchar(max);
+    SELECT @var32 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[CountryContacts]') AND [c].[name] = N'Email');
+    IF @var32 IS NOT NULL EXEC(N'ALTER TABLE [ops].[CountryContacts] DROP CONSTRAINT ' + @var32 + ';');
+    ALTER TABLE [ops].[CountryContacts] DROP COLUMN [Email];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119190609_CountryContactPhonesOnly'
+)
+BEGIN
+    DECLARE @var33 nvarchar(max);
+    SELECT @var33 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[CountryContacts]') AND [c].[name] = N'Hours');
+    IF @var33 IS NOT NULL EXEC(N'ALTER TABLE [ops].[CountryContacts] DROP CONSTRAINT ' + @var33 + ';');
+    ALTER TABLE [ops].[CountryContacts] DROP COLUMN [Hours];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119190609_CountryContactPhonesOnly'
+)
+BEGIN
+    DECLARE @var34 nvarchar(max);
+    SELECT @var34 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[CountryContacts]') AND [c].[name] = N'SortOrder');
+    IF @var34 IS NOT NULL EXEC(N'ALTER TABLE [ops].[CountryContacts] DROP CONSTRAINT ' + @var34 + ';');
+    ALTER TABLE [ops].[CountryContacts] DROP COLUMN [SortOrder];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119190609_CountryContactPhonesOnly'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261119190609_CountryContactPhonesOnly', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119232350_SiteContactHours'
+)
+BEGIN
+    DECLARE @var35 nvarchar(max);
+    SELECT @var35 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[TenantBrands]') AND [c].[name] = N'Published_ContactHours');
+    IF @var35 IS NOT NULL EXEC(N'ALTER TABLE [ops].[TenantBrands] DROP CONSTRAINT ' + @var35 + ';');
+    ALTER TABLE [ops].[TenantBrands] ALTER COLUMN [Published_ContactHours] nvarchar(200) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119232350_SiteContactHours'
+)
+BEGIN
+    DECLARE @var36 nvarchar(max);
+    SELECT @var36 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[TenantBrands]') AND [c].[name] = N'Draft_ContactHours');
+    IF @var36 IS NOT NULL EXEC(N'ALTER TABLE [ops].[TenantBrands] DROP CONSTRAINT ' + @var36 + ';');
+    ALTER TABLE [ops].[TenantBrands] ALTER COLUMN [Draft_ContactHours] nvarchar(200) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261119232350_SiteContactHours'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261119232350_SiteContactHours', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE TABLE [ops].[CustomerTermsDocuments] (
+        [Id] uniqueidentifier NOT NULL,
+        [Kind] tinyint NOT NULL,
+        [Version] nvarchar(20) NOT NULL,
+        [Status] tinyint NOT NULL,
+        [AcceptanceRequired] bit NOT NULL,
+        [EffectiveUtc] datetimeoffset NULL,
+        [PublishedUtc] datetimeoffset NULL,
+        [PublishedByUserId] uniqueidentifier NULL,
+        [CreatedByUserId] uniqueidentifier NOT NULL,
+        [BodyEn] nvarchar(max) NULL,
+        [BodyFr] nvarchar(max) NULL,
+        [BodyEs] nvarchar(max) NULL,
+        [SummaryEn] nvarchar(500) NULL,
+        [SummaryFr] nvarchar(500) NULL,
+        [SummaryEs] nvarchar(500) NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_CustomerTermsDocuments] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE TABLE [ops].[CustomerTermsAcceptances] (
+        [Id] uniqueidentifier NOT NULL,
+        [CustomerId] uniqueidentifier NOT NULL,
+        [DocumentId] uniqueidentifier NOT NULL,
+        [Version] nvarchar(20) NOT NULL,
+        [Language] nvarchar(8) NOT NULL,
+        [Sha256] varchar(64) NOT NULL,
+        [Source] tinyint NOT NULL,
+        [AcceptedUtc] datetimeoffset NOT NULL,
+        [ClientIp] nvarchar(45) NULL,
+        [UserAgent] nvarchar(400) NULL,
+        [RecordedByUserId] uniqueidentifier NULL,
+        [EvidenceKey] nvarchar(200) NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_CustomerTermsAcceptances] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_CustomerTermsAcceptances_CustomerTermsDocuments_DocumentId] FOREIGN KEY ([DocumentId]) REFERENCES [ops].[CustomerTermsDocuments] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CustomerTermsAcceptances_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsAcceptances_CustomerId] ON [ops].[CustomerTermsAcceptances] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsAcceptances_DocumentId] ON [ops].[CustomerTermsAcceptances] ([DocumentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsAcceptances_TenantId] ON [ops].[CustomerTermsAcceptances] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CustomerTermsAcceptances_TenantId_CustomerId_DocumentId] ON [ops].[CustomerTermsAcceptances] ([TenantId], [CustomerId], [DocumentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsAcceptances_TenantId_DocumentId] ON [ops].[CustomerTermsAcceptances] ([TenantId], [DocumentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsDocuments_TenantId] ON [ops].[CustomerTermsDocuments] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE INDEX [IX_CustomerTermsDocuments_TenantId_Kind_Status_EffectiveUtc] ON [ops].[CustomerTermsDocuments] ([TenantId], [Kind], [Status], [EffectiveUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CustomerTermsDocuments_TenantId_Kind_Version] ON [ops].[CustomerTermsDocuments] ([TenantId], [Kind], [Version]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126042713_CustomerTerms'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261126042713_CustomerTerms', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162525_CustomerTermsEmails'
+)
+BEGIN
+    ALTER TABLE [ops].[CustomerTermsDocuments] ADD [EmailCursor] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162525_CustomerTermsEmails'
+)
+BEGIN
+    ALTER TABLE [ops].[CustomerTermsDocuments] ADD [EmailCustomers] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162525_CustomerTermsEmails'
+)
+BEGIN
+    ALTER TABLE [ops].[CustomerTermsDocuments] ADD [EmailedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162525_CustomerTermsEmails'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261126162525_CustomerTermsEmails', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162600_CompanyDataExport'
+)
+BEGIN
+    CREATE TABLE [ops].[DataExports] (
+        [Id] uniqueidentifier NOT NULL,
+        [RequestedByUserId] uniqueidentifier NULL,
+        [PlatformRequestId] uniqueidentifier NULL,
+        [RecipientEmail] nvarchar(320) NULL,
+        [LinkHash] varchar(64) NULL,
+        [Status] tinyint NOT NULL,
+        [StartedUtc] datetimeoffset NULL,
+        [ReadyUtc] datetimeoffset NULL,
+        [ExpiresUtc] datetimeoffset NULL,
+        [FileKey] nvarchar(200) NULL,
+        [SizeBytes] bigint NOT NULL,
+        [Tables] int NOT NULL,
+        [Rows] bigint NOT NULL,
+        [Downloads] int NOT NULL,
+        [LastDownloadUtc] datetimeoffset NULL,
+        [FailureCode] nvarchar(100) NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_DataExports] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162600_CompanyDataExport'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_DataExports_LinkHash] ON [ops].[DataExports] ([LinkHash]) WHERE [LinkHash] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162600_CompanyDataExport'
+)
+BEGIN
+    CREATE INDEX [IX_DataExports_TenantId] ON [ops].[DataExports] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162600_CompanyDataExport'
+)
+BEGIN
+    CREATE INDEX [IX_DataExports_TenantId_Status] ON [ops].[DataExports] ([TenantId], [Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261126162600_CompanyDataExport'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261126162600_CompanyDataExport', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
 -- =========================================================
 -- 4. CUSTOMER PLANE (schema [customer])
 -- Generated from the EF migrations of
@@ -16003,7 +17549,7 @@ GO
 SELECT @@SERVERNAME AS [server], DB_NAME() AS [database], v.[schema], v.[file_newest],
        h.[db_newest],
        CASE WHEN h.[db_newest] = v.[file_newest] THEN N'UP TO DATE' ELSE N'NOT UPDATED: wrong database, or an error in the Messages tab' END AS [status]
-FROM (VALUES (N'platform', N'20261102202423_SalesFeedAndCheckout'), (N'ops', N'20261104005706_CustomerReviews'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
+FROM (VALUES (N'platform', N'20261126173242_TenantDataExports'), (N'ops', N'20261126162600_CompanyDataExport'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
 CROSS APPLY (SELECT MAX(MigrationId) AS [db_newest] FROM (
     SELECT N'platform' AS [schema], MigrationId FROM [platform].[__EFMigrationsHistory]
     UNION ALL SELECT N'ops', MigrationId FROM [ops].[__EFMigrationsHistory]
@@ -16023,6 +17569,20 @@ SELECT N'platform' AS [schema], MigrationId FROM [platform].[__EFMigrationsHisto
 UNION ALL SELECT N'ops', MigrationId FROM [ops].[__EFMigrationsHistory]
 UNION ALL SELECT N'customer', MigrationId FROM [customer].[__EFMigrationsHistory]
 ORDER BY [schema], MigrationId;
+GO
+
+-- =========================================================
+-- CHECK (owner, 2026-11-05, H-1): a town is served through a hub,
+-- and a hub through nobody. Any warehouse listed here is served
+-- through a warehouse that is not a hub, or through a hub that is
+-- itself served through another. Nothing is changed: fix it in
+-- Locations, warehouse, Served through. No rows: all is well.
+-- =========================================================
+SELECT w.[TenantId] AS [company], w.[Code] AS [warehouse], w.[Name] AS [name], h.[Code] AS [served_through], h.[Name] AS [served_through_name]
+FROM [ops].[Warehouses] AS w
+INNER JOIN [ops].[Warehouses] AS h ON h.[Id] = w.[HubWarehouseId]
+WHERE (h.[Roles] & 2) = 0 OR h.[HubWarehouseId] IS NOT NULL OR (w.[Roles] & 2) = 2
+ORDER BY w.[TenantId], w.[Code];
 GO
 
 -- Back to normal after a stop in section 1.

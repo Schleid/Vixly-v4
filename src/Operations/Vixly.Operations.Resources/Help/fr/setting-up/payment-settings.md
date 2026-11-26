@@ -26,3 +26,16 @@ Les paramètres décrivent comment {brandName} accepte l’argent. Vérifiez les
 
 ## Et ensuite
 Rouvrez la page et vérifiez moyens et destinataire. Connexion du compte, acceptation des cartes et lecteurs d’entrepôt sont des choix distincts. Gardez les identifiants de connexion privés. Activer un moyen ne reçoit aucun paiement ; le personnel doit suivre le parcours de facturation ou d’encaissement et vérifier son résultat.
+
+## Exemple concret
+Activez seulement les moyens réellement acceptés. Pour Zelle ou virement, vérifiez destinataire, référence et conditions client. Configurez les cartes dans leur panneau, sans données de carte dans une note ordinaire. Vérifiez ensuite les choix de caisse et portail.
+
+## Si l’action suivante est indisponible
+Activer ne prouve pas la connexion bancaire ou fournisseur. Instructions et confirmation de virement sont distinctes. Une référence client ne confirme pas les fonds. Gardez les identifiants hors descriptions et captures.
+
+## Sur cet écran
+1. Espèces; 2. Zelle; 3. Virement bancaire.
+
+[![Moyens de paiement : cartes, Zelle et virements](/help/media/operations-v2/fr-payment-settings.png)](/help/media/operations-v2/fr-payment-settings.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

@@ -88,15 +88,16 @@ public static class OperationsSupportEndpoints
             });
         });
 
-        // A call ticket for staff, once both matched.
-        staff.MapPost("/support/request", async (HttpContext http, [FromForm] string? caller, [FromForm] string? number, [FromForm] string? text, [FromForm] string? topic,
+        // A call ticket for staff: once both matched, or (no number) for the caller the phone matched (owner, 2026-11-06).
+        staff.MapPost("/support/request", async (HttpContext http, [FromForm] string? caller, [FromForm] string? number, [FromForm] string? reference, [FromForm] string? text,
+            [FromForm] string? topic,
             OpenOperationsSupportRequestUseCase useCase, IDataProtectionProvider protection, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
             Guid? callerId = Unprotect(http, protection, caller);
             OpenOperationsSupportRequestResponse response = callerId is { } id
                 ? await useCase.ExecuteAsync(OperationsCurrentUser.Context(http), new OpenOperationsSupportRequestRequest
                 {
-                    CallerId = id, Number = number, Text = text,
+                    CallerId = id, Number = number, Reference = reference, Text = text,
                     Topic = Enum.TryParse(topic, ignoreCase: false, out Vixly.Operations.Domain.Tickets.OperationsTicketTopic chosen) && Enum.IsDefined(chosen)
                         ? chosen : Vixly.Operations.Domain.Tickets.OperationsTicketTopic.Other
                 }, http.RequestAborted)

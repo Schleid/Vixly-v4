@@ -208,7 +208,10 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         // P-4: kept answers from Platform are served while one background call refreshes them.
         services.AddSingleton<OperationsStaleWhileRefresh>();
         services.AddSingleton<IOperationsPlanFeatures, OperationsPlanFeaturesClient>();
+        // Owner, 2026-11-06: training data only on staging; closed unless Operations.Web registers its own gate there.
+        services.TryAddSingleton<Vixly.Operations.Application.Training.IOperationsTrainingGate, Vixly.Operations.Infrastructure.Training.OperationsTrainingClosed>();
         services.AddSingleton<IOperationsUsageReporter, OperationsUsageReporter>();
+        services.AddSingleton<IOperationsDataExportReporter, OperationsDataExportReporter>();
         services.AddScoped<CompleteOperationsSecondFactorResetUseCase>();
         services.AddScoped<GetOperationsLegalStatusUseCase>();
         services.AddScoped<AcceptOperationsLegalTermsUseCase>();
@@ -239,6 +242,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<EndOperationsStaffSessionsUseCase>();
         services.AddScoped<GetOperationsStaffMemberUseCase>();
         services.AddScoped<InviteOperationsStaffMemberUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Staff.ResendOperationsStaffInvitation.ResendOperationsStaffInvitationUseCase>();
         services.AddScoped<ListOperationsStaffUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Staff.GetOperationsMenu.GetOperationsMenuUseCase>();
         services.AddScoped<ResetOperationsStaffSecondFactorUseCase>();
@@ -272,6 +276,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Customers.ListOperationsCustomers.ListOperationsCustomersUseCase>();
         // Owner, 2026-10-29 (design 4.4): find one customer, recorded and limited; the list stays with the company.
         services.AddScoped<Vixly.Operations.Application.Customers.OperationsCustomerLookups>();
+        services.AddScoped<Vixly.Operations.Application.Customers.OperationsCompanyAccounts>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Customers.LookUpOperationsCustomers.LookUpOperationsCustomersUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Customers.CreateOperationsCustomer.CreateOperationsCustomerUseCase>();
 
@@ -290,6 +295,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsHoldRepository, OperationsHoldRepository>();
         services.AddScoped<IOperationsStockCountRepository, OperationsStockCountRepository>();
         services.AddScoped<IOperationsTicketRepository, OperationsTicketRepository>();
+        services.AddScoped<IOperationsClaimRepository, OperationsClaimRepository>();
         services.AddScoped<IOperationsShipmentCounter, OperationsShipmentCounter>();
         services.AddScoped<IOperationsInsuranceRepository, OperationsInsuranceRepository>();
         services.AddScoped<IOperationsChargeRepository, OperationsChargeRepository>();
@@ -303,6 +309,24 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsPickupRepository, OperationsPickupRepository>();
         services.AddScoped<IOperationsDeliveryRepository, OperationsDeliveryRepository>();
         services.AddScoped<IOperationsCreditRepository, OperationsCreditRepository>();
+        services.AddScoped<IOperationsEmployeeDiscountRepository, OperationsEmployeeDiscountRepository>();
+        // Owner, 2026-11-25: the company's terms and privacy notice for its customers.
+        services.AddScoped<IOperationsCustomerTermsRepository, OperationsCustomerTermsRepository>();
+        services.AddSingleton<IOperationsCustomerTermsTemplates, Vixly.Operations.Infrastructure.CustomerTerms.OperationsCustomerTermsTemplates>();
+        services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsStarter>();
+        services.AddScoped<IOperationsCustomerTermsGate, Vixly.Operations.Infrastructure.CustomerTerms.OperationsCustomerTermsGate>();
+        services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsNotices>();
+        // Owner, 2026-11-26: the company data export.
+        services.AddScoped<IOperationsDataExportRepository, OperationsDataExportRepository>();
+        services.AddScoped<IOperationsDataExportWriter, Vixly.Operations.Infrastructure.Exports.OperationsDataExportWriter>();
+        services.AddScoped<Vixly.Operations.Application.Exports.OperationsDataExports>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Exports.GetOperationsDataExport.GetOperationsDataExportUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Exports.StartOperationsDataExport.StartOperationsDataExportUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Exports.DownloadOperationsDataExport.DownloadOperationsDataExportUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Exports.DownloadOperationsDataExportLink.DownloadOperationsDataExportLinkUseCase>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Exports.OperationsDataExportControlHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Exports.OperationsDataExportReportHandler>();
+        services.AddScoped<Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting>();
         services.AddScoped<Vixly.Operations.Application.Holds.OperationsUnclaimedReminders>();
         // Owner, 2026-10-28: company brands for the Cloudflare Worker's maintenance page.
         services.AddOptions<Vixly.Operations.Infrastructure.Edge.OperationsEdgeOptions>().Bind(configuration.GetSection(Vixly.Operations.Infrastructure.Edge.OperationsEdgeOptions.SectionName));
@@ -344,6 +368,18 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         // Slice 5F step 2b: credit accounts.
         services.AddScoped<Vixly.Operations.Application.Billing.OperationsCreditBook>();
         services.AddScoped<Vixly.Operations.Application.Billing.OperationsCreditStatements>();
+        services.AddScoped<Vixly.Operations.Application.Billing.OperationsAccountReceipts>();
+        services.AddScoped<Vixly.Operations.Application.Billing.OperationsAccountTaking>();
+        services.AddScoped<Vixly.Operations.Application.Billing.OperationsCreditContracts>();
+        services.AddScoped<Vixly.Operations.Application.Billing.OperationsSignatureReminders>();
+        services.AddScoped<Vixly.Operations.Application.Billing.OperationsInterestCharges>();
+        services.AddSingleton<IOperationsPdfTools, Vixly.Operations.Infrastructure.Documents.OperationsPdfTools>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.GetOperationsCreditContract.GetOperationsCreditContractUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.UploadOperationsCreditContract.UploadOperationsCreditContractUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.GetOperationsCreditDocument.GetOperationsCreditDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditSigning.GetMyOperationsCreditSigningUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCreditDocument.GetMyOperationsCreditDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.SignMyOperationsCreditContract.SignMyOperationsCreditContractUseCase>();
         services.AddScoped<Vixly.Operations.Application.Billing.OperationsStatementNotices>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Credit.ListOperationsCreditAccounts.ListOperationsCreditAccountsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Credit.GetOperationsCreditAccount.GetOperationsCreditAccountUseCase>();
@@ -362,6 +398,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.Bundles.OperationsBundling>();
         services.AddScoped<Vixly.Operations.Application.Bundles.OperationsBundleShipments>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Bundles.GetOperationsBundles.GetOperationsBundlesUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Bundles.GetOperationsForward.GetOperationsForwardUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Bundles.CreateOperationsBundle.CreateOperationsBundleUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Bundles.GetOperationsBundle.GetOperationsBundleUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Bundles.FindOperationsBundleCode.FindOperationsBundleCodeUseCase>();
@@ -481,6 +518,9 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.GetOperationsCashier.GetOperationsCashierUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.GetOperationsCashierInvoice.GetOperationsCashierInvoiceUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.TakeOperationsPayment.TakeOperationsPaymentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.ReceiveOperationsAccountPayment.ReceiveOperationsAccountPaymentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.GetOperationsAccountPaymentDesk.GetOperationsAccountPaymentDeskUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Credit.GetOperationsAccountPayment.GetOperationsAccountPaymentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.GetOperationsPayment.GetOperationsPaymentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.GetOperationsPaymentReceipt.GetOperationsPaymentReceiptUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.OpenOperationsCashDrawer.OpenOperationsCashDrawerUseCase>();
@@ -563,6 +603,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         });
         services.AddSingleton<IOperationsCardGateway, Vixly.Operations.Infrastructure.Payments.OperationsStripeGateway>();
         services.AddScoped<Vixly.Operations.Application.Cards.OperationsCardDesk>();
+        services.AddScoped<Vixly.Operations.Application.Cards.OperationsAccountCards>();
         services.AddScoped<Vixly.Operations.Application.Shipments.OperationsDeclarationWriter>();
         services.AddScoped<Vixly.Operations.Application.Screens.OperationsScreenDesk>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Screens.ListOperationsCustomerScreens.ListOperationsCustomerScreensUseCase>();
@@ -583,6 +624,9 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.CancelOperationsCardPayment.CancelOperationsCardPaymentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Cashier.HandleOperationsCardWebhook.HandleOperationsCardWebhookUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.PayMyOperationsInvoiceByCard.PayMyOperationsInvoiceByCardUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccountByCard.PayMyOperationsAccountByCardUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.PayMyOperationsAccount.PayMyOperationsAccountUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetMyOperationsAccountReceipt.GetMyOperationsAccountReceiptUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.PayMyOperationsInvoice.PayMyOperationsInvoiceUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetMyOperationsZelleQr.GetMyOperationsZelleQrUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetMyOperationsCardPayment.GetMyOperationsCardPaymentUseCase>();
@@ -593,6 +637,21 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetOperationsInvoice.GetOperationsInvoiceUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetOperationsInvoiceDocument.GetOperationsInvoiceDocumentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.RequestOperationsCredit.RequestOperationsCreditUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Billing.RequestOperationsCompanyUse.RequestOperationsCompanyUseUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.EmployeeDiscounts.GetOperationsEmployeeDiscounts.GetOperationsEmployeeDiscountsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.EmployeeDiscounts.SaveOperationsEmployeeDiscounts.SaveOperationsEmployeeDiscountsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsList.GetOperationsCustomerTermsListUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsDocument.GetOperationsCustomerTermsDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.StartOperationsCustomerTermsDraft.StartOperationsCustomerTermsDraftUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.SaveOperationsCustomerTermsDraft.SaveOperationsCustomerTermsDraftUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.PublishOperationsCustomerTermsDocument.PublishOperationsCustomerTermsDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.DeleteOperationsCustomerTermsDraft.DeleteOperationsCustomerTermsDraftUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTerms.GetMyOperationsCustomerTermsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsEvidence.GetOperationsCustomerTermsEvidenceUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.RecordOperationsCustomerTermsAcceptance.RecordOperationsCustomerTermsAcceptanceUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.DecideOperationsCredit.DecideOperationsCreditUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.ListOperationsCreditRequests.ListOperationsCreditRequestsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetOperationsInvoiceSettings.GetOperationsInvoiceSettingsUseCase>();
@@ -659,7 +718,11 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Printing.TakeOperationsPrintJobs.TakeOperationsPrintJobsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Printing.FinishOperationsPrintJob.FinishOperationsPrintJobUseCase>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Receiving.OperationsParcelNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsNoticeHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Tickets.OperationsTicketNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Claims.OperationsClaimNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Billing.OperationsAccountPaymentNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Billing.OperationsCreditSignatureNoticeHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Identity.OperationsDeviceBlockedHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Tickets.OperationsTicketEscalatedHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Plans.OperationsShipmentCapHandler>();
@@ -729,6 +792,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         // Slice 5C: the front-desk counter.
         services.AddScoped<Vixly.Operations.Application.Counter.OperationsCounterDesk>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Counter.FindOperationsCounterCustomers.FindOperationsCounterCustomersUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Counter.OpenOperationsCompanyShipment.OpenOperationsCompanyShipmentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Counter.GetOperationsCounterCustomer.GetOperationsCounterCustomerUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Counter.CreateOperationsCounterShipment.CreateOperationsCounterShipmentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Counter.ChangeOperationsCounterParcelCount.ChangeOperationsCounterParcelCountUseCase>();
@@ -740,6 +804,10 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Counter.EstimateOperationsCounterShipment.EstimateOperationsCounterShipmentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Shipments.EstimateMyOperationsShipment.EstimateMyOperationsShipmentUseCase>();
         services.AddScoped<Vixly.Operations.Application.Insurance.OperationsCertificateDocuments>();
+        services.AddScoped<Vixly.Operations.Application.Insurance.OperationsDeclarations>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.PrepareOperationsInsuranceDeclaration.PrepareOperationsInsuranceDeclarationUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.MarkOperationsInsuranceDeclarationSent.MarkOperationsInsuranceDeclarationSentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.GetOperationsInsuranceDeclaration.GetOperationsInsuranceDeclarationUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.ListOperationsInsurance.ListOperationsInsuranceUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.GetOperationsInsurancePolicy.GetOperationsInsurancePolicyUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Insurance.SaveOperationsInsurancePolicy.SaveOperationsInsurancePolicyUseCase>();
@@ -772,6 +840,27 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Tickets.GetOperationsTicket.GetOperationsTicketUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Tickets.AnswerOperationsTicket.AnswerOperationsTicketUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Tickets.GetOperationsTicketProof.GetOperationsTicketProofUseCase>();
+
+        // Slice 5B step 2: claims (cases, the customer's claim, recoveries).
+        services.AddScoped<Vixly.Operations.Application.Claims.OperationsClaimDesk>();
+        services.AddScoped<Vixly.Operations.Application.Claims.OperationsMyClaims>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.ListMyOperationsClaims.ListMyOperationsClaimsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.PrepareMyOperationsClaim.PrepareMyOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.OpenMyOperationsClaim.OpenMyOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.GetMyOperationsClaim.GetMyOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.WriteMyOperationsClaimMessage.WriteMyOperationsClaimMessageUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.AttachMyOperationsClaimFile.AttachMyOperationsClaimFileUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.OpenOperationsClaim.OpenOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.ListOperationsClaims.ListOperationsClaimsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.GetOperationsClaim.GetOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.ChangeOperationsClaim.ChangeOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.DecideOperationsClaim.DecideOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.SettleOperationsClaim.SettleOperationsClaimUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.WriteOperationsClaimEntry.WriteOperationsClaimEntryUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.AttachOperationsClaimFile.AttachOperationsClaimFileUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.GetOperationsClaimFile.GetOperationsClaimFileUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimRecovery.SaveOperationsClaimRecoveryUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsUseCase>();
 
         // Owner, 2026-10-29: the ticket desk (departments, taking, moving, escalations).
         services.AddScoped<Vixly.Operations.Application.Tickets.OperationsTicketScope>();
@@ -812,6 +901,9 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.WithdrawOperationsCompanyChange.WithdrawOperationsCompanyChangeUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.GetOperationsBilling.GetOperationsBillingUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.CreateOperationsPayLink.CreateOperationsPayLinkUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.ChangeOperationsPlan.ChangeOperationsPlanUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.CancelOperationsScheduledChange.CancelOperationsScheduledChangeUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Devices.WithdrawOperationsDeviceRelease.WithdrawOperationsDeviceReleaseUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.GetOperationsBillingDocument.GetOperationsBillingDocumentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Audit.ListOperationsAuditEntries.ListOperationsAuditEntriesUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Audit.ListOperationsMemberActivity.ListOperationsMemberActivityUseCase>();

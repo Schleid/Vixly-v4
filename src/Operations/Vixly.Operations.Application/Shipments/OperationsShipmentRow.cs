@@ -27,4 +27,5 @@ public sealed record OperationsShipmentRow(
     int Announced,
     int Parcels,
     int Labelled,
-    DateTimeOffset CreatedUtc);
+    DateTimeOffset CreatedUtc,
+    DateTimeOffset? CompletedUtc = null);

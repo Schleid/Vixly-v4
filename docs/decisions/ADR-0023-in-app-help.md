@@ -84,3 +84,9 @@ Accepted by the owner on 2026-10-25, following the earlier decision to retain te
 Accepted by the owner on 2026-10-27. Build Customer Version 2 directly, prioritizing finding and using the mailbox address, announcing a package, and creating a shipment. This explicit instruction opens the Customer work ahead of remaining stage sign-offs without declaring those stages complete.
 
 Use annotated browser-page-only screenshots under the same privacy, fictional-fixture, localization and provenance rules as Public Version 2. Customer media stays under `/customer/help/media/`; complete text instructions remain available without images. Company branding and verified customer-session checks apply. The three-guide priority release does not claim that all Customer help topics are complete.
+
+## Amendment 3: Operations illustrated help
+
+Owner request, 2026-11-11: continue Operations help with illustrations, using the signed-in sandbox browser. This authorizes an illustrated Operations version; the existing stage verification and owner sign-off rules continue to apply.
+
+Operations Version 2 may include localized browser-page-only screenshots with numbered outlines/arrows under `/help/media/operations-v2/`. Complete text instructions remain required. Record source page, language, crop, marked controls and image hash. Never capture the desktop or browser chrome. Use fictional fixtures for populated examples. Action-only crops of the owner-provided demo may show actual navigation or task controls if the crop contains no company/account/customer details, operational records, financial values, credentials or secret links. Inspect each crop before publication. These images explain controls and do not certify a completed business transaction. Retain the existing permission, feature and brand rules.

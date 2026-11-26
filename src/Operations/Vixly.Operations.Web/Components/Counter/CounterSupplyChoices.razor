@@ -13,6 +13,7 @@ IMPORTANT NOTES:
 - Shown when a text names several supplies
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.counter.supplies.choose"]" Company="@Company" Section="counter">
@@ -34,7 +35,7 @@ IMPORTANT NOTES:
                 </li>
             }
         </ul>
-        <p><a href="@Back">@T["ui.counter.supplies.back"]</a></p>
+        <p><a data-vx-return="off" href="@Return.Href(Back)">@Return.Label(T["ui.counter.supplies.back"])</a></p>
     </section>
 </EditorShell>
 

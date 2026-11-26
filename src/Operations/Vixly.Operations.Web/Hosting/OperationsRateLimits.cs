@@ -46,6 +46,9 @@ public static class OperationsRateLimits
     // Slice 5F step 3: codes typed on a customer screen, per address.
     public const string ScreenPair = "screen-pair";
 
+    // Owner, 2026-11-26: the emailed link of a closed company's data export.
+    public const string DataExportLink = "data-export-link";
+
     // Slice 12C: the map pictures, per address (a map page asks a few dozen at a time).
     public const string MapTiles = "map-tiles";
 
@@ -77,6 +80,7 @@ public static class OperationsRateLimits
             options.AddPolicy(Estimate, http => RateLimitPartition.GetFixedWindowLimiter(Address(http), _ => Window(240, TimeSpan.FromMinutes(1))));
             options.AddPolicy(MapTiles, http => RateLimitPartition.GetFixedWindowLimiter(Address(http), _ => Window(600, TimeSpan.FromMinutes(1))));
             options.AddPolicy(ScreenPair, http => RateLimitPartition.GetFixedWindowLimiter(Address(http), _ => Window(10, TimeSpan.FromMinutes(10))));
+            options.AddPolicy(DataExportLink, http => RateLimitPartition.GetFixedWindowLimiter(Address(http), _ => Window(5, TimeSpan.FromMinutes(1))));
             options.AddPolicy(CardWebhook, http => RateLimitPartition.GetFixedWindowLimiter(http.Request.Host.Host.ToLowerInvariant(), _ => Window(600, TimeSpan.FromMinutes(1))));
             options.AddPolicy(CompanyApi, http => RateLimitPartition.GetFixedWindowLimiter(Address(http), _ => Window(600, TimeSpan.FromMinutes(1))));
             options.AddPolicy(TextWebhook, http => RateLimitPartition.GetFixedWindowLimiter(http.Request.Host.Host.ToLowerInvariant(), _ => Window(1200, TimeSpan.FromMinutes(1))));

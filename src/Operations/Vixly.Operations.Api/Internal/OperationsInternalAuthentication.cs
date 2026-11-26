@@ -88,6 +88,17 @@ public static class OperationsInternalAuthentication
                 return;
             }
 
+            // Owner, 2026-11-25: a customer whose company published new terms accepts them before anything else; the few calls that needs stay open.
+            if (token.TenantId is not null
+                && string.Equals(rule.Scope, Vixly.Contracts.Operations.Internal.OperationsCallerClaims.CustomerScope, StringComparison.Ordinal)
+                && http.Request.Headers[Vixly.Contracts.Operations.Internal.OperationsCallerClaims.SessionHeader].ToString() is { Length: > 0 } session
+                && http.GetEndpoint()?.Metadata.GetMetadata<OperationsCustomerTermsOpen>() is null
+                && await http.RequestServices.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsCustomerTermsGate>().BlocksAsync(session, http.RequestAborted))
+            {
+                await OperationsApiErrors.Problem(http, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsErrors.AcceptanceRequired).ExecuteAsync(http);
+                return;
+            }
+
             http.Items[TokenItem] = token;
             await next(http);
         });

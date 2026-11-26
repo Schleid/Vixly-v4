@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: ShipmentPage.razor
 
@@ -16,13 +16,19 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Contracts.Operations.Packages
 @using Vixly.Customer.Web.Portal
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@T["ui.shipments.title"]" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="@("/customer/packages/shipments/" + Detail.Shipment.ShipmentId)">
     <div class="customer-shipment-record">
         <div class="customer-portal__actions customer-portal__actions--top">
-            <a href="/customer/packages" class="vx-button vx-button--secondary">← @T["ui.packages.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/customer/packages")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.packages.back"])</a>
             <a href="@("/customer/rates?shipment=" + Detail.Shipment.ShipmentId)" class="vx-button vx-button--secondary">@T["ui.rates.estimate_shipment"]</a>
+            @if (Brand?.ClaimsOnPortal == true && Detail.Shipment.Booked)
+            {
+                @* Claims step 3 (owner, 2026-11-08): only when the company lets customers open claims on the portal. *@
+                <a href="@("/customer/claims/new?shipment=" + Detail.Shipment.ShipmentId)" class="vx-button vx-button--secondary">@T["ui.claims.open_on_shipment"]</a>
+            }
         </div>
         @if (Driver is not null)
         {
@@ -63,8 +69,9 @@ IMPORTANT NOTES:
                         <dt>@T["ui.shipments.tracking_number"]</dt><dd>@if (Detail.Shipment.TrackingNumber is { } tracking) { <strong>@tracking</strong> <a href="/@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName/track?number=@Uri.EscapeDataString(tracking)">@T["ui.shipments.track_link"]</a> } else { @T["ui.shipments.tracking_after_payment"] }</dd>
                     }
                 </dl>
-                @if (Detail.Shipment.Booked) { <p class="customer-portal__notice">@T["ui.shipments.booked_notice"]</p> }
-                @if (Detail.Shipment.Collect) { <p class="customer-portal__notice">@T["ui.shipments.collect_notice"]</p> }
+                @* Owner, 2026-11-20: once delivered or collected, the booking and pay-at-destination notices are behind it. *@
+                @if (Detail.Shipment.Booked && Detail.Shipment.DeliveredUtc is null && Detail.Shipment.PickedUpUtc is null) { <p class="customer-portal__notice">@T["ui.shipments.booked_notice"]</p> }
+                @if (Detail.Shipment.Collect && Detail.Shipment.DeliveredUtc is null && Detail.Shipment.PickedUpUtc is null) { <p class="customer-portal__notice">@T["ui.shipments.collect_notice"]</p> }
                 @* Slice 7 step 2 (R-6): who may collect it at the pickup counter, with the same proof as the recipient; when it was collected. *@
                 @if (Detail.Shipment.DeliveredUtc is { } delivered)
                 {
@@ -81,7 +88,7 @@ IMPORTANT NOTES:
                         <h2 id="collector-title">@T["ui.shipments.collector_title"]</h2>
                         <p class="customer-portal__hint">@T["ui.shipments.collector_hint"]</p>
                         <label>@T["ui.shipments.collector_name"] <input name="collectorName" value="@Detail.Shipment.CollectorName" maxlength="100" autocomplete="name" /></label>
-                        <label>@T["ui.shipments.collector_phone"] <input name="collectorPhone" value="@Detail.Shipment.CollectorPhone" maxlength="20" type="tel" autocomplete="tel" placeholder="+509..." /></label>
+                        <label>@T["ui.shipments.collector_phone"] <input name="collectorPhone" value="@Detail.Shipment.CollectorPhone" maxlength="20" type="tel" autocomplete="tel" /></label>
                         <button type="submit" class="vx-button vx-button--primary">@T["ui.shipments.collector_save"]</button>
                     </form>
                 }

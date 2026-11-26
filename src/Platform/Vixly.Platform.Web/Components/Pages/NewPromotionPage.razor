@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/promotions/new"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
 <PageTitle>@T["ui.promotions.new"]</PageTitle>
-<p><a href="/promotions">@T["ui.promotions.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/promotions")">@Return.Label(T["ui.promotions.back"])</a></p>
 <h1>@T["ui.promotions.new"]</h1>
 <PromotionCreateForm />

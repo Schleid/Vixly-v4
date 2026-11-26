@@ -25,3 +25,16 @@ Pickup settings define how {brandName} records handover at the destination count
 
 ## What happens next
 Reopen the page and check the saved rules before using them at the counter. Free days and storage charges are separate from the proof collected during handover. Changing this configuration does not itself release a shipment, collect an outstanding balance or create proof that a customer received their goods.
+
+## Worked example
+Choose which proof the pickup counter must collect: identity, signature, pickup code or photo as offered. Review destination billing and storage rules, including whether destination storage is enabled, its free period and per-parcel daily fee. Save, then inspect a ready shipment's pickup form to confirm the required proof and billing behavior match the chosen company policy.
+
+## If the next action is unavailable
+Proof requirements apply to the person actually collecting. A storage fee setting is not a payment and does not release a parcel. Turning a proof on should be accompanied by a usable counter device and a clear staff procedure; do not ask staff to invent a signature or bypass a missing code.
+
+## On this screen
+1. An ID (its last 4 characters are kept); 2. A signature on screen; 3. A pickup code sent to the customer.
+
+[![Pickup settings](/help/media/operations-v2/en-pickup-settings.png)](/help/media/operations-v2/en-pickup-settings.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

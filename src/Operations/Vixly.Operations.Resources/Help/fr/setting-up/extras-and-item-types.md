@@ -27,3 +27,16 @@ Les suppléments ajoutent des frais lorsque leurs critères correspondent au tra
 
 ## Et ensuite
 Vérifiez l’entrée et les montants programmés. Désactiver un supplément ou type d’article conserve son historique au lieu de le supprimer. Créer un type ne définit pas son prix : consultez aussi le tarif maritime correspondant. Vérifiez un devis représentatif avant d’utiliser les nouvelles règles avec les clients.
+
+## Exemple concret
+Pour un supplément lié à la déclaration, nommez la ligne client, choisissez calcul et comptage, mots, service, livraison et destination. Vérifiez s’il s’agit d’une redevance publique. Pour un type maritime, définissez nom et mots puis son prix sur la liste maritime applicable.
+
+## Si l’action suivante est indisponible
+Un supplément général touche des devis sans rapport. Une redevance publique reste séparée et non remisée comme le revenu ordinaire. Le prix par article maritime diffère du poids aérien. Testez déclarations correspondantes et non correspondantes.
+
+## Sur cet écran
+1. Ajouter un supplément; 2. Nom affiché sur la ligne; 3. Taxe publique refacturée (montrée à part, jamais remisée).
+
+[![Suppléments et types d’articles](/help/media/operations-v2/fr-extras-and-item-types.png)](/help/media/operations-v2/fr-extras-and-item-types.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

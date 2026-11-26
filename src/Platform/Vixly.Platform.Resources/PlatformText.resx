@@ -6591,7 +6591,7 @@ Thank you: we have received payment and full access to Vixly is restored for {co
     <value>Revoke devices and send owner links</value>
   </data>
   <data name="ui.permission.platform.licensing.approve_release" xml:space="preserve">
-    <value>Decide releases over the allowance</value>
+    <value>Decide the licence releases companies ask for</value>
   </data>
   <data name="ui.permission_area.licensing" xml:space="preserve">
     <value>Licensing</value>
@@ -8315,7 +8315,7 @@ If no one at {company} asked for this, contact us right away at {support}.</valu
     <value>Everyone must set up an authenticator app or a passkey and use it at every sign-in.</value>
   </data>
   <data name="ui.security.require_mfa_no" xml:space="preserve">
-    <value>Nobody has to set one up. People without one sign in with their password and confirm sensitive actions with it; people who set one up keep using it.</value>
+    <value>Nobody is asked for a second step. Everyone signs in with their password and confirms sensitive actions with it, also people who set up an authenticator app or a passkey.</value>
   </data>
   <data name="ui.security.updated" xml:space="preserve">
     <value>Changed by {name}, {time}</value>
@@ -9063,5 +9063,202 @@ Details: {link}</value>
   </data>
   <data name="ui.nav.waiting" xml:space="preserve">
     <value>{count} waiting</value>
+  </data>
+  <data name="ui.version" xml:space="preserve">
+    <value>Version {version}</value>
+  </data>
+  <data name="ui.versions.title" xml:space="preserve">
+    <value>Deployed versions</value>
+  </data>
+  <data name="ui.versions.intro" xml:space="preserve">
+    <value>Each site is copied on its own. Each one says which version it was built with; a site behind the newest still needs the release notes sections after its version.</value>
+  </data>
+  <data name="ui.versions.newest" xml:space="preserve">
+    <value>Newest: {version}</value>
+  </data>
+  <data name="ui.versions.site" xml:space="preserve">
+    <value>Site</value>
+  </data>
+  <data name="ui.versions.version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ui.versions.state" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="ui.versions.address" xml:space="preserve">
+    <value>Address asked</value>
+  </data>
+  <data name="ui.versions.this_site" xml:space="preserve">
+    <value>This site</value>
+  </data>
+  <data name="ui.versions.refresh" xml:space="preserve">
+    <value>Ask again</value>
+  </data>
+  <data name="ui.versions.site.control" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="ui.versions.site.platform_api" xml:space="preserve">
+    <value>Platform API</value>
+  </data>
+  <data name="ui.versions.site.operations_web" xml:space="preserve">
+    <value>Operations Web (staff and company websites)</value>
+  </data>
+  <data name="ui.versions.site.operations_api" xml:space="preserve">
+    <value>Operations API</value>
+  </data>
+  <data name="ui.versions.site.customer_portal" xml:space="preserve">
+    <value>Customer portal</value>
+  </data>
+  <data name="ui.versions.site.public" xml:space="preserve">
+    <value>Public site</value>
+  </data>
+  <data name="ui.versions.state.current" xml:space="preserve">
+    <value>Up to date</value>
+  </data>
+  <data name="ui.versions.state.behind" xml:space="preserve">
+    <value>Behind</value>
+  </data>
+  <data name="ui.versions.state.no_version" xml:space="preserve">
+    <value>No version yet (copied before 4.0.259)</value>
+  </data>
+  <data name="ui.versions.state.unreachable" xml:space="preserve">
+    <value>No answer</value>
+  </data>
+  <data name="ui.versions.state.not_set" xml:space="preserve">
+    <value>Address not set</value>
+  </data>
+  <data name="platform.subscriptions.change_awaiting_payment" xml:space="preserve">
+    <value>A change is waiting for payment. Pay its invoice, or wait until it lapses, before asking for another.</value>
+  </data>
+  <data name="ui.subscription_history.change_awaiting_payment" xml:space="preserve">
+    <value>Change to {plan}, {term}, {licences} licences waiting for payment of {charge}</value>
+  </data>
+  <data name="ui.subscription_history.pending_change_lapsed" xml:space="preserve">
+    <value>Change waiting for payment cancelled: invoice {invoice} was not paid by its due date</value>
+  </data>
+  <data name="ui.subscription_history.scheduled_change_dropped" xml:space="preserve">
+    <value>Scheduled change to {licences} licences cancelled at renewal: {inUse} devices still held a licence</value>
+  </data>
+  <data name="ui.subscription_history.licences_true_up" xml:space="preserve">
+    <value>Licences set to {licences} at renewal (were {fromLicences}; limit {limit})</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.change_awaiting_payment" xml:space="preserve">
+    <value>Subscription change waiting for payment</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.change_lapsed" xml:space="preserve">
+    <value>Unpaid subscription change cancelled</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.scheduled_change_dropped" xml:space="preserve">
+    <value>Scheduled change cancelled at renewal</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.licences_true_up" xml:space="preserve">
+    <value>Licences adjusted at renewal</value>
+  </data>
+  <data name="ui.billing_document.change_not_paid" xml:space="preserve">
+    <value>Plan or licence change not paid by its due date</value>
+  </data>
+  <data name="email.licence_notice.over_limit.subject" xml:space="preserve">
+    <value>More devices hold a licence than your plan allows</value>
+  </data>
+  <data name="email.licence_notice.over_limit.body" xml:space="preserve">
+    <value>Hello {name},
+
+{inUse} devices of {company} hold a licence; your plan allows {limit}.
+
+Please request the release of {extra} devices before your renewal on {date} (Company → Billing, plan and licences). Until then no licences can be bought and no new device can be added.
+
+If the devices still hold a licence at the renewal, the {extra} extra licences are billed with it.
+
+Questions? Contact us at {support}.</value>
+  </data>
+  <data name="email.licence_notice.change_dropped.subject" xml:space="preserve">
+    <value>Your scheduled plan change was cancelled</value>
+  </data>
+  <data name="email.licence_notice.change_dropped.body" xml:space="preserve">
+    <value>Hello {name},
+
+The plan change {company} scheduled for {date} was cancelled: {inUse} devices still held a licence, more than the new plan allowed.
+
+Your subscription renewed on its current plan with {licences} licences. To change it again, have the devices released first, then schedule the change (Company → Billing, plan and licences).
+
+Questions? Contact us at {support}.</value>
+  </data>
+  <data name="email.licence_notice.true_up.subject" xml:space="preserve">
+    <value>Extra licences billed with your renewal</value>
+  </data>
+  <data name="email.licence_notice.true_up.body" xml:space="preserve">
+    <value>Hello {name},
+
+At the renewal on {date}, {inUse} devices of {company} held a licence; your plan allows {limit}. The renewal bills {licences} licences, {extra} above the limit.
+
+New devices can't be added until the count is within the limit. Request the release of devices you no longer use, or move to a plan that allows more (Company → Billing, plan and licences).
+
+Questions? Contact us at {support}.</value>
+  </data>
+  <data name="ui.subscriptions.pending_change" xml:space="preserve">
+    <value>Asked on {date}: {plan}, {term}, {licences} licences. It applies when its invoice is paid; unpaid by the due date, it lapses.</value>
+  </data>
+  <data name="ui.back.to" xml:space="preserve">
+    <value>Back to {page}</value>
+  </data>
+  <data name="ui.back.plain" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="ui.tenants.export_title" xml:space="preserve">
+    <value>Data export</value>
+  </data>
+  <data name="ui.tenants.export_intro" xml:space="preserve">
+    <value>Within 30 days after the account ends, the company may ask for all its data. Operations prepares it and emails a download link to the Owner on file; the link works for 7 days. You never see the data or the link.</value>
+  </data>
+  <data name="ui.tenants.export_request" xml:space="preserve">
+    <value>Prepare a data export</value>
+  </data>
+  <data name="ui.tenants.export_requested" xml:space="preserve">
+    <value>The export was asked. The Owner gets the link by email within a few minutes.</value>
+  </data>
+  <data name="ui.tenants.export_status.requested" xml:space="preserve">
+    <value>Being prepared</value>
+  </data>
+  <data name="ui.tenants.export_status.ready" xml:space="preserve">
+    <value>Sent</value>
+  </data>
+  <data name="ui.tenants.export_status.failed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="ui.tenants.export_asked" xml:space="preserve">
+    <value>asked {time}</value>
+  </data>
+  <data name="ui.tenants.export_sent" xml:space="preserve">
+    <value>Link emailed to {address}; it works until {time}.</value>
+  </data>
+  <data name="ui.tenants.export_failed_no_owner" xml:space="preserve">
+    <value>There is no Owner email on file to send it to. Correct the owner contact, then prepare it again.</value>
+  </data>
+  <data name="ui.tenants.export_failed_other" xml:space="preserve">
+    <value>The export could not be prepared. Prepare it again; if it fails again, ask the technical team.</value>
+  </data>
+  <data name="platform.tenants.export_not_closed" xml:space="preserve">
+    <value>A data export can be asked here only for a company whose account ended. An active company's Owner exports it from Operations.</value>
+  </data>
+  <data name="platform.tenants.export_window_over" xml:space="preserve">
+    <value>The account ended more than {days} days ago; the data export can no longer be asked.</value>
+  </data>
+  <data name="platform.tenants.export_open" xml:space="preserve">
+    <value>An export is being prepared or its link still works.</value>
+  </data>
+  <data name="platform.tenants.export_not_found" xml:space="preserve">
+    <value>This data export does not exist.</value>
+  </data>
+  <data name="platform.tenants.export_result_invalid" xml:space="preserve">
+    <value>The data export result is not valid.</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_requested" xml:space="preserve">
+    <value>Data export asked</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_ready" xml:space="preserve">
+    <value>Data export sent</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_failed" xml:space="preserve">
+    <value>Data export failed</value>
   </data>
 </root>

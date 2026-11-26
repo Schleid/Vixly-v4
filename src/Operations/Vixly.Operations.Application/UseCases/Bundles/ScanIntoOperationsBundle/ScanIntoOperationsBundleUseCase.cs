@@ -26,6 +26,7 @@ namespace Vixly.Operations.Application.UseCases.Bundles.ScanIntoOperationsBundle
 // - ops.bundles.fill, at the bundle's warehouse
 // - Each refusal says why; a split across bundles is a warning, never a refusal (owner, 2026-10-20)
 // - The packed event is written in the same save (D-9)
+// - A hub bundle (owner, 2026-11-05, H-4) takes packages and closed destination bundles of its hub's area; a refusal names the town and its hub
 // =========================================================
 public sealed class ScanIntoOperationsBundleUseCase
 {
@@ -47,7 +48,10 @@ public sealed class ScanIntoOperationsBundleUseCase
 
     private readonly Vixly.Operations.Application.Items.OperationsItemCheck _itemCheck;
 
+    private readonly IOperationsLocationRepository _locations;
+
     public ScanIntoOperationsBundleUseCase(
+        IOperationsLocationRepository locations,
         OperationsBundleDesk desk,
         IOperationsBundleRepository bundles,
         IOperationsReceivingRepository receiving,
@@ -59,6 +63,7 @@ public sealed class ScanIntoOperationsBundleUseCase
         Vixly.Operations.Application.Items.OperationsItemCheck itemCheck)
     {
         _itemCheck = itemCheck ?? throw new ArgumentNullException(nameof(itemCheck));
+        _locations = locations ?? throw new ArgumentNullException(nameof(locations));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _bundles = bundles ?? throw new ArgumentNullException(nameof(bundles));
         _receiving = receiving ?? throw new ArgumentNullException(nameof(receiving));
@@ -116,6 +121,12 @@ public sealed class ScanIntoOperationsBundleUseCase
         {
             (Error? offList, listed) = await ListedAsync(bundle, parcel.Id, null, parcel.BundleId == bundle.Id, cancellationToken);
             result = offList is not null ? ScanIntoOperationsBundleResponse.Failure(offList) : await ParcelAsync(bundle, parcel, settings, access!.User.Id, scan, cancellationToken);
+        }
+        else if (await _bundles.FindBundleForUpdateAsync(code, cancellationToken) is { } inner)
+        {
+            // A small bundle goes only into a hub bundle (H-5); it is never on a list.
+            listed = null;
+            result = bundle.IsHub ? await InnerAsync(bundle, inner, settings, cancellationToken) : ScanIntoOperationsBundleResponse.Failure(OperationsBundleErrors.OnlyHubTakesBundles);
         }
         else
         {
@@ -197,7 +208,7 @@ public sealed class ScanIntoOperationsBundleUseCase
             return ScanIntoOperationsBundleResponse.Failure(notReady);
         }
 
-        if (bundle.Refuses(shipment!) is { } wrong)
+        if (OperationsHubArea.Refuses(bundle, shipment!, await AreaWarehousesAsync(bundle, cancellationToken)) is { } wrong)
         {
             return ScanIntoOperationsBundleResponse.Failure(wrong);
         }
@@ -253,6 +264,42 @@ public sealed class ScanIntoOperationsBundleUseCase
         return ScanIntoOperationsBundleResponse.Success(parcel.Id, null, false, past, split);
     }
 
+    // Owner, 2026-11-05 (H-4 to H-7): a closed destination bundle of the area goes into the hub bundle whole; its parcels stay in it.
+    private async Task<ScanIntoOperationsBundleResponse> InnerAsync(OperationsBundle bundle, OperationsBundle inner, Vixly.Operations.Domain.Settings.OperationsTenantSettings settings,
+        CancellationToken cancellationToken)
+    {
+        if (inner.ParentBundleId == bundle.Id)
+        {
+            return ScanIntoOperationsBundleResponse.Inner(inner.Id, true, false);
+        }
+
+        IReadOnlyList<OperationsWarehouse> all = await AreaWarehousesAsync(bundle, cancellationToken);
+        IReadOnlySet<Guid> area = OperationsHubArea.Of(bundle, all);
+
+        if (inner.Status == OperationsBundleStatus.Closed && inner.ParentBundleId is null && inner.DispatchId is null && inner.ArrivedUtc is null
+            && inner.WarehouseId == bundle.WarehouseId && !inner.IsHub && (inner.DestinationWarehouseId is not { } to || !area.Contains(to)))
+        {
+            return ScanIntoOperationsBundleResponse.Failure(OperationsHubArea.Named(inner.DestinationWarehouseId, all));
+        }
+
+        bool past;
+
+        try
+        {
+            past = bundle.TakeInner(inner, area, settings.BundleTargetRule, _timeProvider.GetUtcNow());
+        }
+        catch (DomainException exception)
+        {
+            return ScanIntoOperationsBundleResponse.Failure(exception.Error);
+        }
+
+        return ScanIntoOperationsBundleResponse.Inner(inner.Id, false, past);
+    }
+
+    // The company's warehouses, for a hub bundle's area; none needed otherwise.
+    private async Task<IReadOnlyList<OperationsWarehouse>> AreaWarehousesAsync(OperationsBundle bundle, CancellationToken cancellationToken) =>
+        bundle.IsHub ? await _locations.ListWarehousesAsync(cancellationToken) : Array.Empty<OperationsWarehouse>();
+
     // A repacked shipment's closed box: it goes in with all its parcels.
     private async Task<ScanIntoOperationsBundleResponse> BoxAsync(OperationsBundle bundle, OperationsRepackBox box, Vixly.Operations.Domain.Settings.OperationsTenantSettings settings, Guid userId,
         string scan, CancellationToken cancellationToken)
@@ -282,9 +329,15 @@ public sealed class ScanIntoOperationsBundleUseCase
             return ScanIntoOperationsBundleResponse.Failure(OperationsBundleErrors.NotFinal);
         }
 
-        if (bundle.Refuses(shipment) is { } wrong)
+        if (OperationsHubArea.Refuses(bundle, shipment, await AreaWarehousesAsync(bundle, cancellationToken)) is { } wrong)
         {
             return ScanIntoOperationsBundleResponse.Failure(wrong);
+        }
+
+        // In a hub bundle, a box goes loose only to the hub itself: for a town it goes in that town's bundle first, so it comes out at the hub whole (H-5).
+        if (bundle.IsHub && shipment.DestinationWarehouseId != bundle.DestinationWarehouseId)
+        {
+            return ScanIntoOperationsBundleResponse.Failure(OperationsBundleErrors.BoxForTown);
         }
 
         if (!await _bundling.PaidAsync(shipment, cancellationToken))

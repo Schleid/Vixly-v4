@@ -91,6 +91,11 @@ public sealed class StartOperationsSupplyOrderUseCase
             return StartOperationsSupplyOrderResponse.Failure(OperationsSupplySaleErrors.NotFound);
         }
 
+        if (customer.IsCompanyAccount)
+        {
+            return StartOperationsSupplyOrderResponse.Failure(Vixly.Operations.Domain.Billing.OperationsBillingErrors.CompanyUseNotAllowed);
+        }
+
         if (customer.Status != OperationsCustomerStatus.Active)
         {
             return StartOperationsSupplyOrderResponse.Failure(OperationsCustomerErrors.NotActive);

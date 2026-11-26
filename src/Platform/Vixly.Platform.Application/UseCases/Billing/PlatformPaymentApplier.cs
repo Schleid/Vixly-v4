@@ -60,6 +60,17 @@ public sealed class PlatformPaymentApplier
             {
                 _subscriptions.RecordChange(context, subscription, plan, paid, permissionCode, "platform.subscriptions.invoice_paid");
             }
+
+            // Owner, 2026-11-19 (P-2, P-3): the change the company asked for applies once its invoice is paid.
+            if (invoice.Kind == PlatformInvoiceKind.Change && invoice.PlatformSubscriptionId is Guid changedId
+                && await _subscriptions.Subscriptions.GetAsync(changedId, cancellationToken) is { PendingChange: { } pending } changing
+                && invoice.IssuedUtc >= pending.RequestedUtc
+                && await _subscriptions.Plans.GetAsync(pending.TargetPlanId, cancellationToken) is { } target
+                && (changing.PlatformPlanId == target.Id ? target : await _subscriptions.Plans.GetAsync(changing.PlatformPlanId, cancellationToken)) is { } before
+                && changing.ApplyPendingChange(invoice.Number, before.Code, target.Code, target.Version(pending.TargetVersionId).Number, utcNow) is { } applied)
+            {
+                _subscriptions.RecordChange(context, changing, target, applied, permissionCode, "platform.subscriptions.changed");
+            }
         }
 
         return result;

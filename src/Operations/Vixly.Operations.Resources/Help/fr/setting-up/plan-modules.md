@@ -11,8 +11,8 @@ related: [plan-shipments, company-settings]
 sources:
   - src/Operations/Vixly.Operations.Application/Plans/OperationsPlanModules.cs
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerNewPage.razor
-updated: 2026-10-30
-review: ok
+updated: 2026-11-19
+review: needs-review
 ---
 
 Le forfait de {brandName} décide des parties de l'espace de travail que vous utilisez. Quand une partie n'est pas dans votre forfait, ses pages ne sont pas dans le menu et le comptoir ne la propose pas.
@@ -35,4 +35,17 @@ Sans portail client, les clients ne s'inscrivent pas eux-mêmes. Le personnel qu
 ## Bon à savoir
 - L'e-mail est obligatoire et ne doit pas appartenir à un autre client : les avis et les reçus y sont envoyés.
 - Quand votre forfait comprend le portail client, les clients s'inscrivent eux-mêmes et **Nouveau client** n'est pas affiché.
-- Votre forfait est affiché dans **Facturation**. Pour utiliser une partie que votre forfait laisse de côté, demandez un forfait plus complet.
+- Votre forfait est affiché dans **Facturation, forfait et licences**. Pour utiliser une partie que votre forfait laisse de côté, passez-y à un forfait plus complet.
+
+## Exemple concret
+Vérifiez les fonctions du forfait avant de définir la procédure. Sans portail client, utilisez la création client proposée au personnel et vérifiez ses données. Distinguez cette saisie d’une inscription et confirmation personnelles sur portail.
+
+## Si l’action suivante est indisponible
+Un module absent ne justifie pas un autre compte ou une page sans rapport. Un droit n’ajoute pas une fonction au forfait. La saisie exige les vraies coordonnées ; pas de doublons pour compenser un écran absent.
+
+## Sur cet écran
+1. Prénom; 2. Nom; 3. Entreprise (facultatif).
+
+[![Ce que comprend votre forfait, et saisir les clients](/help/media/operations-v2/fr-plan-modules.png)](/help/media/operations-v2/fr-plan-modules.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

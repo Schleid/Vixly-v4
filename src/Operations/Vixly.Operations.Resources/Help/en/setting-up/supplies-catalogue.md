@@ -28,3 +28,16 @@ The supplies catalogue holds the goods and packing materials sold by {brandName}
 
 ## What happens next
 Check the saved item and its current or scheduled price. Future prices are not immediately current. Taking an item out of use is different from changing its price. Adding a catalogue entry or printing its labels does not receive physical stock or record a sale; those are separate tasks.
+
+## Worked example
+Create a recognizable item code and description for the packing material, choose its category and enter the price customers will be charged using the offered price fields. Review whether the item is active and whether stock counting is enabled for company supplies. Verify it can be found at the counter before staff start scanning its code during sales.
+
+## If the next action is unavailable
+Catalogue price, warehouse stock and supplier purchase cost are different records. Creating an item does not receive physical stock. A renamed supply code should still match the labels staff scan; a barcode not found at the counter is not a reason to sell an unrelated item.
+
+## On this screen
+1. Item code; 2. Category; 3. Name (English).
+
+[![Supplies catalogue and prices](/help/media/operations-v2/en-supplies-catalogue.png)](/help/media/operations-v2/en-supplies-catalogue.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

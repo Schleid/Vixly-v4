@@ -14,10 +14,12 @@ namespace Vixly.Operations.Web.Security;
 //
 // IMPORTANT NOTES:
 // - ASP.NET Core rejects a bad token only when an endpoint reads the form; an endpoint with no form field would run anyway
+// - Works on a group or on one endpoint outside a group (app review 2026-11-08, finding 3)
 // =========================================================
 public static class OperationsFormGuard
 {
-    public static RouteGroupBuilder RequireFormToken(this RouteGroupBuilder group)
+    public static TBuilder RequireFormToken<TBuilder>(this TBuilder group)
+        where TBuilder : IEndpointConventionBuilder
     {
         ArgumentNullException.ThrowIfNull(group);
 

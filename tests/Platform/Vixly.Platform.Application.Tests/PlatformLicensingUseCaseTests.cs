@@ -170,7 +170,7 @@ public sealed class PlatformLicensingUseCaseTests
     }
 
     [Fact]
-    public async Task Releases_WithinTheAllowanceAreImmediate_OverItVixlyReviews_AndALostDeviceStopsAtOnce()
+    public async Task Releases_AreAlwaysRequests_ControlDecides_AndALostDeviceStopsAtOnce()
     {
         (PlatformTenant tenant, _) = _kit.Tenant(licences: 5);
         List<PlatformDeviceEnrolment> devices = new();
@@ -185,8 +185,9 @@ public sealed class PlatformLicensingUseCaseTests
         async Task<ReleasePlatformDeviceResponse> ReleaseAsync(int index, PlatformDeviceReason reason) => await release.ExecuteAsync(
             LicensingTestKit.Caller(tenant.Id), new ReleasePlatformDeviceRequest { DeviceId = devices[index].DeviceId, Reason = reason }, CancellationToken.None);
 
-        Assert.Equal(PlatformDeviceStatus.Released, (await ReleaseAsync(0, PlatformDeviceReason.Replaced)).Status);
-        Assert.Equal(PlatformDeviceStatus.Released, (await ReleaseAsync(1, PlatformDeviceReason.StaffLeft)).Status);
+        // Owner, 2026-11-19 (P-6): no allowance; only Control frees a licence.
+        Assert.Equal(PlatformDeviceStatus.ReleasePending, (await ReleaseAsync(0, PlatformDeviceReason.Replaced)).Status);
+        Assert.Equal(PlatformDeviceStatus.ReleasePending, (await ReleaseAsync(1, PlatformDeviceReason.StaffLeft)).Status);
 
         ReleasePlatformDeviceResponse third = await ReleaseAsync(2, PlatformDeviceReason.Broken);
         Assert.Equal(PlatformDeviceStatus.ReleasePending, third.Status);
@@ -196,11 +197,11 @@ public sealed class PlatformLicensingUseCaseTests
         Assert.Equal(PlatformDeviceStatus.Revoked, lost.Status);
         Assert.True(lost.AwaitsReview);
         Assert.Equal("device_revoked", (await VerifyAsync(tenant.Id, devices[3].DeviceId, devices[3].Secret)).Code);
-        Assert.Equal(3, _kit.Store.Seats.Single().SeatsInUse);
+        Assert.Equal(5, _kit.Store.Seats.Single().SeatsInUse);
 
         var queue = await new ListPlatformDevicesUseCase(_kit.Administration()).ExecuteAsync(
             _kit.Kit.Staff(PlatformPermissions.LicensingView), new ListPlatformDevicesRequest { AwaitingReviewOnly = true }, CancellationToken.None);
-        Assert.Equal(2, queue.Devices!.TotalCount);
+        Assert.Equal(4, queue.Devices!.TotalCount);
 
         DecidePlatformDeviceReleaseUseCase decide = new(_kit.Administration());
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => decide.ExecuteAsync(_kit.Kit.Staff(PlatformPermissions.LicensingView),
@@ -209,7 +210,7 @@ public sealed class PlatformLicensingUseCaseTests
         var staff = _kit.Kit.Staff(PlatformPermissions.LicensingApproveRelease);
         Assert.True((await decide.ExecuteAsync(staff, new DecidePlatformDeviceReleaseRequest { DeviceId = devices[2].DeviceId, Approve = true, Note = "Confirmed with the owner" }, CancellationToken.None)).Succeeded);
         Assert.True((await decide.ExecuteAsync(staff, new DecidePlatformDeviceReleaseRequest { DeviceId = devices[3].DeviceId, Approve = true, Note = "Stolen laptop, police report" }, CancellationToken.None)).Succeeded);
-        Assert.Equal(1, _kit.Store.Seats.Single().SeatsInUse);
+        Assert.Equal(3, _kit.Store.Seats.Single().SeatsInUse);
         Assert.Contains(PlatformLicensingNoticeKind.ReleaseDecided, _kit.Notices());
     }
 

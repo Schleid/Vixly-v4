@@ -73,7 +73,8 @@ public sealed class GetOperationsCustomerUseCase
             return GetOperationsCustomerResponse.Failure(refused);
         }
 
-        if (await _customers.GetAsync(request.CustomerId, cancellationToken) is not { } customer)
+        // Owner, 2026-11-05 (C-2): the company's own account is not a customer; it opens only through Company shipment.
+        if (await _customers.GetAsync(request.CustomerId, cancellationToken) is not { IsCompanyAccount: false } customer)
         {
             return GetOperationsCustomerResponse.Failure(OperationsCommonErrors.NotFound);
         }
@@ -121,8 +122,7 @@ public sealed class GetOperationsCustomerUseCase
     private const int MaxShipments = 20;
 
     private static string State(Vixly.Operations.Domain.Shipments.OperationsShipment shipment) =>
-        shipment.DeliveredUtc is not null ? "delivered"
-        : shipment.PickedUpUtc is not null ? "picked_up"
+        shipment.IsCompleted ? "completed"
         : shipment.IsWaiting ? "waiting"
         : shipment.IsBooked ? "booked"
         : "open";

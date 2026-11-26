@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: DeliveryRoutePage.razor
 
@@ -14,27 +14,28 @@ IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10)
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
-<link rel="stylesheet" href="/css/ops-delivery.css?v=20261022-1" />
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-delivery.css")" />
 
 <EditorShell Title="@VixlyText.Format(T, "ui.delivery.route_title", "number", Number)" Company="@Company" Section="@(Planner ? "delivery" : "drive")" Error="@Error" Info="@Info">
     <section class="ops-editor__panel" aria-labelledby="route-title" data-status="@OperationsDeliveryWords.Status(Status)">
         <div class="ops-record-header">
             <div class="ops-record-header__identity">
                 <span class="ops-record-header__back">
-                    @if (Planner) { <a class="vx-button vx-button--secondary" href="/staff/delivery">← @T["ui.delivery.back"]</a> } else { <a class="vx-button vx-button--secondary" href="/staff/drive">← @T["ui.drive.back"]</a> }
+                    @if (Planner) { <a class="vx-button vx-button--secondary" data-vx-return="off" href="@Return.Href("/staff/delivery")">← @Return.Label(T["ui.delivery.back"])</a> } else { <a class="vx-button vx-button--secondary" data-vx-return="off" href="@Return.Href("/staff/drive")">← @Return.Label(T["ui.drive.back"])</a> }
                 </span>
                 <h2 id="route-title" class="ops-section-title">@Number</h2>
                 <span class="ops-editor__status" data-status="@OperationsDeliveryWords.Status(Status)">@T["ui.delivery.route_status." + Status]</span>
             </div>
             <div class="ops-record-header__actions">
-                <a class="vx-button vx-button--secondary" href="/staff/delivery/routes/@RouteId/sheet" target="_blank" rel="noopener">@T["ui.delivery.print_sheet"]</a>
+                <a class="vx-button vx-button--secondary ops-record-header__btn" href="/staff/delivery/routes/@RouteId/sheet" target="_blank" rel="noopener">@T["ui.delivery.print_sheet"]</a>
                 @if (Status == OperationsRouteStatus.Planned)
                 {
-                    <form method="post" action="/staff/delivery/routes/@RouteId/start" class="ops-editor__inline">
+                    <form method="post" action="/staff/delivery/routes/@RouteId/start" class="ops-record-header__action-form ops-editor__inline">
                         <AntiforgeryToken />
-                        <button type="submit" class="vx-button vx-button--primary" disabled="@(Stops.Count == 0)">@T["ui.delivery.start"]</button>
+                        <button type="submit" class="vx-button vx-button--primary ops-record-header__btn" disabled="@(Stops.Count == 0)">@T["ui.delivery.start"]</button>
                     </form>
                 }
             </div>
@@ -177,15 +178,15 @@ IMPORTANT NOTES:
     }
     @if (CanRecord && Status == OperationsRouteStatus.Out && Proofs.HasFlag(OperationsDeliveryProofs.Signature) && !(Planner && Recording == OperationsDeliveryRecording.Sheet))
     {
-        <script src="/js/ops-signature.js?v=20261020-1" defer></script>
+        <script src="@AssetUrl.Url("/js/ops-signature.js")" defer></script>
     }
     @if (CanRecord && Status == OperationsRouteStatus.Out && !(Planner && Recording == OperationsDeliveryRecording.Sheet))
     {
         @* Slice 12B: the stops are kept on the phone and sent when there is a signal. *@
         <DriveQueueText RouteId="@RouteId" />
-        <script src="/js/ops-drive.js?v=20261023-1" defer></script>
+        <script src="@AssetUrl.Url("/js/ops-drive.js")" defer></script>
         @* Slice 12C: the driver's phone says where it is while the route is out (the server keeps it only from the driver). *@
-        <script src="/js/ops-drive-location.js?v=20261023-1" defer data-route="@RouteId"></script>
+        <script src="@AssetUrl.Url("/js/ops-drive-location.js")" defer data-route="@RouteId"></script>
     }
 </EditorShell>
 

@@ -75,6 +75,11 @@ public sealed class OperationsHelpRenderingTests
         ServiceCollection collection = new();
         collection.AddLogging().AddLocalization();
         collection.AddSingleton(help).AddSingleton<IOperationsHelpReaderSource>(source);
+        // Owner, 2026-11-07: every page takes its stylesheet addresses from the shared helper (no web root here: addresses as given).
+        collection.AddSingleton(new Vixly.Shared.Hosting.Assets.VixlyAssetUrls(new NoWebRoot()));
+        // Back links read the current address (owner, 2026-11-19): a fixed one here.
+        collection.AddScoped<NavigationManager, FixedNavigation>();
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.AddVixlyReturn<Vixly.Operations.Web.Navigation.OperationsReturnPages>(collection);
         await using ServiceProvider services = collection.BuildServiceProvider();
         await using HtmlRenderer renderer = new(services, services.GetRequiredService<ILoggerFactory>());
         return await renderer.Dispatcher.InvokeAsync(async () =>
@@ -84,5 +89,25 @@ public sealed class OperationsHelpRenderingTests
             var result = await renderer.RenderComponentAsync<T>(ParameterView.FromDictionary(parameters));
             return result.ToHtmlString();
         });
+    }
+
+    private sealed class FixedNavigation : NavigationManager
+    {
+        public FixedNavigation() => Initialize("https://test.example/", "https://test.example/staff/help");
+    }
+
+    private sealed class NoWebRoot : Microsoft.AspNetCore.Hosting.IWebHostEnvironment
+    {
+        public Microsoft.Extensions.FileProviders.IFileProvider WebRootFileProvider { get; set; } = new Microsoft.Extensions.FileProviders.NullFileProvider();
+
+        public string WebRootPath { get; set; } = string.Empty;
+
+        public string ApplicationName { get; set; } = "Tests";
+
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } = new Microsoft.Extensions.FileProviders.NullFileProvider();
+
+        public string ContentRootPath { get; set; } = string.Empty;
+
+        public string EnvironmentName { get; set; } = "Production";
     }
 }

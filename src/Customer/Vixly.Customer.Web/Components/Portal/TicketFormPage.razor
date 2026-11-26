@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: TicketFormPage.razor
 
@@ -18,6 +18,7 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Contracts.Operations.Packages
 @using Vixly.Contracts.Operations.Tickets
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@T["ui.tickets.new"]" SignedIn="true" Error="@Error" ReturnHere="/customer/tickets">
@@ -57,7 +58,7 @@ IMPORTANT NOTES:
                 {
                     <button type="submit" class="vx-button vx-button--primary">@T["ui.tickets.submit"]</button>
                 }
-                <a href="/customer/tickets" class="vx-button vx-button--secondary">@T["ui.tickets.back"]</a>
+                <a data-vx-return="off" href="@Return.Href("/customer/tickets")" class="vx-button vx-button--secondary">@Return.Label(T["ui.tickets.back"])</a>
             </div>
         </form>
     }

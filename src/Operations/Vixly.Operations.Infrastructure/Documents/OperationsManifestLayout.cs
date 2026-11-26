@@ -176,7 +176,7 @@ internal static class OperationsManifestLayout
 
                 foreach (OperationsManifestShipment line in bundle.Shipments)
                 {
-                    table.Cell().PaddingVertical(1).Text(line.Number);
+                    table.Cell().PaddingVertical(1).Text(line.Inside is { } inside ? line.Number + " · " + inside : line.Number);
                     table.Cell().PaddingVertical(1).Text(line.CustomerCode);
                     table.Cell().PaddingVertical(1).Text(line.Consignee);
                     table.Cell().PaddingVertical(1).Text(line.CountryCode);

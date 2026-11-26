@@ -144,6 +144,22 @@ IMPORTANT NOTES:
             }
         </section>
     }
+    @if (CanResend)
+    {
+        @* Owner, 2026-11-05: the invitation did not arrive, expired, or the address was mistyped. *@
+        <form method="post" action="/staff/people/@Member.UserId/invitation" class="ops-editor__panel ops-staff-invitation-panel" aria-labelledby="staff-invitation">
+            <AntiforgeryToken />
+            <h2 id="staff-invitation">@T["ui.staff.invitation"]</h2>
+            <p class="ops-editor__hint">@T["ui.staff.invitation_hint"]</p>
+            <div class="ops-customer-confirmation-toolbar ops-staff-invitation-toolbar">
+                <label>
+                    <span>@T["ui.editor.email"]</span>
+                    <input type="email" name="email" value="@Member.Email" maxlength="254" required autocomplete="off" spellcheck="false" />
+                </label>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.staff.invitation_send"]</button>
+            </div>
+        </form>
+    }
     <OutsideAccountPanel UserId="@Member.UserId" Member="@Member" CanEdit="@Can(OperationsPermissions.StaffEdit)" ViewerIsOwner="@ViewerIsOwner" IsMe="@IsMe" />
     @if (Quick is { Succeeded: true })
     {
@@ -154,6 +170,10 @@ IMPORTANT NOTES:
 </EditorShell>
 
 @code {
+    // The use case checks the same, and that the sender could give every role the person holds.
+    private bool CanResend => Member.Status == Vixly.Operations.Domain.Identity.OperationsUserAccountStatus.Invited && !Member.IsOwner && !IsMe
+        && Can(OperationsPermissions.StaffInvite) && Can(OperationsPermissions.RolesGrant) && (!Member.IsAdministrator || ViewerIsOwner);
+
     // Each status change needs its own permission (the use case checks the same).
     private IEnumerable<string> StatusChoices => new[]
     {

@@ -193,13 +193,15 @@ public sealed class BeginOperationsQuickSignInUseCase
                 : BeginOperationsQuickSignInResponse.Success(session.Token, string.Empty, false);
         }
 
+        // Require MFA decides for everyone (owner, 2026-11-06): Yes, the authenticator (someone without one signs in fully first and sets it up); No, the password.
         OperationsSignInStage stage;
+        bool needsCode = await _steps.NeedsSecondFactorAsync(user, cancellationToken);
 
-        if (user.HasSecondFactor)
+        if (needsCode && user.HasSecondFactor)
         {
             stage = OperationsSignInStage.SecondFactor;
         }
-        else if (!await _steps.NeedsSecondFactorAsync(user, cancellationToken) && user.Account.PasswordHash is not null)
+        else if (!needsCode && user.Account.PasswordHash is not null)
         {
             stage = OperationsSignInStage.Password;
         }

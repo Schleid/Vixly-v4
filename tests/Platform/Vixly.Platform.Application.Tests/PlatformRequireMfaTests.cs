@@ -16,10 +16,10 @@ namespace Vixly.Platform.Application.Tests;
 // FILE: PlatformRequireMfaTests.cs
 //
 // PURPOSE:
-// Control's Require MFA (owner, 2026-10-22): Yes by default;
-// with No, people without a second factor sign in and confirm
-// with the password, people with one keep using it; only a
-// SuperUser changes it, after step-up.
+// Control's Require MFA (owner, 2026-10-22): Yes by default, and
+// the same for everyone (owner, 2026-11-06); with No, everyone signs
+// in and confirms with the password, also people who set up a second
+// factor; only a SuperUser changes it, after step-up.
 //
 // RESPONSIBILITIES:
 // - Carry the values named above, nothing more
@@ -71,17 +71,16 @@ public sealed class PlatformRequireMfaTests
     }
 
     [Fact]
-    public async Task RequireMfaNo_APersonWithASecondFactor_StillUsesIt()
+    public async Task RequireMfaNo_APersonWithASecondFactor_SignsInWithThePasswordToo()
     {
         _security = FakeSecuritySettings.WithRequireMfa(false, Guid.NewGuid(), Now);
         AddUser("ada@example.com", enrolled: true);
 
         BeginSignInResponse begin = await Begin("ada@example.com");
 
-        Assert.NotEmpty(begin.ChallengeToken);
-        Assert.Empty(begin.SessionToken);
-        Assert.False(begin.EnrolmentRequired);
-        Assert.Empty(_store.Sessions);
+        Assert.Empty(begin.ChallengeToken);
+        Assert.NotEmpty(begin.SessionToken);
+        Assert.Single(_store.Sessions);
     }
 
     [Fact]
@@ -114,12 +113,16 @@ public sealed class PlatformRequireMfaTests
     }
 
     [Fact]
-    public async Task StepUp_APersonWithASecondFactor_CannotUseThePassword()
+    public async Task StepUp_APersonWithASecondFactor_UsesThePassword_OnlyWhenRequireMfaIsNo()
     {
-        _security = FakeSecuritySettings.WithRequireMfa(false, Guid.NewGuid(), Now);
         (PlatformUser _, PlatformAuthorizationContext context) = SignedIn(enrolled: true);
 
         Assert.Equal(PlatformAuthErrors.CodeInvalid, (await Confirm(context, Password)).Error);
+
+        _security = FakeSecuritySettings.WithRequireMfa(false, Guid.NewGuid(), Now);
+
+        Assert.True((await new GetStepUpOptionsUseCase(StepUpSteps()).ExecuteAsync(context, new GetStepUpOptionsRequest(), CancellationToken.None)).PasswordOnly);
+        Assert.True((await Confirm(context, Password)).Succeeded);
     }
 
     [Fact]

@@ -1,0 +1,1124 @@
+[
+  {
+    "slug": "arrival-discrepancies",
+    "component": "ArrivalPage",
+    "title": {
+      "en": "Investigate missing and extra arrival cargo",
+      "fr": "Examiner les manquants et surplus à l’arrivée",
+      "es": "Investigar faltantes y sobrantes en la llegada"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Arrivals/ArrivalPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "customs",
+    "component": "ArrivalPage",
+    "title": {
+      "en": "Record a customs update",
+      "fr": "Enregistrer une mise à jour douanière",
+      "es": "Registrar una actualización de aduana"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Arrivals/ArrivalPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "drive-a-route",
+    "component": "DeliveryStopForms",
+    "title": {
+      "en": "Drive and record your delivery route",
+      "fr": "Effectuer et enregistrer votre tournée",
+      "es": "Realizar y registrar su ruta"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopForms.razor",
+    "bare": true
+  },
+  {
+    "slug": "forwarding-from-a-hub",
+    "component": "ForwardPage",
+    "title": {
+      "en": "Forwarding from a hub",
+      "fr": "Réexpédier depuis un hub",
+      "es": "Reenviar desde un hub"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/ForwardPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "partner-agents-at-a-glance",
+    "component": "OperationsNavigation",
+    "title": {
+      "en": "Work as a destination partner agent",
+      "fr": "Travailler comme agent partenaire à destination",
+      "es": "Trabajar como agente asociado en destino"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/OperationsNavigation.razor",
+    "bare": true
+  },
+  {
+    "slug": "pickup-counter",
+    "component": "PickupReleaseForm",
+    "title": {
+      "en": "Release packages at the pickup counter",
+      "fr": "Remettre les colis au comptoir de retrait",
+      "es": "Entregar paquetes en el mostrador de recogida"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Pickup/PickupReleaseForm.razor",
+    "bare": true
+  },
+  {
+    "slug": "plan-deliveries",
+    "component": "DeliveriesPage",
+    "title": {
+      "en": "Plan and settle home-delivery routes",
+      "fr": "Planifier et solder les tournées de livraison",
+      "es": "Planificar y liquidar rutas de entrega"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveriesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "receive-an-arrival",
+    "component": "ArrivalPage",
+    "title": {
+      "en": "Receive an arrival at your warehouse",
+      "fr": "Recevoir une arrivée dans votre entrepôt",
+      "es": "Recibir una llegada en su almacén"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Arrivals/ArrivalPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "account-payments",
+    "component": "AccountPaymentDeskPage",
+    "title": {
+      "en": "Receive a payment on a credit account",
+      "fr": "Recevoir un paiement sur un compte crédit",
+      "es": "Recibir un pago en una cuenta de crédito"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/AccountPaymentDeskPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "change-a-shipment-service",
+    "component": "ShipmentPage",
+    "title": {
+      "en": "Change a shipment’s service",
+      "fr": "Changer le service d’une expédition",
+      "es": "Cambie el servicio de un envío"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Shipments/ShipmentPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "company-shipments",
+    "component": "CounterShipmentPage",
+    "title": {
+      "en": "Company shipments",
+      "fr": "Envois de l’entreprise",
+      "es": "Envíos de la empresa"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Counter/CounterShipmentPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "counter-drop-off",
+    "component": "CounterCustomerPage",
+    "title": {
+      "en": "Take a customer drop-off",
+      "fr": "Recevoir un dépôt client au comptoir",
+      "es": "Reciba una entrega del cliente en mostrador"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Counter/CounterCustomerPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "customer-screens",
+    "component": "ScreensPage",
+    "title": {
+      "en": "Use customer screens at the counter",
+      "fr": "Utiliser les écrans clients au comptoir",
+      "es": "Utilice pantallas de clientes en mostrador"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Screens/ScreensPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "customers",
+    "component": "CustomerPage",
+    "title": {
+      "en": "Find a customer and read their record",
+      "fr": "Retrouver un client et lire sa fiche",
+      "es": "Encuentre un cliente y lea su ficha"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Customers/CustomerPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "quotes",
+    "component": "QuotesPage",
+    "title": {
+      "en": "Give a customer a quote",
+      "fr": "Préparer un devis pour un client",
+      "es": "Prepare una cotización para un cliente"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Charges/QuotesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "shipments-desk",
+    "component": "ShipmentsPage",
+    "title": {
+      "en": "Use the shipments desk",
+      "fr": "Utiliser le bureau des expéditions",
+      "es": "Utilice el escritorio de envíos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Shipments/ShipmentsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "bundles",
+    "component": "BundlePage",
+    "title": {
+      "en": "Build and close a bundle",
+      "fr": "Constituer et fermer un lot",
+      "es": "Preparar y cerrar un lote"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/BundlePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "dispatch-documents",
+    "component": "DispatchPage",
+    "title": {
+      "en": "Prepare dispatch documents",
+      "fr": "Préparer les documents de départ",
+      "es": "Preparar documentos de despacho"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Dispatch/DispatchPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "dispatches",
+    "component": "DispatchPage",
+    "title": {
+      "en": "Prepare and dispatch bundles",
+      "fr": "Préparer et expédier des lots",
+      "es": "Preparar y despachar lotes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Dispatch/DispatchPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "events",
+    "component": "EventTimelinePage",
+    "title": {
+      "en": "Read and record shipment events",
+      "fr": "Lire et enregistrer les événements",
+      "es": "Leer y registrar eventos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Events/EventTimelinePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "fill-a-bundle",
+    "component": "FillBundlePage",
+    "title": {
+      "en": "Scan packages into a bundle",
+      "fr": "Scanner les colis dans un lot",
+      "es": "Escanear paquetes dentro de un lote"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/FillBundlePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "hub-bundles",
+    "component": "NewBundleForm",
+    "title": {
+      "en": "Hub bundles",
+      "fr": "Groupages de hub",
+      "es": "Consolidados de hub"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/NewBundleForm.razor",
+    "bare": true
+  },
+  {
+    "slug": "repack-boxes",
+    "component": "RepackBoxPage",
+    "title": {
+      "en": "Prepare a repack box",
+      "fr": "Préparer un carton de regroupement",
+      "es": "Preparar una caja de reembalaje"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/RepackBoxPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "first-sign-in",
+    "component": "InvitationPage",
+    "title": {
+      "en": "Your first sign-in",
+      "fr": "Votre première connexion",
+      "es": "Su primer inicio de sesión"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/SignIn/InvitationPage.razor",
+    "bare": true
+  },
+  {
+    "slug": "signing-in-from-another-country",
+    "component": "VerifyPage",
+    "title": {
+      "en": "Signing in from another country",
+      "fr": "Vous connecter depuis un autre pays",
+      "es": "Inicie sesión desde otro país"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/SignIn/VerifyPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "this-device",
+    "component": "DeviceEnrolPage",
+    "title": {
+      "en": "Using an approved device",
+      "fr": "Utiliser un appareil approuvé",
+      "es": "Utilice un dispositivo aprobado"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/SignIn/DeviceEnrolPage.razor",
+    "bare": true
+  },
+  {
+    "slug": "workspace-at-a-glance",
+    "component": "WorkspacePage",
+    "title": {
+      "en": "Your workspace at a glance",
+      "fr": "Découvrir votre espace de travail",
+      "es": "Conozca su espacio de trabajo"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/SignIn/WorkspacePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "your-account",
+    "component": "AccountPage",
+    "title": {
+      "en": "Your password, recovery codes and language",
+      "fr": "Votre mot de passe, vos codes et votre langue",
+      "es": "Su contraseña, códigos e idioma"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Staff/AccountPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "bills-and-vendors",
+    "component": "BillPage",
+    "title": {
+      "en": "Read and process bills from vendors",
+      "fr": "Consulter et traiter les factures fournisseurs",
+      "es": "Consultar y tramitar facturas de proveedores"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Payables/BillPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "cash-drawers",
+    "component": "CashDrawerPage",
+    "title": {
+      "en": "Open and close your cash drawer",
+      "fr": "Ouvrir et fermer votre tiroir-caisse",
+      "es": "Abrir y cerrar su caja de efectivo"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/CashDrawerPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "confirm-zelle-and-transfers",
+    "component": "VerifyPaymentsPage",
+    "title": {
+      "en": "Confirm Zelle and bank transfers",
+      "fr": "Confirmer les paiements Zelle et les virements",
+      "es": "Confirmar pagos Zelle y transferencias"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/VerifyPaymentsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "credit-accounts",
+    "component": "CreditAccountPage",
+    "title": {
+      "en": "Manage customer credit accounts",
+      "fr": "Gérer les comptes de crédit clients",
+      "es": "Gestionar cuentas de crédito de clientes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Credit/CreditAccountPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "credit-notes-and-voids",
+    "component": "InvoicePage",
+    "title": {
+      "en": "Request or decide a credit note or void",
+      "fr": "Demander ou décider un avoir ou une annulation",
+      "es": "Solicitar o decidir un crédito o anulación"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Invoices/InvoicePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "invoices",
+    "component": "InvoicePage",
+    "title": {
+      "en": "Find and read an invoice",
+      "fr": "Retrouver et lire une facture",
+      "es": "Buscar y leer una factura"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Invoices/InvoicePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "profit",
+    "component": "ProfitPage",
+    "title": {
+      "en": "Review profit per shipment",
+      "fr": "Examiner le bénéfice par expédition",
+      "es": "Revisar el beneficio por envío"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Payables/ProfitPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "refunds",
+    "component": "InvoicePage",
+    "title": {
+      "en": "Refund a payment",
+      "fr": "Rembourser un paiement",
+      "es": "Reembolsar un pago"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Invoices/InvoicePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "supplies-stock",
+    "component": "SupplyStockPage",
+    "title": {
+      "en": "Receive, move and count supplies stock",
+      "fr": "Recevoir, déplacer et compter les fournitures",
+      "es": "Recibir, trasladar y contar suministros"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Supplies/SupplyStockPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "supply-discounts",
+    "component": "CounterSuppliesPanel",
+    "title": {
+      "en": "Approve a supplies discount",
+      "fr": "Approuver une remise sur les fournitures",
+      "es": "Aprobar un descuento de suministros"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Counter/CounterSuppliesPanel.razor",
+    "bare": true
+  },
+  {
+    "slug": "take-a-payment",
+    "component": "CashierInvoicePage",
+    "title": {
+      "en": "Take a payment at the cashier",
+      "fr": "Encaisser un paiement à la caisse",
+      "es": "Cobrar un pago en caja"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/CashierInvoicePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "holds",
+    "component": "HoldsPage",
+    "title": {
+      "en": "Review holds and customer answers",
+      "fr": "Examiner les blocages et réponses clients",
+      "es": "Revise retenciones y respuestas de clientes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Inspection/HoldsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "incoming-packages",
+    "component": "IncomingPage",
+    "title": {
+      "en": "Check packages on the way",
+      "fr": "Vérifier les colis en route",
+      "es": "Revise los paquetes en camino"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/IncomingPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "inspection-queue",
+    "component": "InspectionWorkPage",
+    "title": {
+      "en": "Work the compliance inspection queue",
+      "fr": "Traiter la file des inspections de conformité",
+      "es": "Trabaje la cola de inspección de cumplimiento"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Inspection/InspectionWorkPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "inspection-station",
+    "component": "InspectionPage",
+    "title": {
+      "en": "Check a package at the inspection station",
+      "fr": "Contrôler un colis au poste de contrôle",
+      "es": "Revise un paquete en el puesto de inspección"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/InspectionPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "missing-package-reports",
+    "component": "TicketPage",
+    "title": {
+      "en": "Review a missing-package report",
+      "fr": "Examiner un signalement de colis manquant",
+      "es": "Revise un reporte de paquete perdido"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Tickets/TicketPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "parcels",
+    "component": "ParcelPage",
+    "title": {
+      "en": "Find a package",
+      "fr": "Retrouver un colis",
+      "es": "Encuentre un paquete"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/ParcelPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "print-labels",
+    "component": "LabelsToPrintPage",
+    "title": {
+      "en": "Print the shipping labels waiting",
+      "fr": "Imprimer les étiquettes d’expédition en attente",
+      "es": "Imprima las etiquetas de envío pendientes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/LabelsToPrintPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "receive-packages-at-the-dock",
+    "component": "ScanPage",
+    "title": {
+      "en": "Receive packages at warehouse reception",
+      "fr": "Recevoir des colis à la réception de l’entrepôt",
+      "es": "Reciba paquetes en la recepción del almacén"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/ScanPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "stock-counts",
+    "component": "StockCountPage",
+    "title": {
+      "en": "Count undeclared packages on the shelves",
+      "fr": "Compter les colis non déclarés sur les rayons",
+      "es": "Cuente los paquetes no declarados en estantería"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/StockCountPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "unidentified-packages",
+    "component": "ParcelPage",
+    "title": {
+      "en": "Identify a package nobody announced",
+      "fr": "Identifier un colis non annoncé",
+      "es": "Identifique un paquete no anunciado"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/ParcelPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "report-rules",
+    "component": "ReportRulesPage",
+    "title": {
+      "en": "Understand the on-time report rules",
+      "fr": "Comprendre les règles du rapport de ponctualité",
+      "es": "Entender las reglas de puntualidad"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Reports/ReportRulesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "reports",
+    "component": "ReportPage",
+    "title": {
+      "en": "Run and export a report",
+      "fr": "Exécuter et exporter un rapport",
+      "es": "Ejecutar y exportar un informe"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Reports/ReportPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "scheduled-reports",
+    "component": "ReportPage",
+    "title": {
+      "en": "Schedule a report by email",
+      "fr": "Programmer l’envoi d’un rapport par courriel",
+      "es": "Programar un informe por correo"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Reports/ReportPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "branches-and-warehouses",
+    "component": "LocationsPage",
+    "title": {
+      "en": "Branches and warehouses",
+      "fr": "Succursales et entrepôts",
+      "es": "Sucursales y almacenes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/LocationsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "bundle-settings",
+    "component": "BundleSettingsPage",
+    "title": {
+      "en": "Bundle settings",
+      "fr": "Paramètres des regroupements",
+      "es": "Ajustes de agrupaciones"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Bundles/BundleSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "card-payments-stripe",
+    "component": "CardSettingsPanel",
+    "title": {
+      "en": "Connect your Stripe account",
+      "fr": "Connecter votre compte Stripe",
+      "es": "Conectar su cuenta de Stripe"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/CardSettingsPanel.razor",
+    "bare": true
+  },
+  {
+    "slug": "carriers",
+    "component": "CarriersPage",
+    "title": {
+      "en": "Carriers and their rates",
+      "fr": "Transporteurs et leurs tarifs",
+      "es": "Transportistas y sus tarifas"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Dispatch/CarriersPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "claims",
+    "component": "ClaimsPage",
+    "title": {
+      "en": "Claims",
+      "fr": "Réclamations",
+      "es": "Reclamaciones"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Claims/ClaimsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "company-settings",
+    "component": "SettingsPage",
+    "title": {
+      "en": "Company settings",
+      "fr": "Paramètres de l’entreprise",
+      "es": "Ajustes de la empresa"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/SettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "company-website",
+    "component": "SiteEditorPage",
+    "title": {
+      "en": "Your website: theme, font and photos",
+      "fr": "Votre site : thème, police et photos",
+      "es": "Su sitio: tema, fuente y fotos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/SiteEditorPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "credit-contract",
+    "component": "CreditContractPage",
+    "title": {
+      "en": "The credit contract and signatures",
+      "fr": "Le contrat de crédit et les signatures",
+      "es": "El contrato de crédito y las firmas"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Credit/CreditContractPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "credit-settings",
+    "component": "CreditSettingsPage",
+    "title": {
+      "en": "Credit account settings",
+      "fr": "Paramètres des comptes de crédit",
+      "es": "Ajustes de cuentas de crédito"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Credit/CreditSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "customer-accounts",
+    "component": "CustomerStatusPanel",
+    "title": {
+      "en": "Suspend, reactivate, close or ban a customer",
+      "fr": "Suspendre, réactiver, fermer ou bannir un client",
+      "es": "Suspender, reactivar, cerrar o bloquear a un cliente"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Customers/CustomerStatusPanel.razor",
+    "bare": true
+  },
+  {
+    "slug": "customer-reviews",
+    "component": "SiteTestimonialsPage",
+    "title": {
+      "en": "Customer reviews: ask, publish or hide",
+      "fr": "Avis des clients : demander, publier ou masquer",
+      "es": "Opiniones de clientes: pedir, publicar u ocultar"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/SiteTestimonialsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "customers-mailbox",
+    "component": "WarehouseFormPage",
+    "title": {
+      "en": "Choose the customers’ mailbox",
+      "fr": "Choisir l’adresse de réception des clients",
+      "es": "Elija la dirección de recepción de los clientes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/WarehouseFormPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "delivery-settings",
+    "component": "DeliverySettingsPage",
+    "title": {
+      "en": "Delivery settings",
+      "fr": "Paramètres de livraison",
+      "es": "Ajustes de entrega"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Delivery/DeliverySettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "employee-discounts",
+    "component": "EmployeeDiscountsPage",
+    "title": {
+      "en": "Employee discounts",
+      "fr": "Remises employés",
+      "es": "Descuentos para empleados"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/EmployeeDiscountsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "event-settings",
+    "component": "EventSettingsPage",
+    "title": {
+      "en": "Event causes and notifications",
+      "fr": "Causes d’événements et notifications",
+      "es": "Causas de eventos y notificaciones"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Events/EventSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "extras-and-item-types",
+    "component": "ExtrasPanel",
+    "title": {
+      "en": "Extras and item types",
+      "fr": "Suppléments et types d’articles",
+      "es": "Suplementos y tipos de artículos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Charges/ExtrasPanel.razor",
+    "bare": true
+  },
+  {
+    "slug": "inspection-rules",
+    "component": "InspectionSetupPage",
+    "title": {
+      "en": "Inspection rules and restricted items",
+      "fr": "Règles d’inspection et articles restreints",
+      "es": "Reglas de inspección y artículos restringidos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Inspection/InspectionSetupPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "insurance-setup",
+    "component": "InsurancePage",
+    "title": {
+      "en": "Insurance products and documents",
+      "fr": "Produits et documents d’assurance",
+      "es": "Productos y documentos de seguro"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Insurance/InsurancePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "invoice-settings",
+    "component": "InvoiceSettingsPage",
+    "title": {
+      "en": "Invoice settings",
+      "fr": "Paramètres des factures",
+      "es": "Ajustes de facturas"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Invoices/InvoiceSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "items-and-customs-codes",
+    "component": "ItemCataloguePage",
+    "title": {
+      "en": "Items and customs codes",
+      "fr": "Articles et codes douaniers",
+      "es": "Artículos y códigos aduaneros"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Items/ItemCataloguePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "payment-settings",
+    "component": "PaymentSettingsPage",
+    "title": {
+      "en": "Payment methods: cards, Zelle and transfers",
+      "fr": "Moyens de paiement : cartes, Zelle et virements",
+      "es": "Métodos de pago: tarjetas, Zelle y transferencias"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Cashier/PaymentSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "pickup-settings",
+    "component": "PickupSettingsPage",
+    "title": {
+      "en": "Pickup settings",
+      "fr": "Paramètres du retrait",
+      "es": "Ajustes de recogida"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Pickup/PickupSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "plan-modules",
+    "component": "CustomerNewPage",
+    "title": {
+      "en": "What your plan includes, and entering customers",
+      "fr": "Ce que comprend votre forfait, et saisir les clients",
+      "es": "Lo que incluye su plan, e ingresar clientes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Customers/CustomerNewPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "plan-shipments",
+    "component": "BillingPage",
+    "title": {
+      "en": "Your plan's shipments each month",
+      "fr": "Les expéditions de votre forfait chaque mois",
+      "es": "Los envíos de su plan cada mes"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/BillingPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "price-lists",
+    "component": "ChargesPage",
+    "title": {
+      "en": "Price lists and versions",
+      "fr": "Tarifs et versions",
+      "es": "Listas de precios y versiones"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Charges/ChargesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "printers",
+    "component": "PrintersPage",
+    "title": {
+      "en": "Label printers and the print program",
+      "fr": "Imprimantes d’étiquettes et programme d’impression",
+      "es": "Impresoras de etiquetas y programa de impresión"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/PrintersPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "publish-prices",
+    "component": "SettingsPage",
+    "title": {
+      "en": "Show prices on the website and portal",
+      "fr": "Afficher les prix sur le site et le portail",
+      "es": "Muestre precios en el sitio y el portal"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/SettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "setup-checklist",
+    "component": "WorkspacePage",
+    "title": {
+      "en": "Set up your company step by step",
+      "fr": "Configurer votre entreprise étape par étape",
+      "es": "Configure su empresa paso a paso"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/SignIn/WorkspacePage.razor",
+    "bare": false
+  },
+  {
+    "slug": "shipping-services",
+    "component": "ShippingServicesPage",
+    "title": {
+      "en": "Shipping services",
+      "fr": "Services d’expédition",
+      "es": "Servicios de envío"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/ShippingServicesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "storage-locations",
+    "component": "StorageLocationsPage",
+    "title": {
+      "en": "Storage locations and their labels",
+      "fr": "Emplacements de stockage et leurs codes",
+      "es": "Ubicaciones de almacenamiento y sus códigos"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Parcels/StorageLocationsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "supplies-catalogue",
+    "component": "SuppliesPage",
+    "title": {
+      "en": "Supplies catalogue and prices",
+      "fr": "Catalogue et prix des fournitures",
+      "es": "Catálogo y precios de suministros"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Supplies/SuppliesPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "support-calls",
+    "component": "SupportPage",
+    "title": {
+      "en": "Support calls and outside accounts",
+      "fr": "Appels clients et comptes externes",
+      "es": "Llamadas de clientes y cuentas externas"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Support/SupportPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "ticket-desk",
+    "component": "TicketPage",
+    "title": {
+      "en": "The ticket desk",
+      "fr": "Le bureau des tickets",
+      "es": "La mesa de tickets"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Tickets/TicketPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "training-data",
+    "component": "TrainingDataPage",
+    "title": {
+      "en": "Training data",
+      "fr": "Données de formation",
+      "es": "Datos de formación"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/TrainingDataPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "website-marketing",
+    "component": "SiteEditorPage",
+    "title": {
+      "en": "Your home page: figures, rates and customers' words",
+      "fr": "Votre page d'accueil : chiffres, tarifs et avis clients",
+      "es": "Su página de inicio: cifras, tarifas y opiniones"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/SiteEditorPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "zones-and-routes",
+    "component": "RouteFields",
+    "title": {
+      "en": "Choose the route for a price",
+      "fr": "Choisir le trajet d’un tarif",
+      "es": "Elija la ruta de un precio"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Charges/RouteFields.razor",
+    "bare": true
+  },
+  {
+    "slug": "audit-and-activity",
+    "component": "AuditPage",
+    "title": {
+      "en": "Review history and sign-in activity",
+      "fr": "Examiner l’historique et les connexions",
+      "es": "Revisar historial y actividad de acceso"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/AuditPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "company-profile",
+    "component": "CompanyPage",
+    "title": {
+      "en": "Review your company's details",
+      "fr": "Consulter les coordonnées de votre entreprise",
+      "es": "Consultar los datos de su empresa"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/CompanyPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "invite-a-partner-agent",
+    "component": "StaffListPage",
+    "title": {
+      "en": "Invite a destination partner agent",
+      "fr": "Inviter un agent partenaire à destination",
+      "es": "Invitar a un agente asociado en destino"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Staff/StaffListPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "invite-staff",
+    "component": "StaffListPage",
+    "title": {
+      "en": "Invite a staff member",
+      "fr": "Inviter un membre du personnel",
+      "es": "Invitar a un miembro del personal"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Staff/StaffListPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "licences-and-devices",
+    "component": "DeviceDetailPage",
+    "title": {
+      "en": "Review licences and approved devices",
+      "fr": "Vérifier licences et appareils approuvés",
+      "es": "Revisar licencias y dispositivos aprobados"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/DeviceDetailPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "manage-a-staff-account",
+    "component": "StaffMemberPage",
+    "title": {
+      "en": "Manage a staff account's status",
+      "fr": "Gérer l’état d’un compte du personnel",
+      "es": "Gestionar el estado de una cuenta del personal"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Staff/StaffMemberPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "roles-and-warehouses",
+    "component": "RoleFormPage",
+    "title": {
+      "en": "Understand roles and warehouse scope",
+      "fr": "Comprendre les rôles et le périmètre d’entrepôt",
+      "es": "Entender funciones y ámbito de almacén"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Staff/RoleFormPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "subscription-invoices",
+    "component": "BillingPage",
+    "title": {
+      "en": "Read your subscription invoices",
+      "fr": "Lire les factures de votre abonnement",
+      "es": "Leer las facturas de su suscripción"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Settings/BillingPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "terms",
+    "component": "LegalPage",
+    "title": {
+      "en": "Read and accept the company's service terms",
+      "fr": "Lire et accepter les conditions de service",
+      "es": "Leer y aceptar los términos de servicio"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/LegalPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "api-and-webhooks",
+    "component": "ApiSettingsPage",
+    "title": {
+      "en": "Review API access and webhooks",
+      "fr": "Vérifier l’accès API et les webhooks",
+      "es": "Revisar acceso API y webhooks"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/ApiSettings/ApiSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "text-messages",
+    "component": "TextSettingsPage",
+    "title": {
+      "en": "Review SMS and WhatsApp notices",
+      "fr": "Vérifier les notifications SMS et WhatsApp",
+      "es": "Revisar avisos SMS y WhatsApp"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Texts/TextSettingsPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "website-look-and-content",
+    "component": "SiteEditorPage",
+    "title": {
+      "en": "Change the website's look and content",
+      "fr": "Modifier l’apparence et le contenu du site",
+      "es": "Cambiar apariencia y contenido del sitio"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Editor/SiteEditorPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "counter-drop-off-parcels",
+    "component": "CounterShipmentPage",
+    "title": {
+      "en": "Enter each box at the counter",
+      "fr": "Saisir chaque carton au comptoir",
+      "es": "Introducir cada caja en mostrador"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Counter/CounterShipmentPage.razor",
+    "bare": false
+  },
+  {
+    "slug": "credit-notes-decision",
+    "component": "InvoicePage",
+    "title": {
+      "en": "Decide another person’s credit request",
+      "fr": "Décider une demande d’avoir",
+      "es": "Decidir una solicitud de crédito"
+    },
+    "source": "src/Operations/Vixly.Operations.Web/Components/Invoices/InvoicePage.razor",
+    "bare": false
+  }
+]

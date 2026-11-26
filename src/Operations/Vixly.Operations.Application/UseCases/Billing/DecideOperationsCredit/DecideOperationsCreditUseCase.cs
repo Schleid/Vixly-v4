@@ -49,6 +49,8 @@ public sealed class DecideOperationsCreditUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly IOperationsReceivingRepository _receiving;
+
     public DecideOperationsCreditUseCase(
         OperationsBillingDesk desk,
         IOperationsBillingRepository billing,
@@ -58,8 +60,10 @@ public sealed class DecideOperationsCreditUseCase
         IOperationsSettingsRepository settings,
         OperationsAuditTrail audit,
         IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IOperationsReceivingRepository receiving)
     {
+        _receiving = receiving ?? throw new ArgumentNullException(nameof(receiving));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
         _supplies = supplies ?? throw new ArgumentNullException(nameof(supplies));
@@ -79,17 +83,25 @@ public sealed class DecideOperationsCreditUseCase
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(request);
 
-        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> warehouses, Error? refused) = await _desk.OpenAsync(context, OperationsPermissions.CreditsApprove, cancellationToken);
+        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> credits, IReadOnlyList<OperationsWarehouse> _, bool companyUse, Error? refused) =
+            await _desk.OpenCreditsAsync(context, cancellationToken);
 
         if (refused is not null)
         {
             return DecideOperationsCreditResponse.Failure(refused);
         }
 
-        if (await _billing.GetCreditNoteAsync(request.CreditNoteId, cancellationToken) is not { } note || warehouses.All(warehouse => warehouse.Id != note.WarehouseId)
+        if (await _billing.GetCreditNoteAsync(request.CreditNoteId, cancellationToken) is not { } note || !OperationsBillingDesk.Decides(note, credits, companyUse)
             || await _billing.GetInvoiceAsync(note.InvoiceId, cancellationToken) is not { } invoice)
         {
             return DecideOperationsCreditResponse.Failure(OperationsBillingErrors.CreditNotFound);
+        }
+
+        // Owner, 2026-11-05 (C-5): nobody clears a company shipment they made (asking for it is checked by the credit note itself).
+        if (note.Kind == OperationsCreditNoteKind.CompanyUse && invoice.ShipmentId is { } shipmentId
+            && (await _receiving.GetShipmentAsync(shipmentId, cancellationToken))?.CompanyUseByUserId == access!.User.Id && note.Status == OperationsCreditNoteStatus.Requested)
+        {
+            return DecideOperationsCreditResponse.Failure(OperationsBillingErrors.CompanyUseOwnShipment);
         }
 
         // Decided twice (a double click): the same answer, when it is the same decision.

@@ -49,14 +49,17 @@ public sealed class ListOperationsCreditRequestsUseCase
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(request);
 
-        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> warehouses, Error? refused) = await _desk.OpenAsync(context, OperationsPermissions.CreditsApprove, cancellationToken);
+        // Owner, 2026-11-05 (C-5): company use goes to those who approve it for the whole company.
+        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> credits, IReadOnlyList<OperationsWarehouse> warehouses, bool companyUse, Error? refused) =
+            await _desk.OpenCreditsAsync(context, cancellationToken);
 
         if (refused is not null)
         {
             return ListOperationsCreditRequestsResponse.Failure(refused);
         }
 
-        IReadOnlyList<OperationsCreditNote> notes = await _billing.ListRequestsAsync(warehouses.Select(warehouse => warehouse.Id).ToList(), 100, cancellationToken);
+        IReadOnlyList<OperationsCreditNote> notes = (await _billing.ListRequestsAsync(warehouses.Select(warehouse => warehouse.Id).ToList(), 100, cancellationToken))
+            .Where(note => OperationsBillingDesk.Decides(note, credits, companyUse)).ToList();
         List<OperationsCreditRequestRow> rows = new();
         Dictionary<Guid, string> people = new();
 

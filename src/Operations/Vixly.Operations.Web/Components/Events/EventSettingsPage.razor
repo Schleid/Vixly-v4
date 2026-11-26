@@ -17,27 +17,36 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.event_settings.title"]" Company="@Company" Section="event_settings" Error="@Error" Info="@Info">
-    <form method="post" action="/staff/settings/events" class="ops-editor__panel ops-editor__form">
+    <form method="post" action="/staff/settings/events" class="ops-editor__panel ops-editor__form ops-event-settings-form">
         <AntiforgeryToken />
-        <fieldset disabled="@(!CanEdit)">
-            <div class="ops-checkbox-group" style="margin-bottom: 1rem;">
-                <label class="ops-checkbox-label"><input type="checkbox" name="emails" value="true" checked="@EventEmails" /> <span>@T["ui.event_settings.emails"]</span></label>
-                <label class="ops-checkbox-label"><input type="checkbox" name="pickupEmails" value="true" checked="@PickupEmails" /> <span>@T["ui.event_settings.pickup_emails"]</span></label>
+        <fieldset disabled="@(!CanEdit)" class="ops-event-settings-fieldset span-full">
+            <div class="ops-event-notifications-group">
+                <label class="ops-checkbox-label ops-event-checkbox-card">
+                    <input type="checkbox" name="emails" value="true" checked="@EventEmails" />
+                    <span>@T["ui.event_settings.emails"]</span>
+                </label>
+                <label class="ops-checkbox-label ops-event-checkbox-card">
+                    <input type="checkbox" name="pickupEmails" value="true" checked="@PickupEmails" />
+                    <span>@T["ui.event_settings.pickup_emails"]</span>
+                </label>
             </div>
             @foreach (OperationsEventKind kind in new[] { OperationsEventKind.Delay, OperationsEventKind.Exception })
             {
-                <fieldset style="margin-bottom: 1rem; padding: 0.75rem; border: 1px solid var(--vx-color-border); border-radius: 0.5rem;">
-                    <legend style="font-size: 0.8125rem; font-weight: 600; padding: 0 0.25rem;">@T["ui.event_settings.standard." + kind]</legend>
-                    <div class="ops-checkbox-group">
+                <fieldset class="ops-event-settings-group-card">
+                    <legend class="ops-event-settings-legend">@T["ui.event_settings.standard." + kind]</legend>
+                    <div class="ops-event-checkbox-grid">
                         @foreach (string causeCode in OperationsEventReasons.For(kind))
                         {
-                            <label class="ops-checkbox-label"><input type="checkbox" name="enabled" value="@causeCode" checked="@(!DisabledCauses.Contains(causeCode))" /> <span>@T["ui.event_reason." + causeCode]</span></label>
+                            <label class="ops-checkbox-label ops-event-checkbox-card">
+                                <input type="checkbox" name="enabled" value="@causeCode" checked="@(!DisabledCauses.Contains(causeCode))" />
+                                <span>@T["ui.event_reason." + causeCode]</span>
+                            </label>
                         }
                     </div>
                 </fieldset>
             }
         </fieldset>
-        @if (CanEdit) { <p class="ops-editor__actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></p> }
+        @if (CanEdit) { <p class="ops-editor__actions span-full"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></p> }
     </form>
     <section class="ops-editor__panel" aria-labelledby="own-title">
         <h2 id="own-title">@T["ui.event_settings.own"]</h2>

@@ -16,7 +16,7 @@ namespace Vixly.Operations.Application.Pickup;
 // What every pickup-counter use case shares (Slice 7 step 2, R-4 to R-6, R-9, R-10).
 //
 // RESPONSIBILITIES:
-// - Open the counter for the warehouses where the person releases parcels
+// - Open the counter for the warehouses where the person releases parcels, among those where shipments end
 // - Load a shipment at a warehouse: its parcels, those ready there, its invoices and releases
 //
 // IMPORTANT NOTES:
@@ -36,9 +36,22 @@ public sealed class OperationsPickupDesk
         _receiving = receiving ?? throw new ArgumentNullException(nameof(receiving));
     }
 
-    public Task<(OperationsAccessView? Access, IReadOnlyList<OperationsWarehouse> Warehouses, Error? Refused)> OpenAsync(OperationsAuthorizationContext context,
-        CancellationToken cancellationToken) =>
-        _bundles.OpenAsync(context, new[] { OperationsPermissions.PickupRelease }, cancellationToken);
+    // Owner, 2026-11-05: only the warehouses where shipments end (a pickup point, or one that delivers to homes and keeps what it could not deliver), never an
+    // origin office, even for someone whose right covers every warehouse.
+    public async Task<(OperationsAccessView? Access, IReadOnlyList<OperationsWarehouse> Warehouses, Error? Refused)> OpenAsync(OperationsAuthorizationContext context,
+        CancellationToken cancellationToken)
+    {
+        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> warehouses, Error? refused) =
+            await _bundles.OpenAsync(context, new[] { OperationsPermissions.PickupRelease }, cancellationToken);
+
+        if (refused is not null)
+        {
+            return (access, warehouses, refused);
+        }
+
+        List<OperationsWarehouse> counters = warehouses.Where(warehouse => warehouse.IsDestination).ToList();
+        return counters.Count == 0 ? (access, counters, Vixly.Operations.Domain.Pickup.OperationsPickupErrors.NoCounter) : (access, counters, null);
+    }
 
     public static bool IsReady(OperationsParcel parcel, OperationsWarehouse here) =>
         (parcel ?? throw new ArgumentNullException(nameof(parcel))).WarehouseId == (here ?? throw new ArgumentNullException(nameof(here))).Id

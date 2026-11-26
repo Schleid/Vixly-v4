@@ -3,43 +3,60 @@
 FILE: VersionHistory.razor
 
 PURPOSE:
-The versions of a price list: in force, scheduled and past (Slice 4B design section 5).
+A price list's prices over time (Slice 4B), as one table (owner, 2026-11-06: the prices page rebuilt and better organised).
 
 RESPONSIBILITIES:
-- List the versions newest first with their start and bands; mark the current one
-- Offer to remove a scheduled version
+- The scheduled and current prices first, each with its start, bands and fees; earlier prices folded away
+- Remove a scheduled version before it starts
 
 IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10)
-- A version that has started is read-only; the last five are shown (Q-Z3)
+- A version that has started never changes; a new one is scheduled instead
 =========================================================
 *@
-<ul class="ops-editor__list">
-    @foreach (OperationsPriceVersion version in Card.Versions.OrderByDescending(item => item.EffectiveFromUtc).Take(Shown))
+@if (Card.Versions.Count == 0)
+{
+    <p class="ops-editor__hint">@T["ui.prices.none_yet"]</p>
+}
+else
+{
+    <div class="ops-prices__scroll">
+        <table class="ops-prices__versions">
+            <thead>
+                <tr>
+                    <th scope="col">@T["ui.prices.col.status"]</th><th scope="col">@T["ui.prices.col.from"]</th><th scope="col">@T["ui.prices.col.bands"]</th>
+                    <th scope="col" class="ops-prices__num">@T["ui.prices.col.minimum"]</th><th scope="col" class="ops-prices__num">@T["ui.prices.col.service"]</th>
+                    <th scope="col" class="ops-prices__num">@T["ui.prices.col.consolidation"]</th><th scope="col"><span class="ops-prices__sr">@T["ui.prices.col.actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (OperationsPriceVersion version in Recent)
+                {
+                    <VersionRow T="T" Card="Card" Version="version" UtcNow="UtcNow" Unit="@Unit" Currency="@Currency" />
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Earlier.Count > 0)
     {
-        bool scheduled = version.EffectiveFromUtc > UtcNow;
-        bool current = !scheduled && Card.VersionAt(UtcNow)?.Id == version.Id;
-        <li>
-            <strong>@(scheduled ? T["ui.charges.version.scheduled"] : current ? T["ui.charges.version.current"] : T["ui.charges.version.past"])</strong>
-            · @VixlyText.Format(T, "ui.charges.version.from", "date", version.EffectiveFromUtc.ToString("d", CultureInfo.CurrentCulture))
-            · @string.Join(" · ", version.Bands.Select(band => OperationsChargeWords.Band(T, band, Unit, Currency)))
-            @if (scheduled)
-            {
-                <form method="post" action="/staff/charges/versions/remove" class="ops-editor__inline">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="tab" value="@Card.Mode" />
-                    <input type="hidden" name="owner" value="PriceList" />
-                    <input type="hidden" name="owner_id" value="@Card.Id" />
-                    <input type="hidden" name="version" value="@version.Id" />
-                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.charges.version.remove"]</button>
-                </form>
-            }
-        </li>
+        <details class="ops-prices__earlier">
+            <summary>@VixlyText.Format(T, "ui.prices.earlier", "count", Earlier.Count)</summary>
+            <div class="ops-prices__scroll">
+                <table class="ops-prices__versions">
+                    <tbody>
+                        @foreach (OperationsPriceVersion version in Earlier)
+                        {
+                            <VersionRow T="T" Card="Card" Version="version" UtcNow="UtcNow" Unit="@Unit" Currency="@Currency" />
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
     }
-</ul>
+}
 
 @code {
-    private const int Shown = 5;
+    private const int Shown = 12;
 
     [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
 
@@ -50,4 +67,13 @@ IMPORTANT NOTES:
     [Parameter] public string Unit { get; set; } = string.Empty;
 
     [Parameter] public string Currency { get; set; } = string.Empty;
+
+    private Guid? CurrentId => Card.VersionAt(UtcNow)?.Id;
+
+    // Scheduled ones and the current one stay in view; the past ones fold away.
+    private IReadOnlyList<OperationsPriceVersion> Recent =>
+        Card.Versions.Where(version => version.EffectiveFromUtc > UtcNow || version.Id == CurrentId).OrderByDescending(version => version.EffectiveFromUtc).ToList();
+
+    private IReadOnlyList<OperationsPriceVersion> Earlier =>
+        Card.Versions.Where(version => version.EffectiveFromUtc <= UtcNow && version.Id != CurrentId).OrderByDescending(version => version.EffectiveFromUtc).Take(Shown).ToList();
 }

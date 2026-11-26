@@ -28,11 +28,11 @@ IMPORTANT NOTES:
     <meta name="theme-color" content="#0f172a" />
     <title>@T["ui.scan.title"] · @Company</title>
     <link rel="manifest" href="/scan.webmanifest" />
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-theme.css" />
-    <link rel="stylesheet" href="/css/ops-scan.css?v=20261029-1" />
-    <script src="/_content/Vixly.Shared.UI/vixly-forms.js" defer></script>
-    <script src="/js/ops-camera-reader.js?v=20261027-1" defer></script>
-    <script src="/js/ops-scan.js?v=20261027-1" defer></script>
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-theme.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-scan.css")" />
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-forms.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-camera-reader.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-scan.js")" defer></script>
 </head>
 <body class="ops-scan">
     <AntiforgeryToken />

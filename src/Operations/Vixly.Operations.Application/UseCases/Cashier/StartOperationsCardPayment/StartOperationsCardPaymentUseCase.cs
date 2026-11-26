@@ -71,13 +71,17 @@ public sealed class StartOperationsCardPaymentUseCase
             return StartOperationsCardPaymentResponse.Failure(refused);
         }
 
-        if (await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken) is not { } invoice || warehouses.All(warehouse => warehouse.Id != invoice.WarehouseId))
+        // Owner, 2026-11-05: a freight-collect invoice is paid at its destination: there, by its cashiers, into their drawer.
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken);
+        Guid paidAt = invoice is null ? Guid.Empty : await _desk.PayingWarehouseAsync(invoice, cancellationToken);
+
+        if (invoice is null || warehouses.All(warehouse => warehouse.Id != paidAt))
         {
             return StartOperationsCardPaymentResponse.Failure(OperationsBillingErrors.InvoiceNotFound);
         }
 
         // Partner agents take payments only where their partner handles money (R-8).
-        if (!access!.HandlesMoneyAt(warehouses.First(warehouse => warehouse.Id == invoice.WarehouseId)))
+        if (!access!.HandlesMoneyAt(warehouses.First(warehouse => warehouse.Id == paidAt)))
         {
             return StartOperationsCardPaymentResponse.Failure(Vixly.Operations.Domain.Pickup.OperationsPickupErrors.MoneyNotHandled);
         }
@@ -96,7 +100,7 @@ public sealed class StartOperationsCardPaymentUseCase
         }
 
         if (request.Others.Any(tender => tender.Amount != 0m && tender.Method == OperationsPaymentMethod.Cash)
-            && await _payments.FindOpenDrawerAsync(access!.User.Id, invoice.WarehouseId, cancellationToken) is not { Status: OperationsCashDrawerStatus.Open })
+            && await _payments.FindOpenDrawerAsync(access!.User.Id, paidAt, cancellationToken) is not { Status: OperationsCashDrawerStatus.Open })
         {
             return StartOperationsCardPaymentResponse.Failure(OperationsPaymentErrors.DrawerRequired);
         }
@@ -104,7 +108,7 @@ public sealed class StartOperationsCardPaymentUseCase
         OperationsCardReader? reader = null;
 
         if (request.Channel == OperationsCardChannel.Reader
-            && (request.ReaderId is not { } readerId || (reader = await _store.GetReaderAsync(readerId, cancellationToken)) is null || reader.WarehouseId != invoice.WarehouseId))
+            && (request.ReaderId is not { } readerId || (reader = await _store.GetReaderAsync(readerId, cancellationToken)) is null || reader.WarehouseId != paidAt))
         {
             return StartOperationsCardPaymentResponse.Failure(OperationsCardErrors.ReaderInvalid);
         }
@@ -116,7 +120,7 @@ public sealed class StartOperationsCardPaymentUseCase
         }
 
         (OperationsCardCharge? charge, string? _, Error? failed) = await _cards.StartAsync(secret, invoice, request.Channel, reader, access.User.Id, invoice.Party.CustomerEmail,
-            id => request.ReturnUrlPrefix + id.ToString("D"), cancellationToken, request.Others, request.ZelleTermsAccepted);
+            id => request.ReturnUrlPrefix + id.ToString("D"), cancellationToken, request.Others, request.ZelleTermsAccepted, paidAt);
         return charge is null ? StartOperationsCardPaymentResponse.Failure(failed!) : StartOperationsCardPaymentResponse.Success(charge.Id);
     }
 }

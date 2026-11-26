@@ -57,13 +57,14 @@ IMPORTANT NOTES:
             </select>
         </label>
         <label class="ops-editor__form-span-3">@T["ui.editor.warehouse.time_zone"] <input name="timeZone" value="@Form.TimeZone" maxlength="64" placeholder="America/Port-au-Prince" /></label>
-        <DestinationFields Form="Form" Hubs="@Warehouses.Where(warehouse => warehouse.Roles.HasFlag(OperationsWarehouseRoles.DispatchHub) && warehouse.Id != Form.WarehouseId).ToList()" />
+        <DestinationFields Form="Form" Hubs="@Warehouses.Where(warehouse => warehouse.Roles.HasFlag(OperationsWarehouseRoles.DispatchHub) && warehouse.HubWarehouseId is null && warehouse.Id != Form.WarehouseId).ToList()" />
         <StatusFields Status="@Form.Status" ShowOnSite="@Form.ShowOnSite" Class="ops-editor__form-span-3" />
         <div class="ops-editor__form-actions">
             @if (Can(OperationsPermissions.WarehousesManage)) { <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button> }
             <a class="vx-button vx-button--secondary" href="/staff/locations">@T["ui.editor.cancel"]</a>
         </div>
     </form>
+    <script src="@AssetUrl.Url("/js/ops-hub-field.js")" defer></script>
 </EditorShell>
 
 @code {

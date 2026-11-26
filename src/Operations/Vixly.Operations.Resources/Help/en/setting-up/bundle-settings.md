@@ -25,3 +25,16 @@ Bundle settings define the choices {brandName} uses when preparing grouped freig
 
 ## What happens next
 Reopen the page to confirm the recorded values. Changing these settings does not place packages into a bundle, repack them into boxes or dispatch freight. Those steps happen in their operational screens. If you are reviewing a read-only form, record the current choices for your work without expecting the page to save a change.
+
+## Worked example
+Define packing types using the words staff see on physical units, such as box, sack or pallet, and choose how reaching a target should be handled. Review the company method for consolidated shipments: keeping parcels together and repacking are different operations. Save before creating the next bundle and inspect its offered type and size choices.
+
+## If the next action is unavailable
+A target is not the actual packed gross weight. Settings do not retroactively reopen a closed bundle or move parcels between containers. Removing all type names means new bundles have no type; it is not a way to erase the physical distinctions on units already packed.
+
+## On this screen
+1. Bundle types; 2. Warn and accept the parcel; 3. Refuse the parcel.
+
+[![Bundle settings](/help/media/operations-v2/en-bundle-settings.png)](/help/media/operations-v2/en-bundle-settings.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

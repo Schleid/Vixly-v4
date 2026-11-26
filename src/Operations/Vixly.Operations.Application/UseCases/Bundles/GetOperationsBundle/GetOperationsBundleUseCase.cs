@@ -110,8 +110,27 @@ public sealed class GetOperationsBundleUseCase
         IReadOnlyList<OperationsBundleListRow> list = await _listing.RowsAsync(bundle, settings, items, cancellationToken, takeable);
         HashSet<Guid> listed = items.Select(item => item.ParcelId ?? item.BoxId!.Value).ToHashSet();
         IReadOnlyList<OperationsBundleCandidate> candidates = manage ? takeable.Where(candidate => !listed.Contains(candidate.Id)).ToList() : Array.Empty<OperationsBundleCandidate>();
-        return GetOperationsBundleResponse.Success(bundle, warehouse, destination, rows, lines, focus, OperationsBundleDesk.Can(access!, OperationsPermissions.BundlesManage, warehouse),
-            OperationsBundleDesk.Can(access!, OperationsPermissions.BundlesFill, warehouse), settings.WeightUnit, settings.DimensionUnit,
-            bundle.TargetKg is { } target ? OperationsUnits.ToShownWeight(target, settings.WeightUnit) : null, list, candidates);
+        GetOperationsBundleResponse response = GetOperationsBundleResponse.Success(bundle, warehouse, destination, rows, lines, focus,
+            OperationsBundleDesk.Can(access!, OperationsPermissions.BundlesManage, warehouse), OperationsBundleDesk.Can(access!, OperationsPermissions.BundlesFill, warehouse),
+            settings.WeightUnit, settings.DimensionUnit, bundle.TargetKg is { } target ? OperationsUnits.ToShownWeight(target, settings.WeightUnit) : null, list, candidates);
+
+        if (!bundle.IsHub && bundle.ParentBundleId is null)
+        {
+            return response;
+        }
+
+        // Owner, 2026-11-05 (H-3 to H-6): the small bundles inside and the area's towns; or, for a small bundle, the hub bundle it travels in.
+        IReadOnlyList<OperationsWarehouse> all = await _locations.ListWarehousesAsync(cancellationToken);
+        string Code(Guid? id) => all.FirstOrDefault(item => item.Id == id)?.Code ?? string.Empty;
+        IReadOnlyList<OperationsInnerBundleRow> inner = bundle.IsHub
+            ? (await _bundles.ListInnerBundlesAsync(new[] { bundle.Id }, cancellationToken)).Select(item => new OperationsInnerBundleRow(item.Id, item.Number, Code(item.DestinationWarehouseId),
+                item.ParcelCount, item.WeightKg)).ToList()
+            : Array.Empty<OperationsInnerBundleRow>();
+        IReadOnlyList<string> area = bundle.IsHub
+            ? all.Where(item => OperationsHubArea.Of(bundle, all).Contains(item.Id)).OrderBy(item => item.Id != bundle.DestinationWarehouseId).ThenBy(item => item.Name, StringComparer.CurrentCulture)
+                .Select(item => item.Code + " · " + item.Name).ToList()
+            : Array.Empty<string>();
+        (Guid, string)? parent = bundle.ParentBundleId is { } parentId && await _bundles.GetBundleAsync(parentId, cancellationToken) is { } hub ? (hub.Id, hub.Number) : null;
+        return response.WithHub(inner, area, parent);
     }
 }

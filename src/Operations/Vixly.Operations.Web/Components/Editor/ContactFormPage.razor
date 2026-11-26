@@ -29,9 +29,8 @@ IMPORTANT NOTES:
         </label>
         <p class="ops-editor__hint" style="grid-column: 1 / -1;">@T["ui.editor.contact.phones_hint"]</p>
         <label class="ops-editor__form-span-3">@T["ui.editor.contact.whatsapp"] <input type="tel" name="whatsApp" value="@Form.WhatsApp" maxlength="@OperationsLocationLimits.PhoneMaxLength" /></label>
-        <label class="ops-editor__form-span-3">@T["ui.editor.email"] <input type="email" name="email" value="@Form.Email" maxlength="@OperationsLocationLimits.EmailMaxLength" /></label>
-        <label class="ops-editor__form-span-4">@T["ui.editor.hours"] <input name="hours" value="@Form.Hours" maxlength="@OperationsLocationLimits.HoursMaxLength" /></label>
-        <label class="ops-editor__form-span-2">@T["ui.editor.contact.order"] <input type="number" name="sortOrder" value="@Form.SortOrder" min="0" max="999" /></label>
+        @* Owner, 2026-11-19: one general email and hours for the company, set in the website editor; countries listed by name. *@
+        <p class="ops-editor__hint" style="grid-column: 1 / -1;">@T["ui.editor.contact.general_hint"] <a href="/staff/site#contact">@T["ui.editor.contact.general_link"]</a></p>
         <div class="ops-editor__form-actions">
             @if (Can(OperationsPermissions.BranchesManage)) { <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button> }
             <a class="vx-button vx-button--secondary" href="/staff/locations">@T["ui.editor.cancel"]</a>

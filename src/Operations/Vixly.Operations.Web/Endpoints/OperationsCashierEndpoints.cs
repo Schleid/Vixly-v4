@@ -63,6 +63,7 @@ public static class OperationsCashierEndpoints
                 Invoices = response.Invoices,
                 Drawers = response.Drawers,
                 Warehouses = response.Warehouses,
+                AccountBalance = response.AccountBalance,
                 Error = errors.Describe(response.Error),
                 Info = done == "opened" ? texts["ui.drawers.done.opened"].Value : null
             });

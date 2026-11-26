@@ -130,6 +130,8 @@ internal sealed class FakeDeviceClient : IOperationsDeviceClient
 
     public Task<OperationsPlatformCall<bool>> ReleaseAsync(OperationsPlatformActor actor, Guid deviceId, string reason, CancellationToken cancellationToken) => Set(actor, deviceId, "released");
 
+    public Task<OperationsPlatformCall<bool>> WithdrawReleaseAsync(OperationsPlatformActor actor, Guid deviceId, CancellationToken cancellationToken) => Set(actor, deviceId, "active");
+
     public string StatusOf(Guid deviceId) => _devices[deviceId].Status;
 
     private Task<OperationsPlatformCall<bool>> Set(OperationsPlatformActor actor, Guid deviceId, string status)

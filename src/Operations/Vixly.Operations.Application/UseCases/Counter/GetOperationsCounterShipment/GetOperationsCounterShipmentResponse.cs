@@ -26,6 +26,15 @@ public sealed class GetOperationsCounterShipmentResponse
     // Freight collect offered at the counter when the company allows it (owner, 2026-10-27); shown only to people who take payments.
     public bool AllowCollect { get; private set; }
 
+    // Owner, 2026-11-05 (C-4, C-5): a company shipment's clearing.
+    public Vixly.Operations.Application.Counter.OperationsCompanyUseState? CompanyUse { get; private set; }
+
+    internal GetOperationsCounterShipmentResponse WithCompanyUse(Vixly.Operations.Application.Counter.OperationsCompanyUseState? state)
+    {
+        CompanyUse = state;
+        return this;
+    }
+
     public GetOperationsCounterShipmentResponse WithAllowCollect(bool allow)
     {
         AllowCollect = allow;

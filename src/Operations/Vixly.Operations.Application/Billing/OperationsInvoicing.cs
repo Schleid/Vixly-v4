@@ -44,9 +44,13 @@ public sealed class OperationsInvoicing
 
     private readonly OperationsNumbering _numbering;
 
+    private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
+
     public OperationsInvoicing(IOperationsBillingRepository billing, IOperationsSettingsRepository settings, IOperationsCustomerRepository customers, IOperationsLocationRepository locations,
-        IOperationsBrandRepository brands, IOperationsSupplyRepository supplies, OperationsNumbering numbering)
+        IOperationsBrandRepository brands, IOperationsSupplyRepository supplies, OperationsNumbering numbering,
+        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees)
     {
+        _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
@@ -85,13 +89,25 @@ public sealed class OperationsInvoicing
         string language = customer.PreferredLanguage.Value;
         List<OperationsInvoiceLine> lines = rating.Lines.Select(line => new OperationsInvoiceLine(line.Kind, null, null, line.Label, line.Piece, line.Quantity, line.Basis, line.UnitPrice,
             line.Amount, 0m, 0m, TaxKind(line.Kind), !line.IsGovernmentFee)).ToList();
+
+        // Owner, 2026-11-05 (E-4 to E-6): an employee's own account as sender gets their level's discount on the freight and fees, within the month's cap.
+        (IReadOnlyList<OperationsInvoiceLine> charged, Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscountGiven? given) =
+            await _employees.ApplyAsync(customer.Id, rating, lines, utcNow, cancellationToken);
+        lines = charged.ToList();
         lines.AddRange(await SupplyLinesAsync(supplies, language, cancellationToken));
         IReadOnlyList<OperationsWarehouse> warehouses = await _locations.ListWarehousesAsync(cancellationToken);
         OperationsWarehouse? origin = warehouses.FirstOrDefault(warehouse => warehouse.Id == shipment.OriginWarehouseId);
         string route = (origin?.Name ?? string.Empty) + " → "
             + (shipment.DestinationWarehouseId is { } to && warehouses.FirstOrDefault(warehouse => warehouse.Id == to) is { } destination ? destination.Name : shipment.DestinationCountryCode ?? string.Empty);
-        return await IssueAsync(OperationsInvoiceKind.Shipment, customer, origin, shipment.Id, supplies?.Id, shipment.Number ?? string.Empty, route, shipment.ServiceCode, currencyCode, lines,
-            utcNow, cancellationToken, shipment.FreightCollect);
+        OperationsInvoice? invoice = await IssueAsync(OperationsInvoiceKind.Shipment, customer, origin, shipment.Id, supplies?.Id, shipment.Number ?? string.Empty, route, shipment.ServiceCode,
+            currencyCode, lines, utcNow, cancellationToken, shipment.FreightCollect);
+
+        if (invoice is not null && given is not null)
+        {
+            invoice.RecordEmployeeDiscount(given.UserId, given.Level, given.Percent, given.Amount, given.Capped, utcNow);
+        }
+
+        return invoice;
     }
 
     // Slice 7 step 2 (R-4, R-10): a shipment's destination charges and storage, billed at the pickup counter of the warehouse; in the shipment invoice's currency.

@@ -82,6 +82,11 @@ internal sealed class OperationsParcelConfiguration : IEntityTypeConfiguration<O
         builder.HasOne<Vixly.Operations.Domain.Bundles.OperationsRepackBox>().WithMany().HasForeignKey(item => item.BoxId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(item => new { item.TenantId, item.BundleId });
         builder.HasIndex(item => new { item.TenantId, item.BoxId });
+
+        // Owner, 2026-11-05 (H-9, H-10): the hub bundle it came in loose, and waiting at the hub to go on.
+        builder.HasOne<Vixly.Operations.Domain.Bundles.OperationsBundle>().WithMany().HasForeignKey(item => item.HubBundleId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(item => new { item.TenantId, item.HubBundleId }).HasFilter("[HubBundleId] IS NOT NULL");
+        builder.HasIndex(item => new { item.TenantId, item.WarehouseId, item.ForwardUtc }).HasFilter("[ForwardUtc] IS NOT NULL");
         // Slice 10: the company API and webhooks read in order of creation.
         builder.HasIndex(item => new { item.TenantId, item.CreatedUtc });
         builder.HasOne<OperationsPreAlert>().WithMany().HasForeignKey(item => item.PreAlertId).OnDelete(DeleteBehavior.Restrict);

@@ -28,3 +28,16 @@ Las listas proporcionan a {brandName} precios de transporte para un servicio, un
 
 ## Qué ocurre después
 Compruebe el historial después de guardar. Una versión iniciada es de solo lectura; cree otra con fecha para los precios posteriores. Puede eliminar una versión programada antes de que empiece. Confirme la fecha antes de utilizar la lista en una cotización. Publicar precios es una decisión distinta de guardarlos.
+
+## Ejemplo práctico
+Elija servicio y ruta exactos y tarifa estándar o código de cliente verificado. Añada versión con fecha inicial y campos de cálculo del servicio. Distinga activa y futura. Pruebe cotización de ruta y cliente antes de prometer importe.
+
+## Si la siguiente acción no está disponible
+Puede no haber versión válida en la fecha. La tarifa del cliente puede prevalecer sobre estándar. Cambiar una futura no explica el precio actual. Revise ruta, cliente y fecha juntos.
+
+## En esta pantalla
+1. Servicio Aéreo estándar; 2. Desde 1; 3. Importe 1.
+
+[![Listas de precios y versiones](/help/media/operations-v2/es-price-lists.png)](/help/media/operations-v2/es-price-lists.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

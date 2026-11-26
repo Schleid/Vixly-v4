@@ -25,11 +25,11 @@ IMPORTANT NOTES:
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex" />
     <title>@T["ui.verify.title"] · @(string.IsNullOrWhiteSpace(Company) ? L["portal"] : Company)</title>
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-theme.css" />
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-primitives.css" />
-    <link rel="stylesheet" href="/css/ops-login.css" />
-    <script src="/js/ops-theme.js"></script>
-    <script src="/_content/Vixly.Shared.UI/vixly-forms.js" defer></script>
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-theme.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-primitives.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-login.css")" />
+    <script src="@AssetUrl.Url("/js/ops-theme.js")"></script>
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-forms.js")" defer></script>
 </head>
 <body class="ops-login">
     <div class="ops-login__backdrop" aria-hidden="true">

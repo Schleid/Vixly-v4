@@ -139,7 +139,7 @@ public static partial class OperationsArrivalEndpoints
     // The words after a redirect; only known outcomes, and only a number's shape (letters, digits, dashes), as text (review).
     private static string? Done(IStringLocalizer<OperationsText> texts, string? done, string? number) =>
         done is "bundle" or "bundle_again" or "extra_bundle" or "parcel" or "parcel_again" or "extra_parcel" or "parcel_ready" or "parcel_again_ready" or "opened" or "customs"
-            or "finished" or "finished_missing"
+            or "finished" or "finished_missing" or "small_bundle" or "small_bundle_here" or "parcel_forward"
             ? VixlyText.Format(texts, "ui.arrivals.done." + done, "number", number is not null && NumberShape().IsMatch(number) ? number : string.Empty)
             : null;
 

@@ -33,11 +33,17 @@ internal sealed class OperationsReportReader : IOperationsReportReader
 
     private readonly OperationsReportReaderMoney _money;
 
+    private readonly OperationsReportReaderManagers _managers;
+
+    private readonly OperationsReportReaderClaims _claims;
+
     public OperationsReportReader(OperationsDbContext context, IOperationsTenantScope scope)
     {
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _scope = scope ?? throw new ArgumentNullException(nameof(scope));
         _money = new OperationsReportReaderMoney(context);
+        _managers = new OperationsReportReaderManagers(context);
+        _claims = new OperationsReportReaderClaims(context);
     }
 
     public Task<OperationsReportTable> RunAsync(OperationsReportQuery query, CancellationToken cancellationToken)
@@ -60,9 +66,19 @@ internal sealed class OperationsReportReader : IOperationsReportReader
             "top_customers" => _money.TopCustomersAsync(query, cancellationToken),
             "inactive_customers" => _money.InactiveCustomersAsync(query, cancellationToken),
             "carrier_cost" => _money.CarrierCostAsync(query, cancellationToken),
+            "company_shipments" => _money.CompanyShipmentsAsync(query, cancellationToken),
+            "employee_discounts" => _money.EmployeeDiscountsAsync(query, cancellationToken),
             "transit" => _money.TransitAsync(query, cancellationToken),
             "stock_age" => _money.StockAgeAsync(query, cancellationToken),
             "supplies_value" => _money.SuppliesValueAsync(query, cancellationToken),
+            "arrivals" => _managers.ArrivalsAsync(query, cancellationToken),
+            "pickups" => _managers.PickupsAsync(query, cancellationToken),
+            "pickup_releases" => _managers.PickupReleasesAsync(query, cancellationToken),
+            "deliveries" => _managers.DeliveriesAsync(query, cancellationToken),
+            "delivery_failures" => _managers.DeliveryFailuresAsync(query, cancellationToken),
+            "claims_loss_ratio" => _claims.LossRatioAsync(query, cancellationToken),
+            "claims_open" => _claims.OpenAsync(query, cancellationToken),
+            "claims_recoveries" => _claims.RecoveriesAsync(query, cancellationToken),
             _ => Task.FromResult(new OperationsReportTable(Array.Empty<OperationsReportRow>(), Array.Empty<decimal?>()))
         };
     }
@@ -80,6 +96,7 @@ internal sealed class OperationsReportReader : IOperationsReportReader
     private async Task<OperationsReportTable> ActivityAsync(OperationsReportQuery query, CancellationToken cancellationToken)
     {
         Dictionary<(string Code, DateOnly Day), decimal> counts = new();
+        Dictionary<(string Code, string Location), decimal> places = new();
 
         foreach (IGrouping<string, OperationsReportPlace> zone in query.Places.GroupBy(place => place.TimeZone, StringComparer.Ordinal))
         {
@@ -89,24 +106,33 @@ internal sealed class OperationsReportReader : IOperationsReportReader
                 parameters.Add(new SqlParameter("@code" + index, code.Code));
                 return "@code" + index;
             }));
+            // Owner, 2026-11-07: by warehouse, the same counts with the warehouse's code in place of the code of the step's day.
             string sql = $"""
-                SELECT e.[Code] AS [Code], CAST(e.[OccurredUtc] AT TIME ZONE @zone AS date) AS [Day], COUNT(DISTINCT e.[SubjectId]) AS [Count]
+                SELECT e.[Code] AS [Code], e.[LocationCode] AS [Location], CAST(e.[OccurredUtc] AT TIME ZONE @zone AS date) AS [Day], COUNT(DISTINCT e.[SubjectId]) AS [Count]
                 FROM [ops].[TrackingEvents] e
                 WHERE e.[TenantId] = @tenant AND e.[SubjectKind] = 1 AND e.[Code] IN ({codes}) AND e.[LocationCode] IN ({Locations(zone, parameters)})
                   AND e.[OccurredUtc] >= @fromUtc AND e.[OccurredUtc] < @toUtc
                   AND NOT EXISTS (SELECT 1 FROM [ops].[TrackingEvents] v WHERE v.[TenantId] = e.[TenantId] AND v.[VoidsEventId] = e.[Id])
-                GROUP BY e.[Code], CAST(e.[OccurredUtc] AT TIME ZONE @zone AS date)
+                GROUP BY e.[Code], e.[LocationCode], CAST(e.[OccurredUtc] AT TIME ZONE @zone AS date)
                 """;
 
-            foreach (CodeDayCount row in await InZoneAsync<CodeDayCount>(sql, parameters, cancellationToken))
+            foreach (CodeLocationDayCount row in await InZoneAsync<CodeLocationDayCount>(sql, parameters, cancellationToken))
             {
                 DateOnly day = DateOnly.FromDateTime(row.Day);
 
                 if (day >= query.From && day <= query.To)
                 {
                     counts[(row.Code, day)] = counts.GetValueOrDefault((row.Code, day)) + row.Count;
+                    places[(row.Code, row.Location)] = places.GetValueOrDefault((row.Code, row.Location)) + row.Count;
                 }
             }
+        }
+
+        if (query.Dimension == OperationsReportDimension.Warehouse)
+        {
+            List<OperationsReportRow> lines = query.Places.Select(place => new OperationsReportRow(new OperationsReportLabel(Text: place.Code + " · " + place.Name),
+                ActivityCodes.Select(code => (decimal?)places.GetValueOrDefault((code.Code, place.Code))).ToList())).ToList();
+            return new OperationsReportTable(lines, ActivityCodes.Select((code, column) => (decimal?)lines.Sum(line => line.Values[column] ?? 0m)).ToList());
         }
 
         return OverTime(query, ActivityCodes.Length, add => counts.Select(entry => (entry.Key.Day, Array.FindIndex(ActivityCodes, code => code.Code == entry.Key.Code), entry.Value))
@@ -422,7 +448,7 @@ internal sealed class OperationsReportReader : IOperationsReportReader
         return values;
     }
 
-    private sealed record CodeDayCount(string Code, DateTime Day, int Count);
+    private sealed record CodeLocationDayCount(string Code, string Location, DateTime Day, int Count);
 
     private sealed record LocationDayMinutes(string Location, DateTime Day, int Minutes);
 }

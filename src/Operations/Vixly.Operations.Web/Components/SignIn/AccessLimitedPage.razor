@@ -14,6 +14,7 @@ IMPORTANT NOTES:
 - Placeholder look: Frontend/UI designs the final experience
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <AuthShell Title="@T["ui.access.limited.title"]" Subtitle="@T["ui.access." + Reason]" Company="@Company" SignedIn="true" ReturnHere="/staff/limited">
@@ -25,7 +26,7 @@ IMPORTANT NOTES:
     {
         <p><a class="vx-button vx-button--primary" href="/staff/legal">@T["ui.access.legal_link"]</a></p>
     }
-    <p><a href="/staff">@T["ui.access.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff")">@Return.Label(T["ui.access.back"])</a></p>
 </AuthShell>
 
 @code {

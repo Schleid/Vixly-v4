@@ -37,4 +37,20 @@ public interface IOperationsInsuranceRepository
 
     // The live one, else the last voided (a cancelled shipment shows its void certificate).
     Task<OperationsInsuranceCertificate?> FindLatestCertificateAsync(Guid shipmentId, CancellationToken cancellationToken);
+
+    // =====================================================
+    // DECLARATIONS TO THE INSURER (claims step 3, 2026-11-08)
+    // =====================================================
+    void Add(OperationsInsuranceDeclaration declaration);
+
+    Task<OperationsInsuranceDeclaration?> GetDeclarationAsync(Guid declarationId, CancellationToken cancellationToken);
+
+    // The policy's declarations, the latest period first.
+    Task<IReadOnlyList<OperationsInsuranceDeclaration>> ListDeclarationsAsync(Guid policyId, CancellationToken cancellationToken);
+
+    // Live certificates under the policy, never declared, whose shipment was booked before this moment; tracked (the caller fixes and declares them).
+    Task<IReadOnlyList<OperationsInsuranceCertificate>> ListToDeclareAsync(Guid policyId, DateTimeOffset bookedBefore, CancellationToken cancellationToken);
+
+    // The certificates on a declaration, by number.
+    Task<IReadOnlyList<OperationsInsuranceCertificate>> ListDeclaredAsync(Guid declarationId, CancellationToken cancellationToken);
 }

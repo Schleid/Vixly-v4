@@ -127,6 +127,30 @@ public sealed class SmtpOperationsIdentityMailer : IOperationsIdentityMailer
             cancellationToken);
     }
 
+    public Task SendDataExportAsync(OperationsDataExportMail mail, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(mail);
+
+        string key = "email.data_export_" + (mail.Kind is "started" or "ready" or "failed" or "link" ? mail.Kind : "failed");
+        return _sender.SendAsync(
+            mail.ToAddress,
+            mail.ToName,
+            mail.CompanyName,
+            mail.Language,
+            text =>
+            {
+                Dictionary<string, object> values = new(StringComparer.Ordinal)
+                {
+                    ["name"] = mail.ToName,
+                    ["company"] = mail.CompanyName,
+                    ["link"] = mail.Link,
+                    ["expires"] = mail.Expires
+                };
+                return (VixlyText.Format(text, key + ".subject", values), VixlyText.Format(text, key + ".body", values));
+            },
+            cancellationToken);
+    }
+
     public Task SendTicketEscalatedAsync(OperationsTicketEscalatedMail mail, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(mail);

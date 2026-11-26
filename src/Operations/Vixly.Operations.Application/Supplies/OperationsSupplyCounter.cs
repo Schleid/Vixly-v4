@@ -85,6 +85,12 @@ public sealed class OperationsSupplyCounter
             return (null, OperationsSupplySaleErrors.ShipmentFinal);
         }
 
+        // Owner, 2026-11-05 (C-9): the company sells no supplies to itself.
+        if (shipment.IsCompanyUse)
+        {
+            return (null, Vixly.Operations.Domain.Billing.OperationsBillingErrors.CompanyUseNotAllowed);
+        }
+
         OperationsTenantSettings settings = await SettingsAsync(context, cancellationToken);
         OperationsSupplySale? sale = await _supplies.FindShipmentSaleAsync(shipment.Id, cancellationToken);
 

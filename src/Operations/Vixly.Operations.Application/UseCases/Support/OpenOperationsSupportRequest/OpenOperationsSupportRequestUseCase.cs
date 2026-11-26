@@ -15,7 +15,8 @@ namespace Vixly.Operations.Application.UseCases.Support.OpenOperationsSupportReq
 // FILE: OpenOperationsSupportRequestUseCase.cs
 //
 // PURPOSE:
-// A support agent opens a call ticket for staff: what the caller asks about their shipment or package (owner, 2026-10-29, S-3).
+// A support agent opens a call ticket for staff: what the caller asks about their shipment or package (owner, 2026-10-29, S-3), or about
+// themselves when nothing is found under a number (owner, 2026-11-06: on behalf of the customer).
 //
 // RESPONSIBILITIES:
 // - Run the rule and return a response; never throw for an expected refusal
@@ -65,19 +66,36 @@ public sealed class OpenOperationsSupportRequestUseCase
             return OpenOperationsSupportRequestResponse.Failure(OperationsAccessErrors.PermissionRequired);
         }
 
-        // Only once the caller's phone and the tracking number matched (design 9.3).
-        if (await _desk.MatchAsync(request.CallerId, request.Number, cancellationToken) is not { } match)
-        {
-            return OpenOperationsSupportRequestResponse.Failure(OperationsSupportErrors.NotFound);
-        }
-
         Vixly.Operations.Domain.Tickets.OperationsTicket opened;
+        string? number;
 
         // Owner, 2026-10-29 (ticket desk): a ticket of the desk, for the topic's department, never shown to the customer.
         try
         {
-            opened = Vixly.Operations.Domain.Tickets.OperationsTicket.FromCall(context.RequiredTenantId, match.CustomerId, match.WarehouseId, match.ShipmentId, match.ParcelId,
-                match.Number, request.Topic, access.User.Id, request.Text, _timeProvider.GetUtcNow());
+            if (!string.IsNullOrWhiteSpace(request.Number))
+            {
+                // About a shipment or package: only once the caller's phone and the tracking number matched (design 9.3).
+                if (await _desk.MatchAsync(request.CallerId, request.Number, cancellationToken) is not { } match)
+                {
+                    return OpenOperationsSupportRequestResponse.Failure(OperationsSupportErrors.NotFound);
+                }
+
+                opened = Vixly.Operations.Domain.Tickets.OperationsTicket.FromCall(context.RequiredTenantId, match.CustomerId, match.WarehouseId, match.ShipmentId, match.ParcelId,
+                    match.Number, request.Topic, access.User.Id, request.Text, _timeProvider.GetUtcNow());
+                number = match.Number;
+            }
+            else
+            {
+                // About the caller alone (owner, 2026-11-06): the account the phone matched; the agent still sees nothing more of it.
+                if (await _desk.CallerPlaceAsync(request.CallerId, cancellationToken) is not { } place)
+                {
+                    return OpenOperationsSupportRequestResponse.Failure(OperationsSupportErrors.CallerRequired);
+                }
+
+                opened = Vixly.Operations.Domain.Tickets.OperationsTicket.ForCaller(context.RequiredTenantId, place.CustomerId, place.WarehouseId, request.Reference, request.Topic,
+                    access.User.Id, request.Text, _timeProvider.GetUtcNow());
+                number = null;
+            }
         }
         catch (DomainException exception)
         {
@@ -85,7 +103,7 @@ public sealed class OpenOperationsSupportRequestUseCase
         }
 
         _tickets.Add(opened);
-        _audit.Record(access.User.Id, "ops.support.request_opened", "OperationsTicket", opened.Id, arguments: new { number = match.Number, topic = request.Topic.ToString() });
+        _audit.Record(access.User.Id, "ops.support.request_opened", "OperationsTicket", opened.Id, arguments: new { number, reference = number is null ? opened.TrackingNumber : null, topic = request.Topic.ToString() });
         return await _unitOfWork.SaveChangesAsync(cancellationToken)
             ? OpenOperationsSupportRequestResponse.Success(opened.Id)
             : OpenOperationsSupportRequestResponse.Failure(OperationsCommonErrors.ConcurrencyConflict);

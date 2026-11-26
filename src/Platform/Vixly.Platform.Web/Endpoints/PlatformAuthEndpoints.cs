@@ -278,7 +278,7 @@ public static class PlatformAuthEndpoints
             PlatformCookies.Write(http.Response, PlatformCookies.PasskeyCeremony, response.CeremonyToken, PlatformPasskeyCeremony.Lifetime);
 
             return Results.Content(response.OptionsJson, "application/json");
-        }).RequireRateLimiting(PlatformRateLimits.Passkey);
+        }).RequireFormToken().RequireRateLimiting(PlatformRateLimits.Passkey);
 
         endpoints.MapPost("/sign-in/enrol/passkey", async (
             HttpContext http,

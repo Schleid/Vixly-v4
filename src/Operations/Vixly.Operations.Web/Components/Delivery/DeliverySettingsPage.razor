@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: DeliverySettingsPage.razor
 
@@ -41,7 +41,7 @@ IMPORTANT NOTES:
                     <label class="ops-toggle-card">
                         <input type="checkbox" name="proofs" value="@proof" checked="@Proofs.HasFlag(proof)" disabled="@(!CanEdit)" />
                         <div class="ops-toggle-card__content">
-                            <span class="ops-toggle-card__title">@T["ui.delivery_settings.proof." + proof]</span>
+                            <span class="ops-toggle-card__title">@T["ui.delivery_settings.proof." + (proof == OperationsDeliveryProofs.Signature ? "Signature" : proof.ToString())]</span>
                         </div>
                     </label>
                 }

@@ -85,11 +85,11 @@ public sealed class OperationsTenantSettings : OperationsEntity
 
     public const int DispatchGraceHoursLimit = 72;
 
-    // Every staff member needs a second factor, not only the Owner and Administrators (D-O2).
+    // No longer used (owner, 2026-11-06): Require MFA now covers every staff member. The column stays so nothing is lost.
     public bool RequireSecondFactorForAllStaff { get; private set; }
 
-    // Require MFA (owner, 2026-10-22). Yes: the Owner and Administrators always need a second factor, other staff when
-    // RequireSecondFactorForAllStaff. No: nobody is made to set one up; people who have one keep using it.
+    // Require MFA (owner, 2026-10-22), the same for everyone, current and future staff (owner, 2026-11-06). Yes: every staff
+    // member uses an authenticator app; whoever has none sets one up at the next sign-in. No: nobody is asked for a code.
     public bool RequireMfa { get; private set; } = true;
 
     // Inactivity sign-out, set by the company's security administrator (owner, 2026-10-27); it was fixed in the code.
@@ -108,6 +108,42 @@ public sealed class OperationsTenantSettings : OperationsEntity
         StaffMayChangeInsurance = staffMayChange;
         MarkAsModified(utcNow);
     }
+
+    // Claims (Slice 5B step 2, owner I-2 and I-5, all optional): the amount a handler settles without approval (none: every settlement is approved),
+    // and the deadline to claim per kind, in days (none: no deadline). A late claim is accepted and flagged.
+    public decimal? ClaimApprovalLimit { get; private set; }
+
+    public int? ClaimLossDays { get; private set; }
+
+    public int? ClaimDamageDays { get; private set; }
+
+    public int? ClaimShortageDays { get; private set; }
+
+    public int? ClaimDelayDays { get; private set; }
+
+    // Claims step 3 (owner, 2026-11-08): whether customers may open claims on the portal; off until the company turns it on.
+    // Customers always see, and answer, the claims staff opened for them.
+    public bool ClaimsOnPortal { get; private set; }
+
+    public void ChangeClaims(decimal? approvalLimit, int? lossDays, int? damageDays, int? shortageDays, int? delayDays, bool claimsOnPortal, DateTimeOffset utcNow)
+    {
+        if (approvalLimit is < 0 or > Vixly.Operations.Domain.Claims.OperationsClaimLimits.MaxAmount
+            || new[] { lossDays, damageDays, shortageDays, delayDays }.Any(days => days is < 1 or > Vixly.Operations.Domain.Claims.OperationsClaimLimits.MaxDeadlineDays))
+        {
+            throw new DomainException(Vixly.Operations.Domain.Claims.OperationsClaimErrors.SettingsInvalid);
+        }
+
+        (ClaimApprovalLimit, ClaimLossDays, ClaimDamageDays, ClaimShortageDays, ClaimDelayDays, ClaimsOnPortal) = (approvalLimit, lossDays, damageDays, shortageDays, delayDays, claimsOnPortal);
+        MarkAsModified(utcNow);
+    }
+
+    public int? ClaimDays(Vixly.Operations.Domain.Claims.OperationsClaimKind kind) => kind switch
+    {
+        Vixly.Operations.Domain.Claims.OperationsClaimKind.Loss => ClaimLossDays,
+        Vixly.Operations.Domain.Claims.OperationsClaimKind.Damage => ClaimDamageDays,
+        Vixly.Operations.Domain.Claims.OperationsClaimKind.Shortage => ClaimShortageDays,
+        _ => ClaimDelayDays
+    };
 
     // Slice 5E (S-9): whether the company counts its supplies stock, and what the counter does when an item has none left.
     public bool CountSupplyStock { get; private set; } = true;
@@ -219,6 +255,28 @@ public sealed class OperationsTenantSettings : OperationsEntity
         MarkAsModified(utcNow);
     }
 
+    // Credit accounts (owner, 2026-11-11, A-8): interest on overdue amounts, a monthly percentage and a minimum charge (none: no minimum). Off by default.
+    public bool ChargeInterest { get; private set; }
+
+    public decimal? InterestMonthlyRate { get; private set; }
+
+    public decimal? InterestMinimum { get; private set; }
+
+    public const decimal MaxInterestMonthlyRate = 10m;
+
+    public void ChangeInterest(bool charge, decimal? monthlyRate, decimal? minimum, DateTimeOffset utcNow)
+    {
+        if ((charge && monthlyRate is null)
+            || monthlyRate is { } rate && (rate <= 0m || rate > MaxInterestMonthlyRate || decimal.Round(rate, 3) != rate)
+            || minimum is { } floor && (floor < 0m || floor > 100_000m || decimal.Round(floor, 2) != floor))
+        {
+            throw new DomainException(Vixly.Operations.Domain.Billing.OperationsCreditErrors.SettingsInvalid);
+        }
+
+        (ChargeInterest, InterestMonthlyRate, InterestMinimum) = (charge, monthlyRate, minimum is 0m ? null : minimum);
+        MarkAsModified(utcNow);
+    }
+
     // Slice 5F (C-1): the payment methods the company accepts; cash on by default.
     public bool AcceptCash { get; private set; } = true;
 
@@ -322,6 +380,15 @@ public sealed class OperationsTenantSettings : OperationsEntity
     public void ChangeCard(bool accept, DateTimeOffset utcNow)
     {
         AcceptCard = accept;
+        MarkAsModified(utcNow);
+    }
+
+    // Owner, 2026-11-05 (E-1): employee discounts apply only while the company has them on.
+    public bool EmployeeDiscounts { get; private set; }
+
+    public void ChangeEmployeeDiscounts(bool on, DateTimeOffset utcNow)
+    {
+        EmployeeDiscounts = on;
         MarkAsModified(utcNow);
     }
 
@@ -687,6 +754,8 @@ public sealed class OperationsTenantSettings : OperationsEntity
         OperationsNumberKind.Quote => "QT",
         OperationsNumberKind.Certificate => "IC",
         OperationsNumberKind.Route => "RT",
+        OperationsNumberKind.Claim => "CL",
+        OperationsNumberKind.AccountPayment => "RCP",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 

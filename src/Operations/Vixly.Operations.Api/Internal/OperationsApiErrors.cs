@@ -35,7 +35,8 @@ public static class OperationsApiErrors
             _ when error.Equals(OperationsInternalErrors.ScopeNotAllowed) || error.Equals(OperationsInternalErrors.TenantRequired) => StatusCodes.Status403Forbidden,
             _ when error.Equals(OperationsCommonErrors.NotFound) => StatusCodes.Status404NotFound,
             "ops.customers.session_required" => StatusCodes.Status401Unauthorized,
-            "ops.receiving.parcel_not_found" or "ops.receiving.pre_alert_not_found" or "ops.shipments.not_found" => StatusCodes.Status404NotFound,
+            "ops.customer_terms.acceptance_required" => StatusCodes.Status403Forbidden,
+            "ops.receiving.parcel_not_found" or "ops.receiving.pre_alert_not_found" or "ops.shipments.not_found" or "ops.claims.not_found" => StatusCodes.Status404NotFound,
             _ when error.Equals(OperationsCommonErrors.PlatformUnavailable) => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status400BadRequest
         };

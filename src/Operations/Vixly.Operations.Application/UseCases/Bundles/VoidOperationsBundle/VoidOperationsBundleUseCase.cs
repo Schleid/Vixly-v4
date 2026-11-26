@@ -100,6 +100,12 @@ public sealed class VoidOperationsBundleUseCase
             box.TakeOut(utcNow);
         }
 
+        // A voided hub bundle frees the small bundles in it, closed as they were (owner, 2026-11-05, H-5).
+        foreach (OperationsBundle inner in bundle.IsHub ? await _bundles.ListInnerBundlesAsync(new[] { bundle.Id }, cancellationToken) : Array.Empty<OperationsBundle>())
+        {
+            inner.LeaveParent(utcNow);
+        }
+
         // Its list goes with it: its parcels and boxes may go on another (review).
         foreach (OperationsBundleItem item in await _bundles.ListItemsAsync(bundle.Id, cancellationToken))
         {

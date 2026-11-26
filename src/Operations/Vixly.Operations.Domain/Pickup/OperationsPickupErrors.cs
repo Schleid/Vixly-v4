@@ -18,6 +18,12 @@ public static class OperationsPickupErrors
 {
     public static Error NotFound { get; } = Error.Create("ops.pickup.not_found");
 
+    // Owner, 2026-11-05: none of the person's warehouses is a pickup point or delivers to homes.
+    public static Error NoCounter { get; } = Error.Create("ops.pickup.no_counter");
+
+    // Owner, 2026-11-05: the counter finds one person's shipments, never a list.
+    public static Error SearchInvalid { get; } = Error.Create("ops.pickup.search_invalid");
+
     public static Error NothingReady { get; } = Error.Create("ops.pickup.nothing_ready");
 
     public static Error PayFirst { get; } = Error.Create("ops.pickup.pay_first");

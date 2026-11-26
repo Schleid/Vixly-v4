@@ -769,3 +769,908 @@ Owner, 2026-11-04: Back Office had 23 entries. What is set up once now has its o
 **Checks (staging):**
 1. As the owner: the menu reads Front Office, Warehouse Operations, Back Office, Support, Settings, Technical; Settings holds the ten pages above, and *General settings* opens the page that used to be *Settings*.
 2. As someone without the settings rights (a warehouse worker): no Settings chapter.
+
+## 49. Forty-fifth update (2026-11-05): send a staff invitation again, to a corrected address
+**Database: no.** Copy **Operations Web** (the use case is inside it). No setting.
+
+Owner, 2026-11-05: on staging the invitation email never left (the mail password was not set yet), nothing tried again, and the same email could not be invited twice. "Give user a way to fix the email in case there was an error."
+
+- **Send the invitation again:** a person's page shows an *Invitation* panel while they have not set up their account (also once the 72 hours are over), with their email address ready to correct and *Send the invitation again*. A new link goes out and every earlier link stops working.
+- **A mistyped address is corrected there:** never to another staff member's address or a customer's.
+- **The same rules as inviting:** the right to invite and give roles, everything the person's roles give, and a fresh code (the action goes through after it, section 47). Only the Owner sends an Administrator's invitation; the Owner's own invitation stays in Control. At most 5 links an hour per person, the first invitation included. Who sent it, and from which address to which, is in the activity history.
+- **When the email cannot leave:** inviting no longer ends on an error page. The person is saved and their page says the email could not be sent, next to the panel to send it again. The same message when sending again fails; nothing is lost and trying again is safe.
+
+**Checks (staging):**
+1. The person invited before the mail password was set: open their page under Staff, correct the address if needed, *Send the invitation again*: the email arrives, and its link sets up the account.
+2. Send it twice: the first email's link no longer works, the second does.
+3. Once the person has set up their account, the panel is gone.
+
+## 50. Forty-sixth update (2026-11-05): emails no longer refused as spam
+**Database: no.** Copy **Control**, **Platform API**, **Operations Web** and **Operations API** (every site that sends email). No setting.
+
+The hosting provider's answer (2026-11-05) to emails bounced with "550 This message cannot be delivered as it was marked as spam": the messages had no Message-ID header, and the HTML carried hidden text.
+
+- **Message-ID:** the mail library Vixly uses (.NET's System.Net.Mail) never writes one. Every email now gets its own, at the sender's domain (`<…@vixly.ltd>`).
+- **No hidden text:** every email carried an invisible inbox-preview line (a `display:none` block). It is gone; mail programs show the first lines of the email instead.
+- **White text only on cells that carry their colour as `bgcolor`** (the header with the company's name; the button already did): a colour set only in a style reads as white on white to spam filters (SpamAssassin `HTML_FONT_LOW_CONTRAST`, found by the TechOS team on the same provider).
+- **Scored with SpamAssassin** on the exact messages the senders write: before, `MISSING_MID` and `T_KAM_HTML_FONT_INVALID`; after, no hits.
+- Applies to every email of Control and Operations: invitations, password resets, invoices, reminders, customer notices.
+
+**Checks (staging):**
+1. Send an invitation to a Hotmail or Outlook address: it arrives, with no bounce in the sending mailbox.
+2. In that email, *View source* (or *Show original*): one `Message-ID:` line ending in `@vixly.ltd>`.
+3. SmarterASP panel → Emails → vixly.ltd → View Logs → *Sending Spam Block*: no new line for it.
+
+**DKIM for vixly.ltd (owner, in the mail panel and Cloudflare):** sign in to webmail as `postmaster@vixly.ltd` → domain settings → *Email Signing*: if it shows no key, Delete then Enable, then *View Record*, and add that TXT (`<selector>._domainkey.vixly.ltd`) in Cloudflare. The next DMARC report should then show `dkim pass`.
+
+## 51. Forty-seventh update (2026-11-05): freight collect paid at the destination; a shipment from the customer page opens
+**Database: no.** Copy **Operations Web** and **Operations API**. No setting.
+
+Owner, 2026-11-05, on production: a freight-collect invoice (*Freight collect: to pay at the destination*) asked for a cash drawer at the **origin**, and a shipment clicked on the customer page gave a blank *404*.
+
+- **Freight collect is paid where it is collected.** An invoice marked *pay at the destination* is now found, opened and paid at its shipment's destination warehouse (Les Cayes), by the cashiers there, with cash into their drawer there. The payment, its drawer, card charges, refunds and the customer screen all count at that warehouse; the invoice itself still belongs to the origin (sales reports unchanged). The origin's cashier no longer takes it; to take it at the origin, switch the shipment back to *paid here* first (allowed until a parcel has left).
+- **A shipment on the customer page always opens.** The customer page lists a customer's shipments at the warehouses a person may see, origin or destination; the shipment page accepted the origin only, so destination staff (Les Cayes) got a 404. It now opens for staff of either.
+
+**Checks (production or staging):**
+1. Cashier at Les Cayes, drawer open there: find the collect invoice by its number, take cash: paid, and the drawer's expected amount grows by it.
+2. The pickup counter then releases the shipment.
+3. Customer page → a shipment going to Les Cayes, as Les Cayes staff: the shipment page opens.
+
+**One-off:** `build/scripts/sql/one-off/2026-11-05-remove-test-cash-drawer.sql` removes a test drawer (open, nothing taken) at HT-CAY. Run it once as it is to see the drawer, then with `@Delete = 1`.
+
+## 52. Forty-eighth update (2026-11-05): the pickup counter finds one person, never a list
+**Database: no.** Copy **Operations Web** and **Operations API**. No setting.
+
+Owner, 2026-11-05: "I don't like that the pickup counter list all the package available for pickup, it is a security risk."
+
+- **Opens empty.** No list of everyone with a package waiting.
+- **Found by a full phone number:** the recipient's, the sender's (the customer who shipped it) or the person named to collect. At least 8 digits (Haiti's full local number), with or without +509, spaces or dashes. The shipment number and the tracking number (typed or scanned) still open their shipment.
+- **No search by name or part of a number:** "Pierre" or "7111111" says to enter the full phone number.
+- **Recorded and limited:** each phone search goes in the activity history (who, when, the warehouse, how many found, and only the number's last 4 digits), and counts toward the same hourly limit as customer lookups (120). Staff with the company's customer list are not limited, as for customer lookups.
+- **Clear · next customer** empties the page for the next person.
+- The dashboard still counts the shipments waiting, with no names.
+
+**Checks:**
+1. Open *Pickup counter*: nothing listed.
+2. Enter the recipient's full phone: only that person's shipments ready here; the sender's phone finds them too.
+3. Enter a name or 7 digits: the message asks for the full phone number.
+
+## 53. Forty-ninth update (2026-11-05): hub bundles, sorted and sent on from the hub
+**Database: yes.** Run the global script `build/scripts/sql/vixly-v4-database.sql` (migration `HubBundles`: new columns only, nothing removed; every existing bundle stays a destination bundle). Copy **Operations Web** and **Operations API**. No setting.
+
+Owner, 2026-11-05: "add a service area for each hub … this should prevent human routing error." Design: `docs/operations/HUB-BUNDLES-DESIGN-2026-11-05.md` (H-1 to H-15, owner's answers in section 7).
+
+- **Hubs and towns (H-1).** *Served through* now offers only a hub served through nobody, and a hub itself cannot name one. A hub keeps its hub role while towns are served through it. At the end of the global script, a new check lists any warehouse still served through a non-hub (no rows: nothing to fix). Nothing is changed by the script.
+- **Hub bundles (H-3 to H-7).** *Bundles → New bundle → Destination* adds *Hub areas* ("CAY · Les Cayes area"), at a warehouse that receives packages. A hub bundle takes parcels booked to the hub or a town served through it, and **closed** bundles for those towns. Anything else is refused with the town and its hub named: *"Refused: this goes to Gonaïves, served through Cap-Haïtien."* One level only; a repack box for a town goes into that town's bundle first. A bundle inside can be taken out while the hub bundle is open.
+- **Dispatch (H-8).** Only the hub bundle goes on the dispatch (to the hub, which can now be a dispatch destination even when nobody collects there). A bundle inside never goes on a dispatch of its own before it reaches the hub. Manifests list what rides inside, each line naming its small bundle.
+- **At the hub (H-9, H-12).** The hub bundle opens on its first scan. A parcel for the hub arrives and becomes ready as usual. A parcel for a town is *in transit at* the hub; a bundle for a town is received closed. Both wait on **To forward**. Customs at the hub covers them. *Finish receiving* lists a missing small bundle as one line.
+- **To forward (H-10), new page `/staff/forward`** (menu: Warehouse operations, after Bundles; bundle rights at the hub). By town and service: the bundles to put on a dispatch, and the parcels to bundle, with *Start a bundle for {town}*. A parcel always goes on in a bundle (answer 2). Held parcels show *Held* and wait.
+- **Customer (H-11):** *In transit at Les Cayes*, then *Arrived* and *Ready* at the town; never "arrived" at the hub unless the hub is the destination.
+- **Labels (H-14):** a hub bundle's label says *HUB AREA*; a town's bundle shows the town's name under its code.
+- Help: new *Hub bundles* and *Forwarding from a hub*; *Branches and warehouses* has the *Served through* step.
+
+**Checks (staging):**
+1. Global script: the last checks say *UP TO DATE* for ops (`20261106000918_HubBundles`); the served-through check has no rows.
+2. *Locations*: a town's *Served through* offers only hubs.
+3. FLL: open a *Les Cayes area* bundle. Scan a Gonaïves parcel: refused, naming Cap-Haïtien. Scan a Jérémie parcel, a Les Cayes parcel, and a closed Miragoâne bundle: accepted.
+4. Close it, dispatch it to Les Cayes. At Les Cayes, *Arrivals*: scan the hub bundle, then each item: *received and ready*, *goes on to its town*, *received closed*.
+5. *To forward*: the Jérémie parcel and the Miragoâne bundle wait. Bundle the parcel for Jérémie, dispatch both on; at each town the parcel arrives and is ready.
+
+## 54. Fiftieth update (2026-11-05): company shipments, priced then cleared as company use
+**Database: yes.** Run the global script (migration `CompanyShipments`: new columns and one index, nothing removed). Copy **Operations Web** and **Operations API**. No setting.
+
+Owner, 2026-11-05: "galeo is sending a router for its hub, the package is sent under the manager's name but we cannot charge him for that." Design: `docs/operations/COMPANY-SHIPMENTS-DESIGN-2026-11-05.md` (C-1 to C-9).
+
+- **Two new rights (Roles, *Company shipments*):** *Send company shipments at the counter* (per warehouse) and *Approve company use* (company-wide only). The Administrator role has both; give *Send* to whoever ships for the company.
+- **Customer drop-off → Company shipment.** Opens the company's own account, named after the company and made the first time. It cannot sign in, receives no email, and never shows in the customer list, a customer lookup, the company API or the new-customer counts. Its customer page does not open, and it cannot be changed, suspended, banned or closed.
+- **Priced, then cleared.** The shipment is entered and invoiced normally (customs need real values), with no insurance, supplies or freight collect. On the counter page, *Company use* takes a reason and *Request company use*; the cashier button is not shown. Until approved, it waits like an unpaid shipment.
+- **Someone else approves (C-5)** in *Credits to approve* (now also in the menu): only a person with *Approve company use* for the whole company, never the one who made the shipment or asked. Approved, the invoice is credited in full (a credit note *Company use*), nothing is owed, the tracking number is given and it moves like a paid shipment. Recorded in the activity history.
+- **Reports (C-7):** *Sales*, *Receivables*, *Top customers* and *Inactive customers* leave company shipments out. New *Company shipments* report (Finance): one line each with reason, who asked → who approved, parcels, the value priced and its carrier cost. Company shipments still count toward the plan's monthly shipments (C-8).
+
+**Checks (staging):**
+1. Roles: give *Approve company use* (company-wide) to a second person.
+2. Customer drop-off → *Company shipment*: the company account opens. Create a shipment to Les Cayes, add its parcel; no cashier button.
+3. *Request company use* with a reason. As yourself, *Credits to approve* refuses your own shipment. As the approver, approve it: the counter page says *Cleared as company use*, the shipment has a tracking number and can be bundled.
+4. *Reports → Company shipments* lists it; *Sales* does not.
+
+## 55. Fifty-first update (2026-11-05): employee discounts by level, within a monthly cap
+**Database: yes.** Run the global script (migration `EmployeeDiscounts`: two new tables, new invoice columns, one setting column, nothing removed; the setting starts off). Copy **Operations Web** and **Operations API**. No setting in web.config.
+
+Owner, 2026-11-05: "offer leveled discount to our employees too for their personal shipments … a settings that only administrator decides on". Design: `docs/operations/EMPLOYEE-DISCOUNTS-DESIGN-2026-11-05.md` (E-1 to E-10).
+
+- **A new right (Roles, *Employee discounts*):** *Manage employee discounts*, company-wide only; the Administrator role has it. Nobody else sees the page, its menu item or its report.
+- **Settings → Employee discounts:** switch it on; make levels (name, percent, monthly cap in the company's currency); give an employee a level for their own customer account by its code; take it back; retire a level. Nobody gives or changes their own level, and every change is in the activity history.
+- **What it covers (E-5, E-6):** on the employee's own account as sender, the freight and the company's own fees get the level's percent off, never taxes, insurance, destination charges or supplies, up to the month's cap; the rest is at the normal price. The invoice page and its PDF say *Employee discount, Level (n%)*, and *up to the month's cap* when it stopped. Issued invoices never change.
+- **Separation (E-7, E-8):** an employee cannot start a shipment, add a parcel or take a payment on their own account: a colleague serves them. A suspended or removed employee gets no discount.
+- **Other prices (E-10):** a customer card or a special price on the shipment stands, and the employee discount is not added.
+- **Report (E-9):** *Employee discounts* (administrators only): per employee and month, the invoices with a discount, the discount given and the level's cap.
+
+**Checks (staging):**
+1. Global script: the last checks say *UP TO DATE* for ops (`20261106014202_EmployeeDiscounts`).
+2. Settings → *Employee discounts*: switch it on, add a level *Staff*, 20%, cap 10.
+3. Give the level to a second staff member, with the code of their own customer account. Try giving it to yourself: refused.
+4. As that staff member, open their own account at *Customer drop-off* and start a shipment: refused. As yourself, create it: the invoice shows the employee discount; a second shipment the same month stops at the cap.
+5. *Reports → Employee discounts* lists them.
+
+## 56. Fifty-second update (2026-11-05): a hub's Served through is greyed; the pickup counter offers only where shipments end
+**Database: no.** Copy **Operations Web** and **Operations API**. No setting.
+
+- **Warehouse page (owner, 2026-11-05):** while **Hub (gateway)** is ticked, **Served through** is greyed on *No hub (direct)* and its hint says a hub is served through nobody; untick it and the field comes back. The save keeps the same rule (H-1).
+- **Pickup counter (owner, 2026-11-05):** the warehouse choice lists only the warehouses where shipments end (a pickup point, or one that delivers to homes and keeps what it could not deliver), never an origin office or a hub. It still lists only those where the person may release parcels, and it does not show at all when there is one. A person with none is told that none of their warehouses is a pickup point or delivers to homes. Parcels are released only at the warehouse where they are ready; nothing is handed over for another warehouse.
+
+**Checks (staging):**
+1. Locations → a hub: **Served through** is greyed. Untick *Hub (gateway)*: it can be chosen again (don't save).
+2. *Pickup counter* as the owner: no Lima, Miami or other origin office in the list; with one pickup point, no list at all.
+
+## 57. Fifty-third update (2026-11-06): training data on staging
+**Database: no.** Copy **Operations Web**, **Operations API** and **Platform API** (the company answer Operations reads gains one field). No setting. Production shows nothing new: the page answers "not found" there and the loader is not even registered.
+
+Owner, 2026-11-06: "populate staging with mockup data for harbour demo logistics … for staff training"; "no area without data so everybody get data to train on". Design: `docs/operations/TRAINING-DATA-DESIGN-2026-11-06.md`. Trainer's sheet: `docs/operations/TRAINING-DATA-TRAINER-SHEET.md`.
+
+- **Who and where:** only on staging, only for a company Control tags `training`, only for its administrators (company-wide settings and role-permission rights).
+- **Settings → Training data:** *Load training data* on an empty company; *Reset training data* (type the company's address) at the end of each training. One run at a time; it takes about a minute.
+- **What it loads:** the real routes (Fort Lauderdale, the Les Cayes hub, Jérémie run by a partner, Miragoâne with home delivery; Cap-Haïtien and Gonaïves), every setting the areas use, ten fictional staff (no password anyone knows) and 25 fictional customers, then four weeks of work dated day by day: about 50 shipments, three hub bundles end to end, a flight in the air and one landed this morning, parcels to forward, pickups, two delivery runs, credits, company shipments, an employee discount at its cap, supplies, quotes, tickets and bills.
+- **Portal practice:** three fictional customers can sign in to the customer portal; their passwords are shown once on the page after each load or reset.
+- **Nothing leaves:** emails end in `.invalid` (never sent); phone numbers are in the 555-0100 range reserved for fiction.
+- **Reset keeps** the company, the trainees' staff accounts, roles and rights, its brand and site, branches and warehouses; it clears everything else of that company only, in one transaction.
+
+**Checks (staging):**
+1. Control → Harbour Demo Logistics → tags: add `training`.
+2. Operations as its Owner: *Settings → Training data* appears. *Load training data*, wait a minute, *Refresh*: "Loaded … 25 customers, … shipments" and the three portal sign-ins (write them down).
+3. Open the desks with the trainer's sheet: the counter, the cashier's payments to verify, arrivals at Les Cayes, To forward, Miragoâne's delivery run, the inspection queue.
+4. *Reset training data* with `hdl`: the same start again, new portal passwords, the trainees' accounts still there.
+5. Production: `/staff/settings/training-data` answers "not found".
+
+## 58. Fifty-fourth update (2026-11-06): the prices page rebuilt
+**Database: no.** Copy **Operations Web**. No setting.
+
+Owner, 2026-11-06: the prices page's price lists had come apart (labels, fields and dates in mismatched columns). Rebuilt and better organised; nothing changes in what is saved.
+
+- **Each price list** is one line: service, route, whose prices, customs, *On the website* or *Not in use*, and today's first price. Opened, it shows its prices over time as one table: status (scheduled, current), start, the bands one per line, minimum, service and consolidation fees; earlier prices fold away under *Earlier prices*.
+- **Change prices** opens the form in three groups: the bands (with *Add a band*), the fees per shipment (and the flat prices on Ground, the item prices on Ocean), and *When and customs*; then *In use*, *Publish on the public website*, *Save*.
+- **Add a price list** has the same groups, after *Service and route* and *Whose prices*.
+- Its own small stylesheet (`ops-prices.css`), so the shared editor layout cannot pull it apart again; light and dark themes and phones checked.
+
+**Checks (staging):** Prices → Air: open a price list, its table of prices, *Change prices*, schedule a new price from a later date, then *Remove* it; *Add a price list* for a customer code.
+
+## 59. Fifty-fifth update (2026-11-06): Require MFA is the same for everyone
+**Database: no.** Copy **Operations Web**, **Operations API** and **Platform Web** (Control, same rule). No setting.
+
+Owner, 2026-11-06: "If I disable mfa it only gets disable for future users it remains enable for current users … I want if MFA is enable it is for everyone, current users and future users". It was by design: Yes asked only the Owner and Administrators (other staff only with the box *every staff member*), and No only stopped asking people to *set up* an app; whoever had one was still asked for its code. Now one switch decides for everybody.
+
+- **Require MFA = Yes:** every staff member, the Owner and Administrators included, uses an authenticator app at sign-in and to confirm sensitive actions. Whoever has none sets one up at the next sign-in. The badge or PIN daily check uses the app; someone with none signs in fully first.
+- **Require MFA = No:** nobody is asked for a code, also people who set up an app: sign-in, the daily check and *Confirm* use the password. Their app stays saved, ready if Yes comes back.
+- **The box *every staff member*** is gone (Yes now means everyone). Its saved value is left in the database, unused.
+- **Unchanged:** a device used from another country than its own is still blocked; only the Owner or an Administrator changes the setting, after confirming.
+- **Control** follows the same rule: with No, people who set up an app or a passkey sign in and confirm with the password too.
+- **When it applies:** at each person's next sign-in; confirming sensitive actions follows at once. To apply it now, use *Sign out everywhere* on a staff member, or ask people to sign out and in again.
+
+**Checks (staging):**
+1. Settings → Security: only *Require MFA* Yes/No and its hint.
+2. Yes: sign in as a clerk with no app: the app set-up opens. Sign in as someone with an app: the code is asked.
+3. No: sign in as someone with an app: straight in with the password; *Confirm* (for example on Devices) asks for the password.
+4. Control → Sign-in security → No: an admin with an app signs in with the password alone.
+
+## 60. Fifty-sixth update (2026-11-06): claims, Cancel on prices, ticket settings by right, a ticket for a caller
+**Database: yes** (one new table, `ops.Claims`, and five claim settings on `ops.TenantSettings`): run the global script `build/scripts/sql/vixly-v4-database.sql`. Copy **Operations Web** and **Operations API**. No setting.
+
+Owner, 2026-11-06: "the only miss is the cancel button…"; "when managers are told looks like a settings… not visible to people without the right permission"; "Agent should be able to create a ticket for staff on behalf of the customer"; "Claim processing module".
+
+- **Prices:** *Change prices* has **Cancel**: it puts the fields back, drops added bands and closes the panel, leaving the *Change prices* button.
+- **Tickets:** *When managers are told* shows only to people who may change the company's settings (company-wide); everyone else sees only the tickets.
+- **Support calls:** once the caller's phone matched, the agent can open **A ticket for this caller** with no shipment or package found (a package not received yet, a question about the account), with the caller's reference kept as said. The agent still sees nothing more of the account.
+- **Claims** (Slice 5B step 2, the approved design of 2026-10-19), menu *Support → Claims*:
+  - Open a claim by your tracking number, the shipment number or a parcel's number, for the customer or as the company's own; one per shipment and kind; a claim after the company's deadline is accepted and marked *Late*.
+  - The case: what is known of the parcels beside the files added (PDF, PNG, JPEG), the cover found (certificate and policy, or the liability terms and their limit), who was responsible (suggested: the carrier when a parcel was received damaged), the reserve, *Waiting for the customer*, *Under review*, *Filed with the insurer*.
+  - The decision (in full, in part, denied; deductible, depreciation or limit; the reason the customer sees) and the settlement (credit on account, refund, other; recorded, the money goes through Finance). Above the company's approval amount, or with none set, someone with *Approve claim settlements* approves first.
+  - What the company claims back: proposed from what is known (the customer's cover, the company's insurer, the carrier) or added by hand, with the notice deadline (the earliest shows at the top), what was received, and whether the insurer pursues it itself. *Paid to the customer*, *Recovered*, *Left on the company*.
+  - Messages to the customer and internal notes; every step in the history. Close when nothing is left.
+  - **Insurance → Claim settings** (whoever manages insurance): the amount a handler settles alone (changing it asks for a fresh confirmation) and the days to claim each kind.
+  - Rights: *Handle claims* (per warehouse) and *Approve claim settlements* (company-wide). Administrators hold both; new companies' *Customer service* role gets *Handle claims*; **existing companies: give it to the people who handle claims** (Staff → Roles).
+  - Part of the plan's insurance module (Vixly Lite does not have it).
+  - Training data (staging): three claims, one under review, one waiting for approval, one closed.
+- **Not in this update (step 3 of the design):** claims on the customer portal (customers opening and following their claims), the declaration file to the insurer, and the claims reports. Messages written to the customer are kept for the portal; nobody is emailed yet.
+
+**Checks (staging):**
+1. Prices → open a price list → *Change prices* → change a field, *Add a band*, then **Cancel**: the panel closes; opened again, the old values.
+2. Tickets as a clerk with parcels only: no *When managers are told*. As the Owner: there.
+3. Support calls as an agent: a caller's phone, then a carrier number that is not found: *A ticket for this caller* → the ticket shows in Tickets under its topic.
+4. Run the global script. Roles → give *Handle claims* to a test role. Claims → open one on a staging shipment, assess, decide above the amount, approve as the Owner, settle, add a recovery, mark it paid, close.
+5. Insurance → *Claim settings*: set 50, save (confirm when asked).
+
+## 61. Fifty-seventh update (2026-11-06): training data: a code clash explained, and no more random stops
+**Database: no.** Copy **Operations Web**. No setting. Staging only (training data).
+
+Owner, 2026-11-06: the load on Harbour Demo Logistics stopped with "ops.locations.code_taken". The company's own branch was coded CAY, the code the training data needs for its Les Cayes warehouse (branches and warehouses share one list of codes).
+
+- Before each branch and warehouse, the load checks that the company's own locations do not hold the code under the other kind. If one does, it stops there and says so in words: "Stopped at warehouse CAY: One of your own branches or warehouses already uses this code (…). Change its code in Locations, then load again."
+- Any other stop now shows its text instead of a bare code.
+- An unexpected error names the story's own step and line (for example "OperationsTrainingStory.CompanyShipmentAsync, line 817 (…)"), not the database helper it went through (package 248).
+- **The load stopped at random (found on staging, 2026-11-06):** every counter parcel has the company's random inspection chance (5% by default). A parcel set aside holds its shipment, so the shipment had no invoice and the story stopped ("Sequence contains no elements"). With about 40 counter parcels, most loads met one. The share is now 0 while the story runs and given back at the end (the company's own share, or 5% when it had none), so trainees still meet random inspections afterwards.
+- **The reset was refused by the database (found on staging, 2026-11-06):** "The DELETE permission was denied on the object 'AuditEntries'". The global script makes the activity history, the tracking events and the warehouse receipts append-only for the Operations app login, so nothing can erase them; the reset clears a training company completely, those rows included. For now (owner's choice, option 2): `build/scripts/sql/one-off/2026-11-06-staging-allow-training-reset.sql` lifts the delete ban on staging only (it refuses the production database; changing a row stays banned; `@Mode = 'restore'` puts the ban back). The next run of the global script puts the ban back by itself. The lasting fix (option 1, once this works): a staging-only login used by the reset alone.
+
+**Check (staging):**
+1. On Harbour Demo Logistics, change the branch code CAY (Locations) to CAYOFF.
+2. In SSMS on the **staging** database, run `2026-11-06-staging-allow-training-reset.sql` once as it is (it shows the bans), then with `@Mode = 'allow'`.
+3. *Reset training data* (type `hdl`): it finishes. *Inspection → Setup* shows the random share at 5%.
+
+## 62. Fifty-eighth update (2026-11-06): the training reset's own login; staff screen-reader text
+**Database: no** (nothing in the global script). Copy **Operations Web**. **Staging only:** one new optional setting, `ConnectionStrings__OperationsTrainingReset`.
+
+Owner, 2026-11-06: "keep access to the db as limited as possible to other person is a security safeguard. Let's build option 1 as it is just a setting that we enable which allow data to be reset without having someone near the db."
+
+- **The reset's own login (option 1):** *Reset training data* now uses a login made for it alone, `vixly_training_reset`, with SELECT and DELETE on the `ops` schema and nothing else: it cannot add or change a row, and it cannot see Control's or the portal's data. The site's own login keeps every ban, exactly as on production. The reset checks the login points to the site's own database before touching anything.
+- **When something is missing, it says so in words:** no login set (and the history protected): "Ask the person who manages the server to set the reset login…"; a login that cannot connect, one for another database, or one without the rights: each its own message. Nothing is removed in those cases.
+- `2026-11-06-staging-allow-training-reset.sql` (section 61) stays as the backup.
+- **Staff pages, screen-reader text:** the *Payments to verify* badge read "2 2 waiting". No staff stylesheet defined the class that hides text kept for screen readers (only Control's did), used in 39 places. One rule added to `ops-editor.css` (merged into the front-end team's version of the day, `?v=20261106-4`).
+
+**To do once (staging, by the person who manages the server):**
+1. In SSMS, on the **staging** database (the `Database=` of the staging Operations Web connection string), run `build/scripts/sql/one-off/2026-11-06-staging-training-reset-login.sql` with a password of 20 characters or more typed in `@Password` (do not save it in the file). It prints the connection string to use.
+2. On the staging Operations Web site, add the environment variable `ConnectionStrings__OperationsTrainingReset` with that connection string and the password, as the site's other secrets (never in `web.config`). Recycle the site.
+3. Optional, to make staging match production again: run `2026-11-06-staging-allow-training-reset.sql` with `@Mode = 'restore'`.
+
+**Checks (staging):**
+1. *Reset training data* (type `hdl`): it finishes, as before, with nobody near the database (after step 3 too).
+2. The *Payments to verify* badge in the menu shows only the number.
+
+
+## 63. Fifty-ninth update (2026-11-07): the pickup counter has no warehouse to choose
+**Database: no.** Copy **Operations Web**. No setting.
+
+Owner, 2026-11-07: the list of warehouses "was irrelevant since a pickup clerk can only deliver packages under its custody". And: *Clear · next customer* "should be visible only when the clerk is processing a pickup".
+
+- **No warehouse list.** The search looks at every pickup counter the person serves at once (for a clerk, their own warehouse). Rights are unchanged: the Owner and administrators keep the counter everywhere.
+- **Where it is ready:** for someone who serves more than one counter (the Owner, a manager), each shipment found shows a *Warehouse* column with where its parcels are ready, and opens at that warehouse. A clerk with one counter sees no such column.
+- **Recorded:** a phone search records the warehouses searched (their codes), as before only the number's last 4 digits.
+- **Clear · next customer** shows only once a search was made, and on the shipment's page (where the pickup is done) in place of *Back to the counter*.
+
+**Checks:**
+1. *Pickup counter*: no warehouse list, no *Clear*. Search a phone: *Clear · next customer* appears. Open a shipment: *Clear · next customer* at the top, no *Back to the counter*.
+2. As the Owner, with packages ready at two destination warehouses: one search finds both, with the *Warehouse* column; each opens at its own warehouse.
+3. As a clerk given the counter at one warehouse: no *Warehouse* column; a shipment ready at another warehouse is not found.
+
+## 64. Sixtieth update (2026-11-07): the company website's locations, two per row
+**Database: no.** Copy **Operations Web** (company websites). No setting.
+
+Owner, 2026-11-07: *Our locations* "is supposed to be a two columns" layout. With one country per column (2026-10-25), Haiti's seven locations ran down the left while the United States' two left the right column empty.
+
+- Each country now takes the full width, with its locations **two per row** (one per row on a phone). No empty half page, whatever each country holds.
+- The stylesheet's version changes (`tenant-site.css?v=20261107-1`), so browsers fetch it again.
+
+**Check:** open a company's website, *Our locations*: Haiti two per row, then the United States below, two per row; on a phone one per row, no sideways scroll.
+
+## 65. Sixty-first update (2026-11-07): a release version, and stylesheets that refresh by themselves
+*Delivered together with section 66 as package 259: the version on the sites is 4.0.259.*
+
+**Database: no.** Copy **every site**: Control, Platform API, Operations Web, Operations API, Customer Web, Public Web (the version is built into each). No setting.
+
+Owner, 2026-11-07: "Do we have versioning sequence?" … "I want both."
+
+- **Release version 4.0.258.** Every site is built with the version of the package that delivered it (`<Version>` in `Directory.Build.props`, raised by one with every package from now on). It shows:
+  - on `/health/live` of every site: `Healthy 4.0.258` (still starts with *Healthy*, so an uptime monitor's keyword check keeps working);
+  - at the bottom of the staff menu (Operations) and of the Control sidebar: *Version 4.0.258*.
+  - Never on a company's website or the customer portal.
+- **Stylesheets and scripts refresh by themselves.** Their addresses carried a date typed by hand (`ops-editor.css?v=20261106-4`), and a change was only seen after someone remembered to raise it. Each address now carries a fingerprint of the file's content (`ops-editor.css?v=3fa94c1b0e27`), computed by the site: a changed file gets a new address, the same file keeps it. 88 addresses in 32 pages (staff pages, sign-in, company websites, customer screens, the customer portal and Control's sign-in pages), including about ten that had no version at all. Control's own pages already did this (`@Assets`); two dates typed on top of it are removed.
+- **For the front-end team:** never type `?v=` again. Write `href="@AssetUrl.Url("/css/my-file.css")"` (Operations Web and Customer Web: `AssetUrl` is available on every page through `_Imports.razor`; Control's sign-in shell has its own `@inject`), or `@Assets["css/my-file.css"]` in Control's App.
+
+**Checks:**
+1. `https://<site>/health/live` on each site: `Healthy 4.0.258`.
+2. Staff menu and Control sidebar, at the bottom: *Version 4.0.258*.
+3. Any staff page, view the source: the stylesheets end with `?v=` and 12 letters and digits, no date. Change a stylesheet, reload: its address changes.
+4. A company website and the customer portal: no version shown.
+
+## 66. Sixty-second update (2026-11-07): reports for warehouse and branch managers
+**Database: no.** Copy **Operations Web**. No setting. Release version **4.0.259** (copy every site for the footers and `/health/live` to show it).
+
+Owner, 2026-11-07: "we don't have reports on delivery, arrivals both global and selective… which reports we need… from a warehouse manager and branch manager standpoint." Design: `docs/operations/MANAGER-REPORTS-DESIGN-2026-11-07.md`. The rule: [who sees what](../../docs/operations/WHO-SEES-WHAT-2026-11-07.md), where you work is what you see.
+
+Every report below shows only the warehouses the person covers with the operations reports right: their own warehouse, every warehouse of their branch, or the whole company. Pick one warehouse, or all of yours.
+
+- **Arrivals** (new): one line per dispatch received (date, warehouse, number): parcels expected, received, missing, extra, still open, and hours from arrival to ready (median). *By: Warehouse* gives one line per warehouse.
+- **Pickups** (new): parcels made ready and collected per day (or *By: Warehouse*), storage billed (finance right only), and the parcels **waiting now** by days waited: 0–7, 8–14, 15–30, over 30 (per warehouse, and in the totals).
+- **Pickup releases** (new): each release: when, where, the shipment, who collected (the name recorded) and the staff member who released, parcels, code checked.
+- **Deliveries** (new): per driver (or *By: Warehouse*, or by day): routes, stops, delivered, failed, **first try %**, cash collected, handed in and not handed in (finance right only).
+- **Failed deliveries** (new): failed stops by the reason the driver chose.
+- **Warehouse activity**: new cut *By: Warehouse*, one line per warehouse side by side.
+- Export (CSV, Excel) and scheduled emails work for all of them; the export's first column now says *Item* when the lines are not days.
+
+**Found while building (not fixed yet, see the report):** the steps recorded at the destination (departed, arrived, ready, picked up, delivered, delivery failed) carry no warehouse code, so *Warehouse activity* has shown 0 in those six columns and *Days in the warehouse* has had nothing to show. The new reports do not depend on it (they read the dispatch, the parcels' ready date, the releases and the routes), so they are right for the past too.
+
+**Checks:**
+1. Reports → *Arrivals*: last week's dispatches at your warehouse, with what was missing or extra.
+2. *Pickups* → *By: Warehouse*: today's waiting parcels by age.
+3. *Pickup releases*: each release with the clerk's name.
+4. *Deliveries*: one line per driver; *Failed deliveries*: the reasons.
+5. As someone given the reports right at one warehouse: only that warehouse appears in every report.
+
+## 67. Sixty-third update (2026-11-08): every step names its warehouse
+**Database: no.** Copy **Operations Web** and **Operations API**. No setting. Release version **4.0.260** (copy every site for the footers and `/health/live` to show it).
+
+Owner, 2026-11-08: "We ought to fix the bug. Since we plan to build Vixly BI."
+
+Found while building section 66: the steps recorded at the destination carried no warehouse code, so *Warehouse activity* showed 0 for departed, arrived, ready, picked up, delivered and delivery failed, and *Days in the warehouse* had nothing to show. From this update, each of these steps records the warehouse it happened at:
+
+- **Departed:** the dispatch's origin warehouse.
+- **At the destination:** bundle arrived and opened, parcel arrived, ready, customs, arrival finished: the receiving warehouse.
+- **Pickup:** picked up, at the counter's warehouse.
+- **Home delivery:** out for delivery, delivered, delivery failed, back to waiting or returning after the last try: the route's warehouse. Returned to sender: the warehouse returning it.
+- In transit, arrived in the country and events added by hand have no single warehouse and stay without one.
+
+**Before this update:** the steps already recorded cannot be corrected (the tracking history is append-only, on purpose). *Warehouse activity* and *Days in the warehouse* are right from the day this update is copied; the new reports of section 66 never depended on it.
+
+**Checks:**
+1. Receive an arrival at a destination, make a parcel ready, release it at the counter.
+2. Reports → *Warehouse activity* → *By: Warehouse*: that warehouse counts arrived, ready and picked up.
+3. Depart a dispatch: the origin counts departed; *Days in the warehouse* lists the origin.
+
+## 68. Sixty-fourth update (2026-11-08): Deployed versions in Control
+**Database: no.** Copy **Control** (and every site you copy shows its own version, 4.0.261 for those copied now). **Settings:** two new entries in Control's `appsettings.json` (already in the file, nothing to type): `PlatformSites:PlatformApiUrl` and `PlatformSites:OperationsApiUrl`.
+
+Owner, 2026-11-08: "I also need to know public site version too since they are not deployed together, sometime operations get deploy while control and public don't."
+
+- **Control → System → Deployed versions** (`/versions`, Vixly IT with the Jobs right): one line per site with the version it runs, as each site was built with the version of the package that delivered it:
+  - Control (itself), Platform API, Operations Web, Operations API, the customer portal and the public site;
+  - *Up to date*, *Behind* (older than the newest), *No version yet* (copied before 4.0.259), *No answer*, or *Address not set*;
+  - *Ask again* asks every site once more.
+- **Where it asks:** each site's `/health/live`. The APIs at the two new settings, the public site at `PlatformHosting:PublicBaseUrl`, Operations Web and the portal at the first active company's address (they only answer on a company address). Nothing about the company is shown.
+- A site behind the newest still needs the release notes sections after its version.
+
+**Checks:**
+1. Copy Control. *Deployed versions*: Control shows 4.0.261; the others show what they run.
+2. A site not yet copied since section 65 shows *No version yet*.
+3. Copy Operations Web: *Ask again*: it shows 4.0.261.
+
+## 69. Sixty-fifth update (2026-11-08): a stopped site no longer stops Control; no more false stops in Visual Studio
+**Database: no.** Copy **Control**. Copy the other sites when you next copy them (they share the call timing fix; nothing changes for them on screen). Version 4.0.262. **Settings:** Control's `appsettings.Development.json` now has the local addresses of the two APIs; nothing to change on the servers.
+
+Owner, 2026-11-08: "if a program is not running this crashed the app, I think you should prevent a non running app to crash control." And the `TaskCanceledException` at `VixlyCallTimingHandler.cs` line 31 that kept coming up.
+
+- **The exception at `VixlyCallTimingHandler`:** a cancelled or failed outgoing call passes back through the call timing handler, and Visual Studio stopped there as if nobody handled it. The caller does handle it. The handler is now marked as framework plumbing, so Visual Studio stops only on real unhandled errors. Production never saw it.
+- **Deployed versions:**
+  - the page shows at once, then fills in; it no longer waits for the sites before it appears;
+  - each site has 3 seconds to answer (was 8), all asked at the same time, so the page is complete within about 3 seconds;
+  - a site that is stopped, never answers or has a broken address shows *No answer* on its own line; the other lines still show;
+  - on your own computer Control now asks your local sites (`https://localhost:7402` and `https://localhost:7405`), not the live servers.
+
+**Checks:**
+1. In Visual Studio, start Control with one of the other sites stopped. Open *Deployed versions*: the page appears straight away; within about 3 seconds the stopped site shows *No answer*, the rest their version. Visual Studio does not stop.
+2. Start the stopped site, *Ask again*: it shows its version.
+3. On the server, Control shows 4.0.262.
+
+## 70. Sixty-sixth update (2026-11-08): Deployed versions on your own computer; Visual Studio stops for good
+**Database: no.** Copy **Control**; the other sites when you next copy them. Version 4.0.263. **Settings:** none.
+
+Owner, 2026-11-08: Visual Studio stopped again at `VixlyCallTimingHandler` with "No such host is known. (northwind-freight.localhost:7404)" when opening *Deployed versions*.
+
+- **On your computer, Operations Web and the portal now answer.** Windows does not know names such as `northwind-freight.localhost`, although browsers do. Control now asks `localhost:7404` and tells the site which company address it means. Live addresses are asked as before.
+- **The call timing handler no longer waits on the call:** it hands the call straight back and adds its time when the call ends. A call that fails is no longer seen by Visual Studio as an error in our code, so it cannot stop there any more (section 69 only marked it; that was not enough for every case). Timing is counted as before, failed calls included.
+- The trace sent said line 38: that was still the build from before section 69. Rebuild the whole solution before testing.
+
+**Checks:**
+1. Rebuild in Visual Studio, start Control and Operations Web. *Deployed versions*: Operations Web and the customer portal show 4.0.263, not *No answer*.
+2. Stop Operations Web, *Ask again*: it shows *No answer*; Visual Studio does not stop.
+
+## 71. Sixty-seventh update (2026-11-08): app review, first-device form checked
+**Database: no.** Copy **Operations Web**. Version 4.0.264. **Settings:** none.
+
+Owner, 2026-11-08: "review the application for bugs, security problem and anything that could make the app unstable. Fix them and always report your findings and fixes in the directory."
+
+The review is in `docs/reviews/` (one file per review, listed in its README). It found three faults: sections 69 and 70 (deployed versions, Visual Studio stops) and this one.
+
+- **"Email me the link for this computer"** (`/setup/first-device`, the last setup step) did not check the form token, so another website could make a signed-in person's browser ask for the link. The link only ever goes to the person's own email, so the risk was low. It is now checked like every staff form; without the token the answer is 400 and nothing is sent.
+
+**Checks:**
+1. A new company's owner, at the last setup step: *Email me the link for this computer* still sends the link.
+
+## 72. Sixty-eighth update (2026-11-08): the three items left by the review
+**Database: no.** Copy **Operations Web**, **Control** and the **customer portal**. Version 4.0.265. **Settings:** none.
+
+Owner, 2026-11-08: "You fix all 3" (the three things the app review had seen and left as they were). Written up in `docs/reviews/APP-REVIEW-2026-11-08.md`, section 5.
+
+- **Top search box (Operations Web):** the hint said *Name, email, phone or code*, but that box opens the customer drop-off search, which never searches by name (for anyone). It now says *Phone, email or code* (French and Spanish too). The *Customers* list keeps its own hint: it does search by name.
+- **Control, passkey set-up:** the request that fetches the passkey options at the set-up step now checks the form token, like every other form. The page's script already sent it, so nothing changes for the person. Without the token the answer is 400.
+- **Customer portal when the company's system cannot be reached:** a customer who was signed in was **signed out** if Operations did not answer for a moment (home, profile, address, review pages and *Stay signed in*). Now these pages, the rates page and help show *Please try again* (503, try again in a minute) with a **Try again** button that reloads the same page, and the customer stays signed in. The rates page used to show raw technical text in that case.
+
+**Checks:**
+1. Operations Web: the top search box reads *Phone, email or code*; typing a customer's phone still opens them.
+2. Control: set up a passkey at the sign-in set-up step (a new staff member, or reset one): it still works.
+3. Customer portal, signed in as a customer: stop Operations API for a minute (or its app pool) and open *Profile*: *Please try again* with a *Try again* button. Start it again, press *Try again*: the profile shows, still signed in.
+
+## 73. Sixty-ninth update (2026-11-08): company shipments start from the company phone
+**Database: no.** Copy **Operations Web** and **Operations API**. Version 4.0.266. **Settings:** none.
+
+Owner, 2026-11-08: "When a new company registers, the system uses the company phone to create an account for it and we apply the same rules as per the button. It is just the how to start the shipment that changes." Design note: `docs/operations/COMPANY-SHIPMENTS-DESIGN-2026-11-05.md`, section 6.
+
+- **No more *Company shipment* button** on *Customer drop-off*. To start a company shipment, type the company's own phone number (the one in *Company → Profile*) in the search box and choose *Find*: the company's own account opens, marked *Company shipment*. Everything after is unchanged (priced, *Request company use*, approved by someone else).
+- **Only people with *Send company shipments*** find it this way. For everyone else the company phone finds customers as usual, never the company account. If a customer also uses that number, both are listed, the company account first.
+- **New companies:** the company account is made during company setup, with the company phone.
+- **Existing companies:** nothing to run. The first time someone with the right searches at the counter, the account gets the company phone from the company profile (or is made, if the company never sent a company shipment).
+- **If the company phone changes** in Control, the new number works once someone opens *Company → Profile* in Operations.
+- The company account never gets text messages, as before (it gets no customer notices).
+
+**Checks:**
+1. Operations Web, *Customer drop-off*: no *Company shipment* button.
+2. As someone with *Send company shipments*: type the company phone (as in *Company → Profile*) and choose *Find*: the company's own account opens, marked *Company shipment*. The last 7 digits or more work too.
+3. As a clerk without that right: the same number shows *No customer has this phone number…* (or the customers who use it).
+
+## 74. Seventieth update (2026-11-08): the read-only banner says why
+**Database: no.** Copy **Operations Web**, **Operations API** and **Platform API** (the plan answer Operations reads gains two fields). Version 4.0.267. **Settings:** none.
+
+Owner, 2026-11-08: "We can do that" (the banner shown when a company is read-only because an invoice is unpaid).
+
+- **Before:** the banner said only *Your company is in read-only mode*, with no reason and no way forward; billing was linked only at the later *payment due* stage.
+- **Now:** *An invoice is unpaid: your company has been read-only since {date}. You can look, but not change anything.* When the company's collections settings end the read-only period, it adds *From {date}, nothing else can be done until it is paid.* Dates are in the company's time zone.
+- **The Owner and administrators** get the *Open billing* link. Everyone else reads *The Owner or an Administrator can pay from the billing page.*, and sees no link to a page they cannot open. The *payment due* stage gets the same sentence for other staff.
+- Control sends the two dates with the plan answer Operations already keeps for 5 minutes (two new fields; nothing else changes). Until Operations has them, the banner gives the reason alone.
+
+**Checks:**
+1. In Control, a test company blocked for non-payment (or past its due date in Pending payment): in Operations, the Owner sees the reason, the date and *Open billing*.
+2. A staff member without billing sees the same sentence and *The Owner or an Administrator can pay…*, with no link.
+3. Pay the invoice: within a minute the banner is gone.
+
+## 75. Seventy-first update (2026-11-08): claims on the customer portal (claims step 3, part 1)
+**Database: yes** (one new column, `ops.TenantSettings.ClaimsOnPortal`, off for every company). Run the global script first. Copy **Operations Web**, **Operations API** and the **customer portal**. Version 4.0.268. **Settings:** none.
+
+Owner, 2026-11-08: "Yes as you propose" (a company setting, off by default) and "Yes, email the customer." Build note: `docs/operations/CLAIMS-STEP-3-BUILD-2026-11-08.md`.
+
+- **New setting**, *Insurance → Claim settings*: *Customers may open claims on the customer portal*. Off until the company turns it on. Shown only to people who manage insurance, as before.
+- **On the portal, when it is on:** a booked shipment shows *Open a claim*, and the menu shows *Claims*. The customer chooses what happened (damaged, lost, something missing, late), the parcel or the whole shipment, the day it was found, the amount and its words, with a first photo or document (PDF, PNG or JPEG, 10 MB). One open claim per shipment, parcel and kind, as for staff. The company's deadlines flag a late claim, as for staff.
+- **Following it:** the customer's claim page shows its step (received, waiting for you, under review, decided, paid, closed), the company's messages, its own files, the decision with its reason and amounts, and the payment once settled. The customer answers and adds files until the claim is closed. Never shown: internal notes, staff names, the reserve, recoveries, the insurer's details, files staff added. A claim staff opened for a customer is always readable by that customer, even with the setting off.
+- **Emails:** the customer gets an email when staff write a message on its claim and when the claim is decided, with a link to the claim on the portal (never for an internal note). In the customer's language.
+- **From a ticket:** a *Damage or claim* ticket shows *Open a claim* to people who handle claims; the claims form opens with the ticket's reference and what the customer said already filled in.
+- Claims on the portal follow the plan: without the insurance module, the portal offers nothing.
+- **Not in this update:** the portal help article on claims (it needs a new round of help screenshots); the declaration file to the insurer and the claims reports come in the next two updates.
+
+**Checks:**
+1. After the global script: *Insurance → Claim settings* shows the new box, unticked. On the portal, a booked shipment shows no *Open a claim*.
+2. Tick it and save. Within a minute or two, the portal shows *Claims* in the menu and *Open a claim* on a booked shipment. Open one with a photo: it shows *Received* and your file; staff see it under *Support → Claims*.
+3. As staff, write a message to the customer on that claim: the customer gets an email and reads it on the portal; an internal note sends nothing and never shows there. Decide it: the customer gets an email and sees the decision.
+4. On a *Damage or claim* ticket, *Open a claim* opens the claims form already filled in.
+
+## 76. Seventy-second update (2026-11-08): the declaration to the insurer (claims step 3, part 2)
+**Database: yes** (a new table `ops.InsuranceDeclarations`, and `ops.InsuranceCertificates.DeclarationId`). Run the global script first. Copy **Operations Web** and **Operations API**. Version 4.0.269. **Settings:** none.
+
+Owner, 2026-11-08: "Yes, we do it" (claims step 3, as designed: the declaration to the insurer, CSV and PDF, marked as sent). Build note: `docs/operations/CLAIMS-STEP-3-BUILD-2026-11-08.md`, part 2.
+
+- **Found and fixed on the way:** an insured shipment's certificate never took its final value and premium. The design says they are fixed when the shipment is booked; the step existed but nothing called it, so every certificate stayed provisional. Booking now fixes them (the parcels' declared values and the insurance on the booking). Shipments booked before this update are fixed from their invoice the first time a declaration is prepared.
+- **The declaration:** a policy for customer shipments that asks for monthly or quarterly declarations shows *Declarations to the insurer* on its page. Once a period has ended, whoever manages insurance prepares it: every live certificate under the policy whose shipment was booked before the period ended and that was never declared. An empty declaration is kept too (nothing to declare). One declaration per policy and period; a certificate goes on one declaration only, so one fixed late goes on the next.
+- **The file:** PDF (Letter, landscape) or CSV, in the reader's language: certificate, shipment, booked on, from, to, mode, declared value, premium, currency, with the totals by currency. Never the customer. Then *Mark as sent*, once.
+- Who: preparing and marking need *Manage insurance*; downloading needs *See insurance*, as for the rest of the page.
+
+**Checks:**
+1. After the global script: open a customer-shipments policy set to *Monthly* declarations. *Declarations to the insurer* shows *Prepare the declaration for* last month.
+2. Prepare it: the list shows the period and how many shipments; the PDF and the CSV open; the CSV has one line per insured shipment booked last month, without the customer's name.
+3. *Mark as sent*: it shows the date. Preparing the same period again is refused.
+4. Book an insured shipment: its certificate PDF shows the final value and premium.
+
+## 77. Seventy-third update (2026-11-08): the claims reports (claims step 3, part 3)
+**Database: no.** Copy **Operations Web**. Version 4.0.270. **Settings:** none.
+
+Owner, 2026-11-08: "Yes, we do it" (claims step 3, as designed: the claims reports). Build note: `docs/operations/CLAIMS-STEP-3-BUILD-2026-11-08.md`, part 3.
+
+- **Three new reports** under *Reports → Finance*, for people with *See finance reports and money figures*, like the other money reports (hidden from everyone else):
+  - *Claims: loss ratio*: premiums of the insured shipments booked in the period, against claims paid, still reserved and recovered, and the loss ratio in percent. By period or by warehouse.
+  - *Claims: open by age*: claims not closed on the end date, by warehouse: how many, by days open (0–7, 8–30, 31–60, 61–90, over 90), and the reserve still held.
+  - *Claims: recoveries*: on the claims opened in the period, by whom the money was asked of: how many claims, asked, received, still outstanding. A recovery the insurer pursues itself is not counted.
+- Like every report: the chart, the files (CSV, Excel, PDF) and the schedule by email.
+- **Not in this update:** a help article on reports (none exists yet).
+
+**Checks:**
+1. *Reports* shows the three claims reports under *Finance* for the owner; a person without the finance reports right does not see them.
+2. On a claim settled and closed this month with a recovery received, *Claims: recoveries* shows the party with asked and received; *Claims: loss ratio* shows the paid and recovered amounts.
+3. *Claims: open by age* lists the claims still open, by warehouse.
+
+## 78. Fix to the global script's last check (2026-11-08)
+**Database: no change.** Nothing to copy; the version stays 4.0.270. Only `build/scripts/sql/vixly-v4-database.sql` changes.
+
+- The check at the end of the global script showed *NOT UPDATED* for all three schemas, with `PLATFORM_LATEST`, `OPS_LATEST` and `CUSTOMER_LATEST` in the *file_newest* column. Those are placeholders the file builder fills in with the newest migration names; recent builds of the script skipped that step. The database itself was updated: *db_newest* showed the right migrations.
+- The script now names them: platform `20261102202423_SalesFeedAndCheckout`, ops `20261108222141_InsuranceDeclarations`, customer `20261018024801_CustomerFoundation`. Each new migration updates its name here.
+
+**Check:** open the script again in SSMS (close the old tab first) and run it: all three lines show *UP TO DATE*.
+
+## 79. Seventy-fourth update (2026-11-08): the eye in password boxes, and +1 instead of +509
+**Database: no.** Copy **Customer Web** (the portal) and **Operations Web**. Version 4.0.272. **Settings:** none.
+
+Owner, 2026-11-08: "Allow the customer signing up to see their password in case they make a mistake"; "The eye inside the control is just fine"; "Remove the +509 everywhere" (the app is for anyone, not only Haiti; use +1).
+
+- **Show password:** every password box on the customer portal (sign up, sign in, new password after a reset, and the two on the profile page) has an eye inside it. Pressing it shows what was typed; pressing it again hides it. The box is hidden again when the form is sent. Without scripts, the box works as before. In English, French and Spanish.
+- **Phone examples:** every example that said +509 now says +1, on the portal and in the staff workspace: the sign-up phone label (*Phone, with the country code (for example +1 305 555 0123)*), the recipient's phone, the "wrong phone" messages, the warehouse phone messages and the call-centre numbers hint. The "+509…" placeholders inside the sign-up phone box and the pickup person's phone box are gone. The help article *Create a shipment* follows the new label.
+- Phone numbers already saved are not touched.
+
+**Checks:**
+1. Open the portal's sign-up page: the phone label shows the +1 example and the phone box is empty, with no +509.
+2. Type a password and press the eye: it shows; press it again: it hides. The same on the sign-in page.
+
+## 80. Seventy-fifth update (2026-11-08): no more "Operation cancelled by user" errors
+**Database: no.** Copy every site: **Platform API**, **Control**, **Operations API**, **Operations Web**, **Customer Web**, **Public site** (they share the piece that changed). Version 4.0.273. **Settings:** none.
+
+Owner, 2026-11-08: "I am getting a lot of startup errors, I already ask you to fix them" (`System.InvalidOperationException: Operation cancelled by user`, from Platform API's portal check).
+
+- **What it is:** when a site asks another for something and stops waiting (most often while the other site is still starting, or a browser tab is closed), the database query behind it is cancelled. That is normal and nothing is lost. Every site already treats it as normal and writes no error, but SqlClient sometimes reports the cancel as an `InvalidOperationException` instead of its usual database error, and that form was not recognised.
+- **Now:** that form is recognised too, only when it comes from SqlClient and only when the caller has really gone. Any other error is still reported as before.
+
+**Check:** start the sites in Visual Studio: the "Operation cancelled by user" exception no longer stops the debugger or appears as an error in the logs.
+
+## 81. Seventy-sixth update (2026-11-08): Control shows only what your rights allow; live counts in both menus
+**Database: no.** Copy **Control** (Platform Web) and **Operations Web**. Version 4.0.274. **Settings:** none.
+
+Owner, 2026-11-08: "Are both buttons available for everyone or are they right based?"; "I would add a badge next to Approvals, Contact Requests, Company changes, Zelle payment just like in operations [...] Those badges must be live [...] this should be the same in Operations too"; then "Yes" to hiding Control's menu by rights and to counts that refresh every 30 seconds.
+
+- **Control menu by rights:** each menu item shows only to people whose rights open its page, and a group with nothing left in it is hidden. Home, *Help* and *My account* show to everyone. The pages still refuse on their own, as before. Until now, Control's menu showed every item to everyone.
+- **Control home:** *New offer link* shows only with the right to manage offers, and the second button only with the right to create users. That button now says *Invite a user* (it said "Welcome to Vixly Control"). The four cards (companies, subscriptions, invoices, approvals) and the quick links (collections, plans, users, audit) follow the same rule.
+- **My account:** it stays in the menu, and your name at the bottom of the menu now opens it too, as in the staff workspace.
+- **Live counts in Control:** *Approvals*, *Company changes* and *Zelle payments* already had a count; *Contact requests* now has one too (requests not yet answered). All four now refresh every 30 seconds while Control is open, as well as when you move to another page.
+- **Live counts in the staff workspace:** the menu counts (*Payments to verify*, and new reviews on the website) refresh every 30 seconds while the tab is in view, and at once when you come back to the tab. Each person gets only the counts their rights let them see.
+
+**Checks:**
+1. Sign in to Control as someone with only billing rights: the menu shows home, the billing pages and settings, *Help* and *My account*; no companies, users or security group. The home page shows no *New offer link* or *Invite a user*.
+2. Click your name at the bottom of the menu: *My account* opens.
+3. Send a contact request from the public site: within 30 seconds, *Contact requests* shows 1 for people who may read them, without clicking anywhere.
+4. In the staff workspace, record a Zelle payment at the counter: within 30 seconds, *Payments to verify* shows it for the person who verifies payments, without reloading.
+
+## 82. Seventy-seventh update (2026-11-10): Help just above the name card in Control
+**Database: no.** Copy **Control** (Platform Web). Version 4.0.275. **Settings:** none.
+
+Owner, 2026-11-10: "Let's move the control help menu just above the button, put a line above it just like above settings."
+
+- *Help* leaves the *System settings* group and sits at the bottom of the menu, just above your name card, with a question-mark icon and a line above it (the same line as between the menu groups). It stays in view while the menu scrolls, and shows to everyone signed in.
+
+**Check:** open Control: *Help* is just above your name at the bottom of the menu, with a line above it; *System settings* starts with *Jobs*.
+
+## 83. Seventy-eighth update (2026-11-10): Help stays in view in the staff workspace and the customer portal
+**Database: no.** Copy **Operations Web** and **Customer Web** (the portal). Version 4.0.276. **Settings:** none.
+
+Owner, 2026-11-10: "I like that you make it fix it doesn't scroll up, do the same for operations and customer portal."
+
+- **Staff workspace:** *Help* leaves the scrolling menu and sits just above the name card, with a line above it, as in Control. It stays in view however far the menu scrolls.
+- **Customer portal:** the portal has no side menu; *Help*, the languages and *Sign out* are in the top bar. On a computer or tablet the top bar now stays at the top of the screen while the page scrolls, so *Help* is always in reach. On a phone the bar wraps onto several lines, so it scrolls with the page as before.
+
+**Checks:**
+1. Staff workspace: scroll the menu: *Help* stays just above your name.
+2. Portal (on a computer): open a long page such as *Shipments* and scroll down: the top bar with *Help* stays at the top.
+
+## 84. Seventy-ninth update (2026-11-10): real screens on the Features page, a demo video, and a phone number on Contact
+**Database: no.** Copy the **Public site** and **Platform API**. Version 4.0.277.
+**Setting (data, in Control):** *Billing settings → Support phone*: enter `+18664164371` (TechCrafters' number). Until then the Contact page shows no phone.
+
+Owner, 2026-11-10 (from the review of vixly.ltd): "you can use the demo company to take real screenshot but avoid to disclose our features too openly"; "Yes for the demo video, make like real people using vixly"; "for vixly people should use 866-416-4371 which is TC phone number"; "I want to keep the sketches on the landing page, I want the screenshot for the features."
+
+- **Features page:** the seven chapter sketches are replaced by screenshots of the real screens: shipments, parcels, dispatches, packages on hand, invoices, the customer portal, and branches and warehouses. Each shows one screen's main panel only (no menu, settings or set-up pages), with fictional demo people. Each has a short description for screen readers in English, French and Spanish. The page's intro and the home page keep their sketches.
+- **Home page:** a new *See Vixly at work* section just below the top, with a 67-second video (no sound, captions in the picture) in the visitor's language: finding a customer at the counter, creating the shipment with its live price, scanning parcels at the warehouse, planning the dispatch and taking the payment. It loads only when played.
+- **Contact page:** *Prefer to talk? Call us:* with Vixly's support phone, read from Control's company profile (support phone, else the company phone), as a link that calls it on a phone. WhatsApp is left for a later update.
+- Platform API: new anonymous `GET /registration/contact` (support phone and email only, cached 5 minutes, rate-limited like the plans).
+
+**Checks:**
+1. In Control, enter the support phone; within 5 minutes, `/en/contact` shows *Call us: +1 866-416-4371*.
+2. `/fr/` shows *Voir Vixly à l'œuvre*; the video plays with French captions.
+3. `/es/features` shows a screenshot in each chapter.
+
+## 85. Eightieth update (2026-11-11): payments on a credit account at the cashier, and a smaller video on the public home page
+**Database: yes** (a new table `ops.AccountPayments`, `ops.Payments.AccountPaymentId`, and `ops.Invoices.ChargedOn` and `ChargedAmount`, filled in for invoices already charged to an account). Run the global script first. Copy **Operations Web**, **Operations API** and the **Public site**. Version 4.0.278. **Settings:** none.
+
+Owner, 2026-11-11: "We have not build a way to collect money from credit customers." And: "I find the video too big on the home page of the public site."
+
+Package 1 of 4 of the credit account design:
+vixly/operations/credit-account-payments-design-2026-11-11.md
+
+- **Receive a payment** on a credit account, at the cashier (a button next to *Account balance* when the customer found has an account) and on the credit account page (only for people who take payments; hidden as well as refused). Any amount up to the balance, with the same payment lines as an invoice (cash with change, cheque, Zelle, bank transfer, the company's own methods), one click for the balance or what is overdue, and the place it is received when the person takes payments in several places.
+- **Where it goes:** the oldest due date first (interest first, once package 4 adds it); the last invoice can be partly paid. Behind it, one payment per invoice paid, so drawers, *Payments to verify*, reports and the API work as before. Checking one Zelle or transfer line checks it on every invoice it paid.
+- **The receipt** has its own number series (RCP), lists what it paid and the balance before and after, opens as a page with *Print the receipt* (PDF), and is emailed to the customer in their language with the PDF attached.
+- An invoice charged to an account now reads **Charged to account** (French *Porté au compte*, Spanish *Cargado a la cuenta*) and has no *Pay* at the cashier: it is paid on the account.
+- **Statement:** adds the payments received this month, the credit limit and what is available.
+- **Public site:** the demo video on the home page is at most 720 pixels wide and centred (full width on a phone).
+- Help: new article *Receive a payment on a credit account* (staff, three languages).
+- Not in this update (later packages): paying more than the balance, a card for an account payment, *Pay my account* on the portal, the contract and interest.
+
+**Checks:**
+1. After the script, for each credit account the balance on its page is the same as before.
+2. At the cashier, find a credit customer: *Account balance: …* with *Receive a payment*. Take a cash payment smaller than the balance: the receipt lists the invoices paid; the drawer's expected cash goes up by the amount.
+3. Try an amount above the balance: *The payment is more than the balance on the account.*
+4. Someone with only the credit department's right sees no *Receive a payment* on the account page.
+5. `/` on the public site: the video is smaller and centred.
+
+## 86. Eighty-first update (2026-11-11): Pay my account on the customer portal
+**Database: yes** (`ops.CardCharges.InvoiceId` may now be empty, for a card payment on an account; two indexes changed). Run the global script first. Copy **Operations Web**, **Operations API** and the **customer portal**. Version 4.0.279. **Settings:** none (the portal offers the ways already chosen in *Settings → Payments*).
+
+Package 2 of 4 of the credit account design:
+vixly/operations/credit-account-payments-design-2026-11-11.md
+
+- **Pay my account** on the portal's credit account panel, for an account with something owed and at least one way to pay offered on the portal. The customer chooses **the balance**, **what is overdue** or **another amount** (up to the balance), then how: **card** (the company's Stripe page), **Zelle** or **bank transfer** (the details with the customer code to write in the memo, then *I have sent the payment*).
+- Card: recorded on the account once Stripe says it is paid, the oldest charges first, then the receipt is emailed. If the balance dropped meanwhile (paid another way), nothing is applied and it is written in the audit log, as for an invoice: refund it from Stripe.
+- Zelle and bank transfer: recorded at once and waiting in *Payments to verify*; the panel shows *Waiting for confirmation* until someone confirms it.
+- The panel lists the latest payments with their receipt (PDF).
+- An invoice charged to the account reads **Charged to account** on the portal and no longer offers a card payment of its own.
+- Help (staff): the article *Receive a payment on a credit account* mentions the portal. The portal's own help gets an article with the next set of portal screenshots.
+- Still to come: a card for an account payment at the cashier, the contract (package 3) and interest (package 4).
+
+**Checks:**
+1. Portal, as a customer with a charged invoice: *Your credit account* shows *Pay my account*; the page offers the balance and, when something is overdue, *What is overdue*.
+2. Pay a small amount by card with a Stripe test card: back on the portal, *Thank you: your payment is confirmed.* with *See the receipt*; in Operations, the credit account lists the payment.
+3. Report a Zelle payment: it shows *Waiting for confirmation*; it appears in *Payments to verify*.
+
+## 87. Eighty-second update (2026-11-11): the credit contract, signed on the portal
+**Database: yes** (new tables `ops.CreditContracts` and `ops.CreditSignatures`; new columns on `ops.CreditAccounts` for the signature and the figures waiting for it). Run the global script first. Copy **Operations Web**, **Operations API** and the **customer portal**. Version 4.0.280. **Settings:** none.
+
+Package 3 of 4 of the credit account design:
+vixly/operations/credit-account-payments-design-2026-11-11.md
+
+Owner, 2026-11-11: "We have to also give tenant a way to enter their credit contract so customer can sign it on their portal"; "No charge before the contract is signed: Yes, definitely"; signing "on the portal, the customer should be able to use their mobile".
+
+- **Credit → Credit contract** (people with the credit department's right, with the second check): upload the contract as a **PDF per language** (English, French, Spanish, at least one; up to 10 MB each; refused if it is not a real PDF or needs a password). Each upload is a new version. **Sample contracts in Word** (three languages) to adapt with a lawyer, marked *Example only*. First contract: a tick to ask current customers to sign (their accounts keep working meanwhile); later versions: a tick to ask everyone again, otherwise the version applies to new accounts only.
+- **No new account without a contract.** A new account is *Waiting for the customer's signature*: nothing can be charged to it until signed. The customer gets an email with a link, reminders after 3 and 7 days (the hourly statement job), and a notice on the portal's credit account panel.
+- **Signing on the portal, phone first:** the account terms in large type, *Read the contract*, the tick *I have read and agree to the contract and these account terms*, the full name, *Sign*. Kept: the contract version, language, the figures signed, the name, date and time, device address and browser.
+- **The signed copy:** one PDF made of the company's contract, the *Account terms* sheet and a signature page; emailed to the customer, under *My contract* on the portal and on the account page (*Signed on … by …*).
+- **At the counter:** the account page shows a QR code to the signing page while a signature is waiting.
+- **Changing an account:** a higher limit or new terms wait for the customer's signature (the account keeps its signed figures and shows the waiting ones); a lower limit applies at once and is still sent for signature. Accounts opened before any contract change at once, as before, until the company has a contract.
+- **Credit** list: a *Not signed* link lists the accounts waiting.
+- Help: new staff article *The credit contract and signatures*.
+- Not in this update: interest (package 4; the account terms say *No interest* until then); the portal's home page notice and the return to the signing page after signing in (the customer finds the notice on the account panel).
+
+**Checks:**
+1. *Credit → Credit contract*: download a sample, upload a PDF; version 1 is listed with its file.
+2. Open an account: it reads *Waiting for the customer's signature*, with a QR code; billing an invoice to it is refused.
+3. On the portal as that customer (a phone is fine): *Your credit account needs your signature* → sign; the email with the signed copy arrives; the account becomes *Active*.
+4. Raise the limit: the account page shows the new figures waiting; the customer is asked to sign.
+
+## 88. Eighty-third update (2026-11-11): interest on overdue credit accounts
+**Database: yes** (new columns `ops.TenantSettings.ChargeInterest`, `InterestMonthlyRate`, `InterestMinimum`, and `ops.CreditAccounts.InterestMonth`). Run the global script first. Copy **Operations Web** and **Operations API**. Version 4.0.281. **Settings:** *Settings → Credit → Interest on overdue amounts* (off by default).
+
+Package 4 of 4 of the credit account design:
+vixly/operations/credit-account-payments-design-2026-11-11.md
+
+Owner, 2026-11-11: "we should allow tenant to charge interest if they choose. If tenant charges interest a 2,500.00 will first go against the interest then the difference goes to the balance"; "Monthly"; "No grace period"; a minimum charge; counted day by day and charged once a month.
+
+- **Settings → Credit:** *Charge interest on overdue amounts*, *Monthly rate (%)* (up to 10), *Minimum interest charge* (empty: none).
+- **Signed terms only (A-9):** the rate and minimum go into the *Account terms* the customer signs (the sheet now shows them). No signed rate, no interest, even with interest turned on. Changing the company's rate never changes a signed account; ask the customer to sign again (raise or lower a figure, or a new contract version asked of everyone).
+- **The monthly charge:** on the 1st (the company's day) for the month before, each account once: each day a charge is past its due date, what was still owed on it at the end of the day earns the daily rate (monthly rate × 12 ÷ 365); never on interest; only from the day the terms were signed. The month's total is rounded to the cent once; above zero but below the minimum, the minimum. It is posted as its own invoice (*Interest for October 2026*, reference `INT-2026-10`) charged to the account and due at once. It runs in the hourly statement job, before the statement notices.
+- **Payments** go to interest first (already in package 1), then the oldest charges.
+- **Statement:** the interest invoices appear with the charges, and a line gives the signed rate and minimum.
+- Help: *Credit account settings* explains interest.
+
+**Checks:**
+1. *Settings → Credit*: turn interest on at 1.5% and save; the next account terms signed show *1.5% a month*.
+2. For a signed account with a charge overdue last month, after the 1st the account shows an *Interest for …* invoice; it is charged once only.
+3. A payment on that account pays the interest first (the receipt lists it first).
+
+## 89. Eighty-fourth update (2026-11-19): plan and licences, Platform and Control (package 1 of 2)
+**Database: yes** (new columns on `platform.Subscriptions`: `PendingPlanId`, `PendingVersionId`, `PendingTerm`, `PendingLicences`, `PendingEffectiveUtc`, `PendingByUserId`, `PendingUtc`, `LicenceNoticeStage`, `LicenceNoticeForUtc`; migration `PlanAndLicences`). Run the global script first. Copy **Platform API** and **Control** (Platform Web). Version 4.0.282. **Settings:** none.
+
+Package 1 of 2 of the plan and licences design (package 2 is the *Plan and licences* section on the company's Company page):
+vixly/operations/plan-and-licences-design-2026-11-19.md
+
+Owner, 2026-11-19: "a company cannot just remove or allocate a license to another device, they have to request a license release to Control/Platform. Only platform can release license from a device"; extra licences usable "after the invoice is paid"; a downgrade is "schedule[d] and require[s] the release"; at renewal without the releases "the downgrade is cancelled"; when an override ends, bill the extra licences ("Ok as per your suggestion").
+
+- **Paid first (P-2, P-3):** when the company itself buys licences or moves to a dearer plan, the prorated invoice is created as before, but nothing changes until it is paid. Paid: the plan and licences apply at once (history: *Changed …*). Not paid by its due date: the change lapses, the invoice is voided by a credit note (reason *Plan or licence change not paid by its due date*), and the subscription is **not** put past due for it. While a change waits, no other change can be asked. Changes made by Control staff still apply at once.
+- **Downgrades (P-4, P-5):** a decrease is always scheduled for the renewal and is now accepted even while more devices hold a licence than the new number (it must still be within the new plan's limit). At renewal, if too many devices still hold a licence, the decrease is cancelled, the company renews as it is and the owner is emailed why.
+- **Release is always a request (P-6):** the release allowance is gone for companies; every release they ask for waits in Control's review queue (*Licences → awaiting review*), and only Control frees the licence. Lost or stolen still stops the device at once and keeps its licence until Control decides (P-7). Control's company licence card no longer shows *Release allowance*; the permission now reads *Decide the licence releases companies ask for*.
+- **Above the limit (P-10, P-11):** when an override ends (or is lowered) while more devices hold a licence than the plan allows, the owner is emailed at once and again 14 and 3 days before the renewal; no licences can be bought and no new device approved meanwhile. At the renewal, unused licences above the limit are dropped and those still in use are billed with the renewal at the plan's price (history: *Licences set to … at renewal*), and the owner is emailed.
+- **Control:** a company's subscription shows *Asked on …* while a change waits for payment. New history lines and audit actions in English, French and Spanish.
+- **Operations:** nothing to copy now; the subscription answer it reads gains the waiting change (used by package 2).
+- **Emails:** the licence emails send the owner to *Company → Billing, plan and licences* (the tab package 2 renames).
+- **Packages (owner, 2026-11-19: "Yes do fido2 bump"):** `Directory.Packages.props` keeps Fido2 4.3.3 and pins `System.Formats.Cbor` to 9.0.24: Fido2 brought 9.0.0, which has a known denial-of-service flaw (GHSA-vmv3-wvjp-wqpj, fixed in 9.0.24). Only Platform uses it (passkeys). The other package versions in the file are left as they are on your copy.
+
+**Checks:**
+1. In Control, change a company's licences from its subscription page: the change applies at once, as before. (Buying from the company's side is checked with package 2.)
+2. Ask for a release of a device from Operations: it shows *Release requested*, and the device appears in Control's review queue; approving it frees the licence.
+3. In Control, a company's licence card no longer shows *Release allowance*.
+
+## 90. Eighty-fifth update (2026-11-19): Billing, plan and licences in the company workspace (package 2 of 2)
+**Database: no.** Copy **Operations Web** and **Platform API** (a new call: the company cancels its scheduled change). Package 1 (4.0.282) must be in place first. Version 4.0.283. **Settings:** none.
+
+Package 2 of 2 of the plan and licences design:
+vixly/operations/plan-and-licences-design-2026-11-19.md
+
+Owner, 2026-11-19: "give companies a way to see the license they're currently subscribed to while showing them a way to upgrade/downgrade. Under their license list give them possibility to purchase more licenses however, they cannot go over what their plan allowed"; "update the company page to billing, plan and licenses".
+
+- **The tab:** *Company → Billing* is now *Billing, plan and licences* (fr *Facturation, forfait et licences*, es *Facturación, plan y licencias*). Only the Owner and Administrators see it (hidden as well as refused). It holds, in order: **Plan and licences** (plan, status, term, price per licence, renewal, licences in use and bought, the limit in force), **Buy licences**, **Change plan**, the **Licences** list, then the invoices and billing documents as before.
+- **Buy licences:** a total up to the limit; at the limit the tab says to change to a larger plan. **See the price** shows what is charged now; **Confirm the change** asks for the authenticator code. The new licences count once the invoice is paid; a notice with **Pay now** shows meanwhile. Nothing else can be changed while a change waits for payment.
+- **Change plan:** plan, term and licences, with the same preview and confirmation. A smaller plan, fewer licences or another term is scheduled for the renewal, with how many devices to release first; **Cancel the scheduled change** keeps the plan as it is.
+- **Licences:** one row per licence bought, the devices holding one first (a device waiting for release, or blocked as lost, still holds its licence; the old list showed those as free). On a device: **Request release** (the reasons, without lost or stolen), **Block** (lost or stolen: stops the device at once, its licence stays until Control decides), and **Withdraw the request** while a release waits.
+- **Tabs:** the Company tabs now show only what the person may open. The Owner and Administrators no longer have a separate *Licences* tab (the list is on *Billing, plan and licences*); people who see devices without billing keep it.
+- **Over the limit:** when more devices hold a licence than the plan allows, the tab says how many to release and that the extra licences are billed at the renewal.
+- Help: new article *Your plan and licences* (Owner and Administrators); *Your plan's shipments each month* and *What your plan includes* now point to the renamed tab. Texts that said "under Billing" now say *Company → Billing, plan and licences*.
+
+**Checks:**
+1. As the Owner, open *Company → Billing, plan and licences*: the plan, the licences in use and the limit show; there is no *Licences* tab.
+2. *Buy licences* one more, *See the price*, confirm with your code: an invoice appears with *Pay now*, and the licences stay the same until it is paid.
+3. Enter a number above the limit: *Your plan does not allow that many licences.*
+4. On a device, *Request release*: it shows *Release requested*, and it appears in Control's review queue; *Withdraw the request* takes it back.
+5. Signed in as a staff member who is not an Administrator: no *Billing, plan and licences* tab.
+
+## 91. Eighty-sixth update (2026-11-19): plan cards, and no error on an old sign-in page
+**Database: no.** Copy **Operations Web**. Version 4.0.284. **Settings:** none.
+
+- **Change plan as cards (owner, 2026-11-19: "make the change plan a number of cards with the mention current on the one the tenant is currently subscribed to, downgrade to the one(s) below the current and upgrade"):** under *Billing, plan and licences*, each plan offered is a card, cheapest first: the company's plan marked *Current plan*, those before it *Downgrade*, those after it *Upgrade*. Each card shows the price per licence a month and a year and its licence range, with the term, the licences and a *Downgrade to …* / *Upgrade to …* button (on the current card, *See the price*). The preview and the confirmation with the code are unchanged. Help updated in English, French and Spanish.
+- **Old sign-in page (the "Invalid anti-forgery token" error):** a sign-in form sent from a page opened before signing in or out in another tab no longer ends on an error page; it goes to the workspace (already signed in) or a fresh sign-in page. The form itself is still refused; other forms are unchanged.
+
+**Checks:**
+1. *Billing, plan and licences*: the plans show as cards, yours marked *Current plan*.
+2. Open the sign-in page in two tabs, sign in in one, then sign in again from the other: you land in the workspace, not on an error.
+
+## 92. Eighty-seventh update (2026-11-19): contact us in the website footer
+**Database: yes** (new columns `ops.TenantBrands.Draft_ContactEmail`, `Draft_ContactHours`, `Published_ContactEmail`, `Published_ContactHours`; migration `SiteContact`). Run the global script first. Copy **Operations Web**. Version 4.0.285. **Settings:** none.
+
+Owner, 2026-11-19: "on tenant landing page I would add a default email address. Also I would show a list of phone number per country"; every number of a country; the email only when typed ("Leave it empty"); "a general single contact point, like info@… General company hours is a good idea."
+
+- **Website editor (*Website*):** a new *General contact* box with *Contact email* and *Company hours*, saved with the draft and shown once published. Empty fields are not shown; there is no fallback to the company profile email.
+- **Footer of every website page:** *Contact us* with the email (a mail link) and the hours, then each country that has contacts under *Locations*, with its flag, **every** call-centre number (tap to call) and WhatsApp when set. Nothing entered: no *Contact us* at all. Country emails and hours stay on the Locations page.
+- The search-engine data of the company gains its contact email.
+- Help: *Your company website* explains the box (English, French, Spanish).
+
+**Checks:**
+1. *Website*: enter *info@…* and the hours, save, publish: the footer shows them on the home and Locations pages.
+2. With country contacts under *Locations*, the footer lists each country with all its numbers.
+3. Clear both fields and publish: only the numbers remain; with no contacts either, *Contact us* disappears.
+
+## 93. Eighty-eighth update (2026-11-19): contacts per country are phone numbers only
+**Database: yes** (migration `CountryContactPhonesOnly` **drops** `ops.CountryContacts.Email`, `Hours` and `SortOrder`; the owner confirmed nothing was entered in them). Run the global script first. Copy **Operations Web**. Version 4.0.286. **Settings:** none. After this script, an older Operations Web no longer runs on the database (it still reads those columns): roll back the script and the site together.
+
+Owner, 2026-11-19: "I said we were going to have one single contact email and what about the Order what is it for?"; "you can update the db … Make sure it is not confusing".
+
+- **Add a contact / Edit a contact** (*Locations → Contacts per country*): only *Country*, *Label (optional)*, *Phone numbers* and *WhatsApp number*. *Email*, *Opening hours* and *Order* are gone. A line under the form says the email and hours are the company's one general contact, with a link to *Website → General contact*.
+- **Order:** countries are listed A to Z by their name in the reader's language, in the staff list, the website footer and the Locations page; no number to type.
+- **Website:** the Locations page shows only the numbers and WhatsApp per country; the search-engine data uses the general email.
+- Help: *Branches and warehouses* gains *Phone numbers per country* (English, French, Spanish).
+
+**Checks:**
+1. *Locations → Add a contact*: no Email, Opening hours or Order; the link opens the website editor at *General contact*.
+2. With contacts for Haiti and the United States, the English footer lists Haiti first; the French one lists *États-Unis* first (each language sorts its own names).
+
+## 94. Eighty-ninth update (2026-11-19): a Contact page on the company website
+**Database: yes** (migration `SiteContactHours` widens `ops.TenantBrands.Draft_ContactHours` and `Published_ContactHours` from 120 to 200 characters; no data changes). Run the global script first. Copy **Operations Web**. Version 4.0.287. **Settings:** none. An older Operations Web still runs on the widened columns.
+
+Owner, 2026-11-19: "What do you think about a contact us page? I want that page to be nice, I don't want it to be like a simple directory"; "In the footer, I just need the staff login, nothing else"; "On the contact page I don't need track a package it should be all about communication"; "We just showing an email not building a contact form"; one set of hours.
+
+- **New page `/{language}/contact`** (menu item *Contact* on every page, in the sitemap): a welcome band (headline and introduction, editable per language under the new *Contact page* text group, with defaults), the general email, and "Open now · closes at …" or "Closed · opens … at …" when hours and the company's time zone are set; *How to reach us* cards (Call us, WhatsApp, Email us, each only when the company has it); *Where are you?* with one tab per country (A to Z), the chosen country's numbers (tap to call), WhatsApp and public locations with directions; *Before you write* (the first four home page questions, with a link to all); the week's opening hours with today marked. No form, no tracking.
+- **Country chosen** from `?country=`, else the visitor's country from the connection when the company has contacts or locations there, else the first country. The page is cached by the browser only (`private, max-age=60`), as it differs per visitor.
+- **Footer:** only the logo, the short description, social links, the copyright and *Staff login*. The *Contact us* block and the menu column are gone; `Site/SiteFooterContact.razor` is deleted.
+- **Website editor → General contact:** *Company hours* is now a week table: two openings per day (from–to), a closed day left empty. Overlaps, an end before its start or half a range are refused with a reason. Hours typed as free text in 4.0.285 are not read; enter them again in the table.
+- **Fix to 4.0.284:** a sign-in form sent from an out-of-date page still goes to the workspace, but a sign-in post with no antiforgery cookie at all (not from one of our pages) is refused again (400) instead of redirected.
+- Help: *Your website* gains *Contact page* (replacing *Contact in the footer*); *Branches and warehouses* points to the Contact page (English, French, Spanish).
+
+**Checks:**
+1. *Website → General contact*: enter Monday 08:00–12:00 and 13:00–17:00, save and publish. Enter 12:00–08:00 on a day: the save is refused with "Check the opening hours".
+2. Open `/en/contact`: the email card opens the mail app; the hours list shows Monday's two openings and the other days *Closed*. With the time zone set (*Settings*), the welcome band says open or closed.
+3. With contacts in Haiti and the United States, `/en/contact?country=us` shows the United States numbers and places; the Haiti tab switches back.
+4. Every page's footer shows only the brand, copyright and *Staff login*; the header shows *Contact* (French *Contact*, Spanish *Contacto*).
+5. `/sitemap.xml` lists `/en/contact`, `/fr/contact`, `/es/contact`.
+
+## 95. Ninetieth update (2026-11-19): back links return to where you came from, in Control (1 of 3)
+**Database: no.** Copy **Control** (Platform Web). Version 4.0.288. **Settings:** none.
+
+Owner, 2026-11-19: "while we're in the tenant page we cannot go back to subscription … I would all redirection to remember their origin and the back button to return to the calling page." Decisions: the link names the page it returns to; Control, the staff workspace and the customer portal each in their own package; the browser's Back button improved in Control where it adds no complexity.
+
+- **How it works:** a link inside Control's pages carries the page it was opened from (`?from=/subscriptions?status=past_due`). The detail page's back link returns there, filters and page number included, and says where: *Back to Subscriptions* (French *Retour à « Abonnements »*, Spanish *Volver a Suscripciones*). From a page that is not in the menu (a tenant, an invoice) it says *Back*. Opened from a bookmark or an email, the back link goes to its usual list with its usual text.
+- **Chains:** Subscriptions → tenant → invoice → back to the tenant → back to Subscriptions. Tabs and filters on a page keep its origin.
+- **Detail pages that had no back link** gain one: legal document, tenant change request, Zelle claim, collection case, device, lead.
+- **Browser Back after creating** a plan, offer, promotion, legal document, department, role or user: the new page replaces the form in the history, so Back goes to the list, not to an empty form. Deleting a legal document returns to its origin the same way.
+- **Security:** an origin is accepted only as an address inside Control (it must start with `/`; never `//`, a backslash, a scheme such as `https:` or `javascript:`, a `..` segment, a `#`, control characters, or more than 1,500 characters). Anything else is ignored and the usual list is used, so the link can never send anyone to another site. The script runs only inside the signed-in workspace (`main[data-vx-return]`), never on sign-in pages; it skips other sites, downloads, files, sign-out and language links. Every value is HTML-encoded.
+- New shared pieces (used by the next two packages too): `Vixly.Shared.Hosting/Navigation` (`VixlyReturnAddress`, `VixlyReturn`, `IVixlyReturnPages`, `VixlyReturnSetup`) and `Vixly.Shared.UI/wwwroot/vixly-return.js`.
+
+**Checks:**
+1. *Subscriptions*, filter by a status, open a tenant: the link at the top reads *Back to Subscriptions* and returns to the filtered list.
+2. Open the same tenant from *Tenants*: *Back to Tenants*. Open it from a bookmark: *Back to tenants* (the usual link).
+3. Change `?from=` in the address bar to `https://example.com`: the back link goes to *Tenants*.
+4. Create a plan, then press the browser's Back button: you are on *Plans*, not on the empty form.
+
+## 96. Ninety-first update (2026-11-19): back links return to where you came from, in the staff workspace (2 of 3)
+**Database: no.** Copy **Operations Web**. Version 4.0.289. **Settings:** none. Needs 4.0.288's shared pieces (already in place when the source is up to date).
+
+- Every back link on a staff detail page (about 50 pages: customers, invoices, bills, claims, tickets, arrivals, supplies, cashier, credit, help and others) returns to the page it was opened from, filters included, and says *Back to Customers* (French *Retour à « Clients »*, Spanish *Volver a Clientes*) for a menu page, or *Back* for another page. Without an origin it is the usual link with its usual text.
+- **After a save:** a form sent from a detail page keeps the origin on the page it redirects to, so *Back* still returns to the list (the server adds it to the redirect, only inside `/staff`, never to a sign-in step or to the origin itself).
+- **Security:** origins are accepted only under `/staff` (never another site, the customer portal, `//`, a backslash, a scheme, a `..` segment, a `#`, control characters, or over 1,500 characters); anything else is ignored. The script runs only in the signed-in workspace (`main[data-vx-return]`).
+- The customer screen's *Back* buttons and the sign-in pages are unchanged.
+
+**Checks:**
+1. *Customers*, search for a customer, open it: *← Back to Customers* returns to the search results.
+2. On that customer, change the status and save: the back link still returns to the search results.
+3. Put `?from=https://example.com` on a customer page: the back link goes to *Customers*.
+
+## 97. Ninety-second update (2026-11-19): back links return to where you came from, in the customer portal (3 of 3)
+**Database: no.** Copy **Customer Web**. Version 4.0.290. **Settings:** none. Needs 4.0.288's shared pieces (already in place when the source is up to date).
+
+- The portal's back links (package, shipment, pre-alert, ticket, claim, invoice payment, credit, help) return to the page they were opened from and say *Back to Packages*, *Back to Invoices* and so on (French *Retour à « … »*, Spanish *Volver a …*), or *Back* for another page. Without an origin, the usual link and text.
+- After a form is sent, the page it redirects to keeps the origin, inside `/customer` only.
+- **Security:** origins are accepted only under `/customer` (never the staff workspace, another site, `//`, a backslash, a scheme, a `..` segment, a `#`, control characters, or over 1,500 characters). The script runs only for a signed-in customer: sign-in, sign-up, reset and invitation pages never carry an origin, so their tokens are never copied.
+
+**Checks:**
+1. Signed in as a customer, *Invoices*, open an invoice's *Pay*: *Back to Invoices* returns to the list as it was.
+2. Put `?from=https://example.com` on that page: the back link goes to the invoices list with its usual text.
+
+## 98. Ninety-third update (2026-11-20): a delivered or collected shipment shows Completed
+**Database: no.** Copy **Operations Web** and **Customer Web**. Version 4.0.291. **Settings:** none.
+
+- A shipment reads **Completed** (French *Terminé*, Spanish *Completado*), with the date and time, once every parcel is delivered by the driver or collected at the pickup counter. The app already saved that moment; the status now shows it. Both steps refuse an unpaid shipment (paid, collected at the door, or charged to the account), so a completed shipment is never unpaid.
+- Shipments desk: a new **Completed** view with its count; **To send** no longer lists completed shipments. The list adds *· Completed* after the number, and the CSV export's status column says *Completed*.
+- Counter (customer's shipments) and the customer's page in the workspace say **Completed** instead of Booked, Delivered or Picked up.
+- Customer portal: once delivered or collected, the shipment page no longer shows the "final and fixed" or "to pay at the destination" notices; the "Delivered on …" / "Collected on …" line stays.
+- Help: *Use the shipments desk* explains Completed (en, fr, es).
+- Nothing becomes locked: documents, labels and costs stay available.
+
+**Checks:**
+1. Open SH26000002 (all parcels collected): the status reads *Completed · date*.
+2. *Shipments*: it is no longer under *To send*, and appears under *Completed*.
+3. A shipment still on its way stays *Booked* and under *To send*.
+
+## 99. Ninety-fourth update (2026-11-25): the company's own terms and privacy notice for its customers (1 of 3)
+**Database: yes.** Run the global SQL script in SSMS (migration `CustomerTerms`: two new tables, `ops.CustomerTermsDocuments` and `ops.CustomerTermsAcceptances`). Copy **Operations Web**. Version 4.0.292. **Settings:** none.
+
+- New page **Settings → Terms and privacy** (`/staff/settings/terms`) for the company's terms of service and privacy notice, in English, French and Spanish. Optional: nothing changes for customers until a version is published.
+- New right **Write and publish the terms and privacy notice for customers** (`ops.customer_terms.manage`), company-wide only; the Owner and administrators hold it. Without it, the menu item, links and page are hidden, and every action is refused.
+- **New version** starts from **the starting text** (a plain template filled with the company's name, email, phone, website, free storage days and claim deadline), from the version in effect, or blank. Points the company must decide are marked `[[ … ]]`; publishing is refused while any is left. The editor says the template is not legal advice.
+- Versions: draft, scheduled (a future date), in effect, replaced. A published version never changes and is never deleted; English is required, and a missing language shows English. Terms can be "notice only" for a small change.
+- Website: `/{language}/terms` and `/{language}/privacy` once published (not found before), linked in the footer and the sitemap. The text is Markdown shown without raw HTML; only https, http, mailto, tel and same-site links keep their address; pictures are dropped.
+- Acceptance records (version, language, exact text hash, time, source) are stored from the next update: the customer portal asks at sign-up and sign-in (4.0.293), the counter records it (4.0.294).
+- Help: *Suspend, reactivate, close or ban a customer* gains a section on the terms (en, fr, es).
+
+**Checks:**
+1. Run the global script; open **Settings → Terms and privacy** as the Owner: two empty sections.
+2. **New version**, start from **The starting text**: your company's name is in the text; **Publish** is refused while `[[ … ]]` points remain.
+3. Replace them (or empty French and Spanish), **Publish**: `https://<company>/en/terms` shows it and the footer links it.
+4. Sign in as a clerk without the right: no **Terms and privacy** in the menu.
+
+## 100. Ninety-fifth update (2026-11-26): customers accept the company's terms (2 of 3)
+**Database: no** (the tables came with 4.0.292). Copy **Operations API**, **Customer Web** and **Operations Web**. Version 4.0.293. **Settings:** none. Needs 4.0.292.
+
+- **Sign-up:** when the company's terms in effect need acceptance, the portal's sign-up asks for the box *I have read and accept the terms of service*, with links to the terms and the privacy notice on the company's website. Without the box, or for a version replaced while the page was open, sign-up is refused with the reason.
+- **New terms come first:** a signed-in customer whose company published terms they have not accepted sees only them (*Our terms have changed*: what changed, the text, *I accept*, *Sign out*). Operations refuses every other portal call for that customer until they accept, so no page can be reached around it; only their name, the terms, accepting and signing out stay open. Existing and V3-migrated customers are asked at their next sign-in.
+- Each acceptance records the version, the language shown, the exact text (SHA-256), the time, the source (sign-up or sign-in), the address and the browser.
+- A version the company only tells about (notice only), and any new privacy notice, show a one-line link on the portal's home page for 30 days.
+- **Email at publishing:** *Tell my active customers by email when it takes effect* (off by default). The hourly reminder job sends it in batches of 500, resuming where it stopped; the email links to the terms on the company's website.
+- A published version reaches the portal within a minute.
+- Help: the section on the terms mentions acceptance and the email (en, fr, es).
+
+**Checks:**
+1. With terms in effect that need acceptance, open the portal's sign-up: the box and the two links show.
+2. Sign in as an existing customer: the terms page shows first; *I accept* opens the portal.
+3. Open `/customer/packages` directly before accepting: it shows the terms instead.
+
+## 101. Ninety-sixth update (2026-11-26): the counter records a customer's acceptance of the terms (3 of 3)
+**Database: no.** Copy **Operations Web**. Version 4.0.294. **Settings:** none. Needs 4.0.292 and 4.0.293.
+
+- The counter's customer page and the customer's page in the workspace show **Terms of service**: *Accepted* (version, date and time, how) or *Not accepted* with the version in effect. Shown only when the company has terms that need acceptance, or the customer accepted some before.
+- At the counter, for a customer who does not use the portal: the customer reads the terms (*Open the terms to read or print*), then signs on the screen (*Record the acceptance*), or signs a printed copy that is scanned (*Record the signed paper*, PDF, PNG or JPEG up to 5 MB). The staff member is recorded with the acceptance, and the signature or scan is kept as its proof.
+- **Proof:** a link beside each acceptance recorded at the counter opens the signature or scan (download, no-store, nosniff). It is shown to those who serve the counter or look after customers.
+- A customer accepts a version once; a file that is not a picture or a PDF is refused.
+- **The counter is never held back:** shipping, paying and pickup go on whether or not the customer accepted.
+- Help: the section on the terms mentions the counter (en, fr, es).
+
+**Checks:**
+1. With terms in effect, open a customer at the counter: *Not accepted* and the two ways to record it.
+2. Draw a signature and choose *Record the acceptance*: the page says *Accepted … at the counter, signed on screen* with a *Proof* link.
+
+## 102. Ninety-seventh update (2026-11-26): the Owner exports all the company's data (1 of 2)
+**Database: yes.** Run the global SQL script in SSMS (migrations `CustomerTermsEmails`: three new columns on `ops.CustomerTermsDocuments`, and `CompanyDataExport`: one new table, `ops.DataExports`). Copy **Operations Web**. Version 4.0.295. **Settings:** none.
+
+- **Correction to 4.0.293 and 4.0.294:** the columns behind *Tell my active customers by email when it takes effect* (`EmailCustomers`, `EmailCursor`, `EmailedUtc`) and the matching code in `OperationsCustomerTermsDocument.cs` were left out of those packages, so the source of 4.0.293 and 4.0.294 does not build and the database lacks the columns. This package brings both; the script adds the columns to a database that already has `CustomerTerms`.
+
+- New tab **Company → Export your data** (`/staff/company/export`), for the **Owner only**: the tab is hidden from everyone else and the page, start and download are refused. The authenticator code is asked again to start and to download.
+- **Prepare the export** queues it; a background job (`ops.exports`, every minute, one company at a time) builds one ZIP: a CSV file per table of the company's records (UTF-8, comma, one header row, dates in UTC) and a `README.txt` in the Owner's language explaining the files and columns. Column names stay as in the database.
+- **Left out:** passwords, sign-in codes, keys and other secrets, the technical tables (sessions, queues, job history) and uploaded files (photos, logos, documents, signatures). A build test fails if a new column whose name looks secret is not decided either way.
+- Only the company's own rows: each table is read with the company's id (or through its parent for the one table without it).
+- Emails to the Owner: when the export starts, when it is ready (with a link to the page) and if it fails. One export at a time; the file is kept **7 days** and then deleted with its record marked expired. An export stuck for more than an hour is marked interrupted.
+- Download: `<company>-data-<date>.zip`, sent with no-store and nosniff; each download is counted and in the history (`ops.exports.downloaded`), as are the request and the result.
+- The export after the account ends, started from Control and sent by an emailed link, comes in the next update (4.0.296).
+- Help: *Review your company's details* gains a section on the export (en, fr, es).
+
+**Checks:**
+1. Run the global script; sign in as the Owner and open **Company**: the tab **Export your data** is there. As any other staff member, it is not.
+2. **Prepare the export** (enter the authenticator code if asked): the page says it is being prepared; the start email arrives within a minute.
+3. Within a minute or two the ready email arrives; **Download the export** gives a ZIP with `README.txt` and files such as `Customers.csv` and `Shipments.csv`. `Users.csv` has no password column.
+4. **History** shows `ops.exports.downloaded`.
+
+## 103. Ninety-eighth update (2026-11-26): the data export of a company whose account ended (2 of 2)
+**Database: yes.** Run the global SQL script in SSMS (migration `TenantDataExports`: one new table, `platform.TenantDataExports`). Copy **Control (Platform Web)**, **Platform API** and **Operations Web**. Version 4.0.296. **Settings:** none. Needs 4.0.295.
+
+- **Control**, on a closed company's page (deactivated or banned): a new section **Data export** with **Prepare a data export**. Shown only to staff who may close companies (`platform.tenants.deactivate`); hidden from everyone else, and refused. Offered only within **30 days** after the account ended and when no export is being prepared or has a working link; otherwise the section says why.
+- Control writes the event `platform.tenant.export_requested.v1` to its feed. Operations reads it within a minute, builds the same ZIP as the Owner's export (4.0.295) and emails a **download link** to the Owner on file (the Owner in Operations, else the owner contact in Control). The link works **7 days** without signing in, because the account is closed; only its hash is kept, each download is counted and in the history, and it allows 5 tries a minute.
+- The link works while the company's site is closed: only `/data-export/...` answers; every other page still says not found. The link names its company, so it is looked up within that company only.
+- Operations reports back; the section shows *Sent* (to which address, until when) or *Failed* (no Owner email on file, or another reason). Control staff never see the data or the link.
+- History: `platform.tenants.export_requested`, `export_ready`, `export_failed` in Control; `ops.exports.*` in Operations.
+- Help (Control): *Deactivate a company* gains a section on the data export (en, fr, es).
+
+**Checks:**
+1. Run the global script. In Control, open an active company: no **Data export** section.
+2. Open a company deactivated less than 30 days ago (or deactivate a test company) and choose **Prepare a data export**: the section says *Being prepared*.
+3. Within two minutes the Owner on file gets an email with a link; the section shows *Sent* with the address and the date the link stops working.
+4. Open the link in a private window: a ZIP downloads. Change one character of the link: *This link has expired or is not valid.*

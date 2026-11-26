@@ -60,7 +60,10 @@ public static class OperationsSiteTextKeys
             ["figure.since"] = 30,
             ["why.heading"] = 90,
             ["closing.title"] = 90,
-            ["closing.text"] = 200
+            ["closing.text"] = 200,
+            // Contact page (owner, 2026-11-19): the welcome band.
+            ["contact.headline"] = 90,
+            ["contact.intro"] = 300
         };
 
         for (int chip = 1; chip <= Chips; chip++)

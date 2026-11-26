@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: EventTimelinePage.razor
 
@@ -14,11 +14,12 @@ IMPORTANT NOTES:
 - Times where the company works
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.events.subject_title", new Dictionary<string, object> { ["kind"] = T["ui.events.kind." + Subject.Kind].Value, ["number"] = Subject.Number })" Company="@Company" Section="events" Error="@Error" Info="@Info">
     <p class="ops-editor__actions">
-        <a href="/staff/events">@T["ui.events.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/events")">@Return.Label(T["ui.events.back"])</a>
         <a class="vx-button vx-button--secondary" href="@Link">@T["ui.events.open_subject"]</a>
     </p>
     <section class="ops-editor__panel" aria-labelledby="subject-title">

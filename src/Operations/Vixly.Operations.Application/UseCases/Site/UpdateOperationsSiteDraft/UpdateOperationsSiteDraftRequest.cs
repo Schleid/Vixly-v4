@@ -48,6 +48,12 @@ public sealed class UpdateOperationsSiteDraftRequest
 
     public string? TikTokUrl { get; init; }
 
+    // Owner, 2026-11-19: the general contact email and hours.
+    public string? ContactEmail { get; init; }
+
+    // 28 fields: for each day (Monday first), range 1 from and to, range 2 from and to ("HH:mm" or empty).
+    public IReadOnlyList<string?>? ContactHours { get; init; }
+
     // Website themes, step 1: null leaves the draft's theme or font as it is (a locked editor sends neither).
     public OperationsSiteTheme? Theme { get; init; }
 

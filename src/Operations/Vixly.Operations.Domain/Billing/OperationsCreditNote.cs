@@ -86,6 +86,27 @@ public sealed class OperationsCreditNote : OperationsEntity
         return new OperationsCreditNote(tenantId, invoice, OperationsCreditNoteKind.Void, Why(reason), requestedBy, requestKey, utcNow) { Total = invoice.Total };
     }
 
+    // Owner, 2026-11-05 (C-4): a company shipment's invoice, cleared in full: every line for all it still holds, its taxes with them.
+    public static OperationsCreditNote RequestCompanyUse(Guid tenantId, OperationsInvoice invoice, string? reason, Guid requestedBy, Guid requestKey, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        invoice.EnsureIssued();
+        OperationsCreditNote note = new(tenantId, invoice, OperationsCreditNoteKind.CompanyUse, Why(reason), requestedBy, requestKey, utcNow);
+
+        foreach (OperationsInvoiceLine line in invoice.Lines.Where(line => line.Remaining > 0m))
+        {
+            note._lines.Add(new OperationsCreditNoteLine(line.Id, line.Remaining));
+        }
+
+        if (note._lines.Count == 0)
+        {
+            throw new DomainException(OperationsBillingErrors.NothingToCredit);
+        }
+
+        note.Taxed(invoice);
+        return note;
+    }
+
     // Some lines, each with the amount before tax to take back (all of what it still holds at most).
     public static OperationsCreditNote RequestCredit(Guid tenantId, OperationsInvoice invoice, IReadOnlyDictionary<Guid, decimal> amounts, string? reason, Guid requestedBy, Guid requestKey,
         DateTimeOffset utcNow)

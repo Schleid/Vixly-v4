@@ -27,3 +27,16 @@ Extras add a charge when its selected circumstances apply to work for {brandName
 
 ## What happens next
 Review the saved entry and any scheduled amount. Taking an extra or item type out of use keeps its record rather than deleting it. Creating an item type does not supply its price: review the matching ocean price list separately. Test a representative quote before relying on changed rules for customer work.
+
+## Worked example
+For a declaration-triggered extra, name the charge as customers should read it, choose its calculation and counting method, and set the applicable declaration words, service, delivery mode and destination. Review whether the charge is a government pass-through. For ocean item types, define a recognizable item and its declaration words, then set its price on the applicable ocean list.
+
+## If the next action is unavailable
+An extra that applies everywhere can affect unrelated quotes. A government pass-through is shown separately and is not discounted like ordinary company revenue. An ocean item's own-price method is different from air weight rating. Test matching and non-matching sample declarations before relying on a rule.
+
+## On this screen
+1. Add an extra charge; 2. Name shown on the line; 3. Government fee passed through (shown apart, never discounted).
+
+[![Extras and item types](/help/media/operations-v2/en-extras-and-item-types.png)](/help/media/operations-v2/en-extras-and-item-types.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

@@ -26,3 +26,16 @@ Storage locations identify the shelves or areas used by {brandName} inside one w
 
 ## What happens next
 A location code cannot be changed after creation. Its zone and availability can be updated without renaming it. Keep physical shelf labels consistent with the saved code. Adding a location does not move packages into it or print a shelf label from this page; placement is a separate warehouse task.
+
+## Worked example
+At the selected warehouse, create shelf codes that staff can read on physical signs, such as an undeclared-parcels area and normal storage shelves. Choose the zone matching that shelf's actual purpose, save and label the physical location. When putting a parcel away, select the same shelf in its record so another colleague can find the box.
+
+## If the next action is unavailable
+A shelf belongs to its warehouse; matching codes at different warehouses are not the same physical place. Creating a shelf does not move existing boxes onto it. Retiring a location should follow investigation of the goods still recorded there, not merely hiding a code from a list.
+
+## On this screen
+1. Code; 2. Zone; 3. Add.
+
+[![Storage locations and their labels](/help/media/operations-v2/en-storage-locations.png)](/help/media/operations-v2/en-storage-locations.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

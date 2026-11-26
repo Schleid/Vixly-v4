@@ -27,3 +27,16 @@ Los precios públicos permiten a {brandName} elegir qué tarifas estándar ven v
 
 ## Qué ocurre después
 Revise los precios visibles para los clientes cuando ambas opciones sean correctas. Una lista pública no garantiza el importe total de cada envío: siguen influyendo los suplementos y sus características. Retirar la publicación es distinto de desactivar una lista utilizada por el personal.
+
+## Ejemplo práctico
+Revise servicio, ruta y precios activos de la lista estándar. Marque publicación y active precios públicos en configuración. Consulte como visitante el trayecto correcto. Los precios negociados del cliente siguen privados.
+
+## Si la siguiente acción no está disponible
+Importan configuración global y publicación de lista. Uno solo no publica todo. La versión futura no es la de hoy; una estimación pública no obliga a igual total final para todos.
+
+## En esta pantalla
+1. Publicar los precios en el sitio público (las listas marcadas para publicar).
+
+[![Muestre precios en el sitio y el portal](/help/media/operations-v2/es-publish-prices.png)](/help/media/operations-v2/es-publish-prices.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

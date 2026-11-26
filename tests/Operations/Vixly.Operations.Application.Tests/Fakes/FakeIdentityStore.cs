@@ -127,6 +127,12 @@ internal sealed class FakeIdentityStore : IOperationsUserRepository, IOperations
     Task<OperationsAccountToken?> IOperationsAccountTokenRepository.FindByTokenHashAsync(string tokenHash, CancellationToken cancellationToken) =>
         Task.FromResult(Tokens.FirstOrDefault(token => token.TokenHash == tokenHash));
 
+    public Task<IReadOnlyList<OperationsAccountToken>> ListUnusedAsync(Guid userId, OperationsAccountTokenPurpose purpose, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<OperationsAccountToken>>(Tokens.Where(token => token.UserId == userId && token.Purpose == purpose && token.UsedUtc is null && token.RevokedUtc is null).ToList());
+
+    public Task<int> CountSinceAsync(Guid userId, OperationsAccountTokenPurpose purpose, DateTimeOffset sinceUtc, CancellationToken cancellationToken) =>
+        Task.FromResult(Tokens.Count(token => token.UserId == userId && token.Purpose == purpose && token.CreatedUtc >= sinceUtc));
+
     public Task<OperationsTenantBrand?> FindAsync(CancellationToken cancellationToken) => Task.FromResult(Brands.FirstOrDefault());
 
     public Task<string?> FindDisplayNameAsync(CancellationToken cancellationToken) => Task.FromResult(Brands.FirstOrDefault()?.DisplayName);

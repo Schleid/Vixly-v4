@@ -116,7 +116,64 @@ public sealed class OperationsCustomer : OperationsEntity
         MarkAsModified(utcNow);
     }
 
-    public string FullName => FirstName + " " + LastName;
+    public string FullName => IsCompanyAccount ? FirstName : FirstName + " " + LastName;
+
+    // Owner, 2026-11-05 (C-1, C-2): the company's own account, one per company, that its company shipments are sent from. It cannot sign in,
+    // never shows where customers do, and is never changed, suspended, banned or closed.
+    // Owner, 2026-11-08: it carries the company's phone (from the company profile); typed at the counter by someone who may send company shipments, it opens this account.
+    public bool IsCompanyAccount { get; private set; }
+
+    // A reserved address (RFC 2606, ".invalid"): never deliverable, so nothing is ever mailed to it.
+    public const string CompanyAccountEmail = "company@account.invalid";
+
+    public static OperationsCustomer CompanyAccount(Guid tenantId, string companyName, string code, string? phone, DateTimeOffset utcNow)
+    {
+        string name = Company(companyName) ?? throw new DomainException(OperationsCustomerErrors.NameRequired);
+        return new OperationsCustomer(tenantId, utcNow)
+        {
+            FirstName = name,
+            LastName = string.Empty,
+            CompanyName = name,
+            Email = EmailAddress.Create(CompanyAccountEmail),
+            Phone = CompanyPhone(phone),
+            Code = RequireCode(code),
+            Status = OperationsCustomerStatus.Active,
+            StatusChangedUtc = utcNow,
+            IsCompanyAccount = true
+        };
+    }
+
+    // The company profile's phone, kept in step; true when it changed. Nothing else of the company account ever changes.
+    public bool FollowCompanyPhone(string? phone, DateTimeOffset utcNow)
+    {
+        if (!IsCompanyAccount)
+        {
+            throw new DomainException(OperationsCustomerErrors.CompanyAccount);
+        }
+
+        string value = CompanyPhone(phone);
+
+        if (value.Length == 0 || value == Phone)
+        {
+            return false;
+        }
+
+        Phone = value;
+        MarkAsModified(utcNow);
+        return true;
+    }
+
+    // An unusable phone leaves the account without one: it is then found by nobody, never refused.
+    private static string CompanyPhone(string? value) =>
+        PhoneNumber.TryCreate(value, out PhoneNumber? phone) && phone.Value.StartsWith('+') && phone.Value.Length <= OperationsCustomerLimits.PhoneMaxLength ? phone.Value : string.Empty;
+
+    private void EnsureNotCompany()
+    {
+        if (IsCompanyAccount)
+        {
+            throw new DomainException(OperationsCustomerErrors.CompanyAccount);
+        }
+    }
 
     // =====================================================
     // METHOD: SIGN UP (customers register themselves; staff never create them)
@@ -166,6 +223,7 @@ public sealed class OperationsCustomer : OperationsEntity
     public void CorrectEmail(EmailAddress email, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(email);
+        EnsureNotCompany();
 
         if (Status != OperationsCustomerStatus.PendingVerification)
         {
@@ -179,6 +237,7 @@ public sealed class OperationsCustomer : OperationsEntity
     // A reset or invitation link proves the email as well.
     public void SetPassword(string passwordHash, DateTimeOffset utcNow)
     {
+        EnsureNotCompany();
         PasswordHash = RequireHash(passwordHash);
         FailedSignInCount = 0;
         LockoutEndsUtc = null;
@@ -221,6 +280,7 @@ public sealed class OperationsCustomer : OperationsEntity
     public void ChangeProfile(string? firstName, string? lastName, string? companyName, string? phone, LanguageCode language, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(language);
+        EnsureNotCompany();
 
         // Every value is checked first: a refused change leaves the customer as it was.
         (string first, string last, string? company, string checkedPhone) = (Name(firstName), Name(lastName), Company(companyName), RequirePhone(phone));
@@ -254,6 +314,7 @@ public sealed class OperationsCustomer : OperationsEntity
     // Owner, 2026-10-31: suspend (until a day, or until lifted), reactivate (also reopens a closed account), close, or ban (permanent).
     public void ChangeStatus(OperationsCustomerStatus status, string? reason, DateTimeOffset utcNow, DateTimeOffset? suspendedUntil = null)
     {
+        EnsureNotCompany();
         bool allowed = status switch
         {
             OperationsCustomerStatus.Suspended => Status is OperationsCustomerStatus.Active or OperationsCustomerStatus.Suspended,
@@ -300,6 +361,7 @@ public sealed class OperationsCustomer : OperationsEntity
 
     public void SetCredit(bool allowed, string? reason, DateTimeOffset utcNow)
     {
+        EnsureNotCompany();
         CreditReason = Reason(reason);
         CreditAllowed = allowed;
         CreditChangedUtc = utcNow;

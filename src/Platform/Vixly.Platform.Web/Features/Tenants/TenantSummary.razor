@@ -69,6 +69,11 @@ IMPORTANT NOTES:
         </p>
     </VxCard></div>
     <TenantLifecycle Tenant="tenant" Abilities="Presenter.State.Abilities" OnChanged="ReloadAsync" />
+    @* Owner, 2026-11-26: the data export of a company whose account ended, for those who may close companies. *@
+    @if (Presenter.State.Abilities.CanDeactivate)
+    {
+        <TenantDataExport TenantId="tenant.PlatformTenantId" Version="Presenter.State.Version" />
+    }
     <TenantSubscription TenantId="tenant.PlatformTenantId" TenantStatus="tenant.Status" />
     <TenantBilling TenantId="tenant.PlatformTenantId" TenantName="@(tenant.TradingName ?? tenant.LegalName)" />
     <TenantLicensing TenantId="tenant.PlatformTenantId" />

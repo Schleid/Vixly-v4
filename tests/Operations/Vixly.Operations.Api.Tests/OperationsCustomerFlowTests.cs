@@ -187,6 +187,60 @@ public sealed partial class OperationsCustomerFlowTests : IClassFixture<Operatio
         Assert.Contains(code.Value, await ana.GetStringAsync("/customer/"), StringComparison.Ordinal);
     }
 
+    // Owner, 2026-11-25: once the company publishes terms that need acceptance, a customer sees only them until they accept, and sign-up asks for the box.
+    // Each acceptance keeps the version, the language and the exact text shown.
+    [SqlServerFact]
+    public async Task Terms_AreAcceptedBeforeAnythingElse_AndAtSignUp()
+    {
+        Browser bob = await ConfirmedAsync(NorthSlug, "terms.bob@example.com");
+        Assert.Contains("Hello Ana", await bob.GetStringAsync("/customer/"), StringComparison.Ordinal);
+        Guid terms = Guid.Empty;
+
+        await WithDatabaseAsync(_north, context =>
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow.AddMinutes(-1);
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument document = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(
+                _north, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, "2026.12", Guid.NewGuid(), now);
+            document.ChangeText("en", "## Our terms\n\nPack your items with care. <script>alert(1)</script>", "Packing rules", now);
+            document.Publish(Guid.NewGuid(), now);
+            context.Add(document);
+            terms = document.Id;
+            return Task.CompletedTask;
+        });
+
+        // A published version reaches the portal within a minute; the test does not wait.
+        ((Microsoft.Extensions.Caching.Memory.MemoryCache)_api.Services.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>()).Compact(1.0);
+
+        Assert.Equal("/customer/terms", (await bob.GetAsync("/customer/")).Headers.Location?.OriginalString);
+        HttpResponseMessage packages = await bob.GetAsync("/customer/packages");
+        Assert.Equal((HttpStatusCode.SeeOther, "/customer/terms"), (packages.StatusCode, packages.Headers.Location?.OriginalString));
+        string page = await bob.GetStringAsync("/customer/terms");
+        Assert.Contains("Pack your items with care.", page, StringComparison.Ordinal);
+        Assert.Contains("Packing rules", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>alert(1)", page, StringComparison.Ordinal);
+
+        Assert.Equal("/customer/", (await bob.PostAsync("/customer/terms", "/customer/terms", new() { ["documentId"] = terms.ToString(), ["language"] = "en" })).Headers.Location?.OriginalString);
+        Assert.Contains("Hello Ana", await bob.GetStringAsync("/customer/"), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, (await bob.GetAsync("/customer/packages")).StatusCode);
+
+        // Sign-up: refused without the box, then accepted with it.
+        Browser carla = OpenBrowser(NorthSlug);
+        string refused = await Read(await carla.PostAsync("/customer/sign-up", "/customer/sign-up", SignUpForm("terms.carla@example.com")));
+        Assert.Contains("Tick the box to accept the terms of service.", System.Net.WebUtility.HtmlDecode(refused), StringComparison.Ordinal);
+        Dictionary<string, string> ticked = SignUpForm("terms.carla@example.com");
+        ticked["terms"] = "2026.12";
+        Assert.Equal("/customer/sign-up/sent", (await carla.PostAsync("/customer/sign-up", "/customer/sign-up", ticked)).Headers.Location?.OriginalString);
+
+        await WithDatabaseAsync(_north, async context =>
+        {
+            List<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance> accepted = await context.CustomerTermsAcceptances.AsNoTracking().OrderBy(item => item.AcceptedUtc).ToListAsync();
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument document = await context.CustomerTermsDocuments.AsNoTracking().SingleAsync();
+            Assert.Equal(new[] { Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsSource.SignIn, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsSource.SignUp },
+                accepted.Select(item => item.Source).ToArray());
+            Assert.All(accepted, item => Assert.Equal(("2026.12", "en", document.Sha256("en")), (item.Version, item.Language, item.Sha256)));
+        });
+    }
+
     // Review item 3: a work email at any company never opens a customer account; the screen answers as always, the email says why.
     [SqlServerFact]
     public async Task SignUp_WithAWorkEmailOfAnyCompany_OpensNoAccount()
@@ -433,6 +487,8 @@ public sealed partial class OperationsCustomerFlowTests : IClassFixture<Operatio
         public Dictionary<string, string> Cookies { get; } = new(StringComparer.Ordinal);
 
         public async Task<string> GetStringAsync(string path) => await (await SendAsync(HttpMethod.Get, path, null)).Content.ReadAsStringAsync();
+
+        public Task<HttpResponseMessage> GetAsync(string path) => SendAsync(HttpMethod.Get, path, null);
 
         public async Task<HttpResponseMessage> PostAsync(string pagePath, string postPath, Dictionary<string, string> form)
         {

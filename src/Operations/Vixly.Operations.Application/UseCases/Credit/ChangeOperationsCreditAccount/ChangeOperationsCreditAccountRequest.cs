@@ -25,4 +25,7 @@ public sealed class ChangeOperationsCreditAccountRequest
     public OperationsCreditAccountStatus Status { get; init; }
 
     public string? Reason { get; init; }
+
+    // For the email asking the customer to sign (credit accounts, owner, 2026-11-11).
+    public string PortalSlug { get; init; } = string.Empty;
 }

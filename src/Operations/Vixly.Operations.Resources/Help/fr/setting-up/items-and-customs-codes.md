@@ -28,3 +28,16 @@ Chaque colis indique désormais son contenu article par article : les mots du cl
 
 ## Et ensuite
 Dès que la règle est active, un colis reçu ensuite ne peut entrer ni dans un lot ni dans un carton, et son expédition ne peut pas être clôturée, tant que chaque article n'a pas de code douanier et de pays d'origine. Le message indique le colis et l'article à compléter. Les colis reçus avant l'activation ne sont jamais bloqués. La déclaration du client (mots, quantité et valeur) n'est jamais modifiée par le personnel.
+
+## Exemple concret
+Pour deux chemises, gardez description, quantité et valeur unitaire déclarées puis vérifiez classement et pays d’origine. Comparez biens réels et exigences avant validation. Le pays de fabrication diffère de l’entrepôt d’envoi.
+
+## Si l’action suivante est indisponible
+Ne multipliez pas deux fois en saisissant le total comme valeur unitaire. Une suggestion ne prouve pas le même code pour tous produits semblables. Résolvez les informations manquantes avant emballage ou départ.
+
+## Sur cet écran
+1. Exiger codes et origine; 2. Chercher; 3. Description sur les documents.
+
+[![Articles et codes douaniers](/help/media/operations-v2/fr-items-and-customs-codes.png)](/help/media/operations-v2/fr-items-and-customs-codes.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

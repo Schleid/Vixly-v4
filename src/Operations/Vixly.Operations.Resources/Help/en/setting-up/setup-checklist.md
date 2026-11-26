@@ -27,3 +27,16 @@ The checklist reflects recorded company information. A completed item means that
 
 ## What happens next
 Completed items show a check mark. When every initial item is complete, the checklist no longer needs to appear on the home page. You can still reach configuration through the normal navigation. Completing the list does not receive a package, take a payment or approve a device; those are separate tasks.
+
+## Worked example
+Before the first real customer visit, set company money and units, create the branch and receiving warehouse, choose the customers' mailbox, offer the shipping services and establish their route prices. Configure printers and the required inspection, payment and destination policies. Review the website and invite staff into the intended roles. Return to the checklist and use each task's help link to verify the actual setup.
+
+## If the next action is unavailable
+A checked setup item is a useful milestone, not a test of every business scenario. A warehouse can exist without the printer or route rate your staff need. Perform a small training reception, quote and destination handoff using the configured choices before relying on them for live work.
+
+## On this screen
+1. My account; 2. Customer drop-off Clear · next customer Alt+N; 3. Warehouse reception Carrier deliveries at the dock.
+
+[![Set up your company step by step](/help/media/operations-v2/en-setup-checklist.png)](/help/media/operations-v2/en-setup-checklist.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

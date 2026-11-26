@@ -27,3 +27,16 @@ La ruta limita los trayectos a los que se aplica una lista o suplemento de {bran
 
 ## Qué ocurre después
 Vuelva a abrir la lista o suplemento para confirmar su ruta. Un almacén seleccionado anteriormente puede conservarse aunque ya no figure entre las opciones; lea el aviso sin suponer que la ruta se vuelve ilimitada. Estos ajustes determinan dónde se aplica un precio. No crean salidas, mueven paquetes ni asignan paradas a un conductor.
+
+## Ejemplo práctico
+Un precio exclusivo MIA a PAP utiliza esas opciones. Deje origen o destino general solo si realmente cubre ese ámbito. Verifique también código en lista de cliente. Compare los datos cotizados con todas esas opciones.
+
+## Si la siguiente acción no está disponible
+Una ruta amplia puede ser alternativa sin otra específica. Una opción antigua conservada puede no ofrecerse. No amplíe solo para ocultar tarifa faltante; confirme que el precio sea comercialmente correcto.
+
+## En esta pantalla
+1. Desde (lugar de entrega) Cualquier origen MIA · Miami receiving warehouse · Doral, US Port-au-Prince pickup po; 2. Hasta Cualquier destino Port-au-Prince pickup point · Port-au-Prince, HT.
+
+[![Elija la ruta de un precio](/help/media/operations-v2/es-zones-and-routes.png)](/help/media/operations-v2/es-zones-and-routes.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

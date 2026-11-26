@@ -16,6 +16,13 @@ namespace Vixly.Operations.Domain.Billing;
 // =========================================================
 public static class OperationsBillingErrors
 {
+    // Owner, 2026-11-05 (C-4, C-5): company use is asked only for a company shipment, and approved by someone who neither made it nor asked.
+    public static Error NotCompanyShipment { get; } = Error.Create("ops.billing.not_company_shipment");
+
+    public static Error CompanyUseOwnShipment { get; } = Error.Create("ops.billing.company_use_own_shipment");
+
+    public static Error CompanyUseNotAllowed { get; } = Error.Create("ops.billing.company_use_not_allowed");
+
     public static Error InvoiceNotFound { get; } = Error.Create("ops.invoices.invoice_not_found");
 
     public static Error CreditNotFound { get; } = Error.Create("ops.invoices.credit_not_found");

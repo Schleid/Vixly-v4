@@ -26,4 +26,7 @@ public interface IOperationsIdentityMailer
 
     // Shipment cap (owner, 2026-10-29).
     Task SendShipmentCapAsync(OperationsShipmentCapMail mail, CancellationToken cancellationToken);
+
+    // Owner, 2026-11-26: the company data export started, is ready, failed, or (account ended) can be downloaded with a link.
+    Task SendDataExportAsync(OperationsDataExportMail mail, CancellationToken cancellationToken);
 }

@@ -132,8 +132,55 @@ public sealed class OperationsCompanyClient : IOperationsCompanyClient
 
         return info is null
             ? null
-            : new OperationsSubscription(info.PlanName, info.Status, info.Term, info.Licences, info.ActiveLicences, info.PeriodAmount, info.CurrencyCode, info.TrialEndsUtc, info.PeriodEndUtc, info.CancelAtPeriodEnd);
+            : new OperationsSubscription(info.PlanName, info.Status, info.Term, info.Licences, info.ActiveLicences, info.PeriodAmount, info.CurrencyCode, info.TrialEndsUtc, info.PeriodEndUtc, info.CancelAtPeriodEnd,
+                info.PlanCode,
+                info.PricePerLicence,
+                info.NextPeriodNetAmount,
+                info.Limits.TryGetValue("max_licensed_devices", out int limit) ? limit : null,
+                Change(info.ScheduledChange),
+                Change(info.PendingChange));
     }
+
+    // Owner, 2026-11-19 (plan and licences).
+    public async Task<IReadOnlyList<OperationsPlanOption>> ListPlansAsync(OperationsPlatformActor actor, string language, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (IReadOnlyList<PlatformPlanOptionInfo>? items, _) = await _sender.SendAsync<IReadOnlyList<PlatformPlanOptionInfo>>(
+            HttpMethod.Get, "internal/v1/tenant/plans?language=" + Uri.EscapeDataString(language), actor.TenantId, actor, null, cancellationToken);
+
+        return items is null
+            ? Array.Empty<OperationsPlanOption>()
+            : items.Select(item => new OperationsPlanOption(item.PlanId, item.Code, item.Name, item.CurrencyCode, item.MonthlyPricePerLicence, item.AnnualPricePerLicence, item.MinimumLicences, item.MaxLicences)).ToList();
+    }
+
+    public Task<OperationsPlatformCall<OperationsPlanQuote>> PreviewPlanChangeAsync(OperationsPlatformActor actor, Guid planId, string term, int licences, CancellationToken cancellationToken) =>
+        QuoteAsync(actor, "internal/v1/tenant/subscription/preview", planId, term, licences, cancellationToken);
+
+    public Task<OperationsPlatformCall<OperationsPlanQuote>> ChangePlanAsync(OperationsPlatformActor actor, Guid planId, string term, int licences, CancellationToken cancellationToken) =>
+        QuoteAsync(actor, "internal/v1/tenant/subscription", planId, term, licences, cancellationToken);
+
+    public async Task<OperationsPlatformCall<bool>> CancelScheduledChangeAsync(OperationsPlatformActor actor, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (_, string? refused) = await _sender.SendAsync<object>(HttpMethod.Post, "internal/v1/tenant/subscription/scheduled-change/cancel", actor.TenantId, actor, null, cancellationToken);
+
+        return refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(Translate(refused));
+    }
+
+    private async Task<OperationsPlatformCall<OperationsPlanQuote>> QuoteAsync(OperationsPlatformActor actor, string path, Guid planId, string term, int licences, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (PlatformSubscriptionQuoteInfo? quote, string? refused) = await _sender.SendAsync<PlatformSubscriptionQuoteInfo>(
+            HttpMethod.Post, path, actor.TenantId, actor, new PlatformSubscriptionChangeBody(planId, term, licences), cancellationToken);
+
+        return quote is null
+            ? OperationsPlatformCall<OperationsPlanQuote>.Refused(Translate(refused ?? string.Empty))
+            : OperationsPlatformCall<OperationsPlanQuote>.Ok(new OperationsPlanQuote(quote.Timing, quote.PlanCode, quote.Term, quote.Licences, quote.ChargeNow, quote.NextPeriodAmount,
+                quote.NextPeriodNetAmount, quote.CurrencyCode, quote.EffectiveUtc));
+    }
+
+    private static OperationsPlanChange? Change(PlatformScheduledChangeInfo? change) =>
+        change is null ? null : new OperationsPlanChange(change.PlanName, change.Term, change.Licences, change.EffectiveUtc, change.PeriodAmount);
 
     public async Task<(IReadOnlyList<OperationsInvoice> Items, int TotalCount)> ListInvoicesAsync(OperationsPlatformActor actor, int page, int pageSize, CancellationToken cancellationToken)
     {
@@ -143,7 +190,7 @@ public sealed class OperationsCompanyClient : IOperationsCompanyClient
 
         return info is null
             ? (Array.Empty<OperationsInvoice>(), 0)
-            : (info.Items.Select(item => new OperationsInvoice(item.InvoiceId, item.Number, item.Status, item.CurrencyCode, item.Total, item.Balance, item.IssuedUtc, item.DueUtc, item.Overdue, item.CreditPending)).ToList(), info.TotalCount);
+            : (info.Items.Select(item => new OperationsInvoice(item.InvoiceId, item.Number, item.Status, item.CurrencyCode, item.Total, item.Balance, item.IssuedUtc, item.DueUtc, item.Overdue, item.CreditPending, item.Kind)).ToList(), info.TotalCount);
     }
 
     public async Task<(IReadOnlyList<OperationsBillingDocument> Items, int TotalCount)> ListDocumentsAsync(OperationsPlatformActor actor, int page, int pageSize, CancellationToken cancellationToken)
@@ -191,6 +238,13 @@ public sealed class OperationsCompanyClient : IOperationsCompanyClient
         "shared.email.invalid" or "shared.phone.invalid" => OperationsCompanyErrors.DetailsInvalid,
         "platform.tenants.contact_name_required" or "platform.tenants.contact_name_too_long" or "platform.tenants.contact_role_duplicate"
             or "platform.tenants.contact_role_invalid" or "platform.tenant_account.owner_contact_locked" => OperationsCompanyErrors.ContactInvalid,
+        "platform.subscriptions.above_limit" or "platform.subscriptions.licences_invalid" => OperationsCompanyErrors.PlanAboveLimit,
+        "platform.subscriptions.below_minimum" => OperationsCompanyErrors.PlanBelowMinimum,
+        "platform.subscriptions.below_active_licences" => OperationsCompanyErrors.PlanBelowInUse,
+        "platform.subscriptions.change_awaiting_payment" => OperationsCompanyErrors.PlanChangeWaiting,
+        "platform.subscriptions.nothing_to_change" => OperationsCompanyErrors.PlanNothingToChange,
+        "platform.subscriptions.no_scheduled_change" => OperationsCompanyErrors.PlanNoScheduledChange,
+        "platform.tenant_account.plan_not_offered" or "platform.subscriptions.term_not_offered" or "platform.subscriptions.plan_not_available" => OperationsCompanyErrors.PlanNotOffered,
         "platform.billing.invoice_paid" or "platform.billing.invoice_void" or "platform.billing.invoice_not_found" or "platform.billing.method_not_allowed"
             or "platform.billing.credit_pending" => OperationsCompanyErrors.InvoiceNotPayable,
         _ when code.StartsWith("platform.tenants.", StringComparison.Ordinal) || code == "platform.common.request_invalid" => OperationsCompanyErrors.DetailsInvalid,

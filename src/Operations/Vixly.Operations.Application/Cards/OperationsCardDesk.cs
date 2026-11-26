@@ -44,9 +44,16 @@ public sealed class OperationsCardDesk
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Operations.Application.Billing.OperationsAccountTaking _accountTaking;
+
+    private readonly Vixly.Operations.Application.Messaging.OperationsOutboxWriter _outbox;
+
     public OperationsCardDesk(IOperationsCardRepository cards, IOperationsCardGateway gateway, IOperationsSecretProtector protector, IOperationsBillingRepository billing,
-        IOperationsPaymentRepository payments, OperationsNumbering numbering, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork, TimeProvider timeProvider)
+        IOperationsPaymentRepository payments, OperationsNumbering numbering, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork, TimeProvider timeProvider,
+        Vixly.Operations.Application.Billing.OperationsAccountTaking accountTaking, Vixly.Operations.Application.Messaging.OperationsOutboxWriter outbox)
     {
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        _accountTaking = accountTaking ?? throw new ArgumentNullException(nameof(accountTaking));
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
         _gateway = gateway ?? throw new ArgumentNullException(nameof(gateway));
         _protector = protector ?? throw new ArgumentNullException(nameof(protector));
@@ -92,7 +99,7 @@ public sealed class OperationsCardDesk
     // A new charge for what the invoice owes; the one already started for it is cancelled first (on its reader too).
     public async Task<(OperationsCardCharge? Charge, string? PageUrl, Shared.Kernel.Errors.Error? Refused)> StartAsync(string secretKey, OperationsInvoice invoice,
         OperationsCardChannel channel, OperationsCardReader? reader, Guid? startedBy, string? email, Func<Guid, string> returnUrl, CancellationToken cancellationToken,
-        IReadOnlyList<OperationsTenderDraft>? others = null, bool zelleTermsAccepted = false)
+        IReadOnlyList<OperationsTenderDraft>? others = null, bool zelleTermsAccepted = false, Guid? at = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(returnUrl);
@@ -118,7 +125,7 @@ public sealed class OperationsCardDesk
 
         try
         {
-            charge = OperationsCardCharge.Start(invoice.TenantId, invoice, channel, startedBy, reader?.Id, OperationsCardProvider.IsLive(secretKey), utcNow, others, zelleTermsAccepted);
+            charge = OperationsCardCharge.Start(invoice.TenantId, invoice, channel, startedBy, reader?.Id, OperationsCardProvider.IsLive(secretKey), utcNow, others, zelleTermsAccepted, at);
         }
         catch (DomainException exception)
         {
@@ -300,7 +307,14 @@ public sealed class OperationsCardDesk
         }
 
         DateTimeOffset utcNow = UtcNow;
-        OperationsInvoice? invoice = await _billing.GetInvoiceAsync(charge.InvoiceId, cancellationToken);
+
+        // Credit accounts (owner, 2026-11-11): a card payment on the account, when it is still no more than the balance.
+        if (charge.InvoiceId is null)
+        {
+            return await RecordOnAccountAsync(charge, state, intent, utcNow, cancellationToken);
+        }
+
+        OperationsInvoice? invoice = await _billing.GetInvoiceAsync(charge.InvoiceId.Value, cancellationToken);
         OperationsPayment? payment = null;
 
         if (invoice is not null && state.Amount == charge.Amount && string.Equals(state.CurrencyCode, charge.CurrencyCode, StringComparison.OrdinalIgnoreCase)
@@ -312,15 +326,16 @@ public sealed class OperationsCardDesk
                 if (charge.OtherTenders.Count > 0 && charge.StartedByUserId is { } cashier)
                 {
                     OperationsCashDrawer? drawer = charge.OtherTenders.Any(tender => tender.Method == OperationsPaymentMethod.Cash)
-                        ? await _payments.FindOpenDrawerAsync(cashier, invoice.WarehouseId, cancellationToken)
+                        ? await _payments.FindOpenDrawerAsync(cashier, charge.WarehouseId, cancellationToken)
                         : null;
+                    // Where the charge was started: a freight-collect invoice at its destination (owner, 2026-11-05).
                     payment = OperationsPayment.Take(charge.TenantId, invoice, await _numbering.NextAsync(OperationsNumberKind.Payment, cancellationToken), charge.OtherTenders, drawer,
-                        charge.ZelleTermsAccepted, cashier, charge.Id, utcNow, new OperationsCardPart(state.Amount, intent));
+                        charge.ZelleTermsAccepted, cashier, charge.Id, utcNow, new OperationsCardPart(state.Amount, intent), charge.WarehouseId);
                 }
                 else
                 {
                     payment = OperationsPayment.TakeByCard(charge.TenantId, invoice, await _numbering.NextAsync(OperationsNumberKind.Payment, cancellationToken), state.Amount, intent,
-                        charge.StartedByUserId, charge.Id, utcNow);
+                        charge.StartedByUserId, charge.Id, utcNow, charge.WarehouseId);
                 }
 
                 _payments.Add(payment);
@@ -341,6 +356,47 @@ public sealed class OperationsCardDesk
         }
 
         // The webhook and a check at the same instant (the other one recorded it), or the invoice changed meanwhile: Stripe's event comes again.
+        _unitOfWork.DiscardChanges();
+        return false;
+    }
+
+    private async Task<bool> RecordOnAccountAsync(OperationsCardCharge charge, OperationsCardState state, string intent, DateTimeOffset utcNow, CancellationToken cancellationToken)
+    {
+        Vixly.Operations.Domain.Billing.OperationsAccountPayment? made = null;
+        IReadOnlyList<OperationsPayment> parts = Array.Empty<OperationsPayment>();
+
+        if (state.Amount == charge.Amount && string.Equals(state.CurrencyCode, charge.CurrencyCode, StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                (made, parts) = await _accountTaking.TakeAsync(charge.TenantId, charge.CustomerId, charge.CurrencyCode, charge.WarehouseId,
+                    new[] { new OperationsTenderDraft(OperationsPaymentMethod.Card, state.Amount, null, intent) }, null, false,
+                    charge.StartedByUserId is null ? Vixly.Operations.Domain.Billing.OperationsAccountPaymentChannel.Portal : Vixly.Operations.Domain.Billing.OperationsAccountPaymentChannel.Staff,
+                    charge.StartedByUserId, charge.Id, utcNow, cancellationToken);
+            }
+            catch (DomainException)
+            {
+                made = null;
+            }
+        }
+
+        // Paid but no longer owed (paid meanwhile another way): kept for a refund, like an invoice's.
+        charge.PaidBy(made is null ? null : parts[0].Id, intent, utcNow);
+        _audit.Record(charge.StartedByUserId, made is null ? "ops.payments.card_not_applied" : "ops.payments.card_paid", nameof(OperationsCardCharge), charge.Id,
+            after: new { account = charge.CustomerId, payment = made?.Number, state.Amount, currency = state.CurrencyCode, channel = charge.Channel.ToString() });
+
+        if (made is not null)
+        {
+            // No portal address here (Stripe's webhook): the notice finds the company's own.
+            _outbox.Write(Vixly.Operations.Application.Billing.OperationsAccountPaymentNotice.MessageType, charge.TenantId, made.Id,
+                new Vixly.Operations.Application.Billing.OperationsAccountPaymentNotice(charge.CustomerId, made.Id, string.Empty));
+        }
+
+        if (await _unitOfWork.SaveChangesAsync(cancellationToken))
+        {
+            return true;
+        }
+
         _unitOfWork.DiscardChanges();
         return false;
     }

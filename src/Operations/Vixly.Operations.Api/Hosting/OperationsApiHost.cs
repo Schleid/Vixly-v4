@@ -75,6 +75,7 @@ public static class OperationsApiHost
         app.MapOperationsInternalCustomerEndpoints();
         app.MapOperationsInternalPackageEndpoints();
         app.MapOperationsInternalTicketEndpoints();
+        app.MapOperationsInternalClaimEndpoints();
         app.MapOperationsInternalReviewEndpoints();
         app.MapOperationsInternalInvoiceEndpoints();
         app.MapOperationsInternalShipmentEndpoints();

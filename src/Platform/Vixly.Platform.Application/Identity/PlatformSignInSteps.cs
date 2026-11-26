@@ -69,12 +69,12 @@ public sealed class PlatformSignInSteps
 
     public DateTimeOffset UtcNow => _timeProvider.GetUtcNow();
 
-    // Require MFA = No (owner, 2026-10-22): a person with no second factor signs in with the password alone.
+    // Require MFA = No (owner, 2026-10-22): everyone signs in with the password alone, also someone who set up a second factor (owner, 2026-11-06).
     public async Task<bool> PasswordIsEnoughAsync(PlatformUser user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        return !user.HasSecondFactor && !PlatformSecuritySettings.Requires(await _security.GetAsync(cancellationToken));
+        return !PlatformSecuritySettings.Requires(await _security.GetAsync(cancellationToken));
     }
 
     public string IssueChallenge(PlatformUser user, DateTimeOffset utcNow)

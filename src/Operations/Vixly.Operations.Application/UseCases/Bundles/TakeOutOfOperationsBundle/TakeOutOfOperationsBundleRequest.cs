@@ -19,4 +19,7 @@ public sealed class TakeOutOfOperationsBundleRequest
     public Guid? ParcelId { get; init; }
 
     public Guid? BoxId { get; init; }
+
+    // Owner, 2026-11-05 (H-6): a small bundle out of an open hub bundle.
+    public Guid? InnerBundleId { get; init; }
 }

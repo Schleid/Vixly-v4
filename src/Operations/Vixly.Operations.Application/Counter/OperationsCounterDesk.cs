@@ -107,5 +107,6 @@ public sealed class OperationsCounterDesk
             shipment.CustomerSignedUtc,
             shipment.OriginWarehouseId,
             shipment.FreightCollect,
-            shipment.TrackingNumber);
+            shipment.TrackingNumber,
+            shipment.CompletedUtc);
 }

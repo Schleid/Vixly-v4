@@ -12,7 +12,7 @@ sources:
   - src/Operations/Vixly.Operations.Web/Components/Site/SiteAirSeaHome.razor
   - src/Operations/Vixly.Operations.Web/Components/Editor/SiteTestimonialsPage.razor
 updated: 2026-11-03
-review: ok
+review: needs-review
 ---
 
 El tema **Aire y mar** convierte la página de inicio de {brandName} en una verdadera página de ventas. Cada parte aparece solo cuando le da contenido real: nada se inventa.
@@ -42,3 +42,16 @@ Escriba cada texto en inglés, francés y español con las pestañas de idioma.
 - Un testimonio nunca se modifica: para cambiarlo, elimínelo y regístrelo de nuevo con el acuerdo del cliente.
 - Los clientes también pueden opinar sobre {brandName} en el portal de clientes. Sus opiniones llegan a la misma lista: vea *Opiniones de clientes: pedir, publicar u ocultar*.
 - Vea la vista previa antes de publicar: nada cambia para los visitantes hasta que publique.
+
+## Ejemplo práctico
+Introduzca promesas, plazos y servicios reales. Muestre tarifas y testimonios mediante datos aprobados y visibilidad. Revise idiomas y página publicada sin promesas vacías.
+
+## Si la siguiente acción no está disponible
+El tema no crea tarifas ni reseñas. No invente cifras, citas o garantías para llenar el diseño. Texto, aprobar reseña y publicar son tareas distintas.
+
+## En esta pantalla
+1. Título; 2. Presentación breve; 3. Descripción para buscadores.
+
+[![Su página de inicio: cifras, tarifas y opiniones](/help/media/operations-v2/es-website-marketing.png)](/help/media/operations-v2/es-website-marketing.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

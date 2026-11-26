@@ -1,0 +1,74 @@
+﻿@*
+=========================================================
+FILE: DataExportPage.razor
+
+PURPOSE:
+Company → Export your data (owner, 2026-11-26): the Owner downloads all the company's data as CSV files.
+
+RESPONSIBILITIES:
+- Say what the export holds and leaves out; start one; show where it stands; download it while it is kept
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The Owner only; the tab is hidden from everyone else, and the page refused
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Domain.Exports
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.exports.title"]" Company="@Company" Section="company" Error="@Error" Info="@Info">
+    <CompanyTabs Current="export" />
+    @if (Succeeded)
+    {
+        <section class="ops-editor__panel ops-data-export" aria-labelledby="export-what">
+            <h2 id="export-what">@T["ui.exports.what"]</h2>
+            <p>@T["ui.exports.holds"]</p>
+            <p class="ops-editor__hint">@T["ui.exports.left_out"]</p>
+            <p class="ops-editor__hint">@T["ui.exports.how"]</p>
+            @if (Export is { IsOpen: true })
+            {
+                <p><span class="ops-editor__status" data-status="@Export.Status.ToString().ToLowerInvariant()">@T["ui.exports.status." + Export.Status.ToString().ToLowerInvariant()]</span> @T["ui.exports.preparing"]</p>
+            }
+            else
+            {
+                <form method="post" action="/staff/company/export">
+                    <AntiforgeryToken />
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.exports.start"]</button>
+                </form>
+            }
+        </section>
+        @if (Export is { IsOpen: false } last)
+        {
+            <section class="ops-editor__panel" aria-labelledby="export-last">
+                <h2 id="export-last">@T["ui.exports.last"]</h2>
+                <p><span class="ops-editor__status" data-status="@last.Status.ToString().ToLowerInvariant()">@T["ui.exports.status." + last.Status.ToString().ToLowerInvariant()]</span> @Moment(last.ReadyUtc ?? last.CreatedUtc)</p>
+                @if (last.IsAvailable(DateTimeOffset.UtcNow))
+                {
+                    <p>@VixlyText.Format(T, "ui.exports.ready", new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["tables"] = last.Tables,
+                        ["rows"] = last.Rows.ToString("N0", CultureInfo.CurrentCulture),
+                        ["size"] = (last.SizeBytes / 1024d / 1024d).ToString("0.0", CultureInfo.CurrentCulture),
+                        ["date"] = Moment(last.ExpiresUtc)
+                    })</p>
+                    <p><a class="vx-button vx-button--primary" href="@("/staff/company/export/" + last.Id + "/download")" data-vx-return="off">@T["ui.exports.download"]</a></p>
+                }
+            </section>
+        }
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public OperationsDataExport? Export { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private static string Moment(DateTimeOffset? utc) => utc?.ToUniversalTime().ToString("yyyy-MM-dd HH:mm 'UTC'", CultureInfo.InvariantCulture) ?? string.Empty;
+}

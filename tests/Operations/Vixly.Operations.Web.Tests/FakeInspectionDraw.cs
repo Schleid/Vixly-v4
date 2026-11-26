@@ -13,6 +13,7 @@ namespace Vixly.Operations.Web.Tests;
 //
 // IMPORTANT NOTES:
 // - Tests only; picks nothing by default
+// - A share of 0 never picks, as the real draw
 // =========================================================
 internal sealed class FakeInspectionDraw : OperationsInspectionDraw
 {
@@ -23,6 +24,6 @@ internal sealed class FakeInspectionDraw : OperationsInspectionDraw
     public override bool Selects(int percent)
     {
         LastPercent = percent;
-        return Picks;
+        return percent > 0 && Picks;
     }
 }

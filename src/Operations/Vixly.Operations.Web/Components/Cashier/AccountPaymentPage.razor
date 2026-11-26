@@ -1,0 +1,83 @@
+﻿@*
+=========================================================
+FILE: AccountPaymentPage.razor
+
+PURPOSE:
+The receipt of a payment on a credit account (credit accounts, owner, 2026-11-11, section 5).
+
+RESPONSIBILITIES:
+- The number, date, the customer, the ways paid and the total
+- What it paid (interest first, then the charges), the balance before and after, what is available now
+- Print the receipt; back to the account
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Zelle and bank transfer wait in Payments to verify
+=========================================================
+*@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@(Receipt?.Payment.Number ?? T["ui.account_receipt.title"].Value)" Company="@Company" Section="cashier" Error="@Error">
+    @if (Receipt is { } receipt)
+    {
+    <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
+        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+            <a class="vx-button vx-button--secondary" data-vx-return="off" href="@Return.Href($"/staff/cashier/accounts/{receipt.Customer.Id}")">@Return.Label(T["ui.account_receipt.back"])</a>
+            <a class="vx-button vx-button--primary" href="/staff/cashier/account-payments/@receipt.Payment.Id/receipt" target="_blank" rel="noopener">@T["ui.account_receipt.pdf"]</a>
+        </div>
+    </div>
+    <section class="ops-editor__panel" aria-labelledby="receipt-title">
+        <h2 id="receipt-title">@T["ui.account_receipt.title"] · @receipt.Payment.Number</h2>
+        <p>@receipt.Customer.FullName@(receipt.Customer.Code is { } code ? " · " + code : string.Empty) · @receipt.Day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) · @receipt.WarehouseName</p>
+        <ul class="ops-cashier__lines">
+            @foreach (OperationsAccountPaymentTender tender in receipt.Payment.Tenders)
+            {
+                <li><span>@OperationsPaymentWords.Method(T, tender.Method, receipt.OtherNames)@(tender.Reference is { Length: > 0 } reference ? " · " + reference : null)@(tender.Change is > 0m ? " · " + T["ui.cashier.change_short"] + " " + tender.Change.Value.ToString("N2", CultureInfo.CurrentCulture) : null)</span> <strong>@Money(tender.Amount)</strong></li>
+            }
+        </ul>
+        <p><strong>@T["ui.account_receipt.total"]: @Money(receipt.Payment.Total)</strong></p>
+        @if (receipt.Waiting)
+        {
+            <p class="ops-editor__notice">@T["ui.account_receipt.awaiting"]</p>
+        }
+    </section>
+    <section class="ops-editor__panel" aria-labelledby="paid-title">
+        <h2 id="paid-title">@T["ui.account_receipt.paid_title"]</h2>
+        <OperationsTableViewport Label="@T["ui.account_receipt.paid_title"]">
+            <table class="ops-editor__table">
+                <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.account_receipt.invoice"]</th><th scope="col">@T["ui.account_receipt.reference"]</th><th scope="col" class="ops-editor__number">@T["ui.account_receipt.paid"]</th><th scope="col" class="ops-editor__number">@T["ui.account_receipt.left"]</th></tr></thead>
+                <tbody>
+                    @foreach (OperationsAccountReceiptLine line in receipt.Lines)
+                    {
+                        <tr>
+                            <td class="ops-editor__identity-cell ops-editor__code"><a href="/staff/invoices/@line.InvoiceId">@line.InvoiceNumber</a></td>
+                            <td class="ops-editor__code">@(line.Interest ? T["ui.account_receipt.interest"].Value : line.Reference)</td>
+                            <td class="ops-editor__number">@Money(line.Paid)</td>
+                            <td class="ops-editor__number">@Money(line.Left)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </OperationsTableViewport>
+        <dl class="ops-cashier__totals">
+            <div><dt>@T["ui.account_receipt.before"]</dt><dd>@Money(receipt.Payment.BalanceBefore)</dd></div>
+            <div><dt>@T["ui.account_receipt.after"]</dt><dd>@Money(receipt.BalanceAfter)</dd></div>
+            @if (receipt.Available is { } available)
+            {
+                <div><dt>@T["ui.account_receipt.available_now"]</dt><dd>@Money(available)</dd></div>
+            }
+        </dl>
+    </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsAccountReceipt? Receipt { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    private string Money(decimal amount) => OperationsInvoiceWords.Money(amount, Receipt?.Payment.CurrencyCode ?? string.Empty);
+}

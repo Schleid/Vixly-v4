@@ -14,11 +14,12 @@ IMPORTANT NOTES:
 - A person''s own requests are listed without the buttons
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.invoices.requests_title"]" Company="@Company" Section="invoices" Error="@Error" Info="@Info">
     <div class="ops-record-top">
-        <a href="/staff/invoices" class="ops-editor__back-link">@T["ui.invoices.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/invoices")" class="ops-editor__back-link">@Return.Label(T["ui.invoices.back"])</a>
     </div>
     @if (Requests.Count == 0)
     {
@@ -39,11 +40,11 @@ IMPORTANT NOTES:
                     }
                     else
                     {
-                        <form method="post" action="/staff/invoices/credits/@row.CreditNoteId/decide" class="ops-editor__inline" style="margin-top: 0.5rem;">
+                        <form method="post" action="/staff/invoices/credits/@row.CreditNoteId/decide" class="ops-editor__inline">
                             <AntiforgeryToken />
                             <input type="hidden" name="back" value="credits" />
                             <button type="submit" name="approve" value="true" class="vx-button vx-button--primary">@T["ui.invoices.approve"]</button>
-                            <label>@T["ui.invoices.refusal_note"] <input name="note" maxlength="500" size="24" /></label>
+                            <label><span>@T["ui.invoices.refusal_note"]</span> <input name="note" maxlength="500" size="24" /></label>
                             <button type="submit" name="approve" value="false" class="vx-button vx-button--secondary">@T["ui.invoices.refuse"]</button>
                         </form>
                     }

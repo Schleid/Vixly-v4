@@ -25,3 +25,16 @@ Use company settings to review how {brandName} records money, measurements and d
 
 ## What happens next
 Read the result and reopen the page to confirm the recorded choices. A saved setting does not itself create an invoice, receive a package or configure a payment provider. Use the dedicated invoice and payment settings pages for their detailed rules.
+
+## Worked example
+Set the billing currency before issuing the first invoice: once invoices exist, that currency cannot be changed here. Choose the weight and dimension units staff actually use at the scales, and the time zone used for business dates. Review pickup versus home delivery, customer credit and freight collect as separate choices, then save and reopen the page to verify them.
+
+## If the next action is unavailable
+Changing displayed measurement units does not mean a box was remeasured. Freight collect permits travel before payment; it does not mean free shipping. If the currency field is locked, do not create a second invoice or change a prefix to try to unlock it.
+
+## On this screen
+1. Billing currency AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP B; 2. Weight Kilograms (kg) Pounds (lb); 3. Time zone.
+
+[![Company settings](/help/media/operations-v2/en-company-settings.png)](/help/media/operations-v2/en-company-settings.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

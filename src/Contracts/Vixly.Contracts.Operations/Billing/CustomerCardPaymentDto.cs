@@ -12,4 +12,5 @@
 // IMPORTANT NOTES:
 // - Paid only on Stripe's word
 // =========================================================
-public sealed record CustomerCardPaymentDto(Guid InvoiceId, string InvoiceNumber, string Status, decimal Amount, string CurrencyCode, string? PageUrl);
+public sealed record CustomerCardPaymentDto(Guid InvoiceId, string InvoiceNumber, string Status, decimal Amount, string CurrencyCode, string? PageUrl, bool OnAccount = false,
+    Guid? AccountPaymentId = null);

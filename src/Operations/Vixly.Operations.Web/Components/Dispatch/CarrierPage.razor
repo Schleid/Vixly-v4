@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: CarrierPage.razor
 
@@ -15,12 +15,13 @@ IMPORTANT NOTES:
 - A later start replaces an earlier rate from that day
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@Carrier.Name" Company="@Company" Section="carriers" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <a href="/staff/carriers" class="vx-button vx-button--secondary">@T["ui.carriers.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/carriers")" class="vx-button vx-button--secondary">@Return.Label(T["ui.carriers.back"])</a>
         </div>
         <div class="ops-list-bar__actions">
             <span class="ops-editor__status" data-status="@(Carrier.IsActive ? "active" : "inactive")">@T[Carrier.IsActive ? "ui.carriers.active" : "ui.carriers.inactive"]</span>

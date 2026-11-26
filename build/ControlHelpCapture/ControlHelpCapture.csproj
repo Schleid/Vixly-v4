@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><AssemblyName>Vixly.ControlHelpCapture</AssemblyName><RootNamespace>Vixly.ControlHelpCapture</RootNamespace><StaticWebAssetsEnabled>false</StaticWebAssetsEnabled></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\src\Platform\Vixly.Platform.Web\Vixly.Platform.Web.csproj" /></ItemGroup>
+</Project>

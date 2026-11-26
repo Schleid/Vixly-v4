@@ -23,6 +23,9 @@ public sealed class CreateOperationsBundleRequest
 
     public string? CountryCode { get; init; }
 
+    // Owner, 2026-11-05 (H-3): a hub bundle for the area of the hub named as destination.
+    public bool HubArea { get; init; }
+
     public string? ServiceCode { get; init; }
 
     public string? TypeName { get; init; }

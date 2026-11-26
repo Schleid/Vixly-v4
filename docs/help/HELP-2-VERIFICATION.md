@@ -1,5 +1,7 @@
 # Help stage 2 (Control): verification
 
+2026-11-19: the owner requested the licensing changes documented and illustrated. Three localized guides are now added: subscriptions, licences/devices and release decisions. All 14 Control help tests pass. New screenshots remain blocked by the sandbox browser connection; this is not full H2 completion. See [the focused update](HELP-LICENSING-2026-11-19.md) and the [local Control review](control-preview/en/index.html).
+
 | | |
 |---|---|
 | Date | 2026-10-23 |

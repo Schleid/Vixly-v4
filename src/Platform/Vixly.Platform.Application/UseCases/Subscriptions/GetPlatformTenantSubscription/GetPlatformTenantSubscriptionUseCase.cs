@@ -162,7 +162,8 @@ public sealed class GetPlatformTenantSubscriptionUseCase
                     item.Reason,
                     item.AddedByUserId is Guid by && people.TryGetValue(by, out string? name) ? name : null,
                     item.CreatedUtc))
-                .ToArray());
+                .ToArray(),
+            await _administration.PendingChangeAsync(subscription, plan, language, cancellationToken));
 
         return GetPlatformTenantSubscriptionResponse.Success(detail, abilities, options, limits);
     }

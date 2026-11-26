@@ -1,5 +1,6 @@
 ﻿@using Vixly.Customer.Web.Features.Help
 @using Vixly.Shared.UI.Primitives
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 @* =========================================================
    FILE: CustomerHelpBrowser.razor
@@ -19,11 +20,11 @@
 else if (State.NotFound)
 {
     <p>@T["ui.help.not_found"]</p>
-    <a href="/customer/help">@T["ui.help.back"]</a>
+    <a data-vx-return="off" href="@Return.Href("/customer/help")">@Return.Label(T["ui.help.back"])</a>
 }
 else if (State.Article is { } article)
 {
-    <p><a href="/customer/help">@T["ui.help.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/customer/help")">@Return.Label(T["ui.help.back"])</a></p>
     <VxHelpArticle Title="@article.Metadata.Title" Html="@State.Html" RelatedLabel="@T["ui.help.related"]"
         Related="@State.Related.Select(item => new VxHelpRelatedLink(item.Metadata.Title, CustomerHelpCatalogue.Address(item.Language, item.Metadata.Slug))).ToArray()" />
 }

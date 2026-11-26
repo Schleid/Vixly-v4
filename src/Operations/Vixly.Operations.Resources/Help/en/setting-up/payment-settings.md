@@ -26,3 +26,16 @@ Payment settings describe the ways {brandName} accepts money. Review the actual 
 
 ## What happens next
 Reopen the page and verify the saved methods and recipient information. Card connection, card acceptance and warehouse readers are separate choices within the card panel. Keep connection credentials private. Turning on a method does not collect money; staff must still follow the appropriate invoice or cashier workflow and check its payment result.
+
+## Worked example
+Enable only payment methods the company actually supports. For Zelle or transfer instructions, check the recipient details, reference instructions and customer-facing terms before using them at the counter or portal. Configure cards through the dedicated provider panel rather than typing customer card details into ordinary payment notes. Review the resulting cashier and customer payment choices.
+
+## If the next action is unavailable
+Enabling a method does not prove that its bank or provider connection works. Transfer instructions and transfer confirmation are different workflows. A customer submitting a reference does not establish cleared money. Keep provider credentials out of payment descriptions and screenshots.
+
+## On this screen
+1. Cash; 2. Zelle; 3. Bank transfer.
+
+[![Payment methods: cards, Zelle and transfers](/help/media/operations-v2/en-payment-settings.png)](/help/media/operations-v2/en-payment-settings.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

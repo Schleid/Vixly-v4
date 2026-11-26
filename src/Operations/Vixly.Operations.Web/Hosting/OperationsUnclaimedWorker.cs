@@ -16,6 +16,7 @@ namespace Vixly.Operations.Web.Hosting;
 // - Find the companies with a package waiting more than a week, in a system scope
 // - For each, in its own scope: its portal address from Platform, then the reminders due
 // - Record the run (ADR-0019 job runs)
+// - Owner, 2026-11-25: also emails the customers about new terms when the company asked for it at publishing
 //
 // IMPORTANT NOTES:
 // - Reminders at day 7, 14 and 21, the final notice at day 25; each package gets each one once
@@ -90,7 +91,8 @@ public sealed class OperationsUnclaimedWorker : BackgroundService
         {
             system.ServiceProvider.GetRequiredService<IOperationsTenantScope>().EnterSystem();
             tenants = (await system.ServiceProvider.GetRequiredService<IOperationsHoldRepository>().ListTenantsWithWaitingAsync(utcNow.AddDays(-OperationsHoldLimits.ReminderDays[0]), cancellationToken))
-                .Union(await system.ServiceProvider.GetRequiredService<IOperationsPickupRepository>().ListTenantsWithRemindableAsync(utcNow, cancellationToken)).ToList();
+                .Union(await system.ServiceProvider.GetRequiredService<IOperationsPickupRepository>().ListTenantsWithRemindableAsync(utcNow, cancellationToken))
+                .Union(await system.ServiceProvider.GetRequiredService<IOperationsCustomerTermsRepository>().ListTenantsWithEmailDueAsync(utcNow, cancellationToken)).ToList();
         }
 
         int sent = 0;
@@ -115,6 +117,11 @@ public sealed class OperationsUnclaimedWorker : BackgroundService
                 await using AsyncServiceScope pickup = _scopes.CreateAsyncScope();
                 pickup.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenantId);
                 sent += await pickup.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Pickup.OperationsPickupReminders>().SendAsync(tenantId, account.Slug, utcNow, cancellationToken);
+
+                // Owner, 2026-11-25: new terms the company asked to tell its customers about, a batch per hour, in their own scope's unit of work.
+                await using AsyncServiceScope terms = _scopes.CreateAsyncScope();
+                terms.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenantId);
+                sent += await terms.ServiceProvider.GetRequiredService<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsNotices>().SendAsync(tenantId, account.Slug, utcNow, cancellationToken);
             }
             catch (Exception exception) when (exception is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {

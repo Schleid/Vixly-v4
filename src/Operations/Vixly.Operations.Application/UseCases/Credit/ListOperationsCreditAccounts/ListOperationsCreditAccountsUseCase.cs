@@ -63,7 +63,7 @@ public sealed class ListOperationsCreditAccountsUseCase
         }
 
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
-        IReadOnlyList<OperationsCreditAccount> accounts = await _credit.ListAsync(500, cancellationToken);
+        IReadOnlyList<OperationsCreditAccount> accounts = (await _credit.ListAsync(500, cancellationToken)).Where(account => !request.NotSigned || account.AwaitsSignature).ToList();
         List<Guid> ids = accounts.Select(account => account.CustomerId).ToList();
         Dictionary<Guid, OperationsCustomer> customers = (await _customers.ListByIdsAsync(ids, cancellationToken)).ToDictionary(customer => customer.Id);
         ILookup<Guid, OperationsInvoice> invoices = (await _credit.ListAccountInvoicesAsync(ids, cancellationToken)).ToLookup(invoice => invoice.CustomerId);

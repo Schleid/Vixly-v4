@@ -1,4 +1,4 @@
-﻿@*
+@*
 =========================================================
 FILE: TenantContactsEditor.razor
 
@@ -69,7 +69,9 @@ IMPORTANT NOTES:
         </VxDataTable>
         @if (CanEdit)
         {
-            <VxButton OnClick="StartEdit">@T["ui.departments.edit"]</VxButton>
+            <div class="vx-actions">
+                <VxButton OnClick="StartEdit">@T["ui.departments.edit"]</VxButton>
+            </div>
         }
     }
 </VxCard></div>

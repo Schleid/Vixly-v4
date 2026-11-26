@@ -11,7 +11,7 @@ related: [support-calls]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Tickets/TicketsPage.razor
   - src/Operations/Vixly.Operations.Web/Components/Tickets/TicketPage.razor
-updated: 2026-10-29
+updated: 2026-11-06
 review: needs-review
 ---
 
@@ -33,4 +33,17 @@ Le propriétaire et les administrateurs voient tous les tickets.
 4. Répondez, ou **Ajouter une note** sur le ticket d'un appel (le client ne reçoit pas d'e-mail pour ceux-là), puis résolvez-le.
 
 ## Quand les responsables sont avertis
-Sous **Quand les responsables sont avertis**, indiquez après combien d'heures personne n'a pris un ticket, et après combien de jours il n'est toujours pas résolu. Les responsables du service reçoivent un e-mail à chaque étape ; le second va aussi au propriétaire. Les tickets signalés affichent **Signalé aux responsables** et passent en premier.
+Sous **Quand les responsables sont avertis**, indiquez après combien d'heures personne n'a pris un ticket, et après combien de jours il n'est toujours pas résolu. Les responsables du service reçoivent un e-mail à chaque étape ; le second va aussi au propriétaire. Les tickets signalés affichent **Signalé aux responsables** et passent en premier. Seules les personnes qui peuvent modifier les réglages de l'entreprise voient cette partie.
+
+## Exemple concret
+Ouvrez dans le service du sujet, lisez la conversation et prenez ou affectez le travail. Demandez les preuves utiles, répondez avec le résultat réel et mettez l’état à jour. Utilisez une note interne pour ce qui ne doit pas partir au client.
+
+## Si l’action suivante est indisponible
+Répondre ne termine pas l’action colis, facture ou sinistre. Ne fermez pas après un message si le suivi reste dû. L’affectation donne responsabilité claire, sans doubler l’enquête.
+
+## Sur cet écran
+1. Message; 2. Résoudre le ticket; 3. Envoyer.
+
+[![Le bureau des tickets](/help/media/operations-v2/fr-ticket-desk.png)](/help/media/operations-v2/fr-ticket-desk.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

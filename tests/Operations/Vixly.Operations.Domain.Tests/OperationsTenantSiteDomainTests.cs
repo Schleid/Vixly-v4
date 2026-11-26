@@ -168,13 +168,13 @@ public sealed class OperationsTenantSiteDomainTests
     {
         Assert.Equal("ops.locations.country_invalid", Assert.Throws<DomainException>(() => Details("A", "B", "XX")).Error.Code);
         Assert.Equal("ops.locations.phone_not_valid", Assert.Throws<DomainException>(() =>
-            OperationsCountryContact.Create(Tenant, "HT", null, new[] { "+50948605107", "call us" }, null, null, null, 0, Now)).Error.Code);
+            OperationsCountryContact.Create(Tenant, "HT", null, new[] { "+50948605107", "call us" }, null, Now)).Error.Code);
         Assert.Equal("ops.locations.phone_not_valid", Assert.Throws<DomainException>(() =>
-            OperationsCountryContact.Create(Tenant, "HT", null, new[] { "48605107" }, null, null, null, 0, Now)).Error.Code);
+            OperationsCountryContact.Create(Tenant, "HT", null, new[] { "48605107" }, null, Now)).Error.Code);
         Assert.Equal("ops.locations.phones_required", Assert.Throws<DomainException>(() =>
-            OperationsCountryContact.Create(Tenant, "HT", null, new[] { " ", "" }, null, null, null, 0, Now)).Error.Code);
+            OperationsCountryContact.Create(Tenant, "HT", null, new[] { " ", "" }, null, Now)).Error.Code);
         Assert.Equal("ops.locations.too_many_phones", Assert.Throws<DomainException>(() =>
-            OperationsCountryContact.Create(Tenant, "HT", null, Enumerable.Range(0, 13).Select(index => "+5093214" + (9800 + index)).ToArray(), null, null, null, 0, Now)).Error.Code);
+            OperationsCountryContact.Create(Tenant, "HT", null, Enumerable.Range(0, 13).Select(index => "+5093214" + (9800 + index)).ToArray(), null, Now)).Error.Code);
         Assert.Equal("ops.locations.role_required", Assert.Throws<DomainException>(() =>
             OperationsWarehouse.Create(Tenant, Guid.NewGuid(), Details("W1", "Main", "US"), OperationsWarehouseRoles.None, false, Now)).Error.Code);
     }
@@ -183,7 +183,7 @@ public sealed class OperationsTenantSiteDomainTests
     public void CountryContact_KeepsSeveralNumbers_InOrder_WithoutRepeats()
     {
         OperationsCountryContact contact = OperationsCountryContact.Create(
-            Tenant, "ht", "Call centre", new[] { "+509 4860-5107", "+509-3994-6752", "", "+50948605107", "+509 3214 9800" }, null, null, null, 0, Now);
+            Tenant, "ht", "Call centre", new[] { "+509 4860-5107", "+509-3994-6752", "", "+50948605107", "+509 3214 9800" }, null, Now);
 
         Assert.Equal("HT", contact.CountryCode);
         Assert.Equal(new[] { "+50948605107", "+50939946752", "+50932149800" }, contact.Phones);

@@ -1,0 +1,22 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conectar su cuenta de Stripe</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#14243b;background:#f5f7fb;margin:0}main{max-width:940px;margin:24px auto;padding:32px;background:white;border-radius:12px}h1{line-height:1.2}h2{margin-top:2em}a{color:#1253a4}img{display:block;max-width:100%;height:auto;border:1px solid #d7e0ec;border-radius:8px}li{margin:.7em 0}li p{margin:.2em 0;color:#526074}.notice{padding:12px;background:#edf4ff;font-size:14px}table{display:block;overflow:auto}@media(max-width:600px){main{margin:0;padding:18px}}</style><main><h1>Conectar su cuenta de Stripe</h1><nav><a href="index.html">Ayuda de operaciones</a></nav><p class="notice">Copia local de revisi&#243;n con una empresa ficticia. Se muestran todos los temas; en la aplicaci&#243;n dependen de su acceso. Los enlaces de trabajo requieren la aplicaci&#243;n en ejecuci&#243;n.</p><p>Los pagos con tarjeta, en la página de pago y en los lectores, los cobra la propia cuenta de Stripe de su empresa y se abonan en ella. Bluewater Shipping nunca guarda el dinero. Conecta la cuenta una sola vez, con tres valores de Stripe. Empiece en el modo de prueba de Stripe, pruebe un pago y luego haga lo mismo con la cuenta real.</p>
+<h2 id="pasos">Pasos</h2>
+<ol>
+<li>En Stripe, abra <em>Desarrolladores</em>, <em>Claves API</em> y luego <em>Crear clave restringida</em>. Elija la integración propia y los permisos personalizados.</li>
+<li>Ponga <em>Checkout Sessions</em>, <em>PaymentIntents</em> y <em>Charges and Refunds</em> en escritura (Write). Si usa lectores de tarjetas en el mostrador, ponga también <em>Terminal Readers</em> en escritura. Deje todo lo demás en <em>Ninguno (None)</em>, cree la clave y cópiela (empieza por rk_).</li>
+<li>En Stripe, abra <em>Desarrolladores</em>, <strong>Webhooks</strong> y agregue un endpoint en la dirección que muestra el panel <strong>Tarjetas (Stripe)</strong>, para los eventos que allí se indican. Copie su secreto de firma (empieza por whsec_).</li>
+<li>Copie la clave publicable (pk_) en <em>Desarrolladores</em>, <em>Claves API</em>, en el mismo modo que la clave restringida.</li>
+<li>En <strong>Métodos de pago</strong>, <strong>Tarjetas (Stripe)</strong>, pegue la clave restringida, la clave publicable y el secreto de firma, y guarde.</li>
+</ol>
+<h2 id="que-pasa-despues">Qué pasa después</h2>
+<p>Las claves se comprueban con Stripe antes de guardarlas. Una clave restringida a la que le falte uno de los permisos anteriores se rechaza, indicando el permiso que hay que añadir. Una vez guardadas, las claves no se vuelven a mostrar (solo sus últimos caracteres) y se guardan cifradas. Marque las tarjetas en los métodos que acepta la empresa, haga un pequeño pago de prueba, reembólselo y compruebe en Stripe que los envíos del webhook se realizaron. Una clave secreta completa (sk_) también funciona, pero da mucho más acceso del necesario: prefiera la clave restringida. Para cambiar las claves, guarde las nuevas sobre las anteriores; para dejar de usarlas, use <strong>Desconectar Stripe</strong>.</p>
+<h2 id="ejemplo-practico">Ejemplo práctico</h2>
+<p>Conecte Stripe de la empresa en su panel con la credencial restringida requerida. Revise cuenta y métodos antes de ofrecer tarjetas. Distinga lector y página de pago y compruebe destino.</p>
+<h2 id="si-la-siguiente-accion-no-esta-disponible">Si la siguiente acción no está disponible</h2>
+<p>No ponga números de tarjeta en notas. Guardar conexión no es pagar. Sin confirmación del proveedor, no cree un cobro ficticio. Mantenga claves fuera de capturas y mensajes.</p>
+<h2 id="en-esta-pantalla">En esta pantalla</h2>
+<ol>
+<li>Clave secreta (sk_… o restringida rk_…); 2. Clave publicable (pk_…); 3. Secreto de firma del webhook (whsec_…).</li>
+</ol>
+<p><a href="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/es-card-payments-stripe.png"><img src="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/es-card-payments-stripe.png" alt="Conectar su cuenta de Stripe" /></a></p>
+<p>Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.</p>
+</main></html>

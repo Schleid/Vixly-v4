@@ -44,7 +44,10 @@ public sealed class ChangeOperationsCreditAccountUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly OperationsCreditContracts _contracts;
+
     public ChangeOperationsCreditAccountUseCase(
+        OperationsCreditContracts contracts,
         OperationsAccess access,
         IOperationsCreditRepository credit,
         IOperationsCustomerRepository customers,
@@ -62,6 +65,7 @@ public sealed class ChangeOperationsCreditAccountUseCase
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
+        _contracts = contracts ?? throw new ArgumentNullException(nameof(contracts));
     }
 
     public async Task<ChangeOperationsCreditAccountResponse> ExecuteAsync(
@@ -88,19 +92,30 @@ public sealed class ChangeOperationsCreditAccountUseCase
         (IReadOnlyList<OperationsInvoice> _, OperationsCreditPosition position) = await _book.ReadAsync(account, customer.Id, OperationsCreditBook.Today(settings, utcNow), cancellationToken);
         object before = new { account.Limit, account.TermsDays, status = account.Status.ToString(), account.Reason };
 
+        // Credit accounts (owner, 2026-11-11, section 8): with a contract, new figures wait for the customer's signature (a lower limit applies at once).
+        bool signing = await _contracts.LatestAsync(cancellationToken) is not null;
+        bool askedBefore = account.AwaitsSignature;
+
         try
         {
-            account.Change(request.Limit, request.TermsDays, request.Status, request.Reason, position.Owed + position.Awaiting, access!.User.Id, utcNow);
+            account.Change(request.Limit, request.TermsDays, request.Status, request.Reason, position.Owed + position.Awaiting, access!.User.Id, utcNow, signing);
         }
         catch (DomainException exception)
         {
             return ChangeOperationsCreditAccountResponse.Failure(exception.Error);
         }
 
-        // The customer's mark follows the account (K-1).
-        if (customer.CreditAllowed != account.IsActive || customer.CreditReason != account.Reason)
+        if (account.AwaitsSignature && (!askedBefore || account.SignatureRequestedUtc == utcNow))
         {
-            customer.FollowCreditAccount(account.IsActive, account.Reason, utcNow);
+            _contracts.Tell(context.RequiredTenantId, account, OperationsCreditSignatureNotice.Requested, null, request.PortalSlug);
+        }
+
+        // The customer's mark follows the account (K-1); waiting for a first signature still counts as credit allowed.
+        bool allowed = account.IsActive || account.Status == OperationsCreditAccountStatus.AwaitingSignature;
+
+        if (customer.CreditAllowed != allowed || customer.CreditReason != account.Reason)
+        {
+            customer.FollowCreditAccount(allowed, account.Reason, utcNow);
         }
 
         _audit.Record(access.User.Id, "ops.credit.account_changed", nameof(OperationsCreditAccount), account.Id, before: before,

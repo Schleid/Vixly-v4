@@ -68,7 +68,8 @@ public sealed class OperationsServiceTokenSigner : IDisposable
             throw new InvalidOperationException("OperationsPlatform:CallerKeyId and CallerPrivateKey are not configured.");
         }
 
-        long now = _timeProvider.GetUtcNow().ToUnixTimeSeconds();
+        // Owner, 2026-11-06: Control checks the real time, even while staging dates training data in the past.
+        long now = Vixly.Operations.Application.Training.OperationsRealTime.Now(_timeProvider).ToUnixTimeSeconds();
         string header = Encode(JsonSerializer.SerializeToUtf8Bytes(new Dictionary<string, string> { ["alg"] = "ES256", ["typ"] = "JWT", ["kid"] = _keyId }));
         Dictionary<string, object> claims = new(StringComparer.Ordinal)
         {

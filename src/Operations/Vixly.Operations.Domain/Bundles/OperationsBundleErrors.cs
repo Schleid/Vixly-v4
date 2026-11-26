@@ -77,6 +77,28 @@ public static class OperationsBundleErrors
 
     public static Error NotInBundle { get; } = Error.Create("ops.bundles.not_in_bundle");
 
+    // Hub bundles (owner, 2026-11-05, H-1 to H-8).
+    public static Error HubRequired { get; } = Error.Create("ops.bundles.hub_required");
+
+    public static Error HubBuiltAtReceiving { get; } = Error.Create("ops.bundles.hub_built_at_receiving");
+
+    public static Error OnlyHubTakesBundles { get; } = Error.Create("ops.bundles.only_hub_takes_bundles");
+
+    public static Error InnerNotClosed { get; } = Error.Create("ops.bundles.inner_not_closed");
+
+    public static Error InnerNotFree { get; } = Error.Create("ops.bundles.inner_not_free");
+
+    public static Error InsideHubBundle { get; } = Error.Create("ops.bundles.inside_hub_bundle");
+
+    public static Error BoxForTown { get; } = Error.Create("ops.bundles.box_for_town");
+
+    public static Error OutsideArea { get; } = Error.Create("ops.bundles.outside_area");
+
+    // The package's town and the hub that serves it, named so the worker knows where it belongs (H-4).
+    public static Error WrongArea(string town, string hub) => Error.Create("ops.bundles.wrong_area", ("town", town), ("hub", hub));
+
+    public static Error TownOutsideArea(string town) => Error.Create("ops.bundles.town_outside_area", ("town", town));
+
     public static Error SettingsInvalid { get; } = Error.Create("ops.bundles.settings_invalid");
 
     public static Error NotConsolidated { get; } = Error.Create("ops.bundles.not_consolidated");

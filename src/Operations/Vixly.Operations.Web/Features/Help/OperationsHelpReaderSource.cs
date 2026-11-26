@@ -79,7 +79,18 @@ public sealed class OperationsHelpReaderSource : IOperationsHelpReaderSource
             }
         }
         string portal = OperationsTenantMiddleware.Host(http)?.CanonicalSlug is { } slug ? _links.Page(slug, "/customer") : string.Empty;
-        return new(new(menu.Permissions, Conditions(features)), name, portal);
+        // Owner, 2026-11-06: the training data article only where its page is shown (staging, a training company, its administrators).
+        HashSet<string> conditions = menu.Hides(Vixly.Operations.Application.Training.IOperationsTrainingGate.Page) || !menu.Succeeded
+            ? Conditions(features).ToHashSet(StringComparer.Ordinal)
+            : Conditions(features).Append("training_data").ToHashSet(StringComparer.Ordinal);
+
+        // Owner, 2026-11-19: Billing, plan and licences belongs to the Owner and Administrators; so does its article.
+        if (menu.Succeeded && (menu.IsOwner || menu.IsAdministrator))
+        {
+            conditions.Add("owner_or_admin");
+        }
+
+        return new(new(menu.Permissions, conditions), name, portal);
     }
 
     public static IReadOnlySet<string> Conditions(OperationsPlanFeatures features)

@@ -63,5 +63,10 @@ public sealed record OperationsPlanFeatures(bool ThemeCustomization, bool Conten
 
     public bool Includes(string module) => !ModulesOff.Contains(module);
 
+    // Unpaid invoice (owner, 2026-11-08): when changes stopped, and when only paying is left (null: read-only until paid). Both null otherwise.
+    public DateTimeOffset? UnpaidSinceUtc { get; init; }
+
+    public DateTimeOffset? PaymentRequiredFromUtc { get; init; }
+
     public bool Limited => !ThemeCustomization || !ContentCustomization;
 }

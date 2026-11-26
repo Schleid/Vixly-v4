@@ -110,7 +110,39 @@ internal static class OperationsCreditStatementLayout
                         table.Cell().PaddingTop(3).AlignRight().Text(Money(amount));
                     }
                 });
+                // Credit accounts (owner, 2026-11-11, section 7): the payments received this month.
+                if (statement.Payments.Count > 0)
+                {
+                    column.Item().PaddingTop(10).Text(Word("payments")).SemiBold();
+                    column.Item().Table(table =>
+                    {
+                        table.ColumnsDefinition(columns =>
+                        {
+                            columns.ConstantColumn(110);
+                            columns.RelativeColumn();
+                            columns.ConstantColumn(100);
+                        });
+
+                        foreach (Vixly.Operations.Domain.Billing.OperationsAccountPayment payment in statement.Payments)
+                        {
+                            table.Cell().PaddingVertical(2).Text(payment.Number);
+                            table.Cell().PaddingVertical(2).Text(payment.TakenUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+                            table.Cell().PaddingVertical(2).AlignRight().Text(Money(payment.Total));
+                        }
+                    });
+                }
+
                 column.Item().PaddingTop(10).AlignRight().Text(VixlyText.Format(text, "ui.statement.total_due", "amount", Money(statement.Position.Owed))).FontSize(13).SemiBold();
+                if (statement.InterestRate is { } rate)
+                {
+                    column.Item().AlignRight().Text(VixlyText.Format(text, "ui.statement.interest", new Dictionary<string, object>
+                    {
+                        ["rate"] = rate.ToString("0.###", CultureInfo.CurrentUICulture),
+                        ["minimum"] = statement.InterestMinimum is { } minimum ? Money(minimum) : "-"
+                    }));
+                }
+
+                column.Item().AlignRight().Text(VixlyText.Format(text, "ui.statement.limit_available", new Dictionary<string, object> { ["limit"] = Money(statement.Account.Limit), ["available"] = Money(statement.Position.Available) }));
                 column.Item().AlignRight().Text(VixlyText.Format(text, "ui.statement.overdue", "amount", Money(statement.Position.Overdue)));
             });
             page.Footer().AlignCenter().Text(Word("footer")).FontSize(8);

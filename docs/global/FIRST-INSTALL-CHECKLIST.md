@@ -6,6 +6,7 @@
 | For | The first time V4 goes on a server: production at SmarterASP.net. After that, use [Updating production](PRODUCTION-UPDATE-RUNBOOK.md) |
 | Settings | [Settings of the V4 sites](SETTINGS.md): what each site needs, and what is a secret |
 | Lesson from staging (2026-10-22) | The sites failed to start (500.30) on missing settings. Since 2026-10-23, a site with a missing required setting shows a page naming it instead |
+| Lesson from production (2026-11-06) | A new company's address (`k-lico.vixly.ltd`) answered the server's own 404: only `galeo.vixly.ltd` was bound to Operations Web. Fixed with a dedicated IP on Operations Web and a Cloudflare wildcard record pointing at it (sections 1 and 2). Every new company now works at its address with nothing added by hand |
 
 Tick each line. Never write a password or key in this file or in a ticket.
 
@@ -17,6 +18,7 @@ Tick each line. Never write a password or key in this file or in a ticket.
 | ☐ | **Runtime:** .NET 10, the ASP.NET Core module, and `ASPNETCORE_ENVIRONMENT=Production` on each site (in its `web.config`) |
 | ☐ | **Uploads folder:** one folder **outside every site folder** (for example `vixly-files` beside the sites), with write permission for both Operations sites. It becomes `OperationsFiles:Root` on Operations Web and Operations API. |
 | ☐ | **Public site:** a keys folder outside the site folder, write permission, `PublicSite:KeysPath` |
+| ☐ | **Company addresses:** buy a **dedicated IP** (SmarterASP add-on) and assign it to **Operations Web** in its Domain Manager. Every `{slug}.vixly.ltd` sent to that IP then reaches Operations Web, so a company works at its address as soon as it signs up. Do **not** add each company's name by hand. Check: `https://{any-made-up-name}.vixly.ltd/` shows Vixly's own *Page not found*, not the server's 404 |
 | ☐ | **Keep awake:** an uptime ping to `/health/live` of Control, Platform API and Operations Web every 5 minutes, so the background jobs keep running |
 
 ## 2. Cloudflare
@@ -24,7 +26,8 @@ Tick each line. Never write a password or key in this file or in a ticket.
 | ✓ | Step |
 |---|---|
 | ☐ | **DNS:** the public names proxied (orange). The internal names (Platform's internal host, `ops-internal.vixly.ltd`) **DNS only**, not proxied (ADR D-K2) |
-| ☐ | **SSL/TLS:** Full (strict); a certificate on each SmarterASP site |
+| ☐ | **Company wildcard:** an `A` record `*` → the dedicated IP of Operations Web, proxied (orange). The named records (`vixly.ltd`, `www`, `control`, `api`, `ops-internal`) stay as they are: Cloudflare uses an exact record before the wildcard |
+| ☐ | **SSL/TLS:** Full (strict); a certificate on each SmarterASP site. The one on Operations Web must cover `*.vixly.ltd` (a free Cloudflare Origin Certificate for `*.vixly.ltd` and `vixly.ltd`, added with *Import SSL*) |
 | ☐ | **Turnstile:** one widget for `vixly.ltd` (public sign-up) and one for `*.vixly.ltd` (portal sign-up). Note the site keys and secrets. |
 | ☐ | **Cloudflare Access** in front of Control (as on staging) |
 

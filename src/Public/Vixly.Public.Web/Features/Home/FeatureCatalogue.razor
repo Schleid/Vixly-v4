@@ -7,10 +7,12 @@
 
    RESPONSIBILITIES:
    Present localized feature copy, section navigation and artwork.
+   Each chapter shows a screenshot of the staff workspace or the customer portal (owner, 2026-11-10); the intro keeps its sketch.
 
    IMPORTANT NOTES:
    Static HTML and progressive CSS motion; no backend or client state.
-   Decorative artwork carries no required instructions.
+   Decorative artwork carries no required instructions; the screenshots have a short description in each language.
+   Screenshots are of the demo company (fictional people), cropped to one screen: no menu or settings.
    ========================================================= *@
 <section class="pub-section pub-feature-intro">
     <div>
@@ -46,8 +48,8 @@
                     <li>@T["public.features." + area + ".point3"]</li>
                 </ul>
             </div>
-            <figure class="pub-feature-chapter__art">
-                <img src="@($"/images/sketch-{(area == "customers" ? "customer-web-portal" : area)}.webp")" alt="" width="800" height="600" loading="lazy" decoding="async" />
+            <figure class="pub-feature-chapter__art pub-feature-chapter__art--screen">
+                <img src="@($"/images/screen-{area}.webp")" alt="@T["public.features." + area + ".screen"]" width="800" height="600" loading="lazy" decoding="async" />
             </figure>
         </section>
     }

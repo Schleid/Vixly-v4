@@ -33,5 +33,8 @@ public enum OperationsChargeLineKind
     Duties = 11,
     LocalTax = 12,
     LocalFee = 13,
-    Storage = 14
+    Storage = 14,
+
+    // Credit accounts (owner, 2026-11-11, A-8): interest on overdue amounts; the line's code is the month ("2026-10").
+    Interest = 15
 }

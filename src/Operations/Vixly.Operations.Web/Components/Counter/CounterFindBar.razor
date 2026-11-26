@@ -16,7 +16,7 @@ IMPORTANT NOTES:
 *@
 @inject IStringLocalizer<OperationsText> T
 
-<link rel="stylesheet" href="/css/ops-counter.css?v=20261020-7" />
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-counter.css")" />
 <div class="ops-counter__bar">
     <form method="get" action="/staff/counter" class="ops-counter__find" role="search">
         <label for="counter-find">@T["ui.counter.find"]</label>

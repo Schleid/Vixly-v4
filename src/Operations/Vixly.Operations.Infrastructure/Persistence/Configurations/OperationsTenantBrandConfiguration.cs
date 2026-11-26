@@ -69,6 +69,8 @@ internal sealed class OperationsTenantBrandConfiguration : IEntityTypeConfigurat
         settings.Property(item => item.LinkedInUrl).HasColumnName(prefix + "LinkedInUrl").HasMaxLength(OperationsBrandSettings.LinkMaxLength);
         settings.Property(item => item.YouTubeUrl).HasColumnName(prefix + "YouTubeUrl").HasMaxLength(OperationsBrandSettings.LinkMaxLength);
         settings.Property(item => item.TikTokUrl).HasColumnName(prefix + "TikTokUrl").HasMaxLength(OperationsBrandSettings.LinkMaxLength);
+        settings.Property(item => item.ContactEmail).HasColumnName(prefix + "ContactEmail").HasMaxLength(OperationsBrandSettings.ContactEmailMaxLength);
+        settings.Property(item => item.ContactHours).HasColumnName(prefix + "ContactHours").HasMaxLength(OperationsBrandSettings.ContactHoursMaxLength);
         // The database default fills rows added before the column; a sentinel no value can take makes EF always send the chosen services, None included.
         settings.Property(item => item.Services).HasColumnName(prefix + "Services").HasDefaultValue(OperationsSiteServices.All).HasSentinel((OperationsSiteServices)(-1));
         settings.Property(item => item.ShowSteps).HasColumnName(prefix + "ShowSteps").HasDefaultValue(true);

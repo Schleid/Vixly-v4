@@ -34,7 +34,8 @@ public static class PlatformPublicEvents
         PlatformMessageTypes.DeviceRevoked,
         PlatformMessageTypes.LegalVersionPublished,
         PlatformMessageTypes.TermsAccepted,
-        PlatformMessageTypes.RegistrationAccountSetupReady
+        PlatformMessageTypes.RegistrationAccountSetupReady,
+        PlatformMessageTypes.TenantDataExportRequested
     };
 
     public static IReadOnlyList<PlatformPublicEvent> From(PlatformOutboxMessage message)
@@ -126,6 +127,14 @@ public static class PlatformPublicEvents
                 return One(PlatformEventTypes.RegistrationAccountSetupReady, item.PlatformTenantId, item.OccurredUtc,
                     new PlatformRegistrationAccountSetupReadyEvent(item.PlatformTenantId, item.RegistrationId, item.OccurredUtc));
             }
+
+            case PlatformMessageTypes.TenantDataExportRequested:
+            {
+                PlatformTenantDataExportRequested item = PlatformOutboxWriter.Read<PlatformTenantDataExportRequested>(message);
+                return One(PlatformEventTypes.TenantDataExportRequested, item.PlatformTenantId, item.OccurredUtc,
+                    new PlatformTenantDataExportRequestedEvent(item.PlatformTenantId, item.RequestId, item.OccurredUtc));
+            }
+
             default:
                 return Array.Empty<PlatformPublicEvent>();
         }

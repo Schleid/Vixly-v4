@@ -69,10 +69,22 @@ public sealed class GetOperationsArrivalUseCase
         IReadOnlyList<OperationsParcel> parcels = await _dispatches.ListDispatchParcelsAsync(dispatch.Id, false, cancellationToken);
         Dictionary<Guid, DateTimeOffset?> arrived = (await _dispatches.ListLinksAsync(dispatch.Id, cancellationToken)).ToDictionary(link => link.BundleId, link => link.ArrivedUtc);
         bool canReceive = OperationsBundleDesk.Can(access!, OperationsPermissions.ArrivalsReceive, here);
-        List<OperationsArrivalBundleRow> bundles = (await _dispatches.ListDispatchBundlesAsync(dispatch.Id, cancellationToken)).Select(bundle => new OperationsArrivalBundleRow(bundle.Id,
-            bundle.Number, bundle.DestinationWarehouseId is { } to && all.TryGetValue(to, out OperationsWarehouse? target) ? target.Code : bundle.DestinationCountryCode,
-            OperationsArrivalDesk.EndsAt(here, bundle), arrived.GetValueOrDefault(bundle.Id), bundle.OpenedUtc, arrived.GetValueOrDefault(bundle.Id) is not null,
-            parcels.Count(parcel => parcel.BundleId == bundle.Id), parcels.Count(parcel => parcel.BundleId == bundle.Id && parcel.WarehouseId == here.Id))).ToList();
+        IReadOnlyList<OperationsBundle> carried = await _dispatches.ListDispatchBundlesAsync(dispatch.Id, cancellationToken);
+        IReadOnlyList<OperationsBundle> inners = carried.Any(bundle => bundle.IsHub)
+            ? await _dispatches.ListInnerBundlesAsync(carried.Where(bundle => bundle.IsHub).Select(bundle => bundle.Id).ToList(), cancellationToken)
+            : Array.Empty<OperationsBundle>();
+        string Destination(OperationsBundle bundle) => bundle.DestinationWarehouseId is { } to && all.TryGetValue(to, out OperationsWarehouse? target) ? target.Code : bundle.DestinationCountryCode;
+
+        // Owner, 2026-11-05 (H-9): a hub bundle counts its loose parcels, taken out here or not, and its small bundles follow it.
+        List<OperationsArrivalBundleRow> bundles = carried.SelectMany(bundle => new[]
+            {
+                new OperationsArrivalBundleRow(bundle.Id, bundle.Number, Destination(bundle), OperationsArrivalDesk.EndsAt(here, bundle), arrived.GetValueOrDefault(bundle.Id), bundle.OpenedUtc,
+                    arrived.GetValueOrDefault(bundle.Id) is not null, parcels.Count(parcel => parcel.BundleId == bundle.Id || parcel.HubBundleId == bundle.Id),
+                    parcels.Count(parcel => (parcel.BundleId == bundle.Id || parcel.HubBundleId == bundle.Id) && parcel.WarehouseId == here.Id))
+            }.Concat(inners.Where(inner => inner.ParentBundleId == bundle.Id).Select(inner => new OperationsArrivalBundleRow(inner.Id, inner.Number, Destination(inner),
+                OperationsArrivalDesk.EndsAt(here, inner), inner.ArrivedUtc, inner.OpenedUtc, inner.ArrivedUtc is not null && inner.CurrentWarehouseId == here.Id,
+                parcels.Count(parcel => parcel.BundleId == inner.Id), parcels.Count(parcel => parcel.BundleId == inner.Id && parcel.WarehouseId == here.Id)) { Inside = bundle.Number })))
+            .ToList();
         List<OperationsDiscrepancyRow> discrepancies = (await _arrivals.ListDispatchDiscrepanciesAsync(dispatch.Id, cancellationToken)).Select(item => new OperationsDiscrepancyRow(item.Id,
             item.Kind, item.Status, item.Code, dispatch.Number, all.TryGetValue(item.WarehouseId, out OperationsWarehouse? at) ? at.Code : string.Empty, item.CreatedUtc, item.Note,
             item.ResolvedUtc, item.IsOpen && canReceive)).ToList();

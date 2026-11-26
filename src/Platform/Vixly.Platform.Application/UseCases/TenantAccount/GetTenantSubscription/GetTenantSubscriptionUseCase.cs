@@ -67,6 +67,9 @@ public sealed class GetTenantSubscriptionUseCase
             }
         }
 
+        // P-2, P-3: the change waiting for payment; its period amount is what the next period costs once it applies.
+        PlatformScheduledChangeItem? pending = await _administration.PendingChangeAsync(subscription, plan, language, cancellationToken);
+
         PlatformPlanVersion renewalVersion = plan.Current ?? version;
         decimal nextAmount = scheduled?.PeriodAmount
             ?? (renewalVersion.Offers(subscription.Term) ? PlatformPricing.PeriodAmount(renewalVersion, subscription.Term, subscription.Licences) : 0m);
@@ -91,6 +94,7 @@ public sealed class GetTenantSubscriptionUseCase
             subscription.AccessAt(_administration.UtcNow, await _administration.AccessRulesAsync(cancellationToken)),
             scheduled,
             limits.ToDictionary(item => item.Kind, item => item.Effective),
-            version.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray()));
+            version.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray(),
+            pending));
     }
 }

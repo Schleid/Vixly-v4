@@ -80,7 +80,7 @@ public static class OperationsStaffEndpoints
             }, http.RequestAborted));
 
             return response.Succeeded
-                ? Results.Redirect("/staff/people/" + response.UserId + "?done=invited")
+                ? Results.Redirect("/staff/people/" + response.UserId + (response.MailFailed ? "?done=invited_not_sent" : "?done=invited"))
                 : StepUp(response.Error, "/staff/people") ?? await pages.ListAsync(http, null, 1, response.Error, null);
         });
 
@@ -98,12 +98,28 @@ public static class OperationsStaffEndpoints
             }, http.RequestAborted));
 
             return response.Succeeded
-                ? Results.Redirect("/staff/people/" + response.UserId + "?done=invited")
+                ? Results.Redirect("/staff/people/" + response.UserId + (response.MailFailed ? "?done=invited_not_sent" : "?done=invited"))
                 : StepUp(response.Error, "/staff/people") ?? await pages.ListAsync(http, null, 1, response.Error, null);
         });
 
+        // Owner, 2026-11-05: added, but the email did not leave: said as a problem, next to the way to send it again.
         staff.MapGet("/people/{userId:guid}", async (HttpContext http, Guid userId, string? done, StaffPages pages) =>
-            await pages.MemberAsync(http, userId, null, Done(pages, done)));
+            done == "invited_not_sent"
+                ? await pages.MemberAsync(http, userId, Vixly.Operations.Application.Staff.OperationsStaffErrors.InvitationMailFailed, null)
+                : await pages.MemberAsync(http, userId, null, Done(pages, done)));
+
+        // Owner, 2026-11-05: the invitation sent again, to a corrected address when it was mistyped; every earlier link stops working.
+        staff.MapPost("/people/{userId:guid}/invitation", async (HttpContext http, Guid userId, [FromForm] string? email,
+            Vixly.Operations.Application.UseCases.Staff.ResendOperationsStaffInvitation.ResendOperationsStaffInvitationUseCase useCase, StaffPages pages) =>
+        {
+            Vixly.Operations.Application.UseCases.Staff.ResendOperationsStaffInvitation.ResendOperationsStaffInvitationResponse response = await useCase.ExecuteAsync(
+                OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Staff.ResendOperationsStaffInvitation.ResendOperationsStaffInvitationRequest
+                {
+                    UserId = userId, Email = email, PortalSlug = OperationsTenantMiddleware.Host(http)?.CanonicalSlug ?? string.Empty
+                }, http.RequestAborted);
+            return await pages.AfterMemberActionAsync(http, userId, response.Succeeded, response.Error, "invitation");
+        });
 
         staff.MapPost("/people/{userId:guid}/grant", async (HttpContext http, Guid userId, [FromForm] Guid roleId, [FromForm] string? scope, GrantOperationsRoleUseCase useCase, StaffPages pages) =>
         {

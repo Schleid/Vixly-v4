@@ -9,6 +9,7 @@ using Vixly.Operations.Application.UseCases.Devices.ListOperationsDevices;
 using Vixly.Operations.Application.UseCases.Devices.ReleaseOperationsDevice;
 using Vixly.Operations.Application.UseCases.Devices.RequestOperationsFirstDeviceLink;
 using Vixly.Operations.Application.UseCases.Devices.UnblockOperationsDevice;
+using Vixly.Operations.Application.UseCases.Devices.WithdrawOperationsDeviceRelease;
 using Vixly.Operations.Application.UseCases.SignIn.GetOperationsSignInBrand;
 using Vixly.Operations.Web.Components.Editor;
 using Vixly.Operations.Web.Components.SignIn;
@@ -48,7 +49,7 @@ public static class OperationsDeviceEndpoints
             return response.Succeeded
                 ? Results.Redirect("/setup?link=sent")
                 : Page<SetupHomePage>(new { Company = await CompanyAsync(http, brand), Name = OperationsCurrentUser.DisplayName(http), Error = text.Describe(response.Error) });
-        }).RequireAuthorization().RequireRateLimiting(OperationsRateLimits.AccountLink);
+        }).RequireAuthorization().RequireFormToken().RequireRateLimiting(OperationsRateLimits.AccountLink);
 
         endpoints.MapGet("/devices/first", async (HttpContext http, GetOperationsSignInBrandUseCase brand) => LinkPage(await CompanyAsync(http, brand), false, null));
 
@@ -97,6 +98,8 @@ public static class OperationsDeviceEndpoints
         endpoints.MapGet("/devices/waiting", async (HttpContext http, GetOperationsSignInBrandUseCase brand) =>
             Page<DeviceWaitingPage>(new { Company = await CompanyAsync(http, brand) })).RequireAuthorization();
 
+        // Owner, 2026-11-19: the Owner and Administrators reach the licences from Billing, plan and licences (no tab of its own for them);
+        // the page stays for the device actions and for people who see devices without billing.
         endpoints.MapGet("/staff/devices", async (HttpContext http, string? done, ListOperationsDevicesUseCase useCase, GetOperationsSignInBrandUseCase brand, OperationsErrorText text,
             Microsoft.Extensions.Localization.IStringLocalizer<Vixly.Operations.Resources.OperationsText> texts) =>
             await DevicesPageAsync(http, useCase, await CompanyAsync(http, brand), text, null, done is null ? null : texts["ui.devices.done"].Value))
@@ -136,6 +139,23 @@ public static class OperationsDeviceEndpoints
         {
             ReleaseOperationsDeviceResponse response = await Unavailable(() => release.ExecuteAsync(OperationsCurrentUser.Context(http),
                 new ReleaseOperationsDeviceRequest { DeviceId = deviceId, Reason = reason ?? string.Empty, Code = code ?? string.Empty }, http.RequestAborted));
+
+            return response.Succeeded
+                ? Results.Redirect("/staff/devices?done=1")
+                : await DevicePageAsync(http, deviceId, list, await CompanyAsync(http, brand), text, response.Error);
+        }).RequireAuthorization().RequireRateLimiting(OperationsRateLimits.SecondFactor);
+
+        return MapWithdraw(endpoints);
+    }
+
+    private static IEndpointRouteBuilder MapWithdraw(IEndpointRouteBuilder endpoints)
+    {
+        // Owner, 2026-11-19 (P-6): the company takes back a release it asked for, before Control decides.
+        endpoints.MapPost("/staff/devices/{deviceId:guid}/withdraw-release", async (HttpContext http, Guid deviceId, [FromForm] string? code,
+            WithdrawOperationsDeviceReleaseUseCase withdraw, ListOperationsDevicesUseCase list, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+        {
+            WithdrawOperationsDeviceReleaseResponse response = await Unavailable(() => withdraw.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new WithdrawOperationsDeviceReleaseRequest { DeviceId = deviceId, Code = code ?? string.Empty }, http.RequestAborted));
 
             return response.Succeeded
                 ? Results.Redirect("/staff/devices?done=1")

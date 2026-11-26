@@ -30,6 +30,9 @@ public sealed class CustomerTenantMiddleware
 
     public const string UnavailablePath = "/unavailable";
 
+    // The path asked for before a status page took its place: the unavailable page's "Try again".
+    public const string AskedPathItem = "vx.customer.asked";
+
     private readonly RequestDelegate _next;
 
     public CustomerTenantMiddleware(RequestDelegate next)
@@ -120,6 +123,7 @@ public sealed class CustomerTenantMiddleware
     // Any endpoint already chosen for the asked path is dropped (UsePathBase routes early), so routing picks the status page.
     private static void Show(HttpContext http, string page, int statusCode)
     {
+        http.Items[AskedPathItem] = http.Request.Path.Value;
         http.Request.Path = page;
         http.SetEndpoint(null);
         http.Request.RouteValues.Clear();

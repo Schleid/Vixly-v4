@@ -26,10 +26,13 @@ public sealed class OperationsBundleListing
 
     private readonly IOperationsBillingRepository _billing;
 
-    public OperationsBundleListing(IOperationsBundleRepository bundles, IOperationsBillingRepository billing)
+    private readonly IOperationsLocationRepository _locations;
+
+    public OperationsBundleListing(IOperationsBundleRepository bundles, IOperationsBillingRepository billing, IOperationsLocationRepository locations)
     {
         _bundles = bundles ?? throw new ArgumentNullException(nameof(bundles));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
+        _locations = locations ?? throw new ArgumentNullException(nameof(locations));
     }
 
     public async Task<IReadOnlyList<OperationsBundleCandidate>> CandidatesAsync(OperationsBundle bundle, OperationsTenantSettings settings, CancellationToken cancellationToken,
@@ -48,8 +51,10 @@ public sealed class OperationsBundleListing
         IReadOnlyList<OperationsBundleItem> planned = (await _bundles.ListPlannedAsync(here, cancellationToken)).Where(item => !ownList || item.BundleId != bundle.Id).ToList();
         HashSet<Guid> plannedParcels = planned.Where(item => item.ParcelId is not null).Select(item => item.ParcelId!.Value).ToHashSet();
         HashSet<Guid> plannedBoxes = planned.Where(item => item.BoxId is not null).Select(item => item.BoxId!.Value).ToHashSet();
+        // A hub bundle's area (owner, 2026-11-05, H-2); a box goes in loose only for the hub itself (H-5).
+        IReadOnlySet<Guid> area = bundle.IsHub ? OperationsHubArea.Of(bundle, await _locations.ListWarehousesAsync(cancellationToken)) : new HashSet<Guid>();
         List<(OperationsParcel Parcel, OperationsShipment Shipment)> ready = (await _bundles.ListReadyAsync(here, 3000, cancellationToken))
-            .Where(item => bundle.Refuses(item.Shipment) is null && OperationsBundling.Ready(item.Parcel, item.Shipment) is null).ToList();
+            .Where(item => bundle.Refuses(item.Shipment, area) is null && OperationsBundling.Ready(item.Parcel, item.Shipment) is null).ToList();
         HashSet<Guid> held = (await _billing.ListShipmentInvoicesAsync(ready.Select(item => item.Shipment.Id).Distinct().ToList(), cancellationToken))
             .Where(invoice => invoice.ShipmentId is not null).GroupBy(invoice => invoice.ShipmentId!.Value).Where(group => OperationsBundling.Unpaid(group)).Select(group => group.Key).ToHashSet();
         ready = ready.Where(item => !held.Contains(item.Shipment.Id) || item.Shipment.FreightCollect).ToList();
@@ -61,7 +66,8 @@ public sealed class OperationsBundleListing
         ILookup<Guid, (OperationsParcel Parcel, OperationsShipment Shipment)> inBoxes = ready.Where(item => item.Parcel.BoxId is not null).ToLookup(item => item.Parcel.BoxId!.Value);
 
         foreach (OperationsRepackBox box in (await _bundles.ListBoxesAsync(here, 1000, cancellationToken))
-            .Where(box => box.Status == OperationsRepackBoxStatus.Closed && box.BundleId is null && !plannedBoxes.Contains(box.Id) && inBoxes[box.Id].Any()))
+            .Where(box => box.Status == OperationsRepackBoxStatus.Closed && box.BundleId is null && !plannedBoxes.Contains(box.Id) && inBoxes[box.Id].Any()
+                && (!bundle.IsHub || inBoxes[box.Id].First().Shipment.DestinationWarehouseId == bundle.DestinationWarehouseId)))
         {
             OperationsShipment shipment = inBoxes[box.Id].First().Shipment;
             found.Add(new OperationsBundleCandidate(box.Id, true, box.Number, shipment.Id, shipment.Number, inBoxes[box.Id].Count(), box.WeightKg ?? 0m));

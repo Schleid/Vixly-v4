@@ -49,7 +49,10 @@ public sealed class TakeOperationsPaymentUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
+
     public TakeOperationsPaymentUseCase(
+        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees,
         OperationsBillingDesk desk,
         IOperationsBillingRepository billing,
         IOperationsPaymentRepository payments,
@@ -61,6 +64,7 @@ public sealed class TakeOperationsPaymentUseCase
         IOperationsUnitOfWork unitOfWork,
         TimeProvider timeProvider)
     {
+        _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
         _payments = payments ?? throw new ArgumentNullException(nameof(payments));
@@ -92,9 +96,19 @@ public sealed class TakeOperationsPaymentUseCase
             return TakeOperationsPaymentResponse.Success(already.Id);
         }
 
-        if (await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken) is not { } invoice || warehouses.All(warehouse => warehouse.Id != invoice.WarehouseId))
+        // Owner, 2026-11-05: a freight-collect invoice is paid at its destination: there, by its cashiers, into their drawer.
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = await _billing.GetInvoiceAsync(request.InvoiceId, cancellationToken);
+        Guid paidAt = invoice is null ? Guid.Empty : await _desk.PayingWarehouseAsync(invoice, cancellationToken);
+
+        if (invoice is null || warehouses.All(warehouse => warehouse.Id != paidAt))
         {
             return TakeOperationsPaymentResponse.Failure(OperationsBillingErrors.InvoiceNotFound);
+        }
+
+        // Owner, 2026-11-05 (E-7): a colleague takes an employee's payment for their own account.
+        if (await _employees.IsOwnAsync(access!.User.Id, invoice.CustomerId, cancellationToken))
+        {
+            return TakeOperationsPaymentResponse.Failure(Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountErrors.OwnAccount);
         }
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
@@ -105,7 +119,7 @@ public sealed class TakeOperationsPaymentUseCase
             return TakeOperationsPaymentResponse.Failure(OperationsPaymentErrors.MethodNotAccepted);
         }
 
-        OperationsCashDrawer? drawer = await _payments.FindOpenDrawerAsync(access!.User.Id, invoice.WarehouseId, cancellationToken);
+        OperationsCashDrawer? drawer = await _payments.FindOpenDrawerAsync(access!.User.Id, paidAt, cancellationToken);
         Guid key = request.RequestKey == Guid.Empty ? Guid.NewGuid() : request.RequestKey;
         OperationsPayment payment;
 
@@ -118,7 +132,7 @@ public sealed class TakeOperationsPaymentUseCase
         try
         {
             payment = OperationsPayment.Take(invoice.TenantId, invoice, await _numbering.NextAsync(OperationsNumberKind.Payment, cancellationToken), request.Tenders, drawer,
-                zelleTermsAccepted, access.User.Id, key, utcNow);
+                zelleTermsAccepted, access.User.Id, key, utcNow, at: paidAt);
         }
         catch (DomainException exception)
         {

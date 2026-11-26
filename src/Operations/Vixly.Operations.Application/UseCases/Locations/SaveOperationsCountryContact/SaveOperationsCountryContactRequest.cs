@@ -24,10 +24,4 @@ public sealed class SaveOperationsCountryContactRequest
     public IReadOnlyList<string> Phones { get; init; } = Array.Empty<string>();
 
     public string? WhatsApp { get; init; }
-
-    public string? Email { get; init; }
-
-    public string? Hours { get; init; }
-
-    public int SortOrder { get; init; }
 }

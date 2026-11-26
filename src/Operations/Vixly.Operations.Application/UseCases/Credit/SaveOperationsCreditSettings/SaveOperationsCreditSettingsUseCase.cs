@@ -78,6 +78,7 @@ public sealed class SaveOperationsCreditSettingsUseCase
         try
         {
             settings.ChangeCredit(request.TermsDays, request.OverLimit, request.Statements, utcNow);
+            settings.ChangeInterest(request.ChargeInterest, request.InterestMonthlyRate, request.InterestMinimum, utcNow);
         }
         catch (DomainException exception)
         {
@@ -85,7 +86,8 @@ public sealed class SaveOperationsCreditSettingsUseCase
         }
 
         _audit.Record(access!.User.Id, "ops.credit.settings_saved", nameof(OperationsTenantSettings), settings.Id, before: before,
-            after: new { days = settings.CreditTermsDays, overLimit = settings.CreditOverLimit.ToString(), statements = settings.CreditStatements });
+            after: new { days = settings.CreditTermsDays, overLimit = settings.CreditOverLimit.ToString(), statements = settings.CreditStatements, interest = settings.ChargeInterest,
+                rate = settings.InterestMonthlyRate, minimum = settings.InterestMinimum });
 
         return await _unitOfWork.SaveChangesAsync(cancellationToken)
             ? SaveOperationsCreditSettingsResponse.Success()

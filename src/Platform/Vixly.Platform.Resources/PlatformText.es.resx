@@ -8747,7 +8747,7 @@ Gracias: hemos recibido el pago y se ha restablecido el acceso completo a Vixly 
     <comment>needs-review</comment>
   </data>
   <data name="ui.permission.platform.licensing.approve_release" xml:space="preserve">
-    <value>Decidir liberaciones por encima del cupo</value>
+    <value>Decidir las liberaciones de licencias que piden las empresas</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.permission_area.licensing" xml:space="preserve">
@@ -10911,7 +10911,7 @@ Si nadie en {company} lo pidió, contáctenos de inmediato en {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.security.require_mfa_no" xml:space="preserve">
-    <value>Nadie está obligado a configurarla. Quienes no la tienen inician sesión con su contraseña y confirman con ella las acciones sensibles; quienes la configuraron la siguen usando.</value>
+    <value>No se pide ningún segundo paso. Todos inician sesión con su contraseña y confirman con ella las acciones sensibles, incluso quienes configuraron una aplicación de autenticación o una llave de acceso.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.security.updated" xml:space="preserve">
@@ -11903,5 +11903,223 @@ Detalles: {link}</value>
   <data name="ui.nav.waiting" xml:space="preserve">
     <value>{count} pendientes</value>
     <comment>needs-review</comment>
+  </data>
+  <data name="ui.version" xml:space="preserve">
+    <value>Versión {version}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.title" xml:space="preserve">
+    <value>Versiones desplegadas</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.intro" xml:space="preserve">
+    <value>Cada sitio se copia por separado. Cada uno indica la versión con la que se construyó; un sitio por detrás de la más reciente aún necesita las secciones de las notas de versión posteriores a la suya.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.newest" xml:space="preserve">
+    <value>La más reciente: {version}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site" xml:space="preserve">
+    <value>Sitio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.version" xml:space="preserve">
+    <value>Versión</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state" xml:space="preserve">
+    <value>Estado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.address" xml:space="preserve">
+    <value>Dirección consultada</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.this_site" xml:space="preserve">
+    <value>Este sitio</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.refresh" xml:space="preserve">
+    <value>Volver a consultar</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.control" xml:space="preserve">
+    <value>Control</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.platform_api" xml:space="preserve">
+    <value>API Platform</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.operations_web" xml:space="preserve">
+    <value>Operations Web (personal y sitios de las empresas)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.operations_api" xml:space="preserve">
+    <value>API Operations</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.customer_portal" xml:space="preserve">
+    <value>Portal del cliente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.site.public" xml:space="preserve">
+    <value>Sitio público</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state.current" xml:space="preserve">
+    <value>Al día</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state.behind" xml:space="preserve">
+    <value>Atrasado</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state.no_version" xml:space="preserve">
+    <value>Aún sin versión (copiado antes de 4.0.259)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state.unreachable" xml:space="preserve">
+    <value>Sin respuesta</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.versions.state.not_set" xml:space="preserve">
+    <value>Dirección no definida</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.subscriptions.change_awaiting_payment" xml:space="preserve">
+    <value>Hay un cambio pendiente de pago. Pague su factura, o espere a que caduque, antes de pedir otro.</value>
+  </data>
+  <data name="ui.subscription_history.change_awaiting_payment" xml:space="preserve">
+    <value>Cambio a {plan}, {term}, {licences} licencias pendiente del pago de {charge}</value>
+  </data>
+  <data name="ui.subscription_history.pending_change_lapsed" xml:space="preserve">
+    <value>Cambio pendiente cancelado: la factura {invoice} no se pagó a su vencimiento</value>
+  </data>
+  <data name="ui.subscription_history.scheduled_change_dropped" xml:space="preserve">
+    <value>Cambio previsto a {licences} licencias cancelado en la renovación: {inUse} dispositivos aún tenían una licencia</value>
+  </data>
+  <data name="ui.subscription_history.licences_true_up" xml:space="preserve">
+    <value>Licencias fijadas en {licences} en la renovación (antes: {fromLicences}; límite {limit})</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.change_awaiting_payment" xml:space="preserve">
+    <value>Cambio de suscripción pendiente de pago</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.change_lapsed" xml:space="preserve">
+    <value>Cambio de suscripción impagado cancelado</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.scheduled_change_dropped" xml:space="preserve">
+    <value>Cambio previsto cancelado en la renovación</value>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.licences_true_up" xml:space="preserve">
+    <value>Licencias ajustadas en la renovación</value>
+  </data>
+  <data name="ui.billing_document.change_not_paid" xml:space="preserve">
+    <value>Cambio de plan o de licencias no pagado a su vencimiento</value>
+  </data>
+  <data name="email.licence_notice.over_limit.subject" xml:space="preserve">
+    <value>Más dispositivos tienen licencia de lo que permite su plan</value>
+  </data>
+  <data name="email.licence_notice.over_limit.body" xml:space="preserve">
+    <value>Hola {name}:
+
+{inUse} dispositivos de {company} tienen una licencia; su plan permite {limit}.
+
+Solicite la liberación de {extra} dispositivos antes de su renovación del {date} (Empresa → Facturación, plan y licencias). Hasta entonces no se pueden comprar licencias ni añadir dispositivos nuevos.
+
+Si los dispositivos aún tienen licencia en la renovación, las {extra} licencias de más se facturan con ella.
+
+¿Preguntas? Escríbanos a {support}.</value>
+  </data>
+  <data name="email.licence_notice.change_dropped.subject" xml:space="preserve">
+    <value>Se canceló el cambio de plan previsto</value>
+  </data>
+  <data name="email.licence_notice.change_dropped.body" xml:space="preserve">
+    <value>Hola {name}:
+
+El cambio de plan que {company} programó para el {date} se canceló: {inUse} dispositivos aún tenían licencia, más de lo que permitía el plan nuevo.
+
+Su suscripción se renovó en su plan actual con {licences} licencias. Para cambiarla de nuevo, haga liberar primero los dispositivos y luego programe el cambio (Empresa → Facturación, plan y licencias).
+
+¿Preguntas? Escríbanos a {support}.</value>
+  </data>
+  <data name="email.licence_notice.true_up.subject" xml:space="preserve">
+    <value>Licencias de más facturadas con su renovación</value>
+  </data>
+  <data name="email.licence_notice.true_up.body" xml:space="preserve">
+    <value>Hola {name}:
+
+En la renovación del {date}, {inUse} dispositivos de {company} tenían una licencia; su plan permite {limit}. La renovación factura {licences} licencias, {extra} por encima del límite.
+
+No se pueden añadir dispositivos nuevos hasta que el número esté dentro del límite. Solicite la liberación de los dispositivos que ya no use o pase a un plan que permita más (Empresa → Facturación, plan y licencias).
+
+¿Preguntas? Escríbanos a {support}.</value>
+  </data>
+  <data name="ui.subscriptions.pending_change" xml:space="preserve">
+    <value>Solicitado el {date}: {plan}, {term}, {licences} licencias. Se aplica cuando se paga su factura; si no se paga al vencimiento, caduca.</value>
+  </data>
+  <data name="ui.back.to" xml:space="preserve">
+    <value>Volver a {page}</value>
+  </data>
+  <data name="ui.back.plain" xml:space="preserve">
+    <value>Volver</value>
+  </data>
+  <data name="ui.tenants.export_title" xml:space="preserve">
+    <value>Exportación de datos</value>
+  </data>
+  <data name="ui.tenants.export_intro" xml:space="preserve">
+    <value>En los 30 días siguientes al fin de la cuenta, la empresa puede pedir todos sus datos. Operations los prepara y envía un enlace de descarga al propietario registrado; el enlace funciona 7 días. Usted nunca ve los datos ni el enlace.</value>
+  </data>
+  <data name="ui.tenants.export_request" xml:space="preserve">
+    <value>Preparar una exportación de datos</value>
+  </data>
+  <data name="ui.tenants.export_requested" xml:space="preserve">
+    <value>Se pidió la exportación. El propietario recibe el enlace por correo en unos minutos.</value>
+  </data>
+  <data name="ui.tenants.export_status.requested" xml:space="preserve">
+    <value>En preparación</value>
+  </data>
+  <data name="ui.tenants.export_status.ready" xml:space="preserve">
+    <value>Enviada</value>
+  </data>
+  <data name="ui.tenants.export_status.failed" xml:space="preserve">
+    <value>Fallida</value>
+  </data>
+  <data name="ui.tenants.export_asked" xml:space="preserve">
+    <value>pedida el {time}</value>
+  </data>
+  <data name="ui.tenants.export_sent" xml:space="preserve">
+    <value>Enlace enviado a {address}; funciona hasta el {time}.</value>
+  </data>
+  <data name="ui.tenants.export_failed_no_owner" xml:space="preserve">
+    <value>No hay un correo de propietario registrado. Corrija el contacto del propietario y vuelva a prepararla.</value>
+  </data>
+  <data name="ui.tenants.export_failed_other" xml:space="preserve">
+    <value>No se pudo preparar la exportación. Vuelva a prepararla; si falla otra vez, avise al equipo técnico.</value>
+  </data>
+  <data name="platform.tenants.export_not_closed" xml:space="preserve">
+    <value>Aquí solo se puede pedir una exportación para una empresa cuya cuenta terminó. El propietario de una empresa activa la exporta desde Operations.</value>
+  </data>
+  <data name="platform.tenants.export_window_over" xml:space="preserve">
+    <value>La cuenta terminó hace más de {days} días; ya no se puede pedir la exportación.</value>
+  </data>
+  <data name="platform.tenants.export_open" xml:space="preserve">
+    <value>Se está preparando una exportación o su enlace todavía funciona.</value>
+  </data>
+  <data name="platform.tenants.export_not_found" xml:space="preserve">
+    <value>Esta exportación de datos no existe.</value>
+  </data>
+  <data name="platform.tenants.export_result_invalid" xml:space="preserve">
+    <value>El resultado de la exportación de datos no es válido.</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_requested" xml:space="preserve">
+    <value>Exportación de datos pedida</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_ready" xml:space="preserve">
+    <value>Exportación de datos enviada</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.export_failed" xml:space="preserve">
+    <value>Exportación de datos fallida</value>
   </data>
 </root>

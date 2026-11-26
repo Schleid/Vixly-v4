@@ -27,3 +27,16 @@ Carrier records describe the transport companies used by {brandName} and their d
 
 ## What happens next
 Check the rate’s destination and start date after saving. A later rate replaces an earlier one from its start date. Future rates can be removed before they start. Saving a carrier or cost rate does not publish customer freight prices or create a departure; configure those through their own workflows.
+
+## Worked example
+Create the actual transport company with its transport kind, account reference and the airline prefix where applicable. On its rate area, choose the intended destination and start date, then enter the appropriate air or ocean cost method. Keep company carrier cost distinct from the freight price sold to the customer. Inspect a dispatch's computed cost after it departs.
+
+## If the next action is unavailable
+A carrier with no applicable rate can leave cost unknown; that is not zero cost. A future cost version should not be mistaken for today's rate. Recording a master air reference on a dispatch is not creating an airline-issued master document.
+
+## On this screen
+1. Name; 2. Airline prefix; 3. Kind Air Ocean Ground.
+
+[![Carriers and their rates](/help/media/operations-v2/en-carriers.png)](/help/media/operations-v2/en-carriers.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

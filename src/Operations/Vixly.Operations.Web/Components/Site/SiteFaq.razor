@@ -18,7 +18,7 @@ IMPORTANT NOTES:
 
 @if (Items.Count > 0)
 {
-    <section class="site-section site-section--faq" aria-labelledby="faq-title">
+    <section class="site-section site-section--faq" id="faq" aria-labelledby="faq-title">
         <h2 id="faq-title">@T["site.faq.title"]</h2>
         @foreach ((string question, string answer) in Items)
         {

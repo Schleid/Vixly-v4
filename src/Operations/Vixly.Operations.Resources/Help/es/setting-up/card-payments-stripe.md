@@ -26,3 +26,16 @@ Los pagos con tarjeta, en la página de pago y en los lectores, los cobra la pro
 
 ## Qué pasa después
 Las claves se comprueban con Stripe antes de guardarlas. Una clave restringida a la que le falte uno de los permisos anteriores se rechaza, indicando el permiso que hay que añadir. Una vez guardadas, las claves no se vuelven a mostrar (solo sus últimos caracteres) y se guardan cifradas. Marque las tarjetas en los métodos que acepta la empresa, haga un pequeño pago de prueba, reembólselo y compruebe en Stripe que los envíos del webhook se realizaron. Una clave secreta completa (sk_) también funciona, pero da mucho más acceso del necesario: prefiera la clave restringida. Para cambiar las claves, guarde las nuevas sobre las anteriores; para dejar de usarlas, use **Desconectar Stripe**.
+
+## Ejemplo práctico
+Conecte Stripe de la empresa en su panel con la credencial restringida requerida. Revise cuenta y métodos antes de ofrecer tarjetas. Distinga lector y página de pago y compruebe destino.
+
+## Si la siguiente acción no está disponible
+No ponga números de tarjeta en notas. Guardar conexión no es pagar. Sin confirmación del proveedor, no cree un cobro ficticio. Mantenga claves fuera de capturas y mensajes.
+
+## En esta pantalla
+1. Clave secreta (sk_… o restringida rk_…); 2. Clave publicable (pk_…); 3. Secreto de firma del webhook (whsec_…).
+
+[![Conectar su cuenta de Stripe](/help/media/operations-v2/es-card-payments-stripe.png)](/help/media/operations-v2/es-card-payments-stripe.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

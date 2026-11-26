@@ -15,11 +15,11 @@ namespace Vixly.Operations.Application.Tests;
 // FILE: OperationsRequireMfaTests.cs
 //
 // PURPOSE:
-// The company's Require MFA (owner, 2026-10-22): Yes by default;
-// with No, nobody is made to set up an authenticator, people
-// without one confirm with the password, people with one keep
-// using it; only the Owner or an Administrator changes it, after
-// confirming.
+// The company's Require MFA (owner, 2026-10-22): Yes by default, and
+// the same for everyone (owner, 2026-11-06). Yes: every staff member
+// uses an authenticator app, and whoever has none sets one up. No:
+// nobody is asked for a code, also people who set up an app; only
+// the Owner or an Administrator changes it, after confirming.
 //
 // RESPONSIBILITIES:
 // - Carry the values named above, nothing more
@@ -60,26 +60,37 @@ public sealed class OperationsRequireMfaTests
     }
 
     [Fact]
-    public async Task RequireMfaNo_TheOwnerWithAnApp_StillUsesIt()
+    public async Task RequireMfaNo_TheOwnerWithAnApp_IsNotAskedForTheCode()
     {
         RequireMfa(false);
         _kit.Owner(withApp: true);
 
         BeginOperationsSignInResponse response = await Begin();
 
-        Assert.Empty(response.SessionToken);
-        Assert.NotEmpty(response.ChallengeToken);
-        Assert.False(response.EnrolmentRequired);
+        Assert.True(response.Succeeded);
+        Assert.NotEmpty(response.SessionToken);
+        Assert.Empty(response.ChallengeToken);
     }
 
     [Fact]
-    public async Task RequireMfaNo_StaffWideRuleDoesNotApply()
+    public async Task RequireMfaYes_StaffWithoutAnApp_MustSetOneUp_AndStaffWithOne_UseIt()
     {
-        RequireMfa(false);
-        _kit.Store.Settings!.RequireSecondFactor(true, _kit.Clock.GetUtcNow());
-        _kit.Owner(withApp: false);
+        OperationsUser clerk = Staff("ada@northwind.example", withApp: false);
+        Staff("alan@northwind.example", withApp: true);
 
-        Assert.NotEmpty((await Begin()).SessionToken);
+        BeginOperationsSignInResponse first = await Begin("ada@northwind.example");
+        Assert.True(first.EnrolmentRequired);
+        Assert.Empty(first.SessionToken);
+        Assert.False(clerk.RequiresSecondFactor);
+
+        BeginOperationsSignInResponse second = await Begin("alan@northwind.example");
+        Assert.False(second.EnrolmentRequired);
+        Assert.NotEmpty(second.ChallengeToken);
+        Assert.Empty(second.SessionToken);
+
+        RequireMfa(false);
+        Assert.NotEmpty((await Begin("ada@northwind.example")).SessionToken);
+        Assert.NotEmpty((await Begin("alan@northwind.example")).SessionToken);
     }
 
     [Fact]
@@ -99,14 +110,19 @@ public sealed class OperationsRequireMfaTests
     }
 
     [Fact]
-    public async Task StepUp_SomeoneWithAnApp_CannotUseThePassword()
+    public async Task StepUp_SomeoneWithAnApp_UsesThePassword_OnlyWhenRequireMfaIsNo()
     {
-        RequireMfa(false);
         OperationsUser owner = _kit.Owner(withApp: true);
         OperationsStepUp stepUp = new(_kit.Services, _kit.Clock, _kit.Store, _kit.Services);
 
         Assert.False(await stepUp.PasswordConfirmsAsync(owner, CancellationToken.None));
         Assert.Equal("ops.auth.code_invalid", (await stepUp.CheckAsync(owner, Password, CancellationToken.None))?.Code);
+
+        RequireMfa(false);
+
+        Assert.True(await stepUp.PasswordConfirmsAsync(owner, CancellationToken.None));
+        Assert.Equal("ops.auth.code_invalid", (await stepUp.CheckAsync(owner, "not the password at all", CancellationToken.None))?.Code);
+        Assert.Null(await stepUp.CheckAsync(owner, Password, CancellationToken.None));
     }
 
     [Fact]
@@ -148,8 +164,25 @@ public sealed class OperationsRequireMfaTests
         _kit.Store.Settings.ChangeRequireMfa(value, _kit.Clock.GetUtcNow());
     }
 
-    private Task<BeginOperationsSignInResponse> Begin() =>
-        _kit.Begin().ExecuteAsync(_kit.Context, new BeginOperationsSignInRequest { Email = "grace@northwind.example", Password = Password }, CancellationToken.None);
+    private Task<BeginOperationsSignInResponse> Begin(string email = "grace@northwind.example") =>
+        _kit.Begin().ExecuteAsync(_kit.Context, new BeginOperationsSignInRequest { Email = email, Password = Password }, CancellationToken.None);
+
+    // A staff member with no role, with or without an authenticator app.
+    private OperationsUser Staff(string email, bool withApp)
+    {
+        DateTimeOffset now = _kit.Clock.GetUtcNow();
+        OperationsUser user = OperationsUser.InviteStaff(_kit.TenantId, "Ada Lovelace", EmailAddress.Create(email), LanguageCode.En, now);
+        user.AcceptInvitation(_kit.Services.Hash(Password), now);
+
+        if (withApp)
+        {
+            user.BeginAuthenticatorEnrolment("enc-app", now);
+            user.ConfirmAuthenticatorApp(1, now);
+        }
+
+        _kit.Store.Users.Add(user);
+        return user;
+    }
 
     // A staff member with the settings right through a role, and an authenticator app.
     private OperationsUser Editor()

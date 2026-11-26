@@ -7,7 +7,7 @@ const origin='https://localhost:7444';
 const output=path.join(root,'src/Customer/Vixly.Customer.Web/wwwroot/help/media/v2');
 const scenes=[
  {id:'mailbox',url:'/customer/',marks:['.customer-portal__code','.customer-portal__mailbox']},
- {id:'announce',url:'/customer/packages/new',marks:['.customer-prealert-form .customer-field-duo:first-of-type','input[name="tracking"]','textarea[name="contents"]','.customer-prealert-form button[type="submit"]']},
+ {id:'announce',url:'/customer/packages/new',marks:['.customer-prealert-form .customer-field-duo:first-of-type','input[name="tracking"]','.customer-items','.customer-prealert-form button[type="submit"]']},
  {id:'shipment',url:'/customer/packages/shipments/new',marks:['.customer-destination-fieldset','input[name="parcelCount"]','.customer-recipient-fieldset','.customer-options-grid','.customer-packages-choice-grid','.customer-shipment-form button[type="submit"]']}
 ];
 async function overlay(page, selectors) {
@@ -52,7 +52,7 @@ async function overlay(page, selectors) {
 (async()=>{
  await fs.mkdir(output,{recursive:true});
  const browser=await chromium.launch({channel:'msedge',headless:true});
- const manifest={version:2,captured:'2026-10-27',capture:'browser document only',fixture:'build/CustomerHelpCapture',viewport:{width:1280,height:960},images:[]};
+ const manifest={version:2,captured:'2026-11-11',capture:'browser document only',fixture:'build/CustomerHelpCapture',viewport:{width:1280,height:960},images:[]};
  try{
   for(const language of ['en','fr','es']){
    const context=await browser.newContext({viewport:manifest.viewport,locale:language,timezoneId:'UTC'});
@@ -65,7 +65,7 @@ async function overlay(page, selectors) {
     if(await page.locator('html').getAttribute('lang')!==language)throw new Error('Wrong language');
     if(scene.id==='announce'){
      await page.locator('input[name="carrier"]').fill('Demo carrier');await page.locator('input[name="store"]').fill('Demo store');
-     await page.locator('input[name="tracking"]').fill('DEMO-TRACK-001');await page.locator('textarea[name="contents"]').fill('2 cotton shirts');await page.locator('input[name="value"]').fill('35');
+     await page.locator('input[name="tracking"]').fill('DEMO-TRACK-001');await page.locator('input[name="item_words"]').first().fill('Cotton shirt');await page.locator('input[name="item_qty"]').first().fill('2');await page.locator('input[name="item_value"]').first().fill('15');
     }
     if(scene.id==='shipment'){await page.locator('input[name="parcelCount"]').fill('1');await page.locator('input[name="preAlerts"]').first().check();}
     const marked=await overlay(page,scene.marks);

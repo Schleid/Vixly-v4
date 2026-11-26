@@ -53,6 +53,7 @@ public static class OperationsPickupEndpoints
                 response.WarehouseId,
                 Query = query,
                 response.Rows,
+                response.Searched,
                 Error = errors.Describe(response.Error)
             });
         });

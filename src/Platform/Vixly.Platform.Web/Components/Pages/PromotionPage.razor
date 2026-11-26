@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/promotions/{PromotionId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/promotions">@T["ui.promotions.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/promotions")">@Return.Label(T["ui.promotions.back"])</a></p>
 <PromotionSummary PromotionId="@PromotionId" />
 
 @code {

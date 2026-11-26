@@ -45,7 +45,8 @@ public static class CustomerPayMethods
             methods.Add(BankTransfer);
         }
 
-        if (invoices.CardOffered && invoice.State is "unpaid" or "on_account")
+        // Credit accounts (owner, 2026-11-11): an invoice charged to the account is paid on the account, not alone.
+        if (invoices.CardOffered && invoice.State == "unpaid")
         {
             methods.Add(Card);
         }

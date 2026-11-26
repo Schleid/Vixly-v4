@@ -92,6 +92,7 @@ public sealed class GetOperationsTicketUseCase
             ? (await _people.HandlersAsync(ticket.Topic, warehouse, cancellationToken)).Select(user => (user.Id, user.FullName)).ToList()
             : Array.Empty<(Guid, string)>();
 
-        return GetOperationsTicketResponse.Success(ticket, warehouse, customer?.Code, named ? customer?.FullName : null, lookalikes, canAnswer, agentName, takenByName, handlers);
+        bool canOpenClaim = ticket.Topic == OperationsTicketTopic.Claim && ticket.Status != OperationsTicketStatus.Resolved && access.Has(OperationsPermissions.ClaimsHandle);
+        return GetOperationsTicketResponse.Success(ticket, warehouse, customer?.Code, named ? customer?.FullName : null, lookalikes, canAnswer, agentName, takenByName, handlers, canOpenClaim);
     }
 }

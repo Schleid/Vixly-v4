@@ -29,4 +29,7 @@ public sealed class SignUpOperationsCustomerRequest
     public string Password { get; init; } = string.Empty;
 
     public string PortalSlug { get; init; } = string.Empty;
+
+    // Owner, 2026-11-25: the version of the company's terms the customer ticked; required when the company asks for acceptance.
+    public string? TermsVersion { get; init; }
 }

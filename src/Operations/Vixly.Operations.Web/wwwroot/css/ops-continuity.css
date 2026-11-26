@@ -121,7 +121,7 @@ dl.ops-invoice__totals > div {
 .ops-compact-tabs > [role=tabpanel] { margin:0; max-width:none; }
 .ops-compact-tabs > [role=tabpanel] > h2 { font-size:.875rem; }
 .ops-customer-tabs .ops-record-summary { padding-top:1rem; background:var(--vx-color-surface); border-top:1px solid var(--vx-color-border); }
-.ops-customer-tabs .ops-record-summary dl { display:grid; grid-template-columns:minmax(8rem,.5fr) minmax(0,1fr) minmax(8rem,.5fr) minmax(0,1fr); gap:.6rem 1rem; margin:0; }
+.ops-customer-tabs .ops-record-summary dl:not(.ops-customer-facts) { display:grid; grid-template-columns:minmax(8rem,.5fr) minmax(0,1fr) minmax(8rem,.5fr) minmax(0,1fr); gap:.6rem 1rem; margin:0; }
 .ops-customer-tabs .ops-record-summary dt { margin:0; font-size:.75rem; letter-spacing:0; text-transform:none; align-self:start; }
 .ops-customer-tabs .ops-record-summary dd { margin:0; font-size:.8125rem; line-height:1.5; overflow-wrap:anywhere; }
 .ops-customer-tabs > form.ops-editor__panel { grid-template-columns:repeat(2,minmax(0,20rem)); justify-content:start; }
@@ -150,14 +150,14 @@ dl.ops-invoice__totals > div {
 .ops-editor__main[data-section=inspection_setup] .ops-editor__panel > ul:empty { display:none; }
 .ops-editor__main[data-section=shipments] .ops-editor__details { grid-template-columns:9rem minmax(0,1fr) 9rem minmax(0,1fr); gap:.6rem 1rem; }
 @media(max-width:800px) {
- .ops-customer-tabs .ops-record-summary dl,.ops-editor__main[data-section=shipments] .ops-editor__details { grid-template-columns:8rem minmax(0,1fr); }
+ .ops-customer-tabs .ops-record-summary dl:not(.ops-customer-facts),.ops-editor__main[data-section=shipments] .ops-editor__details { grid-template-columns:8rem minmax(0,1fr); }
  .ops-customer-tabs > form.ops-editor__panel { grid-template-columns:minmax(0,1fr); }
  .ops-location-layout .ops-editor__list li > a:first-child { flex-basis:100%; }
 }
 @media(max-width:500px) {
  .ops-editor__panel { padding:.85rem; }
  .ops-section-tabs > button { padding:.6rem .7rem; }
- .ops-customer-tabs .ops-record-summary dl { grid-template-columns:7rem minmax(0,1fr); gap:.65rem; }
+ .ops-customer-tabs .ops-record-summary dl:not(.ops-customer-facts) { grid-template-columns:7rem minmax(0,1fr); gap:.65rem; }
  .ops-editor__main[data-section=shipments] .ops-editor__details { grid-template-columns:minmax(0,1fr); gap:.25rem; }
  .ops-editor__main[data-section=shipments] .ops-editor__details dd { margin-bottom:.65rem; }
 }

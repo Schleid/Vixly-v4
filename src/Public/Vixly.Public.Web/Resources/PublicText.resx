@@ -893,4 +893,40 @@
   <data name="public.plans.feature.payables" xml:space="preserve">
     <value>Bills and profit per shipment</value>
   </data>
+  <data name="public.features.shipments.screen" xml:space="preserve">
+    <value>The shipments list, with each shipment's state, customer, destination and service</value>
+  </data>
+  <data name="public.features.parcels.screen" xml:space="preserve">
+    <value>The parcels list, with tracking numbers, weights and where each parcel stands</value>
+  </data>
+  <data name="public.features.dispatch.screen" xml:space="preserve">
+    <value>The dispatches list, with destinations, cutoffs and bundles, and the form to plan a new one</value>
+  </data>
+  <data name="public.features.warehouse.screen" xml:space="preserve">
+    <value>Packages on hand in a warehouse, with shelf, customer and days on hand</value>
+  </data>
+  <data name="public.features.billing.screen" xml:space="preserve">
+    <value>The invoices list, with totals, amounts still to pay and each invoice's state</value>
+  </data>
+  <data name="public.features.customers.screen" xml:space="preserve">
+    <value>A customer's portal: their mailbox address and customer code</value>
+  </data>
+  <data name="public.features.organization.screen" xml:space="preserve">
+    <value>Branches and warehouses, each with its city and whether it shows on the website</value>
+  </data>
+  <data name="public.home.demo.title" xml:space="preserve">
+    <value>See Vixly at work</value>
+  </data>
+  <data name="public.home.demo.lead" xml:space="preserve">
+    <value>One minute, one shipment: from the counter to the payment, on the real screens.</value>
+  </data>
+  <data name="public.home.demo.note" xml:space="preserve">
+    <value>No sound. A demo company with fictional customers: finding the customer, creating the shipment, scanning the parcels, planning the dispatch and taking the payment.</value>
+  </data>
+  <data name="public.home.demo.fallback" xml:space="preserve">
+    <value>Your browser cannot play this video.</value>
+  </data>
+  <data name="public.contact.call" xml:space="preserve">
+    <value>Prefer to talk? Call us:</value>
+  </data>
 </root>

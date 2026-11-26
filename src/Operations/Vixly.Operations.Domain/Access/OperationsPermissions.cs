@@ -97,8 +97,24 @@ public static class OperationsPermissions
 
     public const string InsuranceManage = "ops.insurance.manage";
 
+    // Slice 5B step 2: handle claims (given per warehouse); approve settlements above the company's amount (company-wide only).
+    public const string ClaimsHandle = "ops.claims.handle";
+
+    public const string ClaimsApprove = "ops.claims.approve";
+
     // Slice 5C: serve customers at the front-desk counter: find them, create their shipments, enter their parcels. Given per warehouse.
     public const string CounterServe = "ops.counter.serve";
+
+    // Owner, 2026-11-05 (C-3, C-5): send company shipments at the counter (given per warehouse); approve clearing them as company use (company-wide only).
+    public const string CompanyShipmentsSend = "ops.company_shipments.send";
+
+    public const string CompanyShipmentsApprove = "ops.company_shipments.approve";
+
+    // Owner, 2026-11-05 (E-1): switch employee discounts on, set their levels and caps, and give each employee theirs. Company-wide only; the Administrator holds it.
+    public const string EmployeeDiscountsManage = "ops.employee_discounts.manage";
+
+    // Owner, 2026-11-25: write and publish the company's terms of service and privacy notice for its customers. Company-wide only.
+    public const string CustomerTermsManage = "ops.customer_terms.manage";
 
     // Slice 5E: receive, adjust, transfer and count the supplies stock. Given per warehouse.
     public const string SuppliesStock = "ops.supplies.stock";
@@ -177,8 +193,10 @@ public static class OperationsPermissions
         InspectionConfigure, InspectionPerform, HoldsManage,
         ChargesConfigure, QuotesCreate,
         ShipmentsView, ShipmentsManage,
-        InsuranceView, InsuranceManage,
+        InsuranceView, InsuranceManage, ClaimsHandle, ClaimsApprove,
         CounterServe,
+        CompanyShipmentsSend, CompanyShipmentsApprove, EmployeeDiscountsManage,
+        CustomerTermsManage,
         SuppliesStock,
         DiscountsApprove,
         InvoicesView, CreditsRequest, CreditsApprove,
@@ -207,7 +225,7 @@ public static class OperationsPermissions
         SettingsEdit, CompanyEditContacts, CompanyRequestChange,
         BranchesManage, WarehousesManage, ServicesManage, ChargesConfigure, CarriersManage, InspectionConfigure,
         BrandEdit, BrandPublish, AuditView,
-        CustomersView, SupportLookup
+        CustomersView, SupportLookup, CompanyShipmentsApprove, EmployeeDiscountsManage, ClaimsApprove, CustomerTermsManage
     };
 
     // Owner, 2026-10-29 (S-5): an outside account holds nothing but the support lookup, whatever its roles say.

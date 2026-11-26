@@ -56,6 +56,10 @@ public sealed class OperationsOnboardingHttpTests : IClassFixture<OperationsWebD
         (HttpResponseMessage _, string setup) = await owner.GetAsync("/setup");
         Assert.Contains("Email me the link for this computer", setup, StringComparison.Ordinal);
         Assert.DoesNotContain("Terms", setup, StringComparison.Ordinal);
+        // App review 2026-11-08, finding 3: without the page's form token, nothing is sent.
+        (HttpResponseMessage forged, string _) = await owner.PostAsync("/setup/first-device", string.Empty);
+        Assert.Equal(HttpStatusCode.BadRequest, forged.StatusCode);
+        Assert.Empty(_host.Devices.FirstDeviceLinks);
         (HttpResponseMessage asked, string _) = await owner.PostAsync("/setup/first-device", setup);
         Assert.Equal("/setup?link=sent", asked.Headers.Location?.OriginalString);
         (Guid linkTenant, string token) = Assert.Single(_host.Devices.FirstDeviceLinks);

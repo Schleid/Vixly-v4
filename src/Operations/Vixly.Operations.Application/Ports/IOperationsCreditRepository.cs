@@ -35,8 +35,35 @@ public interface IOperationsCreditRepository
     Task<IReadOnlyList<Domain.Billing.OperationsInvoice>> ListAccountInvoicesAsync(IReadOnlyCollection<Guid> customerIds, CancellationToken cancellationToken);
 
     // Read only, oldest first: charges above a limit waiting for the credit department, still owed.
+    // Tracked: the invoices charged to a customer's account and still owed, for a payment on the account (owner, 2026-11-11).
+    Task<IReadOnlyList<Domain.Billing.OperationsInvoice>> ListChargedOwedAsync(Guid customerId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Domain.Billing.OperationsInvoice>> ListAwaitingAsync(int take, CancellationToken cancellationToken);
 
     // System scope: the companies with an active account (the monthly notice).
+    // The credit contract (owner, 2026-11-11, section 8).
+    void Add(OperationsCreditContract contract);
+
+    void Add(OperationsCreditSignature signature);
+
+    // Read only: the newest version, or none.
+    Task<OperationsCreditContract?> FindLatestContractAsync(CancellationToken cancellationToken);
+
+    Task<OperationsCreditContract?> GetContractAsync(Guid contractId, CancellationToken cancellationToken);
+
+    // Read only, newest first.
+    Task<IReadOnlyList<OperationsCreditContract>> ListContractsAsync(int take, CancellationToken cancellationToken);
+
+    // Tracked.
+    Task<OperationsCreditSignature?> GetSignatureAsync(Guid signatureId, CancellationToken cancellationToken);
+
+    // Tracked: every account not closed (to ask everyone to sign), or those asked to sign before a time (reminders).
+    Task<IReadOnlyList<OperationsCreditAccount>> ListOpenAccountsAsync(int take, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OperationsCreditAccount>> ListAskedToSignBeforeAsync(DateTimeOffset before, int take, CancellationToken cancellationToken);
+
+    // Read only: a customer's charges for a month's interest: charged to the account, due before the month ends, still owed or changed since it began; never interest.
+    Task<IReadOnlyList<Domain.Billing.OperationsInvoice>> ListChargesForInterestAsync(Guid customerId, DateOnly lastDay, DateTimeOffset changedSince, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Guid>> ListTenantsWithAccountsAsync(CancellationToken cancellationToken);
 }

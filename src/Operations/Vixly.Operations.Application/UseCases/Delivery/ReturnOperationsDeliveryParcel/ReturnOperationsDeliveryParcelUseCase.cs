@@ -97,7 +97,7 @@ public sealed class ReturnOperationsDeliveryParcelUseCase
 
         if (await _tracker.RecordManyAsync(new[] { (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.ReturnedToSender,
             new Dictionary<string, string>(StringComparer.Ordinal), utcNow, "returned:" + parcel.Id.ToString("N"), OperationsTrackingActor.Staff, OperationsTrackingSource.Manual)
-            { ActorUserId = access!.User.Id, Note = note }, parcel) }, cancellationToken) is { } failed)
+            { ActorUserId = access!.User.Id, Note = note, LocationCode = here.Code }, parcel) }, cancellationToken) is { } failed)
         {
             _unitOfWork.DiscardChanges();
             return ReturnOperationsDeliveryParcelResponse.Failure(failed);

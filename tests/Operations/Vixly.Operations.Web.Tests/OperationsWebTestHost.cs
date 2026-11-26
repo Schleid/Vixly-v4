@@ -70,7 +70,10 @@ internal sealed class OperationsWebTestHost : IAsyncDisposable
 
     public FakeEdgeClient Edge { get; private init; } = new();
 
-    public static async Task<OperationsWebTestHost> StartAsync(string? connectionString = null)
+    public FakeDataExportReporter DataExportReports { get; private init; } = new();
+
+    // Owner, 2026-11-06: training data exists on staging only, so its tests start the host as Staging.
+    public static async Task<OperationsWebTestHost> StartAsync(string? connectionString = null, string environment = "Production")
     {
         FakePlatformClient platform = new();
         FakeIdentityMailer mailer = new();
@@ -85,10 +88,11 @@ internal sealed class OperationsWebTestHost : IAsyncDisposable
         FakeWebhookSender webhooks = new();
         FakeReportMailer reports = new();
         FakeEdgeClient edge = new();
+        FakeDataExportReporter exportReports = new();
         WebApplication app = OperationsWebHost.Build(
             new[]
             {
-                "--environment=Production",
+                "--environment=" + environment,
                 "--VixlySettingsCheck:Enabled=false",
                 "--applicationName=Vixly.Operations.Web",
                 "--AllowedHosts=*",
@@ -128,13 +132,15 @@ internal sealed class OperationsWebTestHost : IAsyncDisposable
                 builder.Services.AddSingleton<IOperationsReportMailer>(reports);
                 builder.Services.RemoveAll<IOperationsEdgeClient>();
                 builder.Services.AddSingleton<IOperationsEdgeClient>(edge);
+                builder.Services.RemoveAll<IOperationsDataExportReporter>();
+                builder.Services.AddSingleton<IOperationsDataExportReporter>(exportReports);
                 builder.Services.RemoveAll<IHostedService>();
                 builder.Services.AddScoped<OperationsDemoStaffSeeder>();
             });
 
         await app.StartAsync();
 
-        return new OperationsWebTestHost(app, platform, mailer, devices, legal, company, features) { CustomerMailer = customerMailer, Draw = draw, Cards = cards, Texts = texts, Webhooks = webhooks, Reports = reports, Edge = edge };
+        return new OperationsWebTestHost(app, platform, mailer, devices, legal, company, features) { CustomerMailer = customerMailer, Draw = draw, Cards = cards, Texts = texts, Webhooks = webhooks, Reports = reports, Edge = edge, DataExportReports = exportReports };
     }
 
     public HttpClient Client(string host)

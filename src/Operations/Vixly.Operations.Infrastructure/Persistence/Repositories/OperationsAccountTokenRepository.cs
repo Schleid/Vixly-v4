@@ -35,4 +35,16 @@ internal sealed class OperationsAccountTokenRepository : IOperationsAccountToken
     {
         return _context.AccountTokens.FirstOrDefaultAsync(token => token.TokenHash == tokenHash, cancellationToken);
     }
+
+    public async Task<IReadOnlyList<OperationsAccountToken>> ListUnusedAsync(Guid userId, OperationsAccountTokenPurpose purpose, CancellationToken cancellationToken)
+    {
+        return await _context.AccountTokens
+            .Where(token => token.UserId == userId && token.Purpose == purpose && token.UsedUtc == null && token.RevokedUtc == null)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountSinceAsync(Guid userId, OperationsAccountTokenPurpose purpose, DateTimeOffset sinceUtc, CancellationToken cancellationToken)
+    {
+        return _context.AccountTokens.CountAsync(token => token.UserId == userId && token.Purpose == purpose && token.CreatedUtc >= sinceUtc, cancellationToken);
+    }
 }

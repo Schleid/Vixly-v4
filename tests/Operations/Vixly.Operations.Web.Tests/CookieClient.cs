@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Text.RegularExpressions;
+using OtpNet;
 
 namespace Vixly.Operations.Web.Tests;
 
@@ -19,6 +20,8 @@ namespace Vixly.Operations.Web.Tests;
 internal sealed class CookieClient : IDisposable
 {
     private static readonly Regex Antiforgery = new("name=\"__RequestVerificationToken\"[^>]*value=\"(?<value>[^\"]+)\"", RegexOptions.CultureInvariant);
+
+    private static readonly Regex ManualKey = new("<code>(?<key>[A-Z2-7]{16,})</code>", RegexOptions.CultureInvariant);
 
     private readonly HttpClient _client;
 
@@ -62,6 +65,22 @@ internal sealed class CookieClient : IDisposable
     }
 
     // Posts one file the way a browser upload form would, with the antiforgery token from the page.
+    // Accepts an invitation; when the company requires MFA, for everyone (owner, 2026-11-06), sets up the authenticator app the page shows.
+    public async Task<HttpResponseMessage> AcceptInvitationAsync(string link, string password)
+    {
+        (HttpResponseMessage _, string invitation) = await GetAsync(new Uri(link).PathAndQuery);
+        (HttpResponseMessage accepted, string _) = await PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", password));
+
+        if (accepted.Headers.Location?.OriginalString is not { } next || !next.Contains("enrol", StringComparison.Ordinal))
+        {
+            return accepted;
+        }
+
+        (HttpResponseMessage _, string enrol) = await GetAsync(next);
+        string key = ManualKey.Match(enrol).Groups["key"].Value;
+        return (await PostAsync("/staff/sign-in/enrol", enrol, ("code", new Totp(Base32Encoding.ToBytes(key)).ComputeTotp(DateTime.UtcNow)))).Response;
+    }
+
     public async Task<(HttpResponseMessage Response, string Html)> PostFileAsync(string path, string fromHtml, string fileName, string contentType, byte[] content)
     {
         using MultipartFormDataContent form = new();

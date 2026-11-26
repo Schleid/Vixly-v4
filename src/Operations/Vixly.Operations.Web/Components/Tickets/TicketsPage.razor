@@ -8,7 +8,7 @@ The ticket desk: the tickets of the person's departments (owner, 2026-10-29, tic
 RESPONSIBILITIES:
 - Filter by state (new, taken, answered, resolved, escalated), topic, warehouse and "mine"
 - List each ticket with its topic, who opened it, who took it, and an escalation mark
-- The escalation limits, for whoever edits the settings
+- The escalation limits, only for whoever edits the company's settings company-wide
 
 IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10); the endpoint loads the data
@@ -75,7 +75,7 @@ IMPORTANT NOTES:
                                 <td><a href="/staff/tickets/@ticket.Id" class="ops-ticket-link">@ticket.CreatedUtc.ToString("yyyy-MM-dd HH:mm")</a></td>
                                 <td><span class="ops-ticket-topic">@T["ui.tickets.topic." + ticket.Topic]</span></td>
                                 <td>@(Warehouses.FirstOrDefault(wh => wh.Id == ticket.WarehouseId)?.Code)</td>
-                                <td class="ops-editor__code">@ticket.TrackingNumber</td>
+                                <td class="ops-editor__code">@(ticket.TrackingNumber.Length > 0 ? ticket.TrackingNumber : T["ui.tickets.no_reference"].Value)</td>
                                 <td>@T[ticket.FromCustomer ? "ui.tickets.by_customer" : ticket.OpenedBy == OperationsTicketSource.Review ? "ui.tickets.by_review" : "ui.tickets.by_agent"]</td>
                                 <td>@(ticket.TakenByUserId is { } taker ? People.GetValueOrDefault(taker) : T["ui.tickets.nobody"].Value)</td>
                                 <td>
@@ -102,7 +102,8 @@ IMPORTANT NOTES:
             }
         }
     </section>
-    @if (Can(Vixly.Operations.Domain.Access.OperationsPermissions.SettingsEdit))
+    @* A setting (owner, 2026-11-06): only for whoever may change the company's settings, company-wide. *@
+    @if (CanChangeLimits)
     {
         <section id="rules" class="ops-editor__panel ops-tickets-limits-panel">
             <h2>@T["ui.tickets.limits.title"]</h2>
@@ -130,6 +131,7 @@ IMPORTANT NOTES:
     [Parameter] public IReadOnlyList<OperationsTicketTopic> Topics { get; set; } = Array.Empty<OperationsTicketTopic>();
     [Parameter] public IReadOnlyDictionary<Guid, string> People { get; set; } = new Dictionary<Guid, string>();
     [Parameter] public (int TakeHours, int ResolveDays) Limits { get; set; } = (OperationsTicket.TakeHoursDefault, OperationsTicket.ResolveDaysDefault);
+    [Parameter] public bool CanChangeLimits { get; set; }
     [Parameter] public Guid? Warehouse { get; set; }
     [Parameter] public OperationsTicketTopic? Topic { get; set; }
     [Parameter] public bool Mine { get; set; }

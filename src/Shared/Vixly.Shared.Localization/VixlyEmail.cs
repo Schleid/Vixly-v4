@@ -27,6 +27,10 @@ namespace Vixly.Shared.Localization;
 // - Everything is HTML-encoded; only the layout's own tags are written
 // - Table layout and inline styles: the only form every mail program (Outlook included) shows the same
 // - The brand comes from the sender: Platform mail is Vixly's, Operations mail is the company's (never Vixly)
+// - Hosting provider, 2026-11-05: mail was refused as spam for no Message-ID header and for hidden text. Every message gets
+//   its own Message-ID at the sender's domain (System.Net.Mail adds none), and nothing in the HTML is hidden (no preheader)
+// - White text sits only on cells that carry their colour as a bgcolor attribute too: spam filters read a colour set only in
+//   a style as white on white (SpamAssassin HTML_FONT_LOW_CONTRAST)
 // =========================================================
 public static class VixlyEmail
 {
@@ -104,13 +108,11 @@ public static class VixlyEmail
             Paragraph(content, pending, brand);
         }
 
-        string preheader = Preheader(text, action);
         StringBuilder html = new();
         html.Append("<!DOCTYPE html><html lang=\"").Append(Encode(language)).Append("\"><head><meta charset=\"utf-8\">")
             .Append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light\">")
             .Append("<meta name=\"supported-color-schemes\" content=\"light\"><title>").Append(Encode(subject)).Append("</title></head>")
             .Append("<body style=\"margin:0;padding:0;background-color:#F1F5F9;-webkit-text-size-adjust:100%;\">")
-            .Append("<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;\">").Append(Encode(preheader)).Append("</div>")
             .Append("<table role=\"presentation\" width=\"100%\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"background-color:#F1F5F9;\"><tr><td align=\"center\" style=\"padding:32px 12px;\">")
             .Append("<table role=\"presentation\" width=\"600\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\" style=\"width:100%;max-width:600px;\">");
 
@@ -125,7 +127,7 @@ public static class VixlyEmail
         }
         else
         {
-            html.Append("<tr><td style=\"background-color:").Append(brand.HeaderColor).Append(";border-radius:14px 14px 0 0;padding:22px 32px;\">")
+            html.Append("<tr><td bgcolor=\"").Append(brand.HeaderColor).Append("\" style=\"background-color:").Append(brand.HeaderColor).Append(";border-radius:14px 14px 0 0;padding:22px 32px;\">")
                 .Append("<table role=\"presentation\" cellspacing=\"0\" cellpadding=\"0\" border=\"0\"><tr>");
 
             if (brand.LogoPng is not null)
@@ -134,7 +136,7 @@ public static class VixlyEmail
                     .Append("\" width=\"40\" height=\"40\" alt=\"\" style=\"display:block;width:40px;height:40px;border:0;border-radius:9px;\"></div></td>");
             }
 
-            html.Append("<td style=\"vertical-align:middle;font-family:").Append(Font).Append(";font-size:22px;font-weight:700;letter-spacing:-0.01em;color:#FFFFFF;\">")
+            html.Append("<td bgcolor=\"").Append(brand.HeaderColor).Append("\" style=\"vertical-align:middle;font-family:").Append(Font).Append(";font-size:22px;font-weight:700;letter-spacing:-0.01em;color:#FFFFFF;\">")
                 .Append(Encode(brand.Name)).Append("</td></tr></table></td></tr>");
         }
 
@@ -160,6 +162,12 @@ public static class VixlyEmail
     {
         ArgumentNullException.ThrowIfNull(message);
         ArgumentNullException.ThrowIfNull(brand);
+
+        // Spam filters refuse mail without a Message-ID; System.Net.Mail does not write one.
+        if (message.From is { } from && string.IsNullOrEmpty(message.Headers["Message-ID"]))
+        {
+            message.Headers["Message-ID"] = MessageId(from);
+        }
 
         message.Subject = subject;
         message.SubjectEncoding = Encoding.UTF8;
@@ -254,12 +262,12 @@ public static class VixlyEmail
         return html.ToString();
     }
 
-    private static string Preheader(string text, VixlyEmailAction? action)
+    // A unique id at the sending domain (RFC 5322): <random@domain>. An address with an international domain uses its ASCII form.
+    public static string MessageId(MailAddress from)
     {
-        string? first = Regex.Split(text, @"\n\s*\n").Skip(1).FirstOrDefault(block => action is null || !block.Contains(action.Url, StringComparison.Ordinal))
-            ?? Regex.Split(text, @"\n\s*\n").FirstOrDefault();
-        string flat = Regex.Replace(first ?? string.Empty, @"\s+", " ").Trim();
-        return flat.Length > 120 ? flat[..117] + "..." : flat;
+        ArgumentNullException.ThrowIfNull(from);
+        string domain = new IdnMapping().GetAscii(from.Host.Trim().TrimEnd('.')).ToLowerInvariant();
+        return "<" + Guid.NewGuid().ToString("N") + "." + DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture) + "@" + domain + ">";
     }
 
     private static string Encode(string value) => WebUtility.HtmlEncode(value);

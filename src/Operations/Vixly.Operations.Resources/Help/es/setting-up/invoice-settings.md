@@ -25,3 +25,16 @@ Los ajustes controlan la presentación de impuestos y las notas al pie de las fa
 
 ## Qué ocurre después
 Lea el resultado y vuelva a abrir la página para confirmar los valores. Las notas van al pie de las facturas; revise cada idioma sin reunir todas las traducciones en un campo. La numeración pertenece a los ajustes de empresa. Este formulario no emite facturas ni registra pagos.
+
+## Ejemplo práctico
+Indique nombre y número fiscal y tasas por categoría. Revise línea única o por tipo. Escriba instrucciones reales del pie en tres idiomas. Guarde y examine un documento nuevo; una factura emitida conserva datos de emisión.
+
+## Si la siguiente acción no está disponible
+La tasa es porcentaje, no importe. Una traducción vacía puede usar inglés: revise idioma del cliente. Numeración e impuestos no reescriben historial ni sustituyen una nota de crédito.
+
+## En esta pantalla
+1. Nombre del impuesto en las facturas; 2. Número fiscal de la empresa; 3. Tasa sobre Flete %.
+
+[![Ajustes de facturas](/help/media/operations-v2/es-invoice-settings.png)](/help/media/operations-v2/es-invoice-settings.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

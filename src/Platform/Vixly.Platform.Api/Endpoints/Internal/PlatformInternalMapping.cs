@@ -48,7 +48,8 @@ public static class PlatformInternalMapping
             access.CanonicalSlug,
             access.DefaultLanguage,
             PlatformWireCodes.Of(access.Legal),
-            access.TimeZone);
+            access.TimeZone,
+            access.Training);
     }
 
     public static PlatformEntitlementsInfo Entitlements(PlatformTenantEntitlements entitlements)
@@ -63,6 +64,10 @@ public static class PlatformInternalMapping
             entitlements.Limits.ToDictionary(item => PlatformWireCodes.Of(item.Key), item => item.Value, StringComparer.Ordinal),
             entitlements.NonPayment is { } due
                 ? new PlatformNonPaymentPartInfo(due.BlockedUtc, due.AmountDue.Select(item => new PlatformMoneyInfo(item.CurrencyCode, item.Amount)).ToArray(), due.CardPaymentsAvailable)
+                {
+                    SinceUtc = due.SinceUtc,
+                    PaymentRequiredFromUtc = due.PaymentRequiredFromUtc
+                }
                 : null,
             entitlements.Legal is { } legal ? new PlatformEntitlementsLegalInfo(PlatformWireCodes.Of(legal.Status), legal.DeadlineUtc, legal.RequiredVersion) : null)
         {
@@ -144,7 +149,10 @@ public static class PlatformInternalMapping
                 ? new PlatformScheduledChangeInfo(change.PlanCode, change.PlanName, PlatformWireCodes.Of(change.Term), change.Licences, change.EffectiveUtc, change.PeriodAmount)
                 : null,
             view.Limits.ToDictionary(item => PlatformWireCodes.Of(item.Key), item => item.Value, StringComparer.Ordinal),
-            view.Features.Select(feature => PlatformWireCodes.Of(feature)).ToArray());
+            view.Features.Select(feature => PlatformWireCodes.Of(feature)).ToArray(),
+            view.PendingChange is { } pending
+                ? new PlatformScheduledChangeInfo(pending.PlanCode, pending.PlanName, PlatformWireCodes.Of(pending.Term), pending.Licences, pending.EffectiveUtc, pending.PeriodAmount)
+                : null);
     }
 
     public static PlatformPlanOptionInfo Plan(PlatformPlanOption option)

@@ -34,6 +34,24 @@ internal sealed class OperationsInsuranceRepository : IOperationsInsuranceReposi
 
     public void Add(OperationsInsuranceCertificate certificate) => _context.InsuranceCertificates.Add(certificate ?? throw new ArgumentNullException(nameof(certificate)));
 
+    public void Add(OperationsInsuranceDeclaration declaration) => _context.InsuranceDeclarations.Add(declaration ?? throw new ArgumentNullException(nameof(declaration)));
+
+    public Task<OperationsInsuranceDeclaration?> GetDeclarationAsync(Guid declarationId, CancellationToken cancellationToken) =>
+        _context.InsuranceDeclarations.FirstOrDefaultAsync(item => item.Id == declarationId, cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsInsuranceDeclaration>> ListDeclarationsAsync(Guid policyId, CancellationToken cancellationToken) =>
+        await _context.InsuranceDeclarations.AsNoTracking().Where(item => item.PolicyId == policyId).OrderByDescending(item => item.PeriodFrom).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsInsuranceCertificate>> ListToDeclareAsync(Guid policyId, DateTimeOffset bookedBefore, CancellationToken cancellationToken) =>
+        await _context.InsuranceCertificates
+            .Where(item => item.PolicyId == policyId && item.Status != OperationsCertificateStatus.Void && item.DeclarationId == null)
+            .Where(item => _context.Shipments.Any(shipment => shipment.Id == item.ShipmentId && shipment.Status == Vixly.Operations.Domain.Shipments.OperationsShipmentStatus.Booked
+                && shipment.BookedUtc < bookedBefore))
+            .OrderBy(item => item.Number).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsInsuranceCertificate>> ListDeclaredAsync(Guid declarationId, CancellationToken cancellationToken) =>
+        await _context.InsuranceCertificates.AsNoTracking().Where(item => item.DeclarationId == declarationId).OrderBy(item => item.Number).ToListAsync(cancellationToken);
+
     public Task<OperationsInsurancePolicy?> GetPolicyAsync(Guid policyId, CancellationToken cancellationToken) =>
         _context.InsurancePolicies.FirstOrDefaultAsync(item => item.Id == policyId, cancellationToken);
 

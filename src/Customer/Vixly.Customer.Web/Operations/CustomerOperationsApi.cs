@@ -208,6 +208,30 @@ public sealed class CustomerOperationsApi
         SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/tickets/" + ticketId + "/messages", tenantId, session, body, http, cancellationToken);
 
     // =====================================================
+    // CLAIMS (claims step 3, owner 2026-11-08)
+    // =====================================================
+    public Task<CustomerCall<Vixly.Contracts.Operations.Claims.CustomerClaimsDto>> ListClaimsAsync(Guid tenantId, string session, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Claims.CustomerClaimsDto>(HttpMethod.Get, "internal/v1/customers/me/claims", tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<Vixly.Contracts.Operations.Claims.CustomerClaimFormDto>> PrepareClaimAsync(Guid tenantId, string session, Guid shipmentId, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Claims.CustomerClaimFormDto>(HttpMethod.Get, "internal/v1/customers/me/claims/new/" + shipmentId, tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<Vixly.Contracts.Operations.Claims.CustomerClaimCreatedDto>> OpenClaimAsync(Guid tenantId, string session, Vixly.Contracts.Operations.Claims.CustomerClaimBody body,
+        HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Claims.CustomerClaimCreatedDto>(HttpMethod.Post, "internal/v1/customers/me/claims", tenantId, session, body, http, cancellationToken);
+
+    public Task<CustomerCall<Vixly.Contracts.Operations.Claims.CustomerClaimDto>> GetClaimAsync(Guid tenantId, string session, Guid claimId, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Claims.CustomerClaimDto>(HttpMethod.Get, "internal/v1/customers/me/claims/" + claimId, tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<object>> WriteClaimAsync(Guid tenantId, string session, Guid claimId, Vixly.Contracts.Operations.Claims.CustomerClaimReplyBody body, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/claims/" + claimId + "/messages", tenantId, session, body, http, cancellationToken);
+
+    public Task<CustomerCall<object>> AddClaimFileAsync(Guid tenantId, string session, Guid claimId, Vixly.Contracts.Operations.Claims.CustomerClaimFileBody body, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/claims/" + claimId + "/files", tenantId, session, body, http, cancellationToken);
+
+    // =====================================================
     // REVIEWS (owner, 2026-11-03)
     // =====================================================
     public Task<CustomerCall<Vixly.Contracts.Operations.Reviews.CustomerReviewDto>> GetReviewAsync(Guid tenantId, string session, HttpContext http, CancellationToken cancellationToken) =>
@@ -221,6 +245,13 @@ public sealed class CustomerOperationsApi
 
     public Task<CustomerCall<object>> DismissReviewInviteAsync(Guid tenantId, string session, HttpContext http, CancellationToken cancellationToken) =>
         SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/review/dismiss", tenantId, session, null, http, cancellationToken);
+
+    // Owner, 2026-11-25: the company's terms in effect, to read and accept.
+    public Task<CustomerCall<CustomerTermsDto>> GetMyTermsAsync(Guid tenantId, string session, string language, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<CustomerTermsDto>(HttpMethod.Get, "internal/v1/customers/me/terms?language=" + Uri.EscapeDataString(language), tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<object>> AcceptMyTermsAsync(Guid tenantId, string session, CustomerTermsAcceptBody body, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/terms", tenantId, session, body, http, cancellationToken);
 
     // =====================================================
     // RATES (Slice 4)
@@ -306,6 +337,37 @@ public sealed class CustomerOperationsApi
 
     public Task<(byte[] Content, string FileName)?> GetCreditStatementAsync(Guid tenantId, string session, HttpContext http, CancellationToken cancellationToken) =>
         PdfAsync(tenantId, session, "internal/v1/customers/me/credit/statement", "statement", http, cancellationToken);
+
+    // Credit accounts (owner, 2026-11-11, section 6): pay the account by Zelle or bank transfer (details, then the report) or by card; a payment's receipt.
+    public Task<CustomerCall<Vixly.Contracts.Operations.Billing.CustomerPayDto>> GetAccountPayAsync(Guid tenantId, string session, string method, decimal amount, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Billing.CustomerPayDto>(HttpMethod.Get, "internal/v1/customers/me/credit/pay/" + Uri.EscapeDataString(method) + "?amount="
+            + amount.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture), tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<Vixly.Contracts.Operations.Billing.CustomerPayReportDto>> ReportAccountPayAsync(Guid tenantId, string session, string method,
+        Vixly.Contracts.Operations.Billing.CustomerAccountPayBody body, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Billing.CustomerPayReportDto>(HttpMethod.Post, "internal/v1/customers/me/credit/pay/" + Uri.EscapeDataString(method), tenantId, session, body,
+            http, cancellationToken);
+
+    public Task<CustomerCall<Vixly.Contracts.Operations.Billing.CustomerCardStartDto>> StartAccountCardAsync(Guid tenantId, string session, decimal amount, string returnUrlPrefix,
+        HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Billing.CustomerCardStartDto>(HttpMethod.Post, "internal/v1/customers/me/credit/card", tenantId, session,
+            new Vixly.Contracts.Operations.Billing.CustomerAccountCardBody(amount, returnUrlPrefix), http, cancellationToken);
+
+    // The credit contract (owner, 2026-11-11, section 8): what to sign, signing, the contract and the signed copy.
+    public Task<CustomerCall<Vixly.Contracts.Operations.Billing.CustomerCreditSigningDto>> GetCreditSigningAsync(Guid tenantId, string session, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<Vixly.Contracts.Operations.Billing.CustomerCreditSigningDto>(HttpMethod.Get, "internal/v1/customers/me/credit/signing", tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<object>> SignCreditAsync(Guid tenantId, string session, Vixly.Contracts.Operations.Billing.CustomerCreditSignBody body, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/credit/sign", tenantId, session, body, http, cancellationToken);
+
+    public Task<(byte[] Content, string FileName)?> GetCreditContractAsync(Guid tenantId, string session, bool signed, HttpContext http, CancellationToken cancellationToken) =>
+        PdfAsync(tenantId, session, "internal/v1/customers/me/credit/contract" + (signed ? "?signed=true" : string.Empty), "contract", http, cancellationToken);
+
+    public Task<(byte[] Content, string FileName)?> GetAccountReceiptAsync(Guid tenantId, string session, Guid accountPaymentId, HttpContext http, CancellationToken cancellationToken) =>
+        PdfAsync(tenantId, session, "internal/v1/customers/me/credit/payments/" + accountPaymentId + "/pdf", "receipt", http, cancellationToken);
 
     // Slice 5A: a document of the customer's own shipment (PDF); Operations checks the ownership (S-3).
     // The certificate has its own address (Slice 5B); the other documents go by kind.
@@ -409,6 +471,12 @@ public sealed class CustomerOperationsApi
             if ((int)response.StatusCode is >= 400 and < 500 && response.Content.Headers.ContentType?.MediaType == "application/json"
                 && await response.Content.ReadFromJsonAsync<OperationsApiErrorDto>(cancellationToken) is { Code.Length: > 0 } problem)
             {
+                // Owner, 2026-11-25: new terms come first; the portal shows them instead of the page asked.
+                if (problem.Code == CustomerTermsDueException.Code && http is not null)
+                {
+                    throw new CustomerTermsDueException();
+                }
+
                 return new CustomerCall<T>(null, problem.Code, false, problem.Arguments);
             }
 

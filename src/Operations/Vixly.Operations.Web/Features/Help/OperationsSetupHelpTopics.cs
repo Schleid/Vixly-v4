@@ -4,10 +4,10 @@
 // FILE: OperationsSetupHelpTopics.cs
 //
 // PURPOSE:
-// Maps checklist tasks to the setup guides published in H4a.
+// Maps checklist tasks to the published Operations guides.
 //
 // RESPONSIBILITIES:
-// - Leave later-stage tasks without a misleading article link.
+// - Include website and staff guidance as their chapters publish.
 //
 // IMPORTANT NOTES:
 // - Reader visibility is checked by OperationsHelpArticleLink.
@@ -19,6 +19,8 @@ public static class OperationsSetupHelpTopics
         "settings" => "company-settings",
         "branch" or "receiving_warehouse" => "branches-and-warehouses",
         "services" => "shipping-services",
+        "site" => "company-website",
+        "staff" => "invite-staff",
         _ => string.Empty
     };
 }

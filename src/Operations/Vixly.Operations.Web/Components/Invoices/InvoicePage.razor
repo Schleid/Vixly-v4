@@ -11,11 +11,12 @@ IMPORTANT NOTES:
 - Text comes from OperationsText (L-10)
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Invoice?.Number ?? T["ui.invoices.title"].Value)" Company="@Company" Section="invoices" Error="@Error" Info="@Info">
     <div class="ops-record-top">
-        <a href="/staff/invoices" class="ops-editor__back-link">@T["ui.invoices.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/invoices")" class="ops-editor__back-link">@Return.Label(T["ui.invoices.back"])</a>
     </div>
     @if (Invoice is { } invoice)
     {
@@ -44,6 +45,11 @@ IMPORTANT NOTES:
         <section class="ops-editor__panel ops-invoice" aria-labelledby="lines-title">
             <h2 id="lines-title" class="vx-visually-hidden">@T["ui.invoices.lines"]</h2>
             <InvoiceLines T="T" Invoice="invoice" />
+            @if (invoice.EmployeeDiscountLevel is { } level)
+            {
+                @* Owner, 2026-11-05 (E-5, E-6): the employee discount on its lines. *@
+                <p class="ops-editor__notice">@VixlyText.Format(T, invoice.EmployeeDiscountCapped ? "ui.invoice.pdf.employee_capped" : "ui.invoice.pdf.employee", new Dictionary<string, object> { ["level"] = level, ["percent"] = (invoice.EmployeeDiscountPercent ?? 0m).ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) })</p>
+            }
         </section>
 
         <PaymentsList T="T" Payments="Payments" Refunds="Refunds" Others="OtherNames" />

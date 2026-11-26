@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: TicketPage.razor
 
@@ -10,18 +10,20 @@ RESPONSIBILITIES:
 - Show topic, warehouse, opened by, taken by, shipment and lookalikes
 - "Who handles it" actions: take, release, give to another person, move to another topic
 - Stream chronological messages and send an answer or note
+- A damage or claim ticket: "Open a claim" with its reference and first message filled in, for those who handle claims (owner, 2026-11-08)
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.tickets.ticket"]" Company="@Company" Section="tickets" Error="@Error" Info="@Info">
     <div class="ops-record-top">
-        <a href="/staff/tickets" class="ops-editor__back-link">← @T["ui.tickets.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/tickets")" class="ops-editor__back-link">← @Return.Label(T["ui.tickets.back"])</a>
     </div>
     <div class="ops-record-layout">
         <aside class="ops-record-rail">
             <section class="ops-record-summary ops-ticket-summary">
-                <h2>@Ticket.TrackingNumber</h2>
+                <h2>@(Ticket.TrackingNumber.Length > 0 ? Ticket.TrackingNumber : T["ui.tickets.no_reference"].Value)</h2>
                 <p class="ops-ticket-customer">@(CustomerCode ?? T["ui.hold.Unidentified"].Value) @(CustomerName is null ? null : "· " + CustomerName)</p>
                 <dl>
                     <dt>@T["ui.tickets.status"]</dt>
@@ -49,6 +51,12 @@ RESPONSIBILITIES:
                     @if (Ticket.DeliveredOn is { } day) { <dt>@T["ui.tickets.delivered"]</dt><dd>@day.ToString("yyyy-MM-dd")</dd> }
                     @if (!string.IsNullOrWhiteSpace(Ticket.Contents)) { <dt>@T["ui.tickets.contents"]</dt><dd>@Ticket.Contents</dd> }
                 </dl>
+                @if (CanOpenClaim)
+                {
+                    <div class="ops-ticket-actions">
+                        <a href="@ClaimLink" class="vx-button vx-button--primary">@T["ui.tickets.open_claim"]</a>
+                    </div>
+                }
                 @if (Ticket.ProofKey is not null || Ticket.ParcelId is not null)
                 {
                     <div class="ops-ticket-actions">
@@ -164,6 +172,11 @@ RESPONSIBILITIES:
     [Parameter] public string? CustomerName { get; set; }
     [Parameter] public IReadOnlyList<OperationsParcelSummary> Lookalikes { get; set; } = Array.Empty<OperationsParcelSummary>();
     [Parameter] public bool CanAnswer { get; set; }
+    [Parameter] public bool CanOpenClaim { get; set; }
+
+    // The claims desk's open form, with the ticket's reference and what the customer first said.
+    private string ClaimLink => "/staff/claims?open=" + Uri.EscapeDataString(Ticket.TrackingNumber)
+        + (Ticket.Messages.FirstOrDefault()?.Text is { Length: > 0 } said ? "&about=" + Uri.EscapeDataString(said.Length > 1000 ? said[..1000] : said) : string.Empty) + "#open";
     // Ticket desk (owner, 2026-10-29): the agent, who took it, the department's people, the person viewing.
     [Parameter] public string? AgentName { get; set; }
     [Parameter] public string? TakenByName { get; set; }

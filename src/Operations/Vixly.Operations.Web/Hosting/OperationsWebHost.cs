@@ -46,6 +46,8 @@ public static class OperationsWebHost
             return setup;
         }
 
+        // Owner, 2026-11-06: training data, on staging only (its clock comes before the infrastructure's).
+        Training.OperationsTrainingRegistration.Add(builder.Services, builder.Environment);
         builder.Services.AddOperationsInfrastructure(builder.Configuration, "Vixly.V4.Operations.Web");
         builder.Services.AddVixlyKeyRingEncryption(builder.Configuration);
         // Performance plan P-1 (owner, 2026-11-04): SQL commands and outgoing calls per request; slow requests logged.
@@ -54,11 +56,16 @@ public static class OperationsWebHost
         // Performance plan P-5: the background jobs start one after another.
         Vixly.Shared.Hosting.Jobs.VixlyJobStagger.Add(builder.Services);
         builder.Services.AddVixlyForwardedHeaders(builder.Configuration);
+        // Owner, 2026-11-07: stylesheet and script addresses carry a fingerprint of their content, never a version typed by hand.
+        Vixly.Shared.Hosting.Assets.VixlyAssetUrlsServiceCollectionExtensions.AddVixlyAssetUrls(builder.Services);
         builder.Services.AddOptions<OperationsHostingOptions>().Bind(builder.Configuration.GetSection(OperationsHostingOptions.SectionName));
         builder.Services.AddHostedService<OperationsOutboxWorker>();
         builder.Services.AddHostedService<OperationsWebhookWorker>();
         builder.Services.AddHostedService<OperationsReportScheduleWorker>();
         builder.Services.AddHostedService<OperationsPlatformFeedWorker>();
+        // Owner, 2026-11-26: the company data export, prepared in the background.
+        builder.Services.AddSingleton<OperationsDataExportWorker>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsDataExportWorker>());
         builder.Services.AddSingleton<OperationsUnclaimedWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsUnclaimedWorker>());
         // Owner, 2026-10-29 (ticket desk): managers told about tickets that wait too long.
@@ -109,6 +116,9 @@ public static class OperationsWebHost
         });
         builder.Services.AddRazorComponents();
 
+        // Back links return to the page they were opened from (owner, 2026-11-19).
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.AddVixlyReturn<Vixly.Operations.Web.Navigation.OperationsReturnPages>(builder.Services);
+
         configure?.Invoke(builder);
 
         WebApplication app = builder.Build();
@@ -149,6 +159,10 @@ public static class OperationsWebHost
         app.UseMiddleware<OperationsAccessGate>();
         app.UseAuthorization();
         app.UseAntiforgery();
+        app.UseMiddleware<Vixly.Operations.Web.Security.OperationsStaleSignInForm>();
+
+        // After a form is sent, the page it redirects to keeps the origin (owner, 2026-11-19).
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.UseVixlyReturnRedirects(app, "/staff");
         app.UseMiddleware<OperationsBlankFields>();
 
         // Owner, 2026-11-04: a staff action that asks for a fresh code continues after it.
@@ -167,9 +181,11 @@ public static class OperationsWebHost
         app.MapOperationsAccountEndpoints();
         app.MapOperationsStaffEndpoints();
         app.MapOperationsHelpEndpoints();
+        app.MapOperationsNavCountEndpoints();
         app.MapOperationsSettingsEndpoints();
         app.MapOperationsItemEndpoints();
         app.MapOperationsCompanyEndpoints();
+        app.MapOperationsPlanEndpoints();
         app.MapOperationsCustomerEndpoints();
         app.MapOperationsSupportEndpoints();
         app.MapOperationsParcelEndpoints();
@@ -177,6 +193,7 @@ public static class OperationsWebHost
         app.MapOperationsShippingLabelEndpoints();
         app.MapOperationsStockCountEndpoints();
         app.MapOperationsTicketEndpoints();
+        app.MapOperationsClaimEndpoints();
         app.MapOperationsCounterEndpoints();
         app.MapOperationsCounterSupplyEndpoints();
         app.MapOperationsShipmentEndpoints();
@@ -189,6 +206,8 @@ public static class OperationsWebHost
         app.MapOperationsSupplyEndpoints();
         app.MapOperationsInvoiceEndpoints();
         app.MapOperationsCashierEndpoints();
+        app.MapOperationsAccountPaymentEndpoints();
+        app.MapOperationsCreditContractEndpoints();
         app.MapOperationsCardEndpoints();
         app.MapOperationsScreenEndpoints();
         app.MapOperationsPayablesEndpoints();
@@ -197,6 +216,12 @@ public static class OperationsWebHost
         app.MapOperationsApiSettingsEndpoints();
         app.MapOperationsReportEndpoints();
         app.MapOperationsBundleEndpoints();
+        app.MapOperationsEmployeeDiscountEndpoints();
+        app.MapOperationsCustomerTermsEndpoints();
+        app.MapOperationsCustomerTermsCounterEndpoints();
+        app.MapOperationsDataExportEndpoints();
+        // Owner, 2026-11-06: mapped everywhere so help knows the address; it answers "not found" off staging (no desk).
+        app.MapOperationsTrainingEndpoints();
         app.MapOperationsDispatchEndpoints();
         app.MapOperationsEventEndpoints();
         app.MapOperationsArrivalEndpoints();

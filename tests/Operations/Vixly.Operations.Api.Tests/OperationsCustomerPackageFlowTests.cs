@@ -591,7 +591,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
         Assert.Equal("application/pdf", (await ana.GetAsync("/customer/invoices/" + invoiceId + "/pdf?credit=" + creditId)).Content.Headers.ContentType?.MediaType);
         Assert.Contains("Your credit account", list, StringComparison.Ordinal);
-        Assert.Contains("On your account", list, StringComparison.Ordinal);
+        Assert.Contains("Charged to account", list, StringComparison.Ordinal);
         Assert.Contains("pay within 30 days", list, StringComparison.Ordinal);
         Assert.Equal("application/pdf", (await ana.GetAsync("/customer/invoices/statement")).Content.Headers.ContentType?.MediaType);
 
@@ -671,6 +671,216 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
             Vixly.Operations.Domain.Billing.OperationsPayment payment = await context.Payments.AsNoTracking().SingleAsync(item => item.InvoiceId == invoiceId);
             Assert.Null(payment.TakenByUserId);
         });
+    }
+
+    // Credit accounts (owner, 2026-11-11, section 6): Pay my account on the portal, any amount up to the balance, by card and by Zelle; the oldest charge first; never another's.
+    [SqlServerFact]
+    public async Task Customer_PaysTheirAccount_ByCardAndByZelle_OldestChargeFirst_NeverAnothers()
+    {
+        Browser ana = await ConfirmedAsync("ana@example.com");
+        Guid anaId = await CustomerIdAsync("ana@example.com");
+        (Guid older, Guid later) = (Guid.Empty, Guid.Empty);
+
+        await WithDatabaseAsync(async context =>
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            DateOnly today = DateOnly.FromDateTime(now.UtcDateTime);
+
+            Vixly.Operations.Domain.Billing.OperationsInvoice Charged(string number, decimal amount, int dueInDays)
+            {
+                Vixly.Operations.Domain.Billing.OperationsInvoiceLine[] lines =
+                {
+                    new(null, Guid.NewGuid(), "TAPE", "Packing tape", null, 1m, null, amount, amount, 0m, 0m, Vixly.Operations.Domain.Billing.OperationsTaxKind.Supplies, true)
+                };
+                Vixly.Operations.Domain.Billing.OperationsInvoice invoice = Vixly.Operations.Domain.Billing.OperationsInvoice.Issue(_tenant, number,
+                    new Vixly.Operations.Domain.Billing.OperationsInvoiceDraft(Vixly.Operations.Domain.Billing.OperationsInvoiceKind.SupplyOrder, anaId, _warehouse, null, null, "SO" + number[3..],
+                        null, null, "USD", "en", new Vixly.Operations.Domain.Billing.OperationsInvoiceParty("Ana's carrier", null, "Miami", null, "Ana", null, "+1", "ana@example.com"), lines,
+                        "Sales tax", false, new Vixly.Operations.Domain.Billing.OperationsTaxRates(0m, 0m, 0m, 0m), null), today, now);
+                invoice.ChargeToAccount(true, today.AddDays(dueInDays), Guid.NewGuid(), now);
+                return invoice;
+            }
+
+            Vixly.Operations.Domain.Billing.OperationsInvoice first = Charged("INV26000401", 30m, -3);
+            Vixly.Operations.Domain.Billing.OperationsInvoice second = Charged("INV26000402", 20m, 25);
+            IOperationsSecretProtector protector = _api.Services.GetRequiredService<IOperationsSecretProtector>();
+            context.Add(Vixly.Operations.Domain.Billing.OperationsCardProvider.Connect(_tenant, "sk_test_account1234567890", protector.Protect("sk_test_account1234567890"),
+                "pk_test_account1234567890", protector.Protect("whsec_account1234567890abcd"), "Test", Guid.NewGuid(), now));
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await context.TenantSettings.SingleOrDefaultAsync();
+
+            if (settings is null)
+            {
+                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now);
+                context.Add(settings);
+            }
+
+            settings.ChangeZelle("@andescourier", null, "Andes Courier", "Write your code in the memo.", null, null, now);
+            settings.ChangePayments(true, true, false, true, null, null, null, now);
+            settings.ChangeCard(true, now);
+            settings.ChangePortal(true, false, true, null, null, null, now);
+            context.Add(Vixly.Operations.Domain.Billing.OperationsCreditAccount.Open(_tenant, anaId, 500m, null, Guid.NewGuid(), now));
+            context.AddRange(first, second);
+            (older, later) = (first.Id, second.Id);
+        });
+
+        // The account shows Pay my account; a charged invoice has no Pay of its own.
+        string list = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/invoices"));
+        Assert.Contains("href=\"/customer/account/pay\"", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("/customer/invoices/" + older + "/pay", list, StringComparison.Ordinal);
+        string choose = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/account/pay"));
+        Assert.Contains("The balance: 50.00 USD", choose, StringComparison.Ordinal);
+        Assert.Contains("What is overdue: 30.00 USD", choose, StringComparison.Ordinal);
+
+        // More than the balance is refused; 35.00 by card on Stripe's page, recorded once Stripe says so: the overdue charge in full, 5.00 off the other.
+        Assert.Contains("more than the balance", WebUtility.HtmlDecode(await Read(await ana.PostAsync("/customer/account/pay", "/customer/account/pay",
+            new() { ["amount"] = "other", ["other"] = "60.00", ["method"] = "card" }))), StringComparison.Ordinal);
+        HttpResponseMessage started = await ana.PostAsync("/customer/account/pay", "/customer/account/pay", new() { ["amount"] = "other", ["other"] = "35.00", ["method"] = "card" });
+        string chargePath = started.Headers.Location!.OriginalString;
+        Assert.Matches("^/customer/invoices/card/[0-9a-f-]{36}$", chargePath);
+        string session = "cs_test_" + Guid.Parse(chargePath[^36..]).ToString("N");
+        Assert.Equal(35.00m, _api.Cards.Asked[session].Amount);
+        _api.Cards.Pay(session);
+        string paid = WebUtility.HtmlDecode(await ana.GetStringAsync(chargePath));
+        Assert.Contains("Thank you: your payment is confirmed.", paid, StringComparison.Ordinal);
+        string receiptPath = System.Text.RegularExpressions.Regex.Match(paid, "/customer/account/payments/[0-9a-f-]{36}/pdf").Value;
+        Assert.NotEmpty(receiptPath);
+        Assert.Equal("application/pdf", (await ana.GetAsync(receiptPath)).Content.Headers.ContentType?.MediaType);
+
+        await WithDatabaseAsync(async context =>
+        {
+            Assert.Equal(0m, (await context.Invoices.AsNoTracking().SingleAsync(item => item.Id == older)).Owed);
+            Assert.Equal(15m, (await context.Invoices.AsNoTracking().SingleAsync(item => item.Id == later)).Owed);
+            Vixly.Operations.Domain.Billing.OperationsAccountPayment byCard = await context.AccountPayments.AsNoTracking().SingleAsync();
+            Assert.Equal((35m, 50m), (byCard.Total, byCard.BalanceBefore));
+            Assert.Equal(2, await context.Payments.CountAsync(item => item.AccountPaymentId == byCard.Id));
+        });
+
+        // The rest by Zelle: the details, then the report; it waits for the company.
+        string zelle = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/account/pay/zelle?amount=15.00"));
+        Assert.Contains("@andescourier", zelle, StringComparison.Ordinal);
+        Assert.Contains("value=\"15.00\"", zelle, StringComparison.Ordinal);
+        HttpResponseMessage reported = await ana.PostAsync("/customer/account/pay/zelle?amount=15.00", "/customer/account/pay/zelle",
+            new() { ["amount"] = "15.00", ["reference"] = "ZL-777", ["terms"] = "true", ["key"] = Guid.NewGuid().ToString("N") });
+        Assert.StartsWith("/customer/invoices?done=account_reported&number=RCP", reported.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Contains("Waiting for confirmation", WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/invoices")), StringComparison.Ordinal);
+
+        await WithDatabaseAsync(async context =>
+            Assert.Equal(15m, (await context.Invoices.AsNoTracking().SingleAsync(item => item.Id == later)).PendingTotal));
+
+        // Another customer has no account here and never sees Ana's receipt.
+        Browser ben = await ConfirmedAsync("ben@example.com");
+        Assert.Equal("/customer/invoices", (await ben.GetAsync("/customer/account/pay")).Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync(receiptPath)).StatusCode);
+    }
+
+    // The credit contract (owner, 2026-11-11, section 8): the customer signs its account terms on the portal, on a phone; the signed copy; never another's.
+    [SqlServerFact]
+    public async Task Customer_SignsTheirAccountTerms_OnThePortal_AndGetsTheSignedCopy()
+    {
+        Browser ana = await ConfirmedAsync("ana@example.com");
+        Guid anaId = await CustomerIdAsync("ana@example.com");
+        byte[] pdf = _api.Services.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsLabelRenderer>().RenderCreditTerms(
+            new Vixly.Operations.Application.Billing.OperationsCreditTermsSheet("Andes", "Sample", null, 1m, 30, "USD", null, null, 1, new DateOnly(2026, 11, 11)));
+        string key = await _api.Services.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsFileStore>().SaveAsync(_tenant, "creditcontracts", pdf, "application/pdf",
+            CancellationToken.None);
+
+        await WithDatabaseAsync(context =>
+        {
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            context.Add(Vixly.Operations.Domain.Billing.OperationsCreditContract.Upload(_tenant, 1, key, null, null, false, Guid.NewGuid(), now));
+            context.Add(Vixly.Operations.Domain.Billing.OperationsCreditAccount.Open(_tenant, anaId, 750m, 15, Guid.NewGuid(), now, signature: true));
+            return Task.CompletedTask;
+        });
+
+        string list = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/invoices"));
+        Assert.Contains("Your credit account needs your signature.", list, StringComparison.Ordinal);
+        string page = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/account/sign"));
+        Assert.Contains("750.00 USD", page, StringComparison.Ordinal);
+        Assert.Contains("15 days", page, StringComparison.Ordinal);
+        Assert.Equal("application/pdf", (await ana.GetAsync("/customer/account/contract")).Content.Headers.ContentType?.MediaType);
+
+        Assert.Contains("Tick the box and type your full name", WebUtility.HtmlDecode(await Read(await ana.PostAsync("/customer/account/sign", "/customer/account/sign",
+            new() { ["name"] = "Ana Pierre" }))), StringComparison.Ordinal);
+        HttpResponseMessage signed = await ana.PostAsync("/customer/account/sign", "/customer/account/sign", new() { ["agreed"] = "true", ["name"] = "Ana Pierre" });
+        Assert.Equal("/customer/invoices?done=signed#account", signed.Headers.Location?.OriginalString);
+        Assert.Equal("application/pdf", (await ana.GetAsync("/customer/account/contract?copy=signed")).Content.Headers.ContentType?.MediaType);
+        Assert.DoesNotContain("needs your signature", WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/invoices")), StringComparison.Ordinal);
+
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Billing.OperationsCreditAccount account = await context.CreditAccounts.AsNoTracking().SingleAsync(item => item.CustomerId == anaId);
+            Assert.Equal(Vixly.Operations.Domain.Billing.OperationsCreditAccountStatus.Active, account.Status);
+            Vixly.Operations.Domain.Billing.OperationsCreditSignature signature = await context.CreditSignatures.AsNoTracking().SingleAsync();
+            Assert.Equal(("Ana Pierre", 750m, 15, 1), (signature.TypedName, signature.Limit, signature.TermsDays, signature.ContractVersion));
+            Assert.NotNull(signature.SignedFileKey);
+        });
+
+        // Another customer has nothing to sign and never gets Ana's copy.
+        Browser ben = await ConfirmedAsync("ben@example.com");
+        Assert.Equal("/customer/invoices", (await ben.GetAsync("/customer/account/sign")).Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync("/customer/account/contract?copy=signed")).StatusCode);
+    }
+
+    // Interest (owner, 2026-11-11, A-8, A-9): last month's interest from the signed rate, day by day on the overdue charge, charged once as its own invoice; shown on the portal.
+    [SqlServerFact]
+    public async Task Interest_IsChargedOnce_FromTheSignedRate_DayByDayOnTheOverdueCharge()
+    {
+        Browser ana = await ConfirmedAsync("ana@example.com");
+        Guid anaId = await CustomerIdAsync("ana@example.com");
+        DateTimeOffset now = DateTimeOffset.UtcNow;
+        DateOnly today = DateOnly.FromDateTime(now.UtcDateTime);
+        DateOnly firstDay = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
+        DateOnly due = firstDay.AddDays(4);
+        DateOnly lastDay = firstDay.AddMonths(1).AddDays(-1);
+
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Billing.OperationsInvoiceLine[] lines =
+            {
+                new(null, Guid.NewGuid(), "TAPE", "Packing tape", null, 1m, null, 1000m, 1000m, 0m, 0m, Vixly.Operations.Domain.Billing.OperationsTaxKind.Supplies, true)
+            };
+            Vixly.Operations.Domain.Billing.OperationsInvoice invoice = Vixly.Operations.Domain.Billing.OperationsInvoice.Issue(_tenant, "INV26000501",
+                new Vixly.Operations.Domain.Billing.OperationsInvoiceDraft(Vixly.Operations.Domain.Billing.OperationsInvoiceKind.SupplyOrder, anaId, _warehouse, null, null, "SO26000501", null, null,
+                    "USD", "en", new Vixly.Operations.Domain.Billing.OperationsInvoiceParty("Ana's carrier", null, "Miami", null, "Ana", null, "+1", "ana@example.com"), lines, "Sales tax", false,
+                    new Vixly.Operations.Domain.Billing.OperationsTaxRates(0m, 0m, 0m, 0m), null), firstDay, now.AddDays(-40));
+            invoice.ChargeToAccount(true, due, Guid.NewGuid(), now.AddDays(-40));
+            Vixly.Operations.Domain.Billing.OperationsCreditContract contract = Vixly.Operations.Domain.Billing.OperationsCreditContract.Upload(_tenant, 1, "creditcontracts/x.pdf", null, null,
+                false, Guid.NewGuid(), now.AddDays(-90));
+            Vixly.Operations.Domain.Billing.OperationsCreditAccount account = Vixly.Operations.Domain.Billing.OperationsCreditAccount.Open(_tenant, anaId, 5000m, 30, Guid.NewGuid(),
+                now.AddDays(-90), signature: true);
+            Vixly.Operations.Domain.Billing.OperationsCreditSignature signature = Vixly.Operations.Domain.Billing.OperationsCreditSignature.Sign(_tenant, account, contract, "en", 5000m, 30,
+                1.5m, null, "Ana Pierre", true, null, null, now.AddDays(-80));
+            account.Signed(signature.Id, now.AddDays(-80));
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await context.TenantSettings.SingleOrDefaultAsync();
+
+            if (settings is null)
+            {
+                context.Add(Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now));
+            }
+
+            context.AddRange(invoice, contract, account, signature);
+        });
+
+        int charged = 0;
+
+        for (int round = 0; round < 2; round++)
+        {
+            await using AsyncServiceScope scope = _api.Services.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(_tenant);
+            charged += await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Billing.OperationsInterestCharges>().ChargeAsync(_tenant, now, CancellationToken.None);
+        }
+
+        decimal expected = decimal.Round(1000m * 1.5m / 100m * 12m / 365m * (lastDay.DayNumber - due.DayNumber), 2, MidpointRounding.AwayFromZero);
+        Assert.Equal(1, charged);
+
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Billing.OperationsInvoice interest = await context.Invoices.AsNoTracking()
+                .SingleAsync(item => item.Kind == Vixly.Operations.Domain.Billing.OperationsInvoiceKind.Interest);
+            Assert.Equal((expected, true, today), (interest.Total, interest.ChargedToAccount, interest.DueOn!.Value));
+            Assert.Equal("INT-" + firstDay.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), interest.Reference);
+        });
+
+        Assert.Contains("INT-" + firstDay.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture), await ana.GetStringAsync("/customer/invoices"), StringComparison.Ordinal);
     }
 
     // Owner, 2026-10-27: a customer pays by Zelle or bank transfer on the portal when the company offers it there; it waits for finance; never another customer's invoice.
@@ -1180,6 +1390,110 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
         // No one: both cleared.
         Assert.Equal(page + "?done=collector", (await ana.PostAsync(page, collector, new() { ["collectorName"] = "", ["collectorPhone"] = "" })).Headers.Location?.OriginalString);
         Assert.DoesNotContain("value=\"Marie Joseph\"", await ana.GetStringAsync(page), StringComparison.Ordinal);
+    }
+
+    // Claims step 3 (owner, 2026-11-08): when the company allows it, the customer opens a claim on its booked shipment with a file, follows it, reads the
+    // company's messages (never its internal notes) and the decision, answers, adds files; another customer never sees it; with the setting off, none is opened.
+    [SqlServerFact]
+    public async Task Customer_OpensAClaim_WhenTheCompanyAllows_FollowsIt_AndNeverSeesAnothers()
+    {
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings? saved = await context.Set<Vixly.Operations.Domain.Settings.OperationsTenantSettings>().SingleOrDefaultAsync();
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings settings = saved ?? Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, DateTimeOffset.UtcNow);
+            settings.ChangeClaims(null, null, null, null, null, true, DateTimeOffset.UtcNow);
+
+            if (saved is null)
+            {
+                context.Add(settings);
+            }
+        });
+
+        Browser ana = await ConfirmedAsync("ana.claim@example.com");
+        string shipmentPath = (await ana.PostAsync("/customer/packages/shipments/new", "/customer/packages/shipments/new", Shipment("TBA0006660001"))).Headers.Location!.OriginalString;
+        Guid shipment = Guid.Parse(shipmentPath["/customer/packages/shipments/".Length..^"?done=created".Length]);
+        string page = "/customer/packages/shipments/" + shipment;
+
+        // Not booked yet: no claim on it.
+        Assert.DoesNotContain("/customer/claims/new?shipment=", await ana.GetStringAsync(page), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await ana.GetAsync("/customer/claims/new?shipment=" + shipment)).StatusCode);
+
+        await WithDatabaseAsync(context => context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE [ops].[Shipments] SET [Status] = 1, [Number] = N'SH-CLAIM-1', [BookedCurrencyCode] = N'USD', [BookedTotal] = 80 WHERE [Id] = {shipment}"));
+        string booked = await ana.GetStringAsync(page);
+        Assert.Contains("/customer/claims/new?shipment=" + shipment, booked, StringComparison.Ordinal);
+        Assert.Contains("href=\"/customer/claims\"", booked, StringComparison.Ordinal);
+
+        // Opened with a photo; the same form sent again opens nothing more.
+        string form = "/customer/claims/new?shipment=" + shipment;
+        Dictionary<string, string> fields = new()
+        {
+            ["shipment"] = shipment.ToString(), ["kind"] = "damage", ["found"] = DateTime.UtcNow.ToString("yyyy-MM-dd"), ["amount"] = "120,50",
+            ["description"] = "The TV screen arrived cracked.", ["key"] = "claimform0001"
+        };
+        HttpResponseMessage opened = await ana.PostFileAsync(form, "/customer/claims/new", fields, "screen.png", Png(), "image/png", "file");
+        string claimPath = opened.Headers.Location!.OriginalString;
+        Assert.Matches("^/customer/claims/[0-9a-f-]{36}\\?done=opened$", claimPath);
+        Assert.Equal(claimPath, (await ana.PostFileAsync(form, "/customer/claims/new", fields, "screen.png", Png(), "image/png", "file")).Headers.Location?.OriginalString);
+        Guid claimId = Guid.Parse(claimPath["/customer/claims/".Length..^"?done=opened".Length]);
+        string claim = WebUtility.HtmlDecode(await ana.GetStringAsync(claimPath));
+        Assert.Contains("Your claim was sent.", claim, StringComparison.Ordinal);
+        Assert.Contains("Received", claim, StringComparison.Ordinal);
+        Assert.Contains("SH-CLAIM-1", claim, StringComparison.Ordinal);
+        Assert.Contains("120.50 USD", claim, StringComparison.Ordinal);
+        Assert.Contains("screen.png", claim, StringComparison.Ordinal);
+
+        // A second claim of the same kind on the same shipment: write on the first.
+        Dictionary<string, string> again = new(fields) { ["key"] = "claimform0002" };
+        Assert.Contains("A claim about this is already open", WebUtility.HtmlDecode(await Read(await ana.PostFileAsync(form, "/customer/claims/new", again, "screen.png", Png(), "image/png", "file"))), StringComparison.Ordinal);
+
+        // The company writes to the customer, keeps a note to itself, asks for more, then decides.
+        Guid handler = Guid.NewGuid();
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Claims.OperationsClaim saved = await context.Set<Vixly.Operations.Domain.Claims.OperationsClaim>().SingleAsync(item => item.Id == claimId);
+            Assert.True(saved.OpenedByCustomer);
+            saved.Write(true, false, handler, "Please send the purchase invoice.", DateTimeOffset.UtcNow);
+            saved.Write(false, false, handler, "Internal: the hub crew dropped it.", DateTimeOffset.UtcNow);
+            saved.MoveTo(Vixly.Operations.Domain.Claims.OperationsClaimStatus.WaitingForCustomer, handler, DateTimeOffset.UtcNow);
+        });
+        claim = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/claims/" + claimId));
+        Assert.Contains("Waiting for you", claim, StringComparison.Ordinal);
+        Assert.Contains("Please send the purchase invoice.", claim, StringComparison.Ordinal);
+        Assert.DoesNotContain("hub crew", claim, StringComparison.Ordinal);
+
+        // The customer answers and adds the invoice: back under review.
+        Assert.Equal("/customer/claims/" + claimId + "?done=sent",
+            (await ana.PostAsync("/customer/claims/" + claimId, "/customer/claims/" + claimId + "/messages", new() { ["message"] = "Here it is.", ["key"] = "claimreply001" })).Headers.Location?.OriginalString);
+        Assert.Equal("/customer/claims/" + claimId + "?done=added",
+            (await ana.PostFileAsync("/customer/claims/" + claimId, "/customer/claims/" + claimId + "/files", new() { ["key"] = "claimfile0001" }, "invoice.pdf", System.Text.Encoding.ASCII.GetBytes("%PDF-1.4\n%claim\n"), "application/pdf", "file")).Headers.Location?.OriginalString);
+        claim = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/claims/" + claimId));
+        Assert.Contains("Under review", claim, StringComparison.Ordinal);
+        Assert.Contains("Here it is.", claim, StringComparison.Ordinal);
+        Assert.Contains("invoice.pdf", claim, StringComparison.Ordinal);
+
+        await WithDatabaseAsync(async context =>
+        {
+            Vixly.Operations.Domain.Claims.OperationsClaim saved = await context.Set<Vixly.Operations.Domain.Claims.OperationsClaim>().SingleAsync(item => item.Id == claimId);
+            saved.Decide(Vixly.Operations.Domain.Claims.OperationsClaimOutcome.AcceptedInPart, 20m, null, null, "The stand was not covered.", handler, DateTimeOffset.UtcNow);
+        });
+        claim = WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/claims/" + claimId));
+        Assert.Contains("Partly accepted", claim, StringComparison.Ordinal);
+        Assert.Contains("The stand was not covered.", claim, StringComparison.Ordinal);
+        Assert.Contains("100.50 USD", claim, StringComparison.Ordinal);
+        Assert.Contains("SH-CLAIM-1", await ana.GetStringAsync("/customer/claims"), StringComparison.Ordinal);
+
+        // Another customer: not found, and an empty list.
+        Browser ben = await ConfirmedAsync("ben.claim@example.com");
+        Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync("/customer/claims/" + claimId)).StatusCode);
+        Assert.Contains("You have no claims.", WebUtility.HtmlDecode(await ben.GetStringAsync("/customer/claims")), StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await ben.GetAsync(form)).StatusCode);
+
+        // The company turns it off: no claim is opened on the portal (the one already open stays readable).
+        await WithDatabaseAsync(async context =>
+            (await context.Set<Vixly.Operations.Domain.Settings.OperationsTenantSettings>().SingleAsync()).ChangeClaims(null, null, null, null, null, false, DateTimeOffset.UtcNow));
+        Assert.Equal(HttpStatusCode.NotFound, (await ana.GetAsync(form)).StatusCode);
+        Assert.Contains("Partly accepted", WebUtility.HtmlDecode(await ana.GetStringAsync("/customer/claims/" + claimId)), StringComparison.Ordinal);
     }
 
     private async Task WithDatabaseAsync(Func<OperationsDbContext, Task> work)

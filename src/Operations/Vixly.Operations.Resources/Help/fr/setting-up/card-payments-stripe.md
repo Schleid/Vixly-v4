@@ -26,3 +26,16 @@ Les paiements par carte, sur la page de paiement et sur les lecteurs, sont encai
 
 ## Et ensuite
 Les clés sont vérifiées auprès de Stripe avant d'être conservées. Une clé restreinte à laquelle il manque l'une des autorisations ci-dessus est refusée, avec l'autorisation à ajouter. Une fois enregistrées, les clés ne sont plus jamais affichées (seuls leurs derniers caractères) et sont conservées chiffrées. Cochez les cartes dans les moyens acceptés par l'entreprise, faites un petit paiement de test, remboursez-le, et vérifiez dans Stripe que les envois du webhook ont réussi. Une clé secrète complète (sk_) fonctionne aussi mais donne bien plus d'accès que nécessaire : préférez la clé restreinte. Pour changer de clés, enregistrez les nouvelles par-dessus les anciennes ; pour arrêter, utilisez **Déconnecter Stripe**.
+
+## Exemple concret
+Connectez le compte Stripe de l’entreprise dans le panneau dédié avec l’identifiant restreint demandé. Vérifiez compte et moyens disponibles avant de proposer la carte. Distinguez lecteur et page de paiement et vérifiez la destination du paiement.
+
+## Si l’action suivante est indisponible
+Aucun numéro de carte dans référence ou note. Une connexion enregistrée n’est pas un paiement. Sans confirmation fournisseur, ne créez pas un encaissement fictif. Gardez les clés hors captures et messages.
+
+## Sur cet écran
+1. Clé secrète (sk_… ou restreinte rk_…); 2. Clé publiable (pk_…); 3. Secret de signature du webhook (whsec_…).
+
+[![Connecter votre compte Stripe](/help/media/operations-v2/fr-card-payments-stripe.png)](/help/media/operations-v2/fr-card-payments-stripe.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

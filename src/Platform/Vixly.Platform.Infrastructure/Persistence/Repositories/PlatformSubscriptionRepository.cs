@@ -94,6 +94,20 @@ internal sealed class PlatformSubscriptionRepository : IPlatformSubscriptionRepo
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<PlatformSubscription>> ListLicenceNoticeCandidatesAsync(int max, CancellationToken cancellationToken)
+    {
+        return await _context.Subscriptions
+            .Where(subscription => (subscription.Status == PlatformSubscriptionStatus.Active || subscription.Status == PlatformSubscriptionStatus.PastDue)
+                && !subscription.CancelAtPeriodEnd
+                && subscription.PeriodEndUtc != null
+                && !(subscription.LicenceNoticeForUtc == subscription.PeriodEndUtc && subscription.LicenceNoticeStage >= 3)
+                && _context.TenantLimitOverrides.Any(item => item.PlatformTenantId == subscription.PlatformTenantId
+                    && item.Kind == PlatformPlanLimitKind.MaxLicensedDevices))
+            .OrderBy(subscription => subscription.Id)
+            .Take(max)
+            .ToListAsync(cancellationToken);
+    }
+
     public void Add(PlatformSubscription subscription)
     {
         ArgumentNullException.ThrowIfNull(subscription);

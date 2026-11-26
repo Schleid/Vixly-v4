@@ -65,6 +65,18 @@ public static class CustomerPortalEndpoints
                 await (reviewCall is null ? meCall : Task.WhenAll(meCall, reviewCall));
                 CustomerCall<CustomerProfileDto> me = meCall.Result;
 
+                // Operations down: try again later, still signed in (app review 2026-11-08).
+                if (me.Unavailable)
+                {
+                    return CustomerUnavailable.Page();
+                }
+
+                // Owner, 2026-11-25: new terms come first, before anything else.
+                if (me.Value is { TermsDue: true })
+                {
+                    return Results.Redirect("/customer/terms");
+                }
+
                 // The first sign-in asks for the home address once (owner, 2026-10-26).
                 if (me.Value is { HomeAddress: null })
                 {
@@ -100,8 +112,9 @@ public static class CustomerPortalEndpoints
             }
 
             http.Response.Headers.CacheControl = "no-store";
-            return (await api.GetMeAsync(tenant, session, http, http.RequestAborted)).Value is null
-                ? Results.StatusCode(StatusCodes.Status401Unauthorized)
+            CustomerCall<CustomerProfileDto> me = await api.GetMeAsync(tenant, session, http, http.RequestAborted);
+            return me.Unavailable ? Results.StatusCode(StatusCodes.Status503ServiceUnavailable)
+                : me.Value is null ? Results.StatusCode(StatusCodes.Status401Unauthorized)
                 : Results.NoContent();
         });
 
@@ -142,7 +155,7 @@ public static class CustomerPortalEndpoints
                 : Results.NotFound());
 
         portal.MapPost("/sign-up", async (HttpContext http, [FromForm] string? firstName, [FromForm] string? lastName, [FromForm] string? companyName, [FromForm] string? email,
-            [FromForm] string? phone, [FromForm] string? language, [FromForm] string? password, CustomerOperationsApi api, ICustomerBotCheck botCheck,
+            [FromForm] string? phone, [FromForm] string? language, [FromForm] string? password, [FromForm] string? terms, CustomerOperationsApi api, ICustomerBotCheck botCheck,
             IOptions<CustomerBotCheckOptions> bot, IStringLocalizer<CustomerText> text) =>
         {
             Guid tenant = Tenant(http) ?? throw new InvalidOperationException("No tenant.");
@@ -156,7 +169,7 @@ public static class CustomerPortalEndpoints
             else
             {
                 CustomerCall<object> call = await api.SignUpAsync(tenant, new CustomerSignUpBody(firstName ?? string.Empty, lastName ?? string.Empty, companyName, email ?? string.Empty,
-                    phone ?? string.Empty, language ?? "en", password ?? string.Empty, Slug(http)), http, http.RequestAborted);
+                    phone ?? string.Empty, language ?? "en", password ?? string.Empty, Slug(http), terms), http, http.RequestAborted);
 
                 if (call.Succeeded)
                 {
@@ -245,8 +258,19 @@ public static class CustomerPortalEndpoints
         {
             Guid tenant = Tenant(http) ?? throw new InvalidOperationException("No tenant.");
 
-            if (CustomerSessionCookie.Read(http.Request) is not { } session
-                || (await api.GetMeAsync(tenant, session, http, http.RequestAborted)).Value is not { } customer)
+            if (CustomerSessionCookie.Read(http.Request) is not { } session)
+            {
+                return Results.Redirect("/customer/sign-in");
+            }
+
+            CustomerCall<CustomerProfileDto> me = await api.GetMeAsync(tenant, session, http, http.RequestAborted);
+
+            if (me.Unavailable)
+            {
+                return CustomerUnavailable.Page();
+            }
+
+            if (me.Value is not { } customer)
             {
                 CustomerSessionCookie.Delete(http.Response);
                 return Results.Redirect("/customer/sign-in");
@@ -374,6 +398,11 @@ public static class CustomerPortalEndpoints
         Task<CustomerCall<CustomerProfileDto>> me = api.GetMeAsync(tenant, session, http, http.RequestAborted);
         Task<CustomerCall<CustomerNoticesDto>> noticesCall = api.GetNoticesAsync(tenant, session, http, http.RequestAborted);
         await Task.WhenAll(me, noticesCall);
+
+        if (me.Result.Unavailable)
+        {
+            return CustomerUnavailable.Page();
+        }
 
         if (me.Result.Value is not { } customer)
         {

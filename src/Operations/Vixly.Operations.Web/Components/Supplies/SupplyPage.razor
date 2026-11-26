@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: SupplyPage.razor
 
@@ -15,10 +15,11 @@ IMPORTANT NOTES:
 - ops.charges.configure
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Supply is null ? T["ui.supplies.page_title"].Value : Supply.Code + " · " + Supply.Name(Language))" Company="@Company" Section="supplies" Error="@Error" Info="@Info">
-    <p><a href="/staff/supplies">@T["ui.supplies.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff/supplies")">@Return.Label(T["ui.supplies.back"])</a></p>
     @if (Supply is { } supply)
     {
     <section class="ops-editor__panel" aria-labelledby="supply-details">

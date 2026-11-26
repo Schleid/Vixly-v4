@@ -20,6 +20,9 @@ public interface IOperationsLabelRenderer
     // Owner, 2026-10-27: a shipment's ID labels in one PDF, one label per page.
     byte[] RenderParcelLabels(IReadOnlyList<OperationsParcelLabel> labels);
 
+    // Claims step 3 (2026-11-08): a declaration to the insurer, Letter landscape.
+    byte[] RenderInsuranceDeclaration(Vixly.Operations.Application.Insurance.OperationsDeclarationDocument declaration);
+
     // Slice 12A: a staff badge, credit-card size (85.6 x 54 mm).
     byte[] RenderStaffBadge(Vixly.Operations.Application.Identity.OperationsStaffBadgeCard card);
 
@@ -50,6 +53,12 @@ public interface IOperationsLabelRenderer
 
     // Slice 5F step 2: the receipt of a payment.
     byte[] RenderPaymentReceipt(Vixly.Operations.Application.Billing.OperationsPaymentReceipt receipt);
+
+    // Credit accounts (owner, 2026-11-11): the receipt of a payment on the account.
+    byte[] RenderAccountReceipt(Vixly.Operations.Application.Billing.OperationsAccountReceipt receipt);
+
+    // The credit contract (owner, 2026-11-11, section 8): the account terms sheet, and once signed the signature page.
+    byte[] RenderCreditTerms(Vixly.Operations.Application.Billing.OperationsCreditTermsSheet sheet);
 
     // Slice 6A: the 4 x 6 labels of a bundle and of a repack box.
     byte[] RenderBundleLabel(Vixly.Operations.Application.Bundles.OperationsBundleLabel label);

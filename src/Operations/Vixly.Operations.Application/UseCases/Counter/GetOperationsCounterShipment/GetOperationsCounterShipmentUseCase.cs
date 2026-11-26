@@ -45,6 +45,8 @@ public sealed class GetOperationsCounterShipmentUseCase
 
     private readonly IOperationsBillingRepository _billing;
 
+    private readonly IOperationsUserRepository _users;
+
     public GetOperationsCounterShipmentUseCase(
         OperationsCounterDesk desk,
         IOperationsCustomerRepository customers,
@@ -54,9 +56,11 @@ public sealed class GetOperationsCounterShipmentUseCase
         OperationsShipmentIntake intake,
         Vixly.Operations.Application.Charges.OperationsShipmentEstimator estimator,
         IOperationsSupplyRepository supplies,
-        IOperationsBillingRepository billing)
+        IOperationsBillingRepository billing,
+        IOperationsUserRepository users)
     {
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
+        _users = users ?? throw new ArgumentNullException(nameof(users));
         _estimator = estimator ?? throw new ArgumentNullException(nameof(estimator));
         _supplies = supplies ?? throw new ArgumentNullException(nameof(supplies));
         _intake = intake ?? throw new ArgumentNullException(nameof(intake));
@@ -75,7 +79,7 @@ public sealed class GetOperationsCounterShipmentUseCase
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(request);
 
-        (OperationsAccessView? _, IReadOnlyList<OperationsWarehouse> counters, Error? refused) = await _desk.OpenAsync(context, cancellationToken);
+        (OperationsAccessView? access, IReadOnlyList<OperationsWarehouse> counters, Error? refused) = await _desk.OpenAsync(context, cancellationToken);
 
         if (refused is not null)
         {
@@ -105,6 +109,9 @@ public sealed class GetOperationsCounterShipmentUseCase
         // Slice 5E: the supplies added to it at the counter.
         Vixly.Operations.Domain.Supplies.OperationsSupplySale? sale = (await _supplies.ListShipmentSalesAsync(new[] { shipment.Id }, cancellationToken)).FirstOrDefault();
 
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = shipment.IsBooked ? await _billing.FindShipmentInvoiceAsync(shipment.Id, cancellationToken) : null;
+        Vixly.Operations.Application.Counter.OperationsCompanyUseState? companyUse = shipment.IsCompanyUse ? await CompanyUseAsync(access!, invoice, counters, cancellationToken) : null;
+
         return GetOperationsCounterShipmentResponse.Success(sale, OperationsCounterCustomer.Of(customer), await _desk.RowAsync(shipment, counters, cancellationToken), parcels, estimate, currency,
             settings?.WeightUnit ?? OperationsWeightUnit.Kilogram, settings?.DimensionUnit ?? OperationsDimensionUnit.Centimetre, await _desk.StandingAsync(customer, cancellationToken),
             // Slice 5E: the insurance choices' totals count the supplies too, as the estimate does (review of 5E).
@@ -117,6 +124,22 @@ public sealed class GetOperationsCounterShipmentUseCase
                     parcel.LengthCm ?? 0m, parcel.WidthCm ?? 0m, parcel.HeightCm ?? 0m, parcel.DeclaredValue ?? 0m, null, parcel.DeclaredContents))).ToList(), null,
                 Vixly.Operations.Application.Charges.OperationsEstimateSupply.Of(sale, sale is null ? Array.Empty<Vixly.Operations.Domain.Supplies.OperationsSupply>()
                     : await _supplies.ListAsync(cancellationToken), System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)), products, cancellationToken))
-            .Invoiced(shipment.IsBooked ? await _billing.FindShipmentInvoiceAsync(shipment.Id, cancellationToken) : null).WithAllowCollect(settings?.AllowCollect == true);
+            .Invoiced(invoice).WithAllowCollect(settings?.AllowCollect == true).WithCompanyUse(companyUse);
+    }
+
+    // Owner, 2026-11-05 (C-4, C-5): the latest company-use request on its invoice, and whether this person may ask now.
+    private async Task<Vixly.Operations.Application.Counter.OperationsCompanyUseState> CompanyUseAsync(OperationsAccessView access,
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice, IReadOnlyList<OperationsWarehouse> counters, CancellationToken cancellationToken)
+    {
+        Vixly.Operations.Domain.Billing.OperationsCreditNote? note = invoice is null ? null : (await _billing.ListCreditNotesAsync(invoice.Id, cancellationToken))
+            .Where(item => item.Kind == Vixly.Operations.Domain.Billing.OperationsCreditNoteKind.CompanyUse).OrderByDescending(item => item.RequestedUtc).FirstOrDefault();
+        async Task<string?> NameAsync(Guid? userId) => userId is { } id ? (await _users.GetAsync(id, cancellationToken))?.FullName : null;
+        bool open = note?.Status == Vixly.Operations.Domain.Billing.OperationsCreditNoteStatus.Requested;
+        bool cleared = note?.Status == Vixly.Operations.Domain.Billing.OperationsCreditNoteStatus.Approved;
+        bool may = invoice is { Status: Vixly.Operations.Domain.Billing.OperationsInvoiceStatus.Issued, PaidTotal: 0m, PendingTotal: 0m } && invoice.Owed > 0m && !open && !cleared
+            && counters.FirstOrDefault(counter => counter.Id == invoice.WarehouseId) is { } at && access.CoversWarehouse(Vixly.Operations.Domain.Access.OperationsPermissions.CompanyShipmentsSend, at.Id, at.BranchId);
+        return new Vixly.Operations.Application.Counter.OperationsCompanyUseState(note is null ? null : await NameAsync(note.RequestedByUserId), note?.Reason,
+            cleared ? await NameAsync(note!.DecidedByUserId) : null,
+            note?.Status == Vixly.Operations.Domain.Billing.OperationsCreditNoteStatus.Refused ? await NameAsync(note.DecidedByUserId) : null, may);
     }
 }

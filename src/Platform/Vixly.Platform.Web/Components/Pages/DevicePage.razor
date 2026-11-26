@@ -13,8 +13,10 @@ IMPORTANT NOTES:
 @page "/devices/{DeviceId:guid}"
 @attribute [Authorize]
 @inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <PageTitle>@T["ui.device.title"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/tenants")">@Return.Text("/tenants")</a></p>
 <DeviceView DeviceId="DeviceId" />
 
 @code {

@@ -12,6 +12,7 @@ namespace Vixly.Operations.Infrastructure.Persistence.Configurations;
 //
 // RESPONSIBILITIES:
 // - Unique numbers; one live certificate per shipment
+// - The declaration to the insurer it went on (claims step 3, 2026-11-08)
 //
 // IMPORTANT NOTES:
 // - Linked to the shipment, its cover and policy without cascade
@@ -34,5 +35,7 @@ internal sealed class OperationsInsuranceCertificateConfiguration : IEntityTypeC
         builder.HasOne<Vixly.Operations.Domain.Shipments.OperationsShipment>().WithMany().HasForeignKey(item => item.ShipmentId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Vixly.Operations.Domain.Charges.OperationsInsurancePlan>().WithMany().HasForeignKey(item => item.PlanId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<OperationsInsurancePolicy>().WithMany().HasForeignKey(item => item.PolicyId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(item => new { item.TenantId, item.PolicyId, item.Status, item.DeclarationId });
+        builder.HasOne<OperationsInsuranceDeclaration>().WithMany().HasForeignKey(item => item.DeclarationId).OnDelete(DeleteBehavior.Restrict);
     }
 }

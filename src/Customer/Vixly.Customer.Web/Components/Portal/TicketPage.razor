@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: TicketPage.razor
 
@@ -17,11 +17,12 @@ IMPORTANT NOTES:
 *@
 @using Vixly.Contracts.Operations.Customers
 @using Vixly.Contracts.Operations.Tickets
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@T["ui.tickets.ticket"]" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="/customer/tickets">
     <div class="customer-portal__actions customer-portal__actions--top">
-        <a href="/customer/tickets" class="vx-button vx-button--secondary">← @T["ui.tickets.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/customer/tickets")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.tickets.back"])</a>
     </div>
     <section class="customer-portal__panel" aria-labelledby="ticket-details">
         <h2 id="ticket-details" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">

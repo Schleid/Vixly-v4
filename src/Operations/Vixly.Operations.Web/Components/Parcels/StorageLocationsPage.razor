@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: StorageLocationsPage.razor
 
@@ -14,11 +14,12 @@ IMPORTANT NOTES:
 - A shelf code never changes once given: labels and scans refer to it
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.storage.title", "warehouse", Warehouse.Code)" Company="@Company" Section="locations" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 1.25rem;">
-        <a href="/staff/locations" class="vx-button vx-button--secondary">← @T["ui.storage.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/locations")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.storage.back"])</a>
     </div>
 
     <form method="post" action="/staff/locations/warehouse/@Warehouse.Id/storage" class="ops-inline-action-bar ops-list-bar" aria-labelledby="add-shelf-title" style="margin-bottom: 1.5rem;">

@@ -14,7 +14,10 @@ namespace Vixly.Shared.Hosting.Diagnostics;
 //
 // IMPORTANT NOTES:
 // - Calls outside a request (background jobs) are not counted; nothing about the call is logged here
+// - Never awaits the call (owner, 2026-11-08): a cancelled or failed call went back through here, and Visual
+//   Studio stopped on it as if it were unhandled. The call is handed straight back; its time is added when it ends.
 // =========================================================
+[DebuggerNonUserCode]
 public sealed class VixlyCallTimingHandler : DelegatingHandler
 {
     private readonly IHttpContextAccessor _http;
@@ -24,22 +27,29 @@ public sealed class VixlyCallTimingHandler : DelegatingHandler
         _http = http ?? throw new ArgumentNullException(nameof(http));
     }
 
-    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
         if (_http.HttpContext?.Features.Get<VixlyRequestTimes>() is not { } times)
         {
-            return await base.SendAsync(request, cancellationToken);
+            return base.SendAsync(request, cancellationToken);
         }
 
         long started = Stopwatch.GetTimestamp();
+        Task<HttpResponseMessage> call;
 
         try
         {
-            return await base.SendAsync(request, cancellationToken);
+            call = base.SendAsync(request, cancellationToken);
         }
-        finally
+        catch
         {
+            // Refused before it started (rare): counted, and the error goes on to the caller.
             times.AddCall(Stopwatch.GetElapsedTime(started));
+            throw;
         }
+
+        // Counted however the call ends; the caller still sees its answer or its error.
+        _ = call.ContinueWith(_ => times.AddCall(Stopwatch.GetElapsedTime(started)), CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        return call;
     }
 }

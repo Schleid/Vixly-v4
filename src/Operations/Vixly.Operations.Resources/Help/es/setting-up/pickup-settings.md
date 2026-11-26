@@ -25,3 +25,16 @@ Los ajustes definen cómo registra {brandName} la entrega en el mostrador de des
 
 ## Qué ocurre después
 Vuelva a abrir la página y confirme las reglas antes de utilizarlas en el mostrador. Los días gratuitos y cargos de almacenamiento son distintos de los comprobantes recogidos en la entrega. Cambiar esta configuración no libera envíos, cobra saldos pendientes ni demuestra que un cliente haya recibido sus mercancías.
+
+## Ejemplo práctico
+Elija pruebas: identificación, firma, código o foto. Revise facturación y almacenamiento en destino, activación, gratuidad y cargo diario por paquete. Guarde e inspeccione la recogida de un envío listo.
+
+## Si la siguiente acción no está disponible
+Las pruebas son del receptor real. Configurar almacenaje no paga ni libera. Activar pruebas requiere equipo y procedimiento útiles; no invente firma ni eluda un código.
+
+## En esta pantalla
+1. Una identificación (se guardan sus últimos 4 caracteres); 2. Una firma en pantalla; 3. Un código de entrega enviado al cliente.
+
+[![Ajustes de recogida](/help/media/operations-v2/es-pickup-settings.png)](/help/media/operations-v2/es-pickup-settings.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: CustomerPage.razor
 
@@ -15,82 +15,129 @@ IMPORTANT NOTES:
 - Credit is shown, never changed here (owner, 2026-10-31); the use cases decide
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@Customer.FullName" Company="@Company" Section="customers" Error="@Error" Info="@Info">
     <div class="ops-record-top">
-        <a href="/staff/customers" class="ops-editor__back-link">← @T["ui.customers.back"]</a>
+        <a data-vx-return="off" href="@Return.Href("/staff/customers")" class="ops-editor__back-link">← @Return.Label(T["ui.customers.back"])</a>
     </div>
 
     <div class="ops-record-header">
-        <div class="ops-record-header__identity">
-            <h1 class="ops-record-header__title">
-                @Customer.FullName
-                <span class="ops-editor__status" data-status="@Customer.Status.ToString().ToLowerInvariant()">@T["ui.customers.status." + Customer.Status.ToString().ToLowerInvariant()]</span>
-            </h1>
-            @if (Customer.StatusReason is { } statusReason)
-            {
-                <p class="ops-record-header__subtitle">@statusReason</p>
-            }
-            @if (Customer.SuspendedUntil is { } until)
-            {
-                <p class="ops-record-header__subtitle">@VixlyText.Format(T, "ui.customers.suspended_until_on", "date", until.ToString("yyyy-MM-dd"))</p>
-            }
+        <div class="ops-record-header__identity ops-customer-header">
+            <span class="ops-counter__avatar" aria-hidden="true">@CustomerInitials</span>
+            <div class="ops-customer-header__meta">
+                <h1 class="ops-record-header__title">
+                    @Customer.FullName
+                    <span class="ops-editor__status" data-status="@Customer.Status.ToString().ToLowerInvariant()">@T["ui.customers.status." + Customer.Status.ToString().ToLowerInvariant()]</span>
+                    @if (Customer.Code is { } customerCode)
+                    {
+                        <span class="ops-counter__code-badge">@customerCode</span>
+                    }
+                </h1>
+                @if (Customer.StatusReason is { } statusReason)
+                {
+                    <p class="ops-record-header__subtitle">@statusReason</p>
+                }
+                @if (Customer.SuspendedUntil is { } until)
+                {
+                    <p class="ops-record-header__subtitle">@VixlyText.Format(T, "ui.customers.suspended_until_on", "date", until.ToString("yyyy-MM-dd"))</p>
+                }
+            </div>
         </div>
         @* Owner, 2026-10-27: no "New shipment" here; shipments are made at the counter by the people allowed to. *@
     </div>
 
     <div class="ops-customer-tabs ops-compact-tabs" data-section-tabs="customer" data-tabs-label="@T["ui.customers.details"]">
-        <section class="ops-editor__panel ops-record-summary" aria-labelledby="customer-details">
-            <h2 id="customer-details">@T["ui.customers.details"]</h2>
-            <dl class="ops-facts-grid">
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.code"]</dt>
-                    <dd class="ops-editor__code">@(Customer.Code ?? T["ui.customers.no_code"])</dd>
+        <section class="ops-editor__panel ops-record-summary ops-customer-summary-panel" aria-labelledby="customer-details">
+            <h2 id="customer-details" class="ops-visually-hidden">@T["ui.customers.details"]</h2>
+            <div class="ops-customer-details-layout">
+                <!-- Card 1: Contact & Profile -->
+                <div class="ops-customer-section-card">
+                    <h3 class="ops-customer-section-title">@T["ui.customers.details"]</h3>
+                    <dl class="ops-customer-facts ops-customer-facts--details">
+                        <div class="ops-customer-fact">
+                            <dt>@T["ui.customers.code"]</dt>
+                            <dd class="ops-counter__code-val">@(Customer.Code ?? T["ui.customers.no_code"])</dd>
+                        </div>
+                        <div class="ops-customer-fact">
+                            <dt>@T["ui.editor.email"]</dt>
+                            <dd>
+                                <a href="mailto:@Customer.Email" class="ops-customer-email">@Customer.Email</a>
+                                @if (!Customer.EmailVerified)
+                                {
+                                    <span class="ops-unverified-tag">@T["ui.customers.not_verified"]</span>
+                                }
+                            </dd>
+                        </div>
+                        <div class="ops-customer-fact">
+                            <dt>@T["ui.customers.phone"]</dt>
+                            <dd><a href="tel:@Customer.Phone" class="ops-phone-link">@Vixly.Shared.Localization.VixlyPhone.International(Customer.Phone)</a></dd>
+                        </div>
+                        <div class="ops-customer-fact ops-customer-fact--company">
+                            <dt>@T["ui.customers.company"]</dt>
+                            <dd>@(string.IsNullOrWhiteSpace(Customer.CompanyName) ? "—" : Customer.CompanyName)</dd>
+                        </div>
+                        <div class="ops-customer-fact ops-customer-fact--lang">
+                            <dt>@T["ui.staff.language"]</dt>
+                            <dd><span class="ops-lang-tag">@Customer.Language.ToUpperInvariant()</span></dd>
+                        </div>
+                    </dl>
                 </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.editor.email"]</dt>
-                    <dd>@Customer.Email @(Customer.EmailVerified ? null : "· " + T["ui.customers.not_verified"])</dd>
+
+                <!-- Card 2: Home Address -->
+                <div class="ops-customer-section-card">
+                    <h3 class="ops-customer-section-title">@T["ui.customers.home_address"]</h3>
+                    @if (Customer.HomeAddress is { } home)
+                    {
+                        <div class="ops-customer-address-card">
+                            <div class="ops-customer-address-lines">
+                                <div class="ops-customer-address-street">@home.Line1</div>
+                                @if (home.Line2 is not null)
+                                {
+                                    <div class="ops-customer-address-street">@home.Line2</div>
+                                }
+                                <div class="ops-customer-address-city">@home.City@(home.Region is null ? null : ", " + home.Region) @home.PostalCode</div>
+                            </div>
+                            <div class="ops-customer-address-country">
+                                <CountryFlag Code="@home.CountryCode" />
+                                <span>@OperationsCountries.Name(T, home.CountryCode)</span>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="ops-customer-empty">@T["ui.customers.no_address"]</p>
+                    }
                 </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.phone"]</dt>
-                    <dd class="ops-editor__code">@Vixly.Shared.Localization.VixlyPhone.International(Customer.Phone)</dd>
+
+                <!-- Card 3: Account & Activity -->
+                <div class="ops-customer-section-card">
+                    <h3 class="ops-customer-section-title">@T["ui.customers.status"]</h3>
+                    <dl class="ops-customer-facts ops-customer-facts--status">
+                        <div class="ops-customer-fact">
+                            <dt>@T["ui.customers.credit"]</dt>
+                            <dd>
+                                <span class="ops-editor__status" data-status="@(Customer.CreditAllowed ? "active" : "neutral")">
+                                    @(Customer.CreditAllowed ? T["ui.customers.credit_on"] : T["ui.customers.credit_off"])
+                                </span>
+                                @if (Customer.CreditReason is { } creditReason)
+                                {
+                                    <small class="ops-customer-credit-reason">· @creditReason</small>
+                                }
+                            </dd>
+                        </div>
+                        <div class="ops-customer-fact ops-customer-fact--created">
+                            <dt>@T["ui.customers.created"]</dt>
+                            <dd class="ops-customer-date">@Customer.CreatedUtc.ToString("yyyy-MM-dd")</dd>
+                        </div>
+                        <div class="ops-customer-fact ops-customer-fact--signin">
+                            <dt>@T["ui.customers.last_sign_in"]</dt>
+                            <dd>@(Customer.LastSignInUtc?.ToString("yyyy-MM-dd HH:mm") ?? T["ui.customers.never"])</dd>
+                        </div>
+                    </dl>
                 </div>
-                @* The home address the customer gave at the first sign-in, or brought from V3 (owner, 2026-10-26). *@
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.home_address"]</dt>
-                    <dd>
-                        @if (Customer.HomeAddress is { } home)
-                        {
-                            @home.Line1@if (home.Line2 is not null) { <br />@home.Line2 }<br />@home.City@(home.Region is null ? null : ", " + home.Region) @home.PostalCode<br /><CountryFlag Code="@home.CountryCode" /> @OperationsCountries.Name(T, home.CountryCode)
-                        }
-                        else
-                        {
-                            @T["ui.customers.no_address"]
-                        }
-                    </dd>
-                </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.company"]</dt>
-                    <dd>@(string.IsNullOrWhiteSpace(Customer.CompanyName) ? "—" : Customer.CompanyName)</dd>
-                </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.staff.language"]</dt>
-                    <dd>@Customer.Language.ToUpperInvariant()</dd>
-                </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.credit"]</dt>
-                    <dd><span class="ops-editor__status" data-status="@(Customer.CreditAllowed ? "active" : "neutral")">@(Customer.CreditAllowed ? T["ui.customers.credit_on"] : T["ui.customers.credit_off"])</span> @(Customer.CreditReason is null ? null : "· " + Customer.CreditReason)</dd>
-                </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.created"]</dt>
-                    <dd>@Customer.CreatedUtc.ToString("yyyy-MM-dd")</dd>
-                </div>
-                <div class="ops-facts-grid__item">
-                    <dt>@T["ui.customers.last_sign_in"]</dt>
-                    <dd>@(Customer.LastSignInUtc?.ToString("yyyy-MM-dd HH:mm") ?? T["ui.customers.never"])</dd>
-                </div>
-            </dl>
+            </div>
         </section>
 
         @if (CanSeePackages)
@@ -120,6 +167,7 @@ IMPORTANT NOTES:
                 </div>
             </form>
         }
+        <CustomerTermsPanel Status="Terms" />
         @if (CanManage)
         {
             <CustomerStatusPanel T="T" Customer="Customer" CanBan="CanBan" />
@@ -128,6 +176,10 @@ IMPORTANT NOTES:
 </EditorShell>
 
 @code {
+    private string CustomerInitials => string.IsNullOrWhiteSpace(Customer?.FullName)
+        ? string.Empty
+        : string.Concat(Customer.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => System.Globalization.StringInfo.GetNextTextElement(word))).ToUpperInvariant();
+
     [Parameter] public string? Company { get; set; }
 
     [Parameter] public OperationsCustomerProfile Customer { get; set; } = null!;
@@ -143,6 +195,8 @@ IMPORTANT NOTES:
     [Parameter] public bool CanSeeShipments { get; set; }
 
     [Parameter] public bool CanBan { get; set; }
+
+    [Parameter] public Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView? Terms { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

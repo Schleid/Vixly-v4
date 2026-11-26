@@ -118,7 +118,7 @@ public sealed class OperationsAccess
         }
 
         // A user without a second factor can never step up: they enrol one first (design section 3).
-        // Require MFA = No (owner, 2026-10-22): they confirm with the password instead.
+        // Require MFA = No (owner, 2026-10-22): everyone confirms with the password instead (owner, 2026-11-06).
         bool canStepUp = view.User.HasSecondFactor || (await _settings.FindAsync(cancellationToken))?.RequireMfa == false;
         return stepUp && (!canStepUp || !await IsFreshAsync(context, cancellationToken)) ? (view, OperationsAccessErrors.StepUpRequired) : (view, null);
     }

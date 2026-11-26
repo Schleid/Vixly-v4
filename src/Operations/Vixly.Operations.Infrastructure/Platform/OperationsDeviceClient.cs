@@ -131,6 +131,12 @@ public sealed class OperationsDeviceClient : IOperationsDeviceClient
         return Done(await SendAsync<object>(HttpMethod.Post, $"internal/v1/tenant/devices/{deviceId:D}/release", actor.TenantId, actor, new ReleasePlatformDeviceBody(reason), cancellationToken));
     }
 
+    public async Task<OperationsPlatformCall<bool>> WithdrawReleaseAsync(OperationsPlatformActor actor, Guid deviceId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        return Done(await SendAsync<object>(HttpMethod.Post, $"internal/v1/tenant/devices/{deviceId:D}/withdraw-release", actor.TenantId, actor, null, cancellationToken));
+    }
+
     // Platform's codes, as Operations names them; anything else is a plain refusal.
     public static Error Translate(string? code) => code switch
     {

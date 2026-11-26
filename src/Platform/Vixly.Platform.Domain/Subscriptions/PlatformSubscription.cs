@@ -90,10 +90,22 @@ public sealed class PlatformSubscription : AuditableEntity
 
     public PlatformSubscriptionScheduledChange? ScheduledChange { get; private set; }
 
+    // Plan and licences (owner, 2026-11-19, P-2, P-3): a change the company asked for, applied once its invoice is paid.
+    public PlatformSubscriptionScheduledChange? PendingChange { get; private set; }
+
     public decimal? SetupFeeOverride { get; private set; }
 
     // The period end the renewal reminder was sent for (once per renewal, 2026-11-02).
     public DateTimeOffset? RenewalRemindedForUtc { get; private set; }
+
+    // Owner, 2026-11-19 (P-10): the over-limit notices sent before a renewal: 1 at once, 2 at 14 days, 3 at 3 days.
+    public int LicenceNoticeStage { get; private set; }
+
+    public DateTimeOffset? LicenceNoticeForUtc { get; private set; }
+
+    public const int LicenceNoticeFirstDays = 14;
+
+    public const int LicenceNoticeLastDays = 3;
 
     public IReadOnlyList<PlatformSubscriptionDiscount> Discounts => _discounts;
 
@@ -172,6 +184,30 @@ public sealed class PlatformSubscription : AuditableEntity
         return true;
     }
 
+    // P-10: the notice due now when more devices hold a licence than the limit allows; null when none is due.
+    public int? MarkLicenceNoticeDue(int seatsInUse, int licenceLimit, DateTimeOffset utcNow)
+    {
+        if (seatsInUse <= licenceLimit || PeriodEndUtc is not { } periodEnd || CancelAtPeriodEnd
+            || Status is not (PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue))
+        {
+            return null;
+        }
+
+        TimeSpan left = periodEnd - utcNow;
+        int wanted = left <= TimeSpan.FromDays(LicenceNoticeLastDays) ? 3 : left <= TimeSpan.FromDays(LicenceNoticeFirstDays) ? 2 : 1;
+        int sent = LicenceNoticeForUtc == periodEnd ? LicenceNoticeStage : 0;
+
+        if (wanted <= sent)
+        {
+            return null;
+        }
+
+        LicenceNoticeStage = wanted;
+        LicenceNoticeForUtc = periodEnd;
+        MarkAsModified(utcNow);
+        return wanted;
+    }
+
     public PlatformSubscriptionAccess AccessAt(DateTimeOffset utcNow, PlatformSubscriptionAccessRules rules)
     {
         ArgumentNullException.ThrowIfNull(rules);
@@ -186,6 +222,27 @@ public sealed class PlatformSubscription : AuditableEntity
                 ? PlatformSubscriptionAccess.ReadOnly
                 : PlatformSubscriptionAccess.PaymentRequired,
             _ => PlatformSubscriptionAccess.None
+        };
+    }
+
+    // Unpaid only (Pending payment or Blocked): when changes stopped, and when only paying is left (null: read-only until paid).
+    // The same dates AccessAt uses, so the tenant's banner and the access always agree (owner, 2026-11-08).
+    public DateTimeOffset? UnpaidSinceUtc => Status switch
+    {
+        PlatformSubscriptionStatus.PendingPayment => StatusChangedUtc,
+        PlatformSubscriptionStatus.BlockedForNonPayment => BlockedUtc ?? StatusChangedUtc,
+        _ => null
+    };
+
+    public DateTimeOffset? PaymentRequiredFromUtc(PlatformSubscriptionAccessRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+
+        return Status switch
+        {
+            PlatformSubscriptionStatus.PendingPayment => StatusChangedUtc.Add(rules.UnpaidReadOnly),
+            PlatformSubscriptionStatus.BlockedForNonPayment when rules.BlockedReadOnly is { } period => (BlockedUtc ?? StatusChangedUtc).Add(period),
+            _ => null
         };
     }
 
@@ -406,8 +463,15 @@ public sealed class PlatformSubscription : AuditableEntity
             throw new DomainException(PlatformSubscriptionErrors.PlanNotAvailable);
         }
 
+        if (PendingChange is not null)
+        {
+            throw new DomainException(PlatformSubscriptionErrors.ChangeAwaitingPayment);
+        }
+
         PlatformPlanVersion immediateVersion = samePlan ? currentVersion : Chosen(targetPlan);
-        CheckTermAndLicences(immediateVersion, term, licences, maxLicences, activeLicences);
+
+        // Owner, 2026-11-19 (P-4): a decrease is scheduled for the renewal even while too many devices hold a licence; the renewal checks it again.
+        CheckTermAndLicences(immediateVersion, term, licences, maxLicences, 0);
 
         if (samePlan && term == Term && licences == Licences)
         {
@@ -421,6 +485,11 @@ public sealed class PlatformSubscription : AuditableEntity
 
         if (now)
         {
+            if (licences < activeLicences)
+            {
+                throw new DomainException(PlatformSubscriptionErrors.BelowActiveLicences(activeLicences));
+            }
+
             decimal charge = 0m;
 
             if (paid)
@@ -458,7 +527,7 @@ public sealed class PlatformSubscription : AuditableEntity
         }
 
         PlatformPlanVersion laterVersion = Chosen(targetPlan, fallback: samePlan ? currentVersion : null);
-        CheckTermAndLicences(laterVersion, term, licences, maxLicences, activeLicences);
+        CheckTermAndLicences(laterVersion, term, licences, maxLicences, 0);
         decimal later = PlatformPricing.PeriodAmount(laterVersion, term, licences);
 
         return new PlatformSubscriptionQuote(
@@ -477,7 +546,8 @@ public sealed class PlatformSubscription : AuditableEntity
             later - NextPeriodOff(later, utcNow));
     }
 
-    public PlatformSubscriptionEvent Apply(PlatformSubscriptionQuote quote, string currentPlanCode, Guid? actorUserId, DateTimeOffset utcNow)
+    // Owner, 2026-11-19 (P-2, P-3): payFirst, for a change the company asks for itself: a charged change waits for its invoice to be paid.
+    public PlatformSubscriptionEvent Apply(PlatformSubscriptionQuote quote, string currentPlanCode, Guid? actorUserId, DateTimeOffset utcNow, bool payFirst = false)
     {
         ArgumentNullException.ThrowIfNull(quote);
         RequireChangeable();
@@ -504,6 +574,15 @@ public sealed class PlatformSubscription : AuditableEntity
             return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.ChangeScheduled, from, actorUserId, utcNow, arguments: arguments);
         }
 
+        if (payFirst && quote.ChargeNow > 0m && Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue)
+        {
+            PendingChange = new PlatformSubscriptionScheduledChange(quote.TargetPlanId, quote.TargetVersionId, quote.TargetTerm, quote.TargetLicences, utcNow, actorUserId, utcNow);
+            arguments["charge"] = quote.ChargeNow.ToString(CultureInfo.InvariantCulture);
+            MarkAsModified(utcNow);
+
+            return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.ChangeAwaitingPayment, from, actorUserId, utcNow, arguments: arguments);
+        }
+
         PlatformPlanId = quote.TargetPlanId;
         PlanVersionId = quote.TargetVersionId;
         Term = quote.TargetTerm;
@@ -522,6 +601,47 @@ public sealed class PlatformSubscription : AuditableEntity
         }
 
         return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.Changed, from, actorUserId, utcNow, arguments: arguments);
+    }
+
+    // Billing (owner, 2026-11-19): the change invoice is paid; the change applies now (its charge is already billed).
+    public PlatformSubscriptionEvent? ApplyPendingChange(string invoiceNumber, string currentPlanCode, string planCode, int versionNumber, DateTimeOffset utcNow)
+    {
+        if (PendingChange is not { } pending || Status is not (PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue))
+        {
+            return null;
+        }
+
+        PlatformSubscriptionStatus from = Status;
+        Dictionary<string, string> arguments = Describe(planCode, versionNumber, pending.TargetTerm, pending.TargetLicences);
+        arguments["fromPlan"] = currentPlanCode;
+        arguments["fromLicences"] = Licences.ToString(CultureInfo.InvariantCulture);
+        arguments["fromTerm"] = Term.ToString();
+        arguments["invoice"] = invoiceNumber;
+        arguments["charge"] = "0";
+        PlatformPlanId = pending.TargetPlanId;
+        PlanVersionId = pending.TargetVersionId;
+        Term = pending.TargetTerm;
+        Licences = pending.TargetLicences;
+        PendingChange = null;
+        ScheduledChange = null;
+        MarkAsModified(utcNow);
+
+        return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.Changed, from, null, utcNow, arguments: arguments);
+    }
+
+    // Billing (owner, 2026-11-19): the change invoice is not paid by its due date; nothing changes.
+    public PlatformSubscriptionEvent? LapsePendingChange(string invoiceNumber, DateTimeOffset utcNow)
+    {
+        if (PendingChange is null)
+        {
+            return null;
+        }
+
+        PendingChange = null;
+        MarkAsModified(utcNow);
+
+        return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.PendingChangeLapsed, Status, null, utcNow,
+            arguments: new Dictionary<string, string>(StringComparer.Ordinal) { ["invoice"] = invoiceNumber });
     }
 
     public PlatformSubscriptionEvent CancelScheduledChange(Guid? actorUserId, DateTimeOffset utcNow)
@@ -546,7 +666,8 @@ public sealed class PlatformSubscription : AuditableEntity
             && PeriodEndUtc <= utcNow;
     }
 
-    public PlatformSubscriptionRenewal? RenewIfDue(PlatformPlan currentPlan, PlatformPlan? scheduledPlan, DateTimeOffset utcNow)
+    // Owner, 2026-11-19 (P-5, P-11): seatsInUse, the devices holding a licence; licenceLimit, the company's limit on the plan it renews on.
+    public PlatformSubscriptionRenewal? RenewIfDue(PlatformPlan currentPlan, PlatformPlan? scheduledPlan, DateTimeOffset utcNow, int seatsInUse = 0, int licenceLimit = int.MaxValue)
     {
         ArgumentNullException.ThrowIfNull(currentPlan);
 
@@ -566,6 +687,23 @@ public sealed class PlatformSubscription : AuditableEntity
         }
 
         PlatformPlan plan = currentPlan;
+        PlatformSubscriptionEvent? dropped = null;
+
+        // P-5: a scheduled decrease while too many devices still hold a licence is dropped; the company renews as it is.
+        if (ScheduledChange is { } tooFew && tooFew.TargetLicences < seatsInUse)
+        {
+            ScheduledChange = null;
+            dropped = PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.ScheduledChangeDropped, from, null, utcNow,
+                arguments: new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["licences"] = tooFew.TargetLicences.ToString(CultureInfo.InvariantCulture),
+                    ["inUse"] = seatsInUse.ToString(CultureInfo.InvariantCulture)
+                });
+        }
+
+        // The change waiting for payment belonged to the period that ends.
+        PendingChange = null;
+        bool applied = ScheduledChange is not null;
 
         if (ScheduledChange is { } change)
         {
@@ -581,6 +719,23 @@ public sealed class PlatformSubscription : AuditableEntity
         else
         {
             PlanVersionId = (plan.Current ?? plan.Version(PlanVersionId)).Id;
+        }
+
+        // P-11: above the limit (an override ended), the licences not in use are dropped and those in use above the limit are billed.
+        PlatformSubscriptionEvent? trueUp = null;
+
+        if (!applied && Licences > licenceLimit)
+        {
+            int kept = Math.Max(licenceLimit, seatsInUse);
+            trueUp = PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.LicencesTrueUp, from, null, utcNow,
+                arguments: new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["fromLicences"] = Licences.ToString(CultureInfo.InvariantCulture),
+                    ["licences"] = kept.ToString(CultureInfo.InvariantCulture),
+                    ["limit"] = licenceLimit.ToString(CultureInfo.InvariantCulture),
+                    ["extra"] = (kept - licenceLimit).ToString(CultureInfo.InvariantCulture)
+                });
+            Licences = kept;
         }
 
         int periods = 0;
@@ -630,7 +785,11 @@ public sealed class PlatformSubscription : AuditableEntity
             amount,
             version.CurrencyCode,
             off,
-            discountEnded);
+            discountEnded)
+        {
+            ChangeDropped = dropped,
+            TrueUp = trueUp
+        };
     }
 
     // =====================================================

@@ -22,7 +22,7 @@ IMPORTANT NOTES:
     {
         <p>@T["site.locations.none"]</p>
     }
-    @* Countries side by side, each with its locations stacked: no empty half page (owner, 2026-10-25). *@
+    @* Each country the full width, its locations two per row: no empty half page whatever each country holds (owner, 2026-10-25 and 2026-11-07). *@
     <div class="site-countries">
     @foreach (string country in Page.Site.Countries)
     {
@@ -55,8 +55,6 @@ IMPORTANT NOTES:
                             }
                         </ul>
                         @if (contact.WhatsApp is not null) { <p><a href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener noreferrer" target="_blank">@T["site.contacts.whatsapp"]</a></p> }
-                        @if (contact.Email is not null) { <p><a href="mailto:@contact.Email">@contact.Email</a></p> }
-                        @if (contact.Hours is not null) { <p>@contact.Hours</p> }
                     </li>
                 }
             </ul>

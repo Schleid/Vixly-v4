@@ -39,6 +39,9 @@ public static class PlatformEventTypes
     // Operations Slice 1: the owner may now set up the account; Operations invites the owner.
     public const string RegistrationAccountSetupReady = "platform.registration.account_setup_ready.v1";
 
+    // Owner, 2026-11-26: Control asks Operations for the data export of a company whose account ended.
+    public const string TenantDataExportRequested = "platform.tenant.export_requested.v1";
+
     // Edge reads only what it needs to resolve and redirect portals.
     public static IReadOnlyList<string> ForEdge { get; } = new[] { TenantStatusChanged, TenantSlugCorrected, SubscriptionStatusChanged };
 
@@ -46,6 +49,6 @@ public static class PlatformEventTypes
     {
         TenantStatusChanged, TenantSlugCorrected, SubscriptionStatusChanged, PlanVersionPublished,
         DeviceApproved, DeviceReleased, DeviceRevoked, SeatsChanged, LegalVersionPublished, TermsAccepted,
-        RegistrationAccountSetupReady
+        RegistrationAccountSetupReady, TenantDataExportRequested
     };
 }

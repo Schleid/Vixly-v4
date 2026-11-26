@@ -25,14 +25,18 @@ public sealed class GetOperationsCustomerPortalBrandUseCase
 
     private readonly Vixly.Operations.Application.Site.OperationsCustomerReviews _reviews;
 
+    private readonly IOperationsSettingsRepository _settings;
+
     public GetOperationsCustomerPortalBrandUseCase(
         IOperationsBrandRepository brands,
         IOperationsPlanFeatures features,
-        Vixly.Operations.Application.Site.OperationsCustomerReviews reviews)
+        Vixly.Operations.Application.Site.OperationsCustomerReviews reviews,
+        IOperationsSettingsRepository settings)
     {
         _brands = brands ?? throw new ArgumentNullException(nameof(brands));
         _features = features ?? throw new ArgumentNullException(nameof(features));
         _reviews = reviews ?? throw new ArgumentNullException(nameof(reviews));
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
     }
 
     public async Task<GetOperationsCustomerPortalBrandResponse> ExecuteAsync(
@@ -51,6 +55,7 @@ public sealed class GetOperationsCustomerPortalBrandUseCase
 
         OperationsPlanFeatures features = await _features.GetAsync(context.RequiredTenantId, cancellationToken);
         OperationsBrandSettings settings = features.ThemeCustomization ? published : published.WithDefaultTheme();
-        return GetOperationsCustomerPortalBrandResponse.Success(settings, await _reviews.AskedAsync(context.RequiredTenantId, cancellationToken));
+        bool claims = features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.Insurance) && (await _settings.FindAsync(cancellationToken))?.ClaimsOnPortal == true;
+        return GetOperationsCustomerPortalBrandResponse.Success(settings, await _reviews.AskedAsync(context.RequiredTenantId, cancellationToken), claims);
     }
 }

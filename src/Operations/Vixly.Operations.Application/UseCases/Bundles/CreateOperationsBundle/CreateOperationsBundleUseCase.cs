@@ -111,7 +111,23 @@ public sealed class CreateOperationsBundleUseCase
 
         string? country = request.CountryCode;
 
-        if (request.DestinationWarehouseId is { } destinationId)
+        if (request.HubArea)
+        {
+            // Owner, 2026-11-05 (H-3, answer 1): addressed to a hub in use, built at a warehouse that receives.
+            if (request.DestinationWarehouseId is not { } hubId || await _locations.GetWarehouseAsync(hubId, cancellationToken) is not
+                { Status: OperationsLocationStatus.Active } hub || !hub.Roles.HasFlag(OperationsWarehouseRoles.DispatchHub) || hub.Id == warehouse.Id)
+            {
+                return CreateOperationsBundleResponse.Failure(OperationsBundleErrors.HubRequired);
+            }
+
+            if (!warehouse.IsOrigin)
+            {
+                return CreateOperationsBundleResponse.Failure(OperationsBundleErrors.HubBuiltAtReceiving);
+            }
+
+            country = hub.Address.CountryCode;
+        }
+        else if (request.DestinationWarehouseId is { } destinationId)
         {
             if (await _locations.GetWarehouseAsync(destinationId, cancellationToken) is not { IsDestination: true } destination)
             {
@@ -127,7 +143,8 @@ public sealed class CreateOperationsBundleUseCase
         try
         {
             OperationsBundleDraft draft = new(warehouse.Id, request.DestinationWarehouseId, country, service.ServiceCode, type, request.Basis,
-                request.Target is { } target ? OperationsUnits.ToKilograms(target, settings.WeightUnit) : null, service.VolumetricDivisor);
+                request.Target is { } target ? OperationsUnits.ToKilograms(target, settings.WeightUnit) : null, service.VolumetricDivisor,
+                request.HubArea ? OperationsBundleKind.Hub : OperationsBundleKind.Destination);
             bundle = OperationsBundle.Create(context.RequiredTenantId, draft, await _numbering.NextAsync(OperationsNumberKind.Bundle, cancellationToken), access!.User.Id, request.RequestKey, utcNow);
         }
         catch (DomainException exception)

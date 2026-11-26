@@ -275,7 +275,9 @@ internal sealed class OperationsReceivingRepository : IOperationsReceivingReposi
 
         IQueryable<OperationsShipment> query = filter.View switch
         {
-            Vixly.Operations.Application.Shipments.OperationsShipmentView.ToSend => Shipments(filter).Where(item => (item.Status == OperationsShipmentStatus.Open || item.Status == OperationsShipmentStatus.Booked) && item.DestinationCountryCode != null),
+            Vixly.Operations.Application.Shipments.OperationsShipmentView.ToSend => Shipments(filter).Where(item => (item.Status == OperationsShipmentStatus.Open || item.Status == OperationsShipmentStatus.Booked) && item.DestinationCountryCode != null
+                && item.DeliveredUtc == null && item.PickedUpUtc == null),
+            Vixly.Operations.Application.Shipments.OperationsShipmentView.Completed => Shipments(filter).Where(item => item.DeliveredUtc != null || item.PickedUpUtc != null),
             Vixly.Operations.Application.Shipments.OperationsShipmentView.Waiting => Shipments(filter).Where(item => item.Status == OperationsShipmentStatus.Open && item.DestinationCountryCode == null),
             Vixly.Operations.Application.Shipments.OperationsShipmentView.Cancelled => Shipments(filter).Where(item => item.Status == OperationsShipmentStatus.Cancelled),
             _ => Shipments(filter)
@@ -291,7 +293,8 @@ internal sealed class OperationsReceivingRepository : IOperationsReceivingReposi
                 _context.PreAlerts.Count(preAlert => preAlert.ShipmentId == shipment.Id && preAlert.Status == OperationsPreAlertStatus.Open),
                 _context.Parcels.Count(parcel => parcel.ShipmentId == shipment.Id),
                 _context.Parcels.Count(parcel => parcel.ShipmentId == shipment.Id && parcel.ShippingLabelUtc != null),
-                shipment.CreatedUtc))
+                shipment.CreatedUtc,
+                shipment.DeliveredUtc ?? shipment.PickedUpUtc))
             .ToListAsync(cancellationToken);
 
         return (rows, total);
@@ -309,9 +312,11 @@ internal sealed class OperationsReceivingRepository : IOperationsReceivingReposi
 
         IQueryable<OperationsShipment> query = Shipments(filter);
         return new Vixly.Operations.Application.Shipments.OperationsShipmentCounts(
-            await query.CountAsync(item => (item.Status == OperationsShipmentStatus.Open || item.Status == OperationsShipmentStatus.Booked) && item.DestinationCountryCode != null, cancellationToken),
+            await query.CountAsync(item => (item.Status == OperationsShipmentStatus.Open || item.Status == OperationsShipmentStatus.Booked) && item.DestinationCountryCode != null
+                && item.DeliveredUtc == null && item.PickedUpUtc == null, cancellationToken),
             await query.CountAsync(item => item.Status == OperationsShipmentStatus.Open && item.DestinationCountryCode == null, cancellationToken),
-            await query.CountAsync(item => item.Status == OperationsShipmentStatus.Cancelled, cancellationToken));
+            await query.CountAsync(item => item.Status == OperationsShipmentStatus.Cancelled, cancellationToken),
+            await query.CountAsync(item => item.DeliveredUtc != null || item.PickedUpUtc != null, cancellationToken));
     }
 
     // The shipments from the warehouses, with the service, country and search (a shipment number, a customer code or the recipient's name); any view.
@@ -433,6 +438,19 @@ internal sealed class OperationsReceivingRepository : IOperationsReceivingReposi
             .Select(group => new { Count = group.Count(), WeightKg = group.Sum(item => item.WeightKg ?? 0m) })
             .FirstOrDefaultAsync(cancellationToken);
         return totals is null ? (0, 0m) : (totals.Count, totals.WeightKg);
+    }
+
+    public async Task<IReadOnlyList<OperationsShipment>> ListShipmentsAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(shipmentIds);
+        List<OperationsShipment> found = new();
+
+        foreach (Guid[] batch in shipmentIds.Distinct().Chunk(500))
+        {
+            found.AddRange(await _context.Shipments.AsNoTracking().Where(item => batch.Contains(item.Id)).ToListAsync(cancellationToken));
+        }
+
+        return found;
     }
 
     public async Task<IReadOnlyDictionary<Guid, string>> ShipmentNumbersAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken)

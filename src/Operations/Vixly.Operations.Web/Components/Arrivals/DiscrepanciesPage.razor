@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: DiscrepanciesPage.razor
 
@@ -12,12 +12,13 @@ IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10)
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.arrivals.discrepancies"]" Company="@Company" Section="arrivals" Error="@Error" Info="@Info">
     <div class="ops-list-bar">
         <div class="ops-list-bar__filters">
-            <a href="/staff/arrivals" class="vx-button vx-button--secondary">← @T["ui.arrivals.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/arrivals")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.arrivals.back"])</a>
         </div>
         <div class="ops-list-bar__actions">
             @if (All)

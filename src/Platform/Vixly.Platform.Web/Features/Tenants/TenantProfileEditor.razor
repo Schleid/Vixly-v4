@@ -1,4 +1,4 @@
-﻿@*
+@*
 =========================================================
 FILE: TenantProfileEditor.razor
 
@@ -58,7 +58,9 @@ IMPORTANT NOTES:
         <p class="vx-hint">@T["ui.tenants.company_locked"] <a href="/tenants/changes?status=All&amp;tenant=@Tenant.PlatformTenantId">@T["ui.tenant_changes.title"]</a></p>
         @if (CanEdit)
         {
-            <VxButton OnClick="StartEdit">@T["ui.tenants.edit_settings"]</VxButton>
+            <div class="vx-actions">
+                <VxButton OnClick="StartEdit">@T["ui.tenants.edit_settings"]</VxButton>
+            </div>
         }
     }
 </VxCard></div>

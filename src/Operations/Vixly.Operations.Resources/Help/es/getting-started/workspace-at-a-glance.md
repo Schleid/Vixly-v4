@@ -28,3 +28,16 @@ El portal de clientes en {portalAddress} es un lugar distinto donde los clientes
 
 ## Qué ocurre después
 Abrir una página no termina el trabajo que aparece en ella. Siga las instrucciones de la pantalla correspondiente y compruebe el resultado. Mantenga privada su cuenta y cierre sesión cuando termine en un equipo compartido.
+
+## Ejemplo práctico
+Siga recepción e identificación, medidas y condición, cumplimiento, instrucciones y pago, embalaje y salida, llegada y prueba de entrega. La ayuda de pantalla explica la tarea. Paquete, envío, lote y despacho tienen números y funciones distintos.
+
+## Si la siguiente acción no está disponible
+Un estado no prueba el siguiente: recibido no es revisado, reservado no es pagado, manifestado no es salido y llegado no es entregado. Revise la condición bloqueante sin duplicar registros.
+
+## En esta pantalla
+1. Mi cuenta; 2. Entrega en mostrador Borrar · siguiente cliente Alt+N; 3. Recepción en almacén Entregas de transportistas en el muelle.
+
+[![Conozca su espacio de trabajo](/help/media/operations-v2/es-workspace-at-a-glance.png)](/help/media/operations-v2/es-workspace-at-a-glance.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

@@ -14,17 +14,21 @@ IMPORTANT NOTES:
 - A refusal says why (wrong destination, unpaid, on hold...); a split is a warning
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.bundles.fill_title"]" Company="@Company" Section="bundles" Error="@Error" Info="@Info">
     <div class="ops-bundle-fill">
     @if (Bundle is null)
     {
-        <p><a href="/staff/bundles">@T["ui.bundles.back"]</a></p>
-        <form method="post" action="/staff/bundles/fill" class="ops-editor__panel ops-editor__search ops-bundle-fill__scan">
+        <p><a data-vx-return="off" href="@Return.Href("/staff/bundles")">@Return.Label(T["ui.bundles.back"])</a></p>
+        <form method="post" action="/staff/bundles/fill" class="ops-editor__panel ops-bundle-fill__scan-bar">
             <AntiforgeryToken />
-            <label>@T["ui.bundles.scan_bundle"] <input name="code" maxlength="40" autocomplete="off" autofocus required /></label>
-            <button type="submit" class="vx-button vx-button--primary">@T["ui.bundles.open_scan"]</button>
+            <label for="bundle-scan-code" class="ops-bundle-fill__label">@T["ui.bundles.scan_bundle"]</label>
+            <div class="ops-bundle-fill__scan-row">
+                <input id="bundle-scan-code" name="code" maxlength="40" autocomplete="off" autofocus required class="ops-bundle-fill__input" placeholder="@T["ui.bundles.scan_bundle"]" />
+                <button type="submit" class="vx-button vx-button--primary ops-bundle-fill__btn">@T["ui.bundles.open_scan"]</button>
+            </div>
         </form>
     }
     else
@@ -35,11 +39,14 @@ IMPORTANT NOTES:
             <p class="ops-bundle-fill__meter">@VixlyText.Format(T, "ui.bundles.meter", new Dictionary<string, object> { ["count"] = Bundle.ParcelCount, ["filled"] = OperationsBundleWords.Fill(T, Bundle, WeightUnit) })</p>
             @if (Bundle.IsOpen)
             {
-                <form method="post" action="/staff/bundles/@Bundle.Id/scan" class="ops-editor__search ops-bundle-fill__scan">
+                <form method="post" action="/staff/bundles/@Bundle.Id/scan" class="ops-bundle-fill__scan-bar">
                     <AntiforgeryToken />
                     <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
-                    <label>@T["ui.bundles.scan_parcel"] <input name="code" maxlength="40" autocomplete="off" autofocus required /></label>
-                    <button type="submit" class="vx-button vx-button--primary">@T["ui.bundles.add"]</button>
+                    <label for="bundle-scan-code" class="ops-bundle-fill__label">@(Bundle.IsHub ? T["ui.bundles.scan_parcel_or_bundle"] : T["ui.bundles.scan_parcel"])</label>
+                    <div class="ops-bundle-fill__scan-row">
+                        <input id="bundle-scan-code" name="code" maxlength="40" autocomplete="off" autofocus required class="ops-bundle-fill__input" placeholder="@(Bundle.IsHub ? T["ui.bundles.scan_parcel_or_bundle"] : T["ui.bundles.scan_parcel"])" />
+                        <button type="submit" class="vx-button vx-button--primary ops-bundle-fill__btn">@T["ui.bundles.add"]</button>
+                    </div>
                 </form>
             }
             else
@@ -55,6 +62,7 @@ IMPORTANT NOTES:
         {
             <BundleListPanel BundleId="@Bundle.Id" Open="@Bundle.IsOpen" List="@List" />
         }
+        <InnerBundlesPanel Bundle="@Bundle" Inner="@Inner" Area="@Area" WeightUnit="@WeightUnit" CanTakeOut="@Bundle.IsOpen" />
         <section class="ops-editor__panel" aria-labelledby="scanned-title">
             <h2 id="scanned-title">@T["ui.bundles.scanned"]</h2>
             @if (Parcels.Count == 0)
@@ -80,6 +88,10 @@ IMPORTANT NOTES:
     [Parameter] public OperationsBundleShipmentLine? Focus { get; set; }
 
     [Parameter] public IReadOnlyList<OperationsBundleListRow> List { get; set; } = Array.Empty<OperationsBundleListRow>();
+
+    [Parameter] public IReadOnlyList<OperationsInnerBundleRow> Inner { get; set; } = Array.Empty<OperationsInnerBundleRow>();
+
+    [Parameter] public IReadOnlyList<string> Area { get; set; } = Array.Empty<string>();
 
     [Parameter] public OperationsWeightUnit WeightUnit { get; set; }
 

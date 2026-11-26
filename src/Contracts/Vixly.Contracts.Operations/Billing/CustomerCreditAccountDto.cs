@@ -13,4 +13,5 @@
 // - HasAccount false: the customer has none and the rest is empty
 // =========================================================
 public sealed record CustomerCreditAccountDto(bool HasAccount, string State, decimal Limit, int TermsDays, string CurrencyCode, decimal Owed, decimal Available, decimal Overdue,
-    IReadOnlyList<CustomerCreditItemDto> Items);
+    IReadOnlyList<CustomerCreditItemDto> Items, IReadOnlyList<CustomerAccountPaymentDto>? Payments = null, IReadOnlyList<string>? Methods = null,
+    bool SignatureNeeded = false, bool HasSignedCopy = false);

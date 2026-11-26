@@ -50,6 +50,25 @@ public sealed partial class CustomerAccountHttpTests : IAsyncLifetime
         AssertNoVixly(html);
     }
 
+    // Owner, 2026-11-08: an eye inside every password box shows what was typed; the phone example is +1, never +509 (the portal is for anyone).
+    [Fact]
+    public async Task SignUpAndSignIn_HaveTheEye_AndNoHaitianExample()
+    {
+        foreach (string page in new[] { "/customer/sign-up", "/customer/sign-in" })
+        {
+            (HttpResponseMessage response, string html) = await GetAsync(page);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Contains("data-password-toggle", html, StringComparison.Ordinal);
+            Assert.Contains("aria-label=\"Show password\"", html, StringComparison.Ordinal);
+            Assert.Contains("js/customer-password.js", html, StringComparison.Ordinal);
+            Assert.DoesNotContain("509", html, StringComparison.Ordinal);
+        }
+
+        (HttpResponseMessage _, string signUp) = await GetAsync("/customer/sign-up");
+        Assert.Contains("for example +1 305 555 0123", System.Net.WebUtility.HtmlDecode(signUp), StringComparison.Ordinal);
+        Assert.Contains("type=\"password\" name=\"password\" autocomplete=\"new-password\" minlength=\"12\"", signUp, StringComparison.Ordinal);
+    }
+
     // A failed request comes back to the error page with its own method, under the portal's path (2026-10-18).
     [Fact]
     public async Task ErrorPage_AnswersEveryMethod_InTheCustomersLanguage()
@@ -112,6 +131,44 @@ public sealed partial class CustomerAccountHttpTests : IAsyncLifetime
         Assert.Contains("Ana Pierre C00042", home, StringComparison.Ordinal);
         Assert.Contains("8400 NW 25th St", home, StringComparison.Ordinal);
         AssertNoVixly(home);
+    }
+
+    // App review 2026-11-08: Operations down for a moment never signs the customer out; the pages ask to try again.
+    [Fact]
+    public async Task OperationsDown_WhileSignedIn_AsksToTryAgain_AndKeepsTheSession()
+    {
+        bool down = false;
+        _host.Operations.Customers = call => call switch
+        {
+            _ when down => (HttpStatusCode.ServiceUnavailable, null),
+            { Method: "POST", Path: "sessions" } => (HttpStatusCode.OK, new CustomerSessionDto("session-5", Ana())),
+            { Method: "GET", Path: "me" } when call.Session == "session-5" => (HttpStatusCode.OK, Ana() with { HomeAddress = new CustomerAddressDto("12 Rue Geffrard", null, "Les Cayes", "Sud", null, "HT") }),
+            _ => (HttpStatusCode.Unauthorized, Error("ops.customers.session_required"))
+        };
+        await PostFormAsync("/customer/sign-in", "/customer/sign-in", new() { ["email"] = "ana@example.com", ["password"] = "Correct horse 42" });
+        Assert.Equal("session-5", _cookies["__Secure-vx4-customer"]);
+
+        down = true;
+
+        foreach (string path in new[] { "/customer/", "/customer/profile", "/customer/address", "/customer/help" })
+        {
+            (HttpResponseMessage response, string html) = await GetAsync(path);
+
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Contains("Please try again", html, StringComparison.Ordinal);
+            Assert.Contains("href=\"" + path + "\"", html, StringComparison.Ordinal);
+            Assert.Equal("60", response.Headers.RetryAfter?.Delta?.TotalSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            Assert.Equal("session-5", _cookies["__Secure-vx4-customer"]);
+            AssertNoVixly(html);
+        }
+
+        (HttpResponseMessage keepAlive, _) = await GetAsync("/customer/session/keepalive");
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, keepAlive.StatusCode);
+
+        down = false;
+        (HttpResponseMessage back, string home) = await GetAsync("/customer/");
+        Assert.Equal(HttpStatusCode.OK, back.StatusCode);
+        Assert.Contains("Hello Ana", home, StringComparison.Ordinal);
     }
 
     // Owner, 2026-10-27: the company sets the customers' inactivity sign-out; the portal warns with a countdown, then signs out.
@@ -189,6 +246,17 @@ public sealed partial class CustomerAccountHttpTests : IAsyncLifetime
         Assert.Contains("Pay by Zelle", choose, StringComparison.Ordinal);
         Assert.Contains("Pay by bank transfer", choose, StringComparison.Ordinal);
         Assert.DoesNotContain("Pay by card", choose, StringComparison.Ordinal);
+
+        // Owner, 2026-11-19: the back link returns to the page it was opened from, named; never outside the portal.
+        (_, string fromList) = await GetAsync("/customer/invoices/" + unpaid + "/pay?from=" + Uri.EscapeDataString("/customer/invoices?status=open"));
+        Assert.Contains("href=\"/customer/invoices?status=open\">Back to Invoices<", fromList, StringComparison.Ordinal);
+        Assert.Contains("data-vx-return", fromList, StringComparison.Ordinal);
+        foreach (string unsafeOrigin in new[] { "//evil.example", "https://evil.example", "/staff/customers" })
+        {
+            (_, string refusedOrigin) = await GetAsync("/customer/invoices/" + unpaid + "/pay?from=" + Uri.EscapeDataString(unsafeOrigin));
+            Assert.Contains("href=\"/customer/invoices\">Back to invoices<", refusedOrigin, StringComparison.Ordinal);
+            Assert.DoesNotContain("evil.example", refusedOrigin, StringComparison.Ordinal);
+        }
 
         (_, string zelle) = await GetAsync("/customer/invoices/" + unpaid + "/pay/zelle");
         Assert.Contains("@andes", zelle, StringComparison.Ordinal);

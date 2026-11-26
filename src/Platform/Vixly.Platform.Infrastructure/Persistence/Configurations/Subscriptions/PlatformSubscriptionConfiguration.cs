@@ -97,5 +97,17 @@ internal sealed class PlatformSubscriptionConfiguration : IEntityTypeConfigurati
             change.Property(item => item.RequestedByUserId).HasColumnName("ScheduledByUserId");
             change.Property(item => item.RequestedUtc).HasColumnName("ScheduledUtc");
         });
+
+        // Plan and licences (owner, 2026-11-19): the change waiting for its invoice to be paid.
+        builder.OwnsOne(subscription => subscription.PendingChange, change =>
+        {
+            change.Property(item => item.TargetPlanId).HasColumnName("PendingPlanId");
+            change.Property(item => item.TargetVersionId).HasColumnName("PendingVersionId");
+            change.Property(item => item.TargetTerm).HasColumnName("PendingTerm");
+            change.Property(item => item.TargetLicences).HasColumnName("PendingLicences");
+            change.Property(item => item.EffectiveUtc).HasColumnName("PendingEffectiveUtc");
+            change.Property(item => item.RequestedByUserId).HasColumnName("PendingByUserId");
+            change.Property(item => item.RequestedUtc).HasColumnName("PendingUtc");
+        });
     }
 }

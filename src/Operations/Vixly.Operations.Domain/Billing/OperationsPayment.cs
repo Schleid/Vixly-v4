@@ -66,6 +66,9 @@ public sealed class OperationsPayment : OperationsEntity
     // The form that took it (ADR-0019): sent twice, one payment.
     public Guid RequestKey { get; private set; }
 
+    // Credit accounts (owner, 2026-11-11): the account payment this is part of; none for a payment of one invoice.
+    public Guid? AccountPaymentId { get; private set; }
+
     public IReadOnlyList<OperationsPaymentTender> Tenders => _tenders;
 
     public decimal Change => _tenders.Sum(tender => tender.Change ?? 0m);
@@ -73,8 +76,9 @@ public sealed class OperationsPayment : OperationsEntity
     public decimal Cash => _tenders.Where(tender => tender.Method == OperationsPaymentMethod.Cash).Sum(tender => tender.Amount);
 
     // Slice 5F step 4: a card payment Stripe confirmed for exactly what the invoice owes; its reference is Stripe's payment (pi_...).
+    // at: the warehouse where it is paid when that is not the invoice's (freight collect, paid at the destination; owner, 2026-11-05).
     public static OperationsPayment TakeByCard(Guid tenantId, OperationsInvoice invoice, string number, decimal amount, string paymentIntentId, Guid? takenBy, Guid requestKey,
-        DateTimeOffset utcNow)
+        DateTimeOffset utcNow, Guid? at = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         invoice.EnsureIssued();
@@ -94,7 +98,7 @@ public sealed class OperationsPayment : OperationsEntity
             Number = number,
             InvoiceId = invoice.Id,
             CustomerId = invoice.CustomerId,
-            WarehouseId = invoice.WarehouseId,
+            WarehouseId = at ?? invoice.WarehouseId,
             TakenByUserId = takenBy,
             TakenUtc = utcNow,
             CurrencyCode = invoice.CurrencyCode,
@@ -153,11 +157,13 @@ public sealed class OperationsPayment : OperationsEntity
 
     // The card part, when given, is what Stripe confirmed for the rest (owner, 2026-10-26): the other parts were held on the card charge until then.
     public static OperationsPayment Take(Guid tenantId, OperationsInvoice invoice, string number, IReadOnlyList<OperationsTenderDraft> drafts, OperationsCashDrawer? drawer,
-        bool zelleTermsAccepted, Guid takenBy, Guid requestKey, DateTimeOffset utcNow, OperationsCardPart? card = null)
+        bool zelleTermsAccepted, Guid takenBy, Guid requestKey, DateTimeOffset utcNow, OperationsCardPart? card = null, Guid? at = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         ArgumentNullException.ThrowIfNull(drafts);
         invoice.EnsureIssued();
+        // Taken where it is paid: a freight-collect invoice at its destination (owner, 2026-11-05).
+        Guid place = at ?? invoice.WarehouseId;
         decimal owed = invoice.Owed;
 
         if (owed <= 0m)
@@ -193,7 +199,7 @@ public sealed class OperationsPayment : OperationsEntity
 
         if (cash.Count == 1)
         {
-            if (drawer is not { Status: OperationsCashDrawerStatus.Open } || drawer.WarehouseId != invoice.WarehouseId || drawer.UserId != takenBy)
+            if (drawer is not { Status: OperationsCashDrawerStatus.Open } || drawer.WarehouseId != place || drawer.UserId != takenBy)
             {
                 throw new DomainException(OperationsPaymentErrors.DrawerRequired);
             }
@@ -214,7 +220,7 @@ public sealed class OperationsPayment : OperationsEntity
             Number = number,
             InvoiceId = invoice.Id,
             CustomerId = invoice.CustomerId,
-            WarehouseId = invoice.WarehouseId,
+            WarehouseId = place,
             DrawerId = cash.Count == 1 ? drawer!.Id : null,
             TakenByUserId = takenBy,
             TakenUtc = utcNow,
@@ -239,6 +245,51 @@ public sealed class OperationsPayment : OperationsEntity
         payment.Pending = payment._tenders.Any(tender => tender.Status == OperationsTenderStatus.AwaitingConfirmation);
         decimal pending = payment._tenders.Where(tender => tender.Status == OperationsTenderStatus.AwaitingConfirmation).Sum(tender => tender.Amount);
         invoice.Paid(owed - pending, pending, utcNow);
+        drawer?.TakeIn(payment.Cash, utcNow);
+        return payment;
+    }
+
+    // Credit accounts (owner, 2026-11-11): the part of an account payment that goes to one invoice charged to the account.
+    // Any amount up to what it owes; the cash checks were made on the whole payment (OperationsAccountPayment.Receive), the drawer takes it in here.
+    public static OperationsPayment TakeOnAccount(Guid tenantId, OperationsInvoice invoice, string number, IReadOnlyList<OperationsTenderDraft> parts, OperationsCashDrawer? drawer,
+        bool zelleTermsAccepted, Guid? takenBy, Guid accountPaymentId, Guid warehouseId, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+        ArgumentNullException.ThrowIfNull(parts);
+        invoice.EnsureIssued();
+        decimal total = parts.Sum(part => part.Amount);
+
+        if (!invoice.ChargedToAccount || parts.Count == 0 || parts.Count > MaxTenders || total <= 0m || total > invoice.Owed
+            || parts.Any(part => part.Amount <= 0m || decimal.Round(part.Amount, 2) != part.Amount))
+        {
+            throw new DomainException(OperationsPaymentErrors.AmountInvalid);
+        }
+
+        bool cash = parts.Any(part => part.Method == OperationsPaymentMethod.Cash);
+        OperationsPayment payment = new(tenantId, utcNow)
+        {
+            Number = number,
+            InvoiceId = invoice.Id,
+            CustomerId = invoice.CustomerId,
+            WarehouseId = warehouseId,
+            DrawerId = cash ? drawer?.Id ?? throw new DomainException(OperationsPaymentErrors.DrawerRequired) : null,
+            TakenByUserId = takenBy,
+            TakenUtc = utcNow,
+            CurrencyCode = invoice.CurrencyCode,
+            ZelleTermsAccepted = zelleTermsAccepted,
+            RequestKey = Guid.NewGuid(),
+            AccountPaymentId = accountPaymentId
+        };
+
+        foreach (OperationsTenderDraft part in parts)
+        {
+            payment._tenders.Add(new OperationsPaymentTender(part.Method, part.Amount, null, OperationsBillingLimits.Text(part.Reference, 60, OperationsPaymentErrors.TextInvalid)));
+        }
+
+        payment.Total = total;
+        decimal pending = payment._tenders.Where(tender => tender.Status == OperationsTenderStatus.AwaitingConfirmation).Sum(tender => tender.Amount);
+        payment.Pending = pending > 0m;
+        invoice.Paid(total - pending, pending, utcNow);
         drawer?.TakeIn(payment.Cash, utcNow);
         return payment;
     }

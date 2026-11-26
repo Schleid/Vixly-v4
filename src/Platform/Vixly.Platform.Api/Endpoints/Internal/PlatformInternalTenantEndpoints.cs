@@ -12,6 +12,7 @@ using Vixly.Platform.Application.Messaging;
 using Vixly.Platform.Application.Security;
 using Vixly.Platform.Application.UseCases.Legal.AcceptPlatformLegalTerms;
 using Vixly.Platform.Application.UseCases.Legal.GetPlatformTenantLegalStatus;
+using Vixly.Platform.Application.UseCases.TenantAccount.CancelTenantScheduledChange;
 using Vixly.Platform.Application.UseCases.TenantAccount.ChangeTenantSubscription;
 using Vixly.Platform.Application.UseCases.TenantAccount.CreateTenantPayLink;
 using Vixly.Platform.Application.UseCases.TenantAccount.GetTenantAccount;
@@ -24,6 +25,7 @@ using Vixly.Platform.Application.UseCases.TenantAccount.GetTenantSubscription;
 using Vixly.Platform.Application.UseCases.TenantAccount.ListTenantBillingDocuments;
 using Vixly.Platform.Application.UseCases.TenantAccount.ListTenantInvoices;
 using Vixly.Platform.Application.UseCases.TenantAccount.ListTenantPlanOptions;
+using Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantDataExport;
 using Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantShipmentUsage;
 using Vixly.Platform.Application.UseCases.TenantAccount.PreviewTenantSubscriptionChange;
 using Vixly.Platform.Application.UseCases.TenantAccount.UpdateTenantAccount;
@@ -98,6 +100,21 @@ public static class PlatformInternalTenantEndpoints
             return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
         });
 
+        // Owner, 2026-11-26: Operations reports how the data export Control asked for went (ready: sent to whom and until when; or failed).
+        tenant.MapPost("/data-exports/{exportId:guid}/result", async (Guid exportId, PlatformDataExportResultBody body, ReportTenantDataExportUseCase useCase, HttpContext http,
+            PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            ReportTenantDataExportResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new ReportTenantDataExportRequest
+            {
+                ExportId = exportId,
+                Status = body.Status ?? string.Empty,
+                SentTo = body.SentTo,
+                ExpiresUtc = body.ExpiresUtc,
+                FailureCode = body.FailureCode
+            }, cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
+        });
+
         tenant.MapGet("/subscription", async (string? language, GetTenantSubscriptionUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
         {
             GetTenantSubscriptionResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new GetTenantSubscriptionRequest { Language = Language(language) }, cancellationToken);
@@ -140,6 +157,13 @@ public static class PlatformInternalTenantEndpoints
             ChangeTenantSubscriptionResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http),
                 new ChangeTenantSubscriptionRequest { PlatformPlanId = body.PlanId, Term = term, Licences = body.Licences }, cancellationToken);
             return response.Succeeded ? Results.Ok(PlatformInternalMapping.Quote(response.Quote!)) : errors.InternalProblem(response.Error!);
+        });
+
+        // Owner, 2026-11-19 (P-4): the company cancels the change scheduled for its renewal.
+        tenant.MapPost("/subscription/scheduled-change/cancel", async (CancelTenantScheduledChangeUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            CancelTenantScheduledChangeResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new CancelTenantScheduledChangeRequest(), cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
         });
 
         tenant.MapGet("/invoices", async (int? page, int? pageSize, ListTenantInvoicesUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>

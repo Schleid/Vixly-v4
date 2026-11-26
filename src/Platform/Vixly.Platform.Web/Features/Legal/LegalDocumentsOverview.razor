@@ -18,6 +18,7 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<PlatformText> T
 @inject PlatformErrorText Errors
 @inject NavigationManager Navigation
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 @if (Presenter.State.Error is not null)
 {
@@ -114,7 +115,7 @@ IMPORTANT NOTES:
 
         if (Presenter.State.CreatedId is Guid id)
         {
-            Navigation.NavigateTo("/legal/" + id);
+            Navigation.NavigateTo(Return.Keep("/legal/" + id), replace: true);
         }
     }
 

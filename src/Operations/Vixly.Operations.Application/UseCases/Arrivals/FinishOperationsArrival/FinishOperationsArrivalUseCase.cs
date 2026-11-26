@@ -85,8 +85,14 @@ public sealed class FinishOperationsArrivalUseCase
         // Arrived on this dispatch, wherever it went next (review).
         bool Arrived(OperationsBundle bundle) => links[bundle.Id].ArrivedUtc is not null;
 
-        // Each bundle that ends here, still here, is opened first, so its parcels were scanned (R-1).
-        if (bundles.Any(bundle => Arrived(bundle) && OperationsArrivalDesk.EndsAt(here, bundle) && bundle.CurrentWarehouseId == here.Id && bundle.OpenedUtc is null))
+        // Owner, 2026-11-05 (H-9): the small bundles inside its hub bundles.
+        IReadOnlyList<OperationsBundle> inners = bundles.Any(bundle => bundle.IsHub)
+            ? await _dispatches.ListInnerBundlesAsync(bundles.Where(bundle => bundle.IsHub).Select(bundle => bundle.Id).ToList(), cancellationToken)
+            : Array.Empty<OperationsBundle>();
+
+        // Each bundle that ends here, still here, is opened first, so its parcels were scanned (R-1); a small bundle for this warehouse too (answer 3).
+        if (bundles.Any(bundle => Arrived(bundle) && OperationsArrivalDesk.EndsAt(here, bundle) && bundle.CurrentWarehouseId == here.Id && bundle.OpenedUtc is null)
+            || inners.Any(inner => inner.ArrivedUtc is not null && OperationsArrivalDesk.EndsAt(here, inner) && inner.CurrentWarehouseId == here.Id && inner.OpenedUtc is null))
         {
             return FinishOperationsArrivalResponse.Failure(OperationsArrivalErrors.BundlesUnopened);
         }
@@ -111,6 +117,28 @@ public sealed class FinishOperationsArrivalUseCase
                 continue;
             }
 
+            // A hub bundle (H-9): a small bundle not scanned is missing as a whole; one for this warehouse lists its parcels; its loose parcels as any bundle's.
+            if (bundle.IsHub)
+            {
+                foreach (OperationsBundle inner in inners.Where(item => item.ParentBundleId == bundle.Id))
+                {
+                    if (inner.ArrivedUtc is null)
+                    {
+                        lines.Add((OperationsDiscrepancyKind.MissingBundle, inner.Id, null, inner.Number));
+                    }
+                    else if (OperationsArrivalDesk.EndsAt(here, inner))
+                    {
+                        lines.AddRange(parcels.Where(item => item.BundleId == inner.Id && !scanned.Contains(item.Id) && !Vixly.Operations.Application.Events.OperationsEventDesk.Finished(item))
+                            .Select(parcel => (OperationsDiscrepancyKind.MissingParcel, (Guid?)inner.Id, (Guid?)parcel.Id, parcel.Number ?? parcel.Id.ToString("N"))));
+                    }
+                }
+
+                lines.AddRange(parcels.Where(item => (item.BundleId == bundle.Id || item.HubBundleId == bundle.Id) && !scanned.Contains(item.Id)
+                        && !Vixly.Operations.Application.Events.OperationsEventDesk.Finished(item))
+                    .Select(parcel => (OperationsDiscrepancyKind.MissingParcel, (Guid?)bundle.Id, (Guid?)parcel.Id, parcel.Number ?? parcel.Id.ToString("N"))));
+                continue;
+            }
+
             lines.AddRange(parcels.Where(item => item.BundleId == bundle.Id && !scanned.Contains(item.Id) && !Vixly.Operations.Application.Events.OperationsEventDesk.Finished(item))
                 .Select(parcel => (OperationsDiscrepancyKind.MissingParcel, (Guid?)bundle.Id, (Guid?)parcel.Id, parcel.Number ?? parcel.Id.ToString("N"))));
         }
@@ -130,7 +158,7 @@ public sealed class FinishOperationsArrivalUseCase
 
         if ((await _tracker.RecordAsync(new OperationsTrackingDraft(OperationsTrackingSubject.Dispatch, dispatch.Id, OperationsTrackingCodes.DispatchReceived,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["warehouse"] = here.Name }, utcNow, "dispatch:" + dispatch.Id.ToString("N") + ":received",
-            OperationsTrackingActor.Staff, OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id }, cancellationToken)).Error is { } refusedEvent)
+            OperationsTrackingActor.Staff, OperationsTrackingSource.Manual) { ActorUserId = access!.User.Id, LocationCode = here.Code }, cancellationToken)).Error is { } refusedEvent)
         {
             _unitOfWork.DiscardChanges();
             return FinishOperationsArrivalResponse.Failure(refusedEvent);

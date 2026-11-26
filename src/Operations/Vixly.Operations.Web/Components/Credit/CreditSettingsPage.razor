@@ -35,6 +35,14 @@ IMPORTANT NOTES:
             <div class="ops-checkbox-group" style="margin: 0.75rem 0;">
                 <label class="ops-checkbox-label"><input type="checkbox" name="statements" value="true" checked="@Settings.CreditStatements" /> <span>@T["ui.credit_settings.statements"]</span></label>
             </div>
+            @* Interest (owner, 2026-11-11, A-8): only on what the customer signed; changing it here never changes a signed account. *@
+            <fieldset class="ops-credit-settings__interest">
+                <legend>@T["ui.credit_settings.interest_title"]</legend>
+                <label class="ops-checkbox-label"><input type="checkbox" name="interest" value="true" checked="@Settings.ChargeInterest" /> <span>@T["ui.credit_settings.interest"]</span></label>
+                <label>@T["ui.credit_settings.interest_rate"] <input name="interestRate" inputmode="decimal" size="6" value="@Settings.InterestMonthlyRate?.ToString("0.###", CultureInfo.InvariantCulture)" placeholder="1.5" /></label>
+                <label>@VixlyText.Format(T, "ui.credit_settings.interest_minimum", "currency", Settings.CurrencyCode) <input name="interestMinimum" inputmode="decimal" size="8" value="@Settings.InterestMinimum?.ToString("0.00", CultureInfo.InvariantCulture)" /></label>
+                <p class="ops-editor__hint">@T["ui.credit_settings.interest_hint"]</p>
+            </fieldset>
         </fieldset>
         @if (CanEdit)
         {

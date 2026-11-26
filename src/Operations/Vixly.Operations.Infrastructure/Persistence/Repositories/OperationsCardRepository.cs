@@ -49,6 +49,9 @@ internal sealed class OperationsCardRepository : IOperationsCardRepository
     public Task<OperationsCardCharge?> FindStartedAsync(Guid invoiceId, CancellationToken cancellationToken) =>
         _context.CardCharges.FirstOrDefaultAsync(charge => charge.InvoiceId == invoiceId && charge.Status == OperationsCardChargeStatus.Started, cancellationToken);
 
+    public Task<OperationsCardCharge?> FindStartedOnAccountAsync(Guid customerId, CancellationToken cancellationToken) =>
+        _context.CardCharges.FirstOrDefaultAsync(charge => charge.CustomerId == customerId && charge.InvoiceId == null && charge.Status == OperationsCardChargeStatus.Started, cancellationToken);
+
     public async Task<IReadOnlyList<OperationsCardCharge>> ListStartedAsync(CancellationToken cancellationToken) =>
         await _context.CardCharges.Where(charge => charge.Status == OperationsCardChargeStatus.Started).OrderBy(charge => charge.CreatedUtc).ToListAsync(cancellationToken);
 

@@ -104,7 +104,8 @@ public sealed class CreateOperationsDispatchUseCase
 
         if (request.DestinationWarehouseId is { } destinationId)
         {
-            if (await _locations.GetWarehouseAsync(destinationId, cancellationToken) is not { IsDestination: true } destination)
+            // A hub too (owner, 2026-11-05, H-8): its hub bundles travel to it, even when nobody collects there.
+            if (await _locations.GetWarehouseAsync(destinationId, cancellationToken) is not { } destination || !(destination.IsDestination || destination.IsHub))
             {
                 return CreateOperationsDispatchResponse.Failure(OperationsDispatchErrors.DestinationRequired);
             }

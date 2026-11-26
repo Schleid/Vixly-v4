@@ -28,3 +28,16 @@ The customer portal at {portalAddress} is a separate place for customers to foll
 
 ## What happens next
 Opening a page does not complete the work listed there. Follow the instructions in the relevant task screen and check its result. Keep your account private and sign out when you finish on a shared workstation.
+
+## Worked example
+Follow the work in order: receive and identify the physical box, check measurements and condition, complete any compliance work, establish shipment instructions and payment arrangements, pack and dispatch, receive at destination, then collect proof when handing over or delivering. Use the help link on the current screen for the exact task. The parcel, shipment, bundle and dispatch each have their own number and purpose.
+
+## If the next action is unavailable
+A status at one stage is not proof of a later stage. Received does not mean checked; booked does not mean paid; manifested does not mean departed; arrived does not mean released. When a handoff is blocked, inspect that record's outstanding condition instead of creating a duplicate to restart the work.
+
+## On this screen
+1. My account; 2. Customer drop-off Clear · next customer Alt+N; 3. Warehouse reception Carrier deliveries at the dock.
+
+[![Your workspace at a glance](/help/media/operations-v2/en-workspace-at-a-glance.png)](/help/media/operations-v2/en-workspace-at-a-glance.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

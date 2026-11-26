@@ -28,8 +28,11 @@ public interface IOperationsPickupRepository
 
     Task<IReadOnlyList<OperationsPickupRelease>> ListReleasesAsync(Guid shipmentId, CancellationToken cancellationToken);
 
-    // Shipments with parcels ready for pickup at this warehouse, oldest ready first; the text narrows by number, recipient, person named or phone.
-    Task<IReadOnlyList<(OperationsShipment Shipment, int Ready, DateTimeOffset ReadySince)>> ListReadyAsync(Guid warehouseId, string? text, int take, CancellationToken cancellationToken);
+    // Shipments with parcels ready for pickup at these warehouses, one row per shipment and warehouse, oldest ready first.
+    // Owner, 2026-11-05: one person's shipments only: by exact shipment or tracking number, or by the end of a phone (recipient, sender, person named).
+    // Owner, 2026-11-07: every counter the person serves at once; the row says where the parcels are.
+    Task<IReadOnlyList<(OperationsShipment Shipment, Guid WarehouseId, int Ready, DateTimeOffset ReadySince)>> ListReadyAsync(IReadOnlyCollection<Guid> warehouseIds, string? number,
+        string? phoneDigits, int take, CancellationToken cancellationToken);
 
     // Every invoice of these shipments (the shipment's and its destination invoice), not voided.
     Task<IReadOnlyList<Vixly.Operations.Domain.Billing.OperationsInvoice>> ListInvoicesAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken);

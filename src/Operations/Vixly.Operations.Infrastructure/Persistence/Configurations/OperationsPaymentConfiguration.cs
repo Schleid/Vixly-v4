@@ -46,6 +46,9 @@ internal sealed class OperationsPaymentConfiguration : IEntityTypeConfiguration<
         builder.HasIndex(payment => new { payment.TenantId, payment.Number }).IsUnique();
         builder.HasIndex(payment => new { payment.TenantId, payment.RequestKey }).IsUnique();
         builder.HasIndex(payment => new { payment.TenantId, payment.InvoiceId });
+        // Credit accounts (owner, 2026-11-11): the parts of an account payment.
+        builder.HasOne<OperationsAccountPayment>().WithMany().HasForeignKey(payment => payment.AccountPaymentId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(payment => new { payment.TenantId, payment.AccountPaymentId });
         builder.HasIndex(payment => new { payment.TenantId, payment.WarehouseId, payment.Pending });
         // Slice 10: the company API and webhooks read in order of creation.
         builder.HasIndex(payment => new { payment.TenantId, payment.CreatedUtc });

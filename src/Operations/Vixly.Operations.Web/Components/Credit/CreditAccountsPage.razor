@@ -30,6 +30,18 @@ IMPORTANT NOTES:
         <button type="submit" class="vx-button vx-button--primary">@T["ui.credit.open_button"]</button>
         <a class="vx-button vx-button--secondary" href="/staff/credit/charges" style="margin-left: auto;">@VixlyText.Format(T, "ui.credit.charges_link", "count", Awaiting)</a>
     </form>
+    @* The credit contract (owner, 2026-11-11, section 8): the company's contract, and the accounts waiting for a signature. *@
+    <p class="ops-editor__inline ops-credit__contract-links">
+        <a href="/staff/credit/contract">@T["ui.contract.title"]</a>
+        @if (NotSigned)
+        {
+            <a href="/staff/credit">@T["ui.contract.filter_all"]</a>
+        }
+        else
+        {
+            <a href="/staff/credit?filter=not_signed">@T["ui.contract.filter_not_signed"]</a>
+        }
+    </p>
     @if (Marked.Count > 0)
     {
         <section class="ops-editor__panel" aria-labelledby="marked-title">
@@ -86,4 +98,6 @@ IMPORTANT NOTES:
     [Parameter] public string? Error { get; set; }
 
     [Parameter] public string? Info { get; set; }
+
+    [Parameter] public bool NotSigned { get; set; }
 }

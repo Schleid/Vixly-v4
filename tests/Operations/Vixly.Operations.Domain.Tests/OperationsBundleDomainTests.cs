@@ -197,6 +197,91 @@ public sealed class OperationsBundleDomainTests
         Assert.Equal(OperationsConsolidationWay.KeepTogether, consolidated.ConsolidationWay);
     }
 
+    // Owner, 2026-11-05 (H-3 to H-8): a hub bundle takes the area's shipments and its closed bundles, one level only; a small bundle rides inside until it arrives.
+    [Fact]
+    public void AHubBundle_TakesItsAreasShipmentsAndClosedBundles_OneLevelOnly()
+    {
+        DateTimeOffset now = Now;
+        OperationsBranch haiti = OperationsBranch.Create(Tenant, new OperationsLocationDetails("HT", "Haiti", OperationsPostalAddress.Create("1 Rue", null, "Les Cayes", null, null, "HT"),
+            null, null, null, true), "HT", OperationsBranchLegal.None, now);
+        OperationsWarehouse Place(string code, OperationsWarehouseRoles roles) => OperationsWarehouse.Create(Tenant, haiti.Id, new OperationsLocationDetails(code, code,
+            OperationsPostalAddress.Create("1 Rue", null, code, null, null, "HT"), null, null, null, true), roles, false, now);
+        OperationsWarehouse cayes = Place("CAY", OperationsWarehouseRoles.DispatchHub | OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse miragoane = Place("MIR", OperationsWarehouseRoles.PickupPoint);
+        OperationsWarehouse gonaives = Place("GON", OperationsWarehouseRoles.PickupPoint);
+        OperationsShipment To(OperationsWarehouse destination, string service = "air_standard")
+        {
+            OperationsShipment shipment = OperationsShipment.Request(Tenant, Guid.NewGuid(), Warehouse,
+                OperationsShipmentInstructions.Pickup(destination, "Ana Pierre", "+50937123456", OperationsShipmentOptions.None).ForService(service), now);
+            shipment.DeclareParcelCount(1, 0, now);
+            shipment.Book(10m, "USD", now);
+            return shipment;
+        }
+
+        OperationsBundle hub = OperationsBundle.Create(Tenant, new OperationsBundleDraft(Warehouse, cayes.Id, "HT", "air_standard", null, OperationsBundleBasis.Free, null, null,
+            OperationsBundleKind.Hub), "BD26000010", Worker, null, now);
+        Guid[] area = { cayes.Id, miragoane.Id };
+        Assert.True(hub.IsHub);
+        Assert.Null(hub.Refuses(To(miragoane), area));
+        Assert.Null(hub.Refuses(To(cayes), area));
+        Assert.Equal(OperationsBundleErrors.WrongDestination, hub.Refuses(To(gonaives), area));
+        Assert.Equal(OperationsBundleErrors.WrongDestination, hub.Refuses(To(miragoane)));
+        Assert.Equal(OperationsBundleErrors.WrongService, hub.Refuses(To(miragoane, "ocean"), area));
+        Assert.Equal(OperationsBundleErrors.HubRequired, Assert.Throws<DomainException>(() => OperationsBundle.Create(Tenant,
+            new OperationsBundleDraft(Warehouse, null, "HT", "air_standard", null, OperationsBundleBasis.Free, null, null, OperationsBundleKind.Hub), "BD26000011", Worker, null, now)).Error);
+
+        // A closed bundle for a town of the area goes in whole; an open one, one for another area, or the hub bundle itself never.
+        OperationsBundle small = OperationsBundle.Create(Tenant, new OperationsBundleDraft(Warehouse, miragoane.Id, "HT", "air_standard", null, OperationsBundleBasis.Free, null, null),
+            "BD26000012", Worker, null, now);
+        Assert.Equal(OperationsBundleErrors.InnerNotClosed, Assert.Throws<DomainException>(() => hub.TakeInner(small, area, OperationsBundleTargetRule.Warn, now)).Error);
+        small.Take(2, 7m, 0m, OperationsBundleTargetRule.Warn, now);
+        small.Close(8m, 40m, 30m, 20m, Worker, now);
+        OperationsBundle elsewhere = OperationsBundle.Create(Tenant, new OperationsBundleDraft(Warehouse, gonaives.Id, "HT", "air_standard", null, OperationsBundleBasis.Free, null, null),
+            "BD26000013", Worker, null, now);
+        elsewhere.Take(1, 2m, 0m, OperationsBundleTargetRule.Warn, now);
+        elsewhere.Close(3m, 20m, 20m, 20m, Worker, now);
+        Assert.Equal(OperationsBundleErrors.WrongDestination, Assert.Throws<DomainException>(() => hub.TakeInner(elsewhere, area, OperationsBundleTargetRule.Warn, now)).Error);
+        OperationsBundle plain = OperationsBundle.Create(Tenant, new OperationsBundleDraft(Warehouse, miragoane.Id, "HT", "air_standard", null, OperationsBundleBasis.Free, null, null),
+            "BD26000014", Worker, null, now);
+        Assert.Equal(OperationsBundleErrors.OnlyHubTakesBundles, Assert.Throws<DomainException>(() => plain.TakeInner(small, area, OperationsBundleTargetRule.Warn, now)).Error);
+        Assert.Equal(OperationsBundleErrors.OnlyHubTakesBundles, Assert.Throws<DomainException>(() => hub.TakeInner(hub, area, OperationsBundleTargetRule.Warn, now)).Error);
+
+        Assert.False(hub.TakeInner(small, area, OperationsBundleTargetRule.Warn, now));
+        Assert.Equal((hub.Id, true, 2, 8m), (small.ParentBundleId!.Value, small.RidesInside, hub.ParcelCount, hub.ParcelsWeightKg));
+        Assert.Equal(OperationsBundleErrors.InnerNotFree, Assert.Throws<DomainException>(() => hub.TakeInner(small, area, OperationsBundleTargetRule.Warn, now)).Error);
+
+        // Inside, it never goes on a dispatch or is voided on its own; taken out, it is free again.
+        Assert.Equal(OperationsBundleErrors.InsideHubBundle, Assert.Throws<DomainException>(() => small.Manifest(Guid.NewGuid(), now)).Error);
+        Assert.Equal(OperationsBundleErrors.CannotVoid, Assert.Throws<DomainException>(() => small.Void("wrong", Worker, now)).Error);
+        hub.ReleaseInner(small, now);
+        Assert.Equal((false, 0, 0m), (small.RidesInside, hub.ParcelCount, hub.ParcelsWeightKg));
+        Assert.True(hub.TakeInner(small, area, OperationsBundleTargetRule.Warn, now) is false && small.RidesInside);
+
+        // Arrived at the hub, it goes on alone; the hub bundle keeps it in its history.
+        hub.Close(9m, 50m, 40m, 30m, Worker, now);
+        small.ArriveAt(cayes.Id, now);
+        Assert.False(small.RidesInside);
+        Assert.Equal(hub.Id, small.ParentBundleId);
+        small.Manifest(Guid.NewGuid(), now);
+    }
+
+    // Owner, 2026-11-05 (H-9, H-10): taken out of its hub bundle at the hub, a parcel waits to go on and is bundled again; arriving anywhere ends the wait.
+    [Fact]
+    public void AParcel_TakenOutAtTheHub_WaitsToGoOn_AndArrivingEndsTheWait()
+    {
+        OperationsParcel parcel = OperationsParcel.Create(Tenant, Guid.NewGuid(), Now);
+        Guid hub = Guid.NewGuid();
+        parcel.WaitToForward(Now);
+        Assert.Null(parcel.ForwardUtc);
+        parcel.Pack(hub, Now);
+        parcel.WaitToForward(Now);
+        Assert.Equal((null, hub, Now), (parcel.BundleId, parcel.HubBundleId!.Value, parcel.ForwardUtc!.Value));
+        Guid onward = Guid.NewGuid();
+        parcel.Pack(onward, Now);
+        parcel.ArriveAt(Guid.NewGuid(), Now);
+        Assert.Equal((onward, hub, (DateTimeOffset?)null), (parcel.BundleId!.Value, parcel.HubBundleId!.Value, parcel.ForwardUtc));
+    }
+
     private static OperationsTrackingEvent Record(Guid parcel, string code, Dictionary<string, string> arguments, Guid? voids = null) =>
         OperationsTrackingEvent.Record(Tenant, new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel, code, arguments, Now, "test:" + Guid.NewGuid().ToString("N"),
             OperationsTrackingActor.Staff, OperationsTrackingSource.Scan) { ActorUserId = Worker, VoidsEventId = voids }, Now);

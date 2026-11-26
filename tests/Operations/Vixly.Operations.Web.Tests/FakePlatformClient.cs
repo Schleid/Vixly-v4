@@ -55,8 +55,12 @@ internal sealed class FakePlatformClient : IOperationsPlatformClient
         return Task.FromResult(Accounts.TryGetValue(tenantId, out OperationsTenantAccount? account) ? account : null);
     }
 
+    // Events the feed reads (owner, 2026-11-26: the data export Control asks for).
+    public List<OperationsPlatformEvent> Events { get; } = new();
+
     public Task<OperationsPlatformEventPage> ReadEventsAsync(long after, int limit, CancellationToken cancellationToken)
     {
-        return Task.FromResult(new OperationsPlatformEventPage(Array.Empty<OperationsPlatformEvent>(), after, false));
+        OperationsPlatformEvent[] items = Events.Where(item => item.Sequence > after).OrderBy(item => item.Sequence).Take(limit).ToArray();
+        return Task.FromResult(new OperationsPlatformEventPage(items, items.Length == 0 ? after : items[^1].Sequence, false));
     }
 }

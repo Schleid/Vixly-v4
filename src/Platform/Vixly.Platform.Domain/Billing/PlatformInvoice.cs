@@ -366,6 +366,34 @@ public sealed class PlatformInvoice : AuditableEntity
             new Dictionary<string, string>(StringComparer.Ordinal) { ["amount"] = PlatformInvoiceEvent.Amount(amount), ["currency"] = CurrencyCode });
     }
 
+    // Owner, 2026-11-19: a change the company asked for and did not pay by its due date lapses; the system voids its invoice
+    // with a credit note (no person decides: nothing was paid and nothing changed).
+    public PlatformInvoiceCreditResult? VoidUnpaidChange(string creditNumber, DateTimeOffset utcNow)
+    {
+        if (Kind != PlatformInvoiceKind.Change || Status != PlatformInvoiceStatus.Issued || PaidTotal > 0m || PendingCredit is not null
+            || string.IsNullOrWhiteSpace(creditNumber) || creditNumber.Length > PlatformBillingLimits.NumberMaxLength)
+        {
+            return null;
+        }
+
+        decimal remaining = Total - CreditedTotal;
+        PlatformCreditNote credit = new(Id, remaining, TaxTotal - _credits.Where(item => item.IsIssued).Sum(item => item.TaxPart), true, ChangeNotPaid, Guid.Empty, utcNow);
+        _credits.Add(credit);
+        credit.IssueBySystem(creditNumber, utcNow);
+        Settle(utcNow);
+
+        return new PlatformInvoiceCreditResult(credit, PlatformInvoiceEvent.Record(Id, PlatformInvoiceEventCodes.Voided, null, utcNow, ChangeNotPaid,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["amount"] = PlatformInvoiceEvent.Amount(remaining),
+                ["currency"] = CurrencyCode,
+                ["number"] = creditNumber
+            }));
+    }
+
+    // The reason is a text key, shown in the reader's language (credit list, PDF).
+    public const string ChangeNotPaid = "ui.billing_document.change_not_paid";
+
     public PlatformInvoiceCreditResult DecideCredit(Guid creditId, bool approve, string? number, string? reason, Guid actorUserId, DateTimeOffset utcNow)
     {
         Guid actor = Actor(actorUserId);

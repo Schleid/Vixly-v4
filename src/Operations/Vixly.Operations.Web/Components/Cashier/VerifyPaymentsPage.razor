@@ -1,4 +1,4 @@
-﻿@*
+@*
 =========================================================
 FILE: VerifyPaymentsPage.razor
 
@@ -44,7 +44,7 @@ IMPORTANT NOTES:
                     }
                     <form method="post" action="/staff/cashier/verify/@payment.Id/@tender.Id" class="ops-editor__inline">
                         <AntiforgeryToken />
-                        <label>@T["ui.payments_verify.note"] <input name="note" maxlength="500" size="24" /></label>
+                        <label><span>@T["ui.payments_verify.note"]</span> <input name="note" maxlength="500" size="24" /></label>
                         <button type="submit" name="received" value="true" class="vx-button vx-button--primary">@T["ui.payments_verify.received"]</button>
                         <button type="submit" name="received" value="false" class="vx-button vx-button--secondary">@T["ui.payments_verify.not_received"]</button>
                     </form>

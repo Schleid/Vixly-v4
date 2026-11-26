@@ -36,6 +36,22 @@ internal sealed class OperationsPaymentRepository : IOperationsPaymentRepository
     public Task<OperationsPayment?> GetPaymentAsync(Guid paymentId, CancellationToken cancellationToken) =>
         _context.Payments.FirstOrDefaultAsync(payment => payment.Id == paymentId, cancellationToken);
 
+    public void Add(OperationsAccountPayment payment) => _context.AccountPayments.Add(payment ?? throw new ArgumentNullException(nameof(payment)));
+
+    public Task<OperationsAccountPayment?> GetAccountPaymentAsync(Guid accountPaymentId, CancellationToken cancellationToken) =>
+        _context.AccountPayments.AsNoTracking().FirstOrDefaultAsync(payment => payment.Id == accountPaymentId, cancellationToken);
+
+    public Task<OperationsAccountPayment?> FindAccountPaymentByKeyAsync(Guid requestKey, CancellationToken cancellationToken) =>
+        _context.AccountPayments.AsNoTracking().FirstOrDefaultAsync(payment => payment.RequestKey == requestKey, cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsAccountPayment>> ListAccountPaymentsAsync(Guid customerId, int take, CancellationToken cancellationToken) =>
+        await _context.AccountPayments.AsNoTracking().Where(payment => payment.CustomerId == customerId).OrderByDescending(payment => payment.TakenUtc).Take(take)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<OperationsPayment>> ListAccountPaymentPartsAsync(Guid accountPaymentId, CancellationToken cancellationToken) =>
+        await _context.Payments.Where(payment => payment.AccountPaymentId == accountPaymentId).OrderBy(payment => payment.CreatedUtc).ThenBy(payment => payment.Number)
+            .ToListAsync(cancellationToken);
+
     public Task<OperationsPayment?> FindPaymentByKeyAsync(Guid requestKey, CancellationToken cancellationToken) =>
         _context.Payments.AsNoTracking().FirstOrDefaultAsync(payment => payment.RequestKey == requestKey, cancellationToken);
 

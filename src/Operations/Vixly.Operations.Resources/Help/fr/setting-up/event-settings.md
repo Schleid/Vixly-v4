@@ -25,3 +25,16 @@ Les paramètres fournissent à {brandName} des causes cohérentes pour les retar
 
 ## Et ensuite
 Rouvrez la page et confirmez causes et notifications. Vérifiez tous les champs de langue afin que les clients reçoivent un texte compréhensible. Désactiver une cause n’enregistre aucun événement opérationnel. Le personnel doit encore choisir le motif approprié lorsqu’il enregistre un retard ou incident réel concernant une expédition.
+
+## Exemple concret
+Configurez des motifs d’exceptions réelles avec mots adaptés au public. Vérifiez séparément les courriels, dont disponibilité au retrait si proposée. Enregistrez et examinez choix du motif et événement client.
+
+## Si l’action suivante est indisponible
+Un réglage d’avis n’enregistre pas l’événement. L’avis de retrait n’est pas reçu de remise. Gardez les détails internes dans leurs champs et n’annoncez pas une livraison fictive.
+
+## Sur cet écran
+1. Prévenir les clients par e-mail des retards et incidents (un e-mail par envoi); 2. Envoyer un e-mail aux clients quand un envoi est prêt à être retiré; 3. Mauvais temps.
+
+[![Causes d’événements et notifications](/help/media/operations-v2/fr-event-settings.png)](/help/media/operations-v2/fr-event-settings.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

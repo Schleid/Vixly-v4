@@ -12,4 +12,4 @@
 // IMPORTANT NOTES:
 // - In the tenant order
 // =========================================================
-public sealed record OperationsPublicContact(string CountryCode, string? Label, IReadOnlyList<string> Phones, string? WhatsApp, string? Email, string? Hours);
+public sealed record OperationsPublicContact(string CountryCode, string? Label, IReadOnlyList<string> Phones, string? WhatsApp);

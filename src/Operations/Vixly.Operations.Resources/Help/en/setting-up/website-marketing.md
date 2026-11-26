@@ -42,3 +42,16 @@ Write each text in English, French and Spanish with the language tabs.
 - Testimonials are never edited: to change one, remove it and record it again with the customer's agreement.
 - Customers can also review {brandName} in the customer portal. Their reviews arrive in the same list: see *Customer reviews: ask, publish or hide*.
 - Preview before you publish: nothing changes for visitors until you publish.
+
+## Worked example
+Fill the selected home-page theme with the company's actual promises, delivery information and supported services. Show published rates and customer testimonials only through their corresponding approved data and visibility choices. Preview each language and the public page after publication, checking that a section with no content does not leave a misleading empty promise.
+
+## If the next action is unavailable
+A theme choice does not create rate data or customer reviews. Do not invent delivered totals, customer quotations or delivery guarantees to populate a design. Saving text, approving a testimonial and publishing the website are separate tasks with different results.
+
+## On this screen
+1. Headline; 2. Short introduction; 3. Description for search engines.
+
+[![Your home page: figures, rates and customers' words](/help/media/operations-v2/en-website-marketing.png)](/help/media/operations-v2/en-website-marketing.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

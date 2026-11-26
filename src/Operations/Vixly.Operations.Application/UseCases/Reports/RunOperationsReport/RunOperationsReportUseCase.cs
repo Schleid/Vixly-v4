@@ -75,7 +75,7 @@ public sealed class RunOperationsReportUseCase
             return RunOperationsReportResponse.Failure(OperationsAccessErrors.PermissionRequired);
         }
 
-        if (report.CompanyWide && !access!.HasTenantWide(right))
+        if ((report.CompanyWide && !access!.HasTenantWide(right)) || (report.Permission is { } extra && !access!.HasTenantWide(extra)))
         {
             return RunOperationsReportResponse.Failure(OperationsAccessErrors.PermissionRequired);
         }

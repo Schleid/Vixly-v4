@@ -89,10 +89,15 @@ internal sealed class OperationsBillingRepository : IOperationsBillingRepository
     {
         ArgumentNullException.ThrowIfNull(warehouseIds);
 
-        return await _context.Invoices.AsNoTracking()
-            .Where(invoice => invoice.CustomerId == customerId && warehouseIds.Contains(invoice.WarehouseId) && invoice.Status == OperationsInvoiceStatus.Issued
-                && (invoice.PendingTotal > 0m || invoice.Total - invoice.CreditedTotal - invoice.PaidTotal + invoice.RefundedTotal > 0m))
-            .OrderBy(invoice => invoice.IssuedUtc).Take(100).ToListAsync(cancellationToken);
+        // Listed where they are paid (owner, 2026-11-05): a freight-collect invoice at its shipment's destination warehouse, else its own.
+        return await (from invoice in _context.Invoices.AsNoTracking()
+                      let destination = _context.Shipments.Where(shipment => shipment.Id == invoice.ShipmentId).Select(shipment => shipment.DestinationWarehouseId).FirstOrDefault()
+                      where invoice.CustomerId == customerId
+                          && warehouseIds.Contains(invoice.PayAtDestination && destination != null ? destination.Value : invoice.WarehouseId)
+                          && invoice.Status == OperationsInvoiceStatus.Issued
+                          && (invoice.PendingTotal > 0m || invoice.Total - invoice.CreditedTotal - invoice.PaidTotal + invoice.RefundedTotal > 0m)
+                      orderby invoice.IssuedUtc
+                      select invoice).Take(100).ToListAsync(cancellationToken);
     }
 
     public Task<OperationsCreditNote?> GetCreditNoteAsync(Guid creditNoteId, CancellationToken cancellationToken) =>

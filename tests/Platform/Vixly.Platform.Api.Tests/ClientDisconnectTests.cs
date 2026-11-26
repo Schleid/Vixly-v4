@@ -52,6 +52,30 @@ public sealed class ClientDisconnectTests
         await Assert.ThrowsAsync<CancelledQuery>(() => VixlyClientDisconnects.HandleAsync(new DefaultHttpContext(), _ => throw new CancelledQuery(), NullLogger.Instance));
     }
 
+    // Owner's startup errors (2026-11-08): SqlClient also reports the cancel as an InvalidOperationException; only SqlClient's is taken as the client leaving.
+    [Fact]
+    public async Task SqlClientsInvalidOperation_WhenTheClientLeft_EndsQuietly_ButOtherInvalidOperationsStillFail()
+    {
+        using CancellationTokenSource aborted = new();
+        DefaultHttpContext context = new() { RequestAborted = aborted.Token };
+
+        await VixlyClientDisconnects.HandleAsync(context, _ =>
+        {
+            aborted.Cancel();
+            throw new InvalidOperationException("Operation cancelled by user.") { Source = "Microsoft.Data.SqlClient" };
+        }, NullLogger.Instance);
+
+        Assert.Equal(VixlyClientDisconnects.ClientClosedRequest, context.Response.StatusCode);
+
+        using CancellationTokenSource gone = new();
+        DefaultHttpContext other = new() { RequestAborted = gone.Token };
+        await Assert.ThrowsAsync<InvalidOperationException>(() => VixlyClientDisconnects.HandleAsync(other, _ =>
+        {
+            gone.Cancel();
+            throw new InvalidOperationException("Something else went wrong.");
+        }, NullLogger.Instance));
+    }
+
     [Fact]
     public async Task OtherCancellations_StillFail()
     {

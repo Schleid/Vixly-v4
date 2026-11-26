@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: DispatchPage.razor
 
@@ -16,12 +16,13 @@ IMPORTANT NOTES:
 - Times where the company works
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.dispatch.dispatch_title", "number", Dispatch.Number)" Company="@Company" Section="dispatches" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <a href="/staff/dispatches" class="vx-button vx-button--secondary">@T["ui.dispatch.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/dispatches")" class="vx-button vx-button--secondary">@Return.Label(T["ui.dispatch.back"])</a>
             @if (Dispatch.Status != OperationsDispatchStatus.Cancelled) { <a class="vx-button vx-button--secondary" href="/staff/dispatches/@Dispatch.Id/manifest" target="_blank" rel="noopener">@T["ui.dispatch.manifest"]</a> }
             @if (Dispatch.Status is not (OperationsDispatchStatus.Cancelled or OperationsDispatchStatus.Planned)) { <a class="vx-button vx-button--secondary" href="/staff/dispatches/@Dispatch.Id/sli" target="_blank" rel="noopener">@T["ui.dispatch.sli"]</a> }
             @if (Shipments.Count > 0 && Dispatch.TravelsByAir) { <a class="vx-button vx-button--secondary" href="/staff/dispatches/@Dispatch.Id/hawb" target="_blank" rel="noopener">@T["ui.dispatch.hawb_all"]</a> }

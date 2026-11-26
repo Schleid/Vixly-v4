@@ -32,6 +32,9 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
 
     private OperationsWebTestHost _host = null!;
 
+    // The authenticator key of the last owner signed in (owner, 2026-11-19: plan changes ask for a code).
+    private string _ownerKey = string.Empty;
+
     public OperationsSettingsHttpTests(OperationsWebDatabase database)
     {
         _database = database;
@@ -323,6 +326,51 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         Assert.DoesNotContain("VX-2026-0042", refused, StringComparison.Ordinal);
     }
 
+    // Owner, 2026-11-19 (plan and licences): buy licences up to the limit, preview first, confirm with the code.
+    [SqlServerFact]
+    public async Task PlanAndLicences_PreviewThenConfirm_WithTheCode_AndNeverAboveTheLimit()
+    {
+        NewTenant("planco", "Plan Co");
+        using CookieClient owner = await OwnerAsync("planco");
+
+        (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/billing");
+        Assert.Contains("Plan and licences", page, StringComparison.Ordinal);
+        Assert.Contains("Your plan allows up to 12 licences", page, StringComparison.Ordinal);
+        Assert.Contains("Buy licences", page, StringComparison.Ordinal);
+        Assert.Contains("Current plan", page, StringComparison.Ordinal);
+        Assert.Contains("data-relation=\"current\"", page, StringComparison.Ordinal);
+        Assert.Contains(">Billing, plan and licences<", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/staff/devices\"", page, StringComparison.Ordinal);
+
+        string plan = FakeCompanyClient.GrowthPlanId.ToString();
+        (HttpResponseMessage _, string above) = await owner.PostAsync("/staff/billing/plan/preview", page, ("plan", plan), ("term", "monthly"), ("licences", "15"));
+        Assert.Contains("Your plan does not allow that many licences.", above, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string preview) = await owner.PostAsync("/staff/billing/plan/preview", page, ("plan", plan), ("term", "monthly"), ("licences", "12"));
+        Assert.Contains("Before you confirm", preview, StringComparison.Ordinal);
+        Assert.Contains("The change applies as soon as this invoice is paid.", preview, StringComparison.Ordinal);
+        Assert.Empty(_host.Company.PlanChanges);
+
+        (HttpResponseMessage _, string noCode) = await owner.PostAsync("/staff/billing/plan", preview, ("plan", plan), ("term", "monthly"), ("licences", "12"), ("code", "000000"));
+        Assert.Empty(_host.Company.PlanChanges);
+        Assert.Contains("Before you confirm", preview, StringComparison.Ordinal);
+
+        (HttpResponseMessage done, string _) = await owner.PostAsync("/staff/billing/plan", noCode, ("plan", plan), ("term", "monthly"), ("licences", "12"),
+            ("code", Code(_ownerKey, DateTime.UtcNow.AddSeconds(30))));
+        Assert.Equal("/staff/billing?done=plan_waiting", done.Headers.Location?.OriginalString);
+        Assert.Single(_host.Company.PlanChanges);
+
+        // A sign-in form from an old page, sent while signed in (another tab): back to the workspace, no error.
+        (HttpResponseMessage stale, string _) = await owner.PostAsync("/staff/sign-in", string.Empty, ("email", "owner@planco.example"), ("password", "x"));
+        Assert.Equal("/staff", stale.Headers.Location?.OriginalString);
+
+        using CookieClient ada = await StaffAsync(owner, "planco");
+        (HttpResponseMessage _, string staffPage) = await ada.GetAsync("/staff/company");
+        Assert.DoesNotContain("href=\"/staff/billing\"", staffPage, StringComparison.Ordinal);
+        (HttpResponseMessage _, string refused) = await ada.PostAsync("/staff/billing/plan/preview", staffPage, ("plan", plan), ("term", "monthly"), ("licences", "11"));
+        Assert.Contains("Only the Owner and Administrators see billing.", refused, StringComparison.Ordinal);
+    }
+
     [SqlServerFact]
     public async Task PaymentDue_SendsTheOwnerToBilling_AndOtherStaffToTheLimitedPage()
     {
@@ -345,6 +393,39 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         Assert.Equal("/staff/limited", limited.Headers.Location?.OriginalString);
         (HttpResponseMessage _, string why) = await ada.GetAsync("/staff/limited");
         Assert.Contains("The Owner or an Administrator can pay from the billing page.", why, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-11-08: read-only for an unpaid invoice says so, since when and until when; billing is linked for the Owner, others are told who can pay.
+    [SqlServerFact]
+    public async Task ReadOnlyForAnUnpaidInvoice_SaysWhyAndSinceWhen_AndLinksBillingForTheOwnerOnly()
+    {
+        Guid tenant = NewTenant("unpaidco", "Unpaid Co");
+        using CookieClient owner = await OwnerAsync("unpaidco");
+        using CookieClient ada = await StaffAsync(owner, "unpaidco");
+
+        DateTimeOffset since = new(2026, 11, 3, 12, 0, 0, TimeSpan.Zero);
+        DateTimeOffset from = new(2026, 11, 10, 12, 0, 0, TimeSpan.Zero);
+        _host.Features.Tenants[tenant] = Vixly.Operations.Application.Ports.OperationsPlanFeatures.All with { UnpaidSinceUtc = since, PaymentRequiredFromUtc = from };
+        _host.Platform.Tenant("unpaidco", tenant, "active", access: "read_only");
+        await _host.ForgetTenantAsync(tenant);
+
+        string Day(DateTimeOffset at) => at.ToLocalTime().ToString("d", System.Globalization.CultureInfo.GetCultureInfo("en"));
+        (HttpResponseMessage _, string ownerPage) = await owner.GetAsync("/staff");
+        ownerPage = System.Net.WebUtility.HtmlDecode(ownerPage);
+        Assert.Contains("An invoice is unpaid: your company has been read-only since " + Day(since) + ".", ownerPage, StringComparison.Ordinal);
+        Assert.Contains("From " + Day(from) + ", nothing else can be done until it is paid.", ownerPage, StringComparison.Ordinal);
+        Assert.Contains("<a href=\"/staff/billing\">Open billing</a>", ownerPage, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string adaPage) = await ada.GetAsync("/staff");
+        adaPage = System.Net.WebUtility.HtmlDecode(adaPage);
+        Assert.Contains("read-only since " + Day(since), adaPage, StringComparison.Ordinal);
+        Assert.Contains("The Owner or an Administrator can pay from the billing page.", adaPage, StringComparison.Ordinal);
+        Assert.DoesNotContain("Open billing", adaPage, StringComparison.Ordinal);
+
+        // Without Platform's dates (not known yet): the reason alone.
+        _host.Features.Tenants.Remove(tenant);
+        (HttpResponseMessage _, string plain) = await owner.GetAsync("/staff");
+        Assert.Contains("An invoice is unpaid: your company is read-only.", System.Net.WebUtility.HtmlDecode(plain), StringComparison.Ordinal);
     }
 
     private static (string, string)[] Fields(string shipment, string receiving) => new[]
@@ -381,8 +462,7 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient ada = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         await EnrolAsync(ada);
         return ada;
     }
@@ -396,7 +476,8 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         (HttpResponseMessage _, string invitation) = await browser.GetAsync(new Uri(link).PathAndQuery);
         (HttpResponseMessage accepted, string _) = await browser.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
         (HttpResponseMessage _, string enrol) = await browser.GetAsync(accepted.Headers.Location!.OriginalString);
-        await browser.PostAsync("/staff/sign-in/enrol", enrol, ("code", Code(ManualKey.Match(enrol).Groups["key"].Value, DateTime.UtcNow)));
+        _ownerKey = ManualKey.Match(enrol).Groups["key"].Value;
+        await browser.PostAsync("/staff/sign-in/enrol", enrol, ("code", Code(_ownerKey, DateTime.UtcNow)));
         Assert.NotNull(browser.Cookie(OperationsCookies.Session));
         await EnrolAsync(browser);
         return browser;

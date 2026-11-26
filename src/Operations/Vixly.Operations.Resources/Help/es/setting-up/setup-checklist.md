@@ -27,3 +27,16 @@ La lista refleja la información registrada. Un elemento completado significa qu
 
 ## Qué ocurre después
 Los elementos completados muestran una marca. Cuando todos los elementos iniciales estén completos, la lista ya no necesita aparecer en el inicio. Puede seguir accediendo a la configuración mediante la navegación habitual. Completar la lista no recibe paquetes, cobra pagos ni aprueba dispositivos; son tareas independientes.
+
+## Ejemplo práctico
+Antes del primer cliente, configure moneda y unidades, sucursal y recepción, casillero, servicios y tarifas. Prepare impresoras, inspección, pago y destino. Revise sitio e invitaciones con funciones correctas. Use la ayuda de cada tarea de la lista.
+
+## Si la siguiente acción no está disponible
+Una tarea marcada no prueba todos los casos. Puede existir almacén sin impresora o tarifa necesaria. Compruebe un recorrido pequeño de formación de recepción, cotización y entrega antes de trabajo real.
+
+## En esta pantalla
+1. Mi cuenta; 2. Entrega en mostrador Borrar · siguiente cliente Alt+N; 3. Recepción en almacén Entregas de transportistas en el muelle.
+
+[![Configure su empresa paso a paso](/help/media/operations-v2/es-setup-checklist.png)](/help/media/operations-v2/es-setup-checklist.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

@@ -18,6 +18,7 @@ namespace Vixly.Operations.Application.UseCases.Company.GetOperationsCompany;
 //
 // IMPORTANT NOTES:
 // - One use case per behaviour (Global Standard 5.1)
+// - Owner, 2026-11-08: the company's own account takes the phone shown here, so a changed company phone works at the counter
 // =========================================================
 public sealed class GetOperationsCompanyUseCase
 {
@@ -27,14 +28,22 @@ public sealed class GetOperationsCompanyUseCase
 
     private readonly IOperationsCompanyClient _company;
 
+    private readonly Vixly.Operations.Application.Customers.OperationsCompanyAccounts _companyAccounts;
+
+    private readonly IOperationsUnitOfWork _unitOfWork;
+
     public GetOperationsCompanyUseCase(
         OperationsAccess access,
         OperationsActors actors,
-        IOperationsCompanyClient company)
+        IOperationsCompanyClient company,
+        Vixly.Operations.Application.Customers.OperationsCompanyAccounts companyAccounts,
+        IOperationsUnitOfWork unitOfWork)
     {
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _actors = actors ?? throw new ArgumentNullException(nameof(actors));
         _company = company ?? throw new ArgumentNullException(nameof(company));
+        _companyAccounts = companyAccounts ?? throw new ArgumentNullException(nameof(companyAccounts));
+        _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
     }
 
     public async Task<GetOperationsCompanyResponse> ExecuteAsync(
@@ -60,10 +69,21 @@ public sealed class GetOperationsCompanyUseCase
             return GetOperationsCompanyResponse.Failure(company.Error!);
         }
 
+        await FollowPhoneAsync(company.Value!.Details.Phone, access.User.Id, cancellationToken);
+
         // Platform shows change requests to the Owner and Administrators only.
         OperationsCompanyChange? change = access.IsOwner || access.IsAdministrator ? await _company.GetChangeAsync(actor, cancellationToken) : null;
 
         return GetOperationsCompanyResponse.Success(new OperationsCompanyView(company.Value!, change,
             access.HasTenantWide(OperationsPermissions.CompanyEditContacts), access.HasTenantWide(OperationsPermissions.CompanyRequestChange)));
+    }
+
+    // Best effort, and only for an account that exists: the page shows whatever happens here.
+    private async Task FollowPhoneAsync(string phone, Guid userId, CancellationToken cancellationToken)
+    {
+        if (await _companyAccounts.FollowPhoneAsync(phone, userId, cancellationToken) && !await _unitOfWork.SaveChangesAsync(cancellationToken))
+        {
+            _unitOfWork.DiscardChanges();
+        }
     }
 }

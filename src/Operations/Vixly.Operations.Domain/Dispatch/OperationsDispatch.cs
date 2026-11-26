@@ -282,7 +282,8 @@ public sealed class OperationsDispatch : OperationsEntity
     public Vixly.Shared.Kernel.Errors.Error? Refuses(OperationsBundle bundle)
     {
         ArgumentNullException.ThrowIfNull(bundle);
-        return bundle.Status != OperationsBundleStatus.Closed || bundle.OpenedUtc is not null ? OperationsDispatchErrors.BundleNotClosed
+        return bundle.RidesInside ? OperationsBundleErrors.InsideHubBundle
+            : bundle.Status != OperationsBundleStatus.Closed || bundle.OpenedUtc is not null ? OperationsDispatchErrors.BundleNotClosed
             : bundle.HereWarehouseId != WarehouseId ? OperationsDispatchErrors.WrongWarehouse
             : bundle.DestinationWarehouseId != DestinationWarehouseId || bundle.DestinationCountryCode != DestinationCountryCode ? OperationsDispatchErrors.WrongDestination
             : bundle.ServiceCode != ServiceCode ? OperationsDispatchErrors.WrongService

@@ -28,3 +28,16 @@ Cada paquete indica ahora su contenido artículo por artículo: las palabras del
 
 ## Qué ocurre después
 Desde que la regla está activa, un paquete recibido a partir de entonces no puede entrar en un lote ni en una caja, ni cerrarse su despacho, hasta que cada artículo tenga código aduanero y país de origen. El mensaje indica el paquete y el artículo que completar. Los paquetes recibidos antes de activar la regla nunca se detienen. La declaración del cliente (palabras, cantidad y valor) nunca la cambia el personal.
+
+## Ejemplo práctico
+Para dos camisas, conserve descripción, cantidad y valor unitario y revise clasificación y país de origen. Compare bienes reales y requisitos antes de validar. Fabricación difiere del almacén de envío.
+
+## Si la siguiente acción no está disponible
+No multiplique dos veces poniendo total como valor unitario. Una sugerencia no demuestra igual código para productos parecidos. Resuelva información faltante antes de embalar o despachar.
+
+## En esta pantalla
+1. Exigir códigos y origen; 2. Buscar; 3. Descripción en los documentos.
+
+[![Artículos y códigos aduaneros](/help/media/operations-v2/es-items-and-customs-codes.png)](/help/media/operations-v2/es-items-and-customs-codes.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

@@ -38,12 +38,12 @@ public sealed class OperationsStepUp
         _hasher = hasher ?? throw new ArgumentNullException(nameof(hasher));
     }
 
-    // True when this person confirms with the password: no authenticator, and the company does not require MFA.
+    // True when this person confirms with the password: the company does not require MFA, whether or not they set up an app (owner, 2026-11-06).
     public async Task<bool> PasswordConfirmsAsync(OperationsUser user, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(user);
 
-        return user.AuthenticatorApp is not { IsConfirmed: true } && (await _settings.FindAsync(cancellationToken))?.RequireMfa == false;
+        return (await _settings.FindAsync(cancellationToken))?.RequireMfa == false;
     }
 
     public async Task<Error?> CheckAsync(OperationsUser user, string? code, CancellationToken cancellationToken)
@@ -55,13 +55,14 @@ public sealed class OperationsStepUp
             return OperationsDeviceErrors.CodeRequired;
         }
 
+        if (await PasswordConfirmsAsync(user, cancellationToken))
+        {
+            return user.Account.PasswordHash is { } hash && _hasher.Verify(code, hash) != OperationsPasswordCheck.Failed ? null : OperationsAuthErrors.CodeInvalid;
+        }
+
         if (user.AuthenticatorApp is not { IsConfirmed: true } app)
         {
-            return await PasswordConfirmsAsync(user, cancellationToken)
-                && user.Account.PasswordHash is { } hash
-                && _hasher.Verify(code, hash) != OperationsPasswordCheck.Failed
-                ? null
-                : OperationsAuthErrors.CodeInvalid;
+            return OperationsAuthErrors.CodeInvalid;
         }
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();

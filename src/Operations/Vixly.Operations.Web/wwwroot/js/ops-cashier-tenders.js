@@ -9,6 +9,7 @@
 // - Show what is added and what is left; offer the next line for what is left
 // - Cash once per payment; the Zelle details only when Zelle is used
 // - The card button charges what is left: the row being typed is not sent with it
+// - On a credit account (data-tenders-partial): any amount up to the balance; buttons fill the balance or what is overdue
 //
 // IMPORTANT NOTES:
 // - The form works without this script: the typed row alone pays in full
@@ -183,11 +184,21 @@
             amount.value = '';
             return;
         }
-        if (added() + typed !== owed) {
+        // A payment on a credit account can be any amount up to the balance (owner, 2026-11-11).
+        var partial = form.hasAttribute('data-tenders-partial');
+        if (partial ? (added() + typed <= 0) : (added() + typed !== owed)) {
             event.preventDefault();
             adder.hidden = false;
             say(form.getAttribute('data-text-left').replace('{amount}', money(Math.max(0, owed - added()))));
         }
+    });
+    // The balance or what is overdue, in one click (credit accounts, owner, 2026-11-11).
+    form.querySelectorAll('[data-tenders-fill]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            adder.hidden = false;
+            amount.value = button.getAttribute('data-tenders-fill');
+            amount.focus();
+        });
     });
     refresh();
 }());

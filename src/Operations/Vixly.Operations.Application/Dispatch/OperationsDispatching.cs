@@ -65,7 +65,9 @@ public sealed class OperationsDispatching
     }
 
     // A leg left: the first one departs every parcel from the origin; a later one puts them in transit (D-5).
-    public async Task DepartedAsync(OperationsDispatch dispatch, OperationsDispatchLeg leg, bool first, IReadOnlyList<OperationsParcel> parcels, Guid userId, CancellationToken cancellationToken)
+    // Owner, 2026-11-07: leaving the origin names its warehouse (originCode), as every step at a warehouse does.
+    public async Task DepartedAsync(OperationsDispatch dispatch, OperationsDispatchLeg leg, bool first, IReadOnlyList<OperationsParcel> parcels, Guid userId, CancellationToken cancellationToken,
+        string? originCode = null)
     {
         ArgumentNullException.ThrowIfNull(leg);
         ArgumentNullException.ThrowIfNull(parcels);
@@ -74,7 +76,7 @@ public sealed class OperationsDispatching
         // Slice 7 (R-11): a parcel that left its origin already (onward from a hub) is in transit.
         await ManyAsync(parcels.Select(parcel => (first && parcel.IsAtOrigin
             ? Draft(parcel, OperationsTrackingCodes.DepartedOrigin, new Dictionary<string, string>(StringComparer.Ordinal) { ["mode"] = Mode(leg.Kind) }, leg.DepartedUtc!.Value,
-                "dsp:" + leg.Id.ToString("N") + ":departed:" + parcel.Id.ToString("N"), userId)
+                "dsp:" + leg.Id.ToString("N") + ":departed:" + parcel.Id.ToString("N"), userId) with { LocationCode = originCode }
             : Draft(parcel, OperationsTrackingCodes.InTransit, new Dictionary<string, string>(StringComparer.Ordinal) { ["place"] = leg.From }, leg.DepartedUtc!.Value,
                 "dsp:" + leg.Id.ToString("N") + ":transit:" + parcel.Id.ToString("N"), userId), parcel)).ToList(), cancellationToken);
     }

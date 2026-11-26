@@ -71,12 +71,12 @@ public sealed class SaveOperationsCountryContactUseCase
         {
             if (contact is null)
             {
-                contact = OperationsCountryContact.Create(context.RequiredTenantId, request.CountryCode, request.Label, request.Phones, request.WhatsApp, request.Email, request.Hours, request.SortOrder, utcNow);
+                contact = OperationsCountryContact.Create(context.RequiredTenantId, request.CountryCode, request.Label, request.Phones, request.WhatsApp, utcNow);
                 _locations.Add(contact);
             }
             else
             {
-                contact.Update(request.CountryCode, request.Label, request.Phones, request.WhatsApp, request.Email, request.Hours, request.SortOrder, utcNow);
+                contact.Update(request.CountryCode, request.Label, request.Phones, request.WhatsApp, utcNow);
             }
         }
         catch (DomainException exception)

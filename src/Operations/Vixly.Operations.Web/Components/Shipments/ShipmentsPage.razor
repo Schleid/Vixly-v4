@@ -19,7 +19,7 @@ IMPORTANT NOTES:
     <nav class="ops-status-chips" aria-label="@T["ui.shipments_desk.views"]">
         @foreach ((OperationsShipmentView view, string key, int? count) in new[]
         {
-            (OperationsShipmentView.ToSend, "to_send", (int?)Counts.ToSend), (OperationsShipmentView.Waiting, "waiting", Counts.Waiting),
+            (OperationsShipmentView.ToSend, "to_send", (int?)Counts.ToSend), (OperationsShipmentView.Waiting, "waiting", Counts.Waiting), (OperationsShipmentView.Completed, "completed", Counts.Completed),
             (OperationsShipmentView.Cancelled, "cancelled", Counts.Cancelled), (OperationsShipmentView.All, "all", (int?)null)
         })
         {
@@ -67,7 +67,7 @@ IMPORTANT NOTES:
                         @foreach (OperationsShipmentRow row in Rows)
                         {
                             <tr>
-                                <td><a href="/staff/shipments/@row.ShipmentId">@(row.Number ?? T["ui.shipments_desk.not_numbered"].Value)</a>@(row.Status == OperationsShipmentStatus.Cancelled ? " · " + T["ui.shipments_desk.view.cancelled"].Value : null)@if (Payments.TryGetValue(row.ShipmentId, out Vixly.Operations.Domain.Billing.OperationsPaymentState paid)) { <span class="ops-editor__status" data-status="@Vixly.Operations.Web.Components.Cashier.OperationsPaymentWords.State(paid)"> @T["ui.payments.state." + Vixly.Operations.Web.Components.Cashier.OperationsPaymentWords.State(paid)]</span> }</td>
+                                <td><a href="/staff/shipments/@row.ShipmentId">@(row.Number ?? T["ui.shipments_desk.not_numbered"].Value)</a>@(row.Status == OperationsShipmentStatus.Cancelled ? " · " + T["ui.shipments_desk.view.cancelled"].Value : row.CompletedUtc is not null ? " · " + T["ui.shipments_desk.status.Completed"].Value : null)@if (Payments.TryGetValue(row.ShipmentId, out Vixly.Operations.Domain.Billing.OperationsPaymentState paid)) { <span class="ops-editor__status" data-status="@Vixly.Operations.Web.Components.Cashier.OperationsPaymentWords.State(paid)"> @T["ui.payments.state." + Vixly.Operations.Web.Components.Cashier.OperationsPaymentWords.State(paid)]</span> }</td>
                                 <td>@(Warehouses.FirstOrDefault(warehouse => warehouse.Id == row.OriginWarehouseId)?.Code)</td>
                                 <td>@row.CustomerCode</td>
                                 <td>@(row.CountryCode is null ? T["ui.shipments_desk.waiting_short"].Value : string.Join(", ", new[] { row.City, row.CountryCode }.Where(part => part is not null)) + " · " + row.RecipientName)</td>
@@ -99,7 +99,7 @@ IMPORTANT NOTES:
 
     [Parameter] public int TotalCount { get; set; }
 
-    [Parameter] public OperationsShipmentCounts Counts { get; set; } = new(0, 0, 0);
+    [Parameter] public OperationsShipmentCounts Counts { get; set; } = new(0, 0, 0, 0);
 
     [Parameter] public IReadOnlyList<OperationsWarehouse> Warehouses { get; set; } = Array.Empty<OperationsWarehouse>();
 
@@ -117,7 +117,7 @@ IMPORTANT NOTES:
 
     [Parameter] public string? Error { get; set; }
 
-    private string Key => View switch { OperationsShipmentView.Waiting => "waiting", OperationsShipmentView.Cancelled => "cancelled", OperationsShipmentView.All => "all", _ => "to_send" };
+    private string Key => View switch { OperationsShipmentView.Waiting => "waiting", OperationsShipmentView.Cancelled => "cancelled", OperationsShipmentView.Completed => "completed", OperationsShipmentView.All => "all", _ => "to_send" };
 
     private string Link(string view, int page) => "/staff/shipments" + Query(view, page);
 

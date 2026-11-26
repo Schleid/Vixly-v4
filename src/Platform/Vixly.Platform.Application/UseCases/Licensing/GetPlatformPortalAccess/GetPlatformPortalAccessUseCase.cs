@@ -80,6 +80,7 @@ public sealed class GetPlatformPortalAccessUseCase
             tenant.CurrentSlug,
             tenant.DefaultLanguage.Value,
             legal.Status,
-            tenant.TimeZone));
+            tenant.TimeZone,
+            tenant.Tags.Any(tag => tag.Value == Vixly.Platform.Application.Licensing.PlatformTrainingTag.Value)));
     }
 }

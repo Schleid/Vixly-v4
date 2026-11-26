@@ -41,10 +41,16 @@ public sealed class ListOperationsTicketsResponse
     // The escalation limits: hours before nobody-took-it, days before not-resolved.
     public (int TakeHours, int ResolveDays) Limits { get; private init; } = (OperationsTicket.TakeHoursDefault, OperationsTicket.ResolveDaysDefault);
 
+    // Whether the person may change the escalation limits: the company-wide settings right (owner, 2026-11-06: shown only to them).
+    public bool CanChangeLimits { get; private init; }
+
     public static ListOperationsTicketsResponse Success(IReadOnlyList<OperationsTicket> tickets, int totalCount, IReadOnlyList<OperationsWarehouse> warehouses,
-        IReadOnlyList<OperationsTicketTopic> topics, IReadOnlyDictionary<Guid, string> people, (int TakeHours, int ResolveDays) limits)
+        IReadOnlyList<OperationsTicketTopic> topics, IReadOnlyDictionary<Guid, string> people, (int TakeHours, int ResolveDays) limits, bool canChangeLimits)
     {
-        return new ListOperationsTicketsResponse { Succeeded = true, Tickets = tickets, TotalCount = totalCount, Warehouses = warehouses, Topics = topics, People = people, Limits = limits };
+        return new ListOperationsTicketsResponse
+        {
+            Succeeded = true, Tickets = tickets, TotalCount = totalCount, Warehouses = warehouses, Topics = topics, People = people, Limits = limits, CanChangeLimits = canChangeLimits
+        };
     }
 
     public static ListOperationsTicketsResponse Failure(Error error)

@@ -14,10 +14,11 @@ IMPORTANT NOTES:
 - An empty quantity is not counted: that supply is left as it is
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.supplies.stock.count"]" Company="@Company" Section="supplies_stock" Error="@Error" Info="@Info">
-    <p><a href="/staff/supplies/stock?warehouse=@Count?.WarehouseId">@T["ui.supplies.stock.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href($"/staff/supplies/stock?warehouse={Count?.WarehouseId}")">@Return.Label(T["ui.supplies.stock.back"])</a></p>
     @if (Count is { } count)
     {
     <section class="ops-editor__panel" aria-labelledby="count-title">
@@ -26,7 +27,7 @@ IMPORTANT NOTES:
         {
             <p class="ops-editor__notice">@(count.Cancelled ? T["ui.supplies.stock.count_cancelled"] : T["ui.supplies.stock.count_done"])</p>
         }
-        <form method="post" action="/staff/supplies/stock/counts/@count.Id" class="ops-editor__form">
+        <form method="post" action="/staff/supplies/stock/counts/@count.Id" class="ops-editor__form ops-supply-count__form">
             <AntiforgeryToken />
             <OperationsTableViewport Label="@T["ui.supplies.stock.count"]">
                 <table class="ops-editor__table">

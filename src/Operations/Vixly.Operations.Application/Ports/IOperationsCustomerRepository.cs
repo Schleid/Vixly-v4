@@ -29,6 +29,9 @@ public interface IOperationsCustomerRepository
     // Slice 3B: the code on a package label (C00042).
     Task<OperationsCustomer?> FindByCodeAsync(string code, CancellationToken cancellationToken);
 
+    // Owner, 2026-11-05 (C-1): the company's own account, tracked; none until the first company shipment.
+    Task<OperationsCustomer?> FindCompanyAccountAsync(CancellationToken cancellationToken);
+
     Task<IReadOnlyList<OperationsCustomer>> ListByIdsAsync(IReadOnlyCollection<Guid> customerIds, CancellationToken cancellationToken);
 
     Task<OperationsCustomer?> FindByEmailAsync(EmailAddress email, CancellationToken cancellationToken);

@@ -66,6 +66,12 @@ public sealed class PlatformCollectionsUseCaseTests
         Assert.Equal(PlatformSubscriptionAccess.ReadOnly, entitlements.Entitlements!.Access);
         Assert.Equal(120m, entitlements.Entitlements.NonPayment!.AmountDue.Single().Amount);
 
+        // Owner, 2026-11-08: the staff banner's dates, the same ones the access follows.
+        Assert.Equal(subscription.BlockedUtc, entitlements.Entitlements.NonPayment.SinceUtc);
+        Assert.Equal(subscription.BlockedUtc!.Value.AddDays(7), entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc);
+        Assert.Equal(PlatformSubscriptionAccess.ReadOnly, subscription.AccessAt(entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc!.Value.AddTicks(-1), _kit.Store.Settings!.AccessRules));
+        Assert.Equal(PlatformSubscriptionAccess.PaymentRequired, subscription.AccessAt(entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc!.Value, _kit.Store.Settings!.AccessRules));
+
         _kit.Day(21, invoice);
         await _kit.RunAsync();
         Assert.Equal(PlatformSubscriptionAccess.PaymentRequired, subscription.AccessAt(_kit.Kit.Now, _kit.Store.Settings!.AccessRules));

@@ -31,6 +31,8 @@ namespace Vixly.Operations.Application.Arrivals;
 // - The caller saves; a refused event is returned and the caller abandons its save
 // - Every event has a key from the dispatch and the bundle or parcel, so a repeat scan writes nothing
 // - A dispatch is received where it was bound when planned (R-11); what arrived is kept on its link to each bundle
+// - A hub bundle (owner, 2026-11-05, H-9) ends at its hub: it opens on its first scan, its small bundles stay closed and go on,
+//   its loose parcels for a town wait to be forwarded
 // =========================================================
 public sealed class OperationsArrivalDesk
 {
@@ -162,7 +164,7 @@ public sealed class OperationsArrivalDesk
 
         OperationsTrackingResult recorded = await _tracker.RecordAsync(new OperationsTrackingDraft(OperationsTrackingSubject.Bundle, bundle.Id, OperationsTrackingCodes.BundleArrived,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["warehouse"] = here.Name }, utcNow, Key(dispatch, "bundle", bundle.Id), OperationsTrackingActor.Staff,
-            OperationsTrackingSource.Scan) { ActorUserId = userId }, cancellationToken);
+            OperationsTrackingSource.Scan) { ActorUserId = userId, LocationCode = here.Code }, cancellationToken);
 
         if (recorded.Error is { } refused)
         {
@@ -175,6 +177,66 @@ public sealed class OperationsArrivalDesk
         return EndsAt(here, bundle)
             ? null
             : (await ArriveParcelsAsync(dispatch, await _bundleStore.ListBundleParcelsForUpdateAsync(bundle.Id, cancellationToken), here, false, userId, cancellationToken)).Refused;
+    }
+
+    // Owner, 2026-11-05 (H-9): a small bundle out of its hub bundle at the hub. The hub bundle arrives and opens with it; the small bundle stays closed
+    // and its parcels are here in transit, unless it ends here (answer 3), when it is opened and scanned like any bundle that ends here. A repeat changes nothing.
+    public async Task<Error?> ArriveInnerAsync(OperationsDispatch dispatch, OperationsDispatchBundle parentLink, OperationsBundle parent, OperationsBundle inner, OperationsWarehouse here,
+        Guid userId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentNullException.ThrowIfNull(inner);
+        ArgumentNullException.ThrowIfNull(here);
+        Error? failed = await ArriveBundleAsync(dispatch, parentLink, parent, here, userId, cancellationToken)
+            ?? (parent.CurrentWarehouseId != here.Id ? OperationsArrivalErrors.MovedOn : null)
+            ?? await OpenBundleAsync(dispatch, parent, here, userId, cancellationToken);
+
+        if (failed is not null || inner.ArrivedUtc is not null)
+        {
+            return failed ?? (inner.CurrentWarehouseId == here.Id ? null : OperationsArrivalErrors.MovedOn);
+        }
+
+        DateTimeOffset utcNow = _timeProvider.GetUtcNow();
+        inner.ArriveAt(here.Id, utcNow);
+        OperationsTrackingResult recorded = await _tracker.RecordAsync(new OperationsTrackingDraft(OperationsTrackingSubject.Bundle, inner.Id, OperationsTrackingCodes.BundleArrived,
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["warehouse"] = here.Name }, utcNow, Key(dispatch, "bundle", inner.Id), OperationsTrackingActor.Staff,
+            OperationsTrackingSource.Scan) { ActorUserId = userId, LocationCode = here.Code }, cancellationToken);
+
+        if (recorded.Error is { } refused)
+        {
+            return refused;
+        }
+
+        await FoundAsync(new[] { inner.Id }, Array.Empty<Guid>(), cancellationToken);
+        return EndsAt(here, inner)
+            ? null
+            : (await ArriveParcelsAsync(dispatch, await _bundleStore.ListBundleParcelsForUpdateAsync(inner.Id, cancellationToken), here, false, userId, cancellationToken)).Refused;
+    }
+
+    // Owner, 2026-11-05 (H-9, H-10): loose parcels out of a hub bundle. For this warehouse they arrive (and the caller makes them ready);
+    // for a town they are here in transit and wait to be forwarded, out of the hub bundle, which keeps them in its history.
+    public async Task<Error?> ArriveLooseAsync(OperationsDispatch dispatch, OperationsBundle hub, IReadOnlyList<OperationsParcel> parcels, OperationsWarehouse here, bool endsHere,
+        Guid userId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(hub);
+        ArgumentNullException.ThrowIfNull(parcels);
+
+        if ((await ArriveParcelsAsync(dispatch, parcels, here, endsHere, userId, cancellationToken)).Refused is { } refused)
+        {
+            return refused;
+        }
+
+        if (!endsHere)
+        {
+            DateTimeOffset utcNow = _timeProvider.GetUtcNow();
+
+            foreach (OperationsParcel parcel in parcels.Where(parcel => parcel.BundleId == hub.Id && !OperationsEventDesk.Finished(parcel)))
+            {
+                parcel.WaitToForward(utcNow);
+            }
+        }
+
+        return null;
     }
 
     // Opened at its destination: its parcels are scanned one by one (R-1).
@@ -193,7 +255,7 @@ public sealed class OperationsArrivalDesk
         bundle.OpenAtDestination(utcNow);
         return (await _tracker.RecordAsync(new OperationsTrackingDraft(OperationsTrackingSubject.Bundle, bundle.Id, OperationsTrackingCodes.BundleOpened,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["warehouse"] = here.Name }, utcNow, Key(dispatch, "opened", bundle.Id), OperationsTrackingActor.Staff,
-            OperationsTrackingSource.Scan) { ActorUserId = userId }, cancellationToken)).Error;
+            OperationsTrackingSource.Scan) { ActorUserId = userId, LocationCode = here.Code }, cancellationToken)).Error;
     }
 
     // Parcels are here: at their destination they arrived, at a hub they are in transit. A parcel already scanned on this dispatch is left as it is (review).
@@ -217,7 +279,7 @@ public sealed class OperationsArrivalDesk
 
         if (await _tracker.RecordManyAsync(going.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, code,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["place"] = here.Name }, utcNow, ParcelKey(dispatch, parcel, endsHere), OperationsTrackingActor.Staff,
-            OperationsTrackingSource.Scan) { ActorUserId = userId }, parcel)).ToList(), cancellationToken) is { } refused)
+            OperationsTrackingSource.Scan) { ActorUserId = userId, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } refused)
         {
             return (refused, 0);
         }
@@ -226,11 +288,12 @@ public sealed class OperationsArrivalDesk
         return (null, going.Count);
     }
 
-    // The parcels scanned in at their destination on this dispatch, in one query.
+    // The parcels scanned in at their destination on this dispatch, in one query; at a hub, those scanned in to be forwarded too (H-9).
     public async Task<HashSet<Guid>> ScannedAsync(OperationsDispatch dispatch, IReadOnlyList<OperationsParcel> parcels, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(parcels);
-        return (await _tracking.FindByKeysAsync(parcels.Select(parcel => ParcelKey(dispatch, parcel, true)).ToList(), cancellationToken)).Select(item => item.SubjectId).ToHashSet();
+        return (await _tracking.FindByKeysAsync(parcels.SelectMany(parcel => new[] { ParcelKey(dispatch, parcel, true), ParcelKey(dispatch, parcel, false) }).ToList(), cancellationToken))
+            .Select(item => item.SubjectId).ToHashSet();
     }
 
     public static string ParcelKey(OperationsDispatch dispatch, OperationsParcel parcel, bool endsHere) =>
@@ -321,7 +384,7 @@ public sealed class OperationsArrivalDesk
 
         if (await _tracker.RecordManyAsync(ready.Select(parcel => (new OperationsTrackingDraft(OperationsTrackingSubject.Parcel, parcel.Id, OperationsTrackingCodes.ReadyForPickup,
             new Dictionary<string, string>(StringComparer.Ordinal) { ["place"] = here.Name }, utcNow, "ready:" + here.Id.ToString("N") + ":" + parcel.Id.ToString("N"),
-            OperationsTrackingActor.Staff, OperationsTrackingSource.Scan) { ActorUserId = userId }, parcel)).ToList(), cancellationToken) is { } refused)
+            OperationsTrackingActor.Staff, OperationsTrackingSource.Scan) { ActorUserId = userId, LocationCode = here.Code }, parcel)).ToList(), cancellationToken) is { } refused)
         {
             return (refused, 0);
         }

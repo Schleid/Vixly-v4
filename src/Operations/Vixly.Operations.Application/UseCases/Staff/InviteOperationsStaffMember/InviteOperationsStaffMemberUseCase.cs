@@ -29,6 +29,7 @@ namespace Vixly.Operations.Application.UseCases.Staff.InviteOperationsStaffMembe
 // - Needs ops.staff.invite and ops.roles.grant, and the inviter must hold everything the role gives in that scope
 // - Only the Owner gives the Administrator role
 // - The email is the same setup email as the Owner's (password, then the second factor when the role needs one)
+// - Owner, 2026-11-05: when the mail server refuses the email, the person stays invited and the answer says so; it can be sent again
 // - A partner agent (Slice 7 step 4, R-8) is invited for a partner-operated warehouse, only while the plan includes partner agents
 // =========================================================
 public sealed class InviteOperationsStaffMemberUseCase
@@ -217,10 +218,19 @@ public sealed class InviteOperationsStaffMemberUseCase
         }
 
         OperationsTenantBrand? brand = await _brands.FindAsync(cancellationToken);
-        await _mailer.SendOwnerInvitationAsync(
-            new OperationsOwnerInvitationMail(user.Email.Value, user.FullName, user.PreferredLanguage, brand?.DisplayName ?? string.Empty,
-                _links.Page(request.PortalSlug, "/invitation?token=" + Uri.EscapeDataString(secret.Value)), (int)OperationsIdentityLimits.InvitationLifetime.TotalHours),
-            cancellationToken);
+
+        try
+        {
+            await _mailer.SendOwnerInvitationAsync(
+                new OperationsOwnerInvitationMail(user.Email.Value, user.FullName, user.PreferredLanguage, brand?.DisplayName ?? string.Empty,
+                    _links.Page(request.PortalSlug, "/invitation?token=" + Uri.EscapeDataString(secret.Value)), (int)OperationsIdentityLimits.InvitationLifetime.TotalHours),
+                cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            // The person is saved; the page says the email did not leave and offers to send it again.
+            return InviteOperationsStaffMemberResponse.Success(user.Id, mailFailed: true);
+        }
 
         return InviteOperationsStaffMemberResponse.Success(user.Id);
     }

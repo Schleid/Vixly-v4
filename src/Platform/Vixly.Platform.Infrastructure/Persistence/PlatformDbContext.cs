@@ -91,6 +91,9 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<PlatformTenantNote> TenantNotes => Set<PlatformTenantNote>();
 
+    // Owner, 2026-11-26: the data exports Control asks for, for companies whose account ended.
+    public DbSet<PlatformTenantDataExport> TenantDataExports => Set<PlatformTenantDataExport>();
+
     public DbSet<PlatformPortalSlug> PortalSlugs => Set<PlatformPortalSlug>();
 
     public DbSet<PlatformTenantRegistration> TenantRegistrations => Set<PlatformTenantRegistration>();

@@ -46,13 +46,16 @@ public sealed class GetOperationsTicketResponse
 
     public IReadOnlyList<(Guid Id, string Name)> Handlers { get; private init; } = Array.Empty<(Guid, string)>();
 
+    // Claims step 3 (owner, 2026-11-08): a damage or claim ticket offers to open the claim, to those who handle claims.
+    public bool CanOpenClaim { get; private init; }
+
     public static GetOperationsTicketResponse Success(OperationsTicket ticket, OperationsWarehouse warehouse, string? customerCode, string? customerName,
-        IReadOnlyList<OperationsParcelSummary> lookalikes, bool canAnswer, string? agentName, string? takenByName, IReadOnlyList<(Guid Id, string Name)> handlers)
+        IReadOnlyList<OperationsParcelSummary> lookalikes, bool canAnswer, string? agentName, string? takenByName, IReadOnlyList<(Guid Id, string Name)> handlers, bool canOpenClaim = false)
     {
         return new GetOperationsTicketResponse
         {
             Succeeded = true, Ticket = ticket, Warehouse = warehouse, CustomerCode = customerCode, CustomerName = customerName, Lookalikes = lookalikes, CanAnswer = canAnswer,
-            AgentName = agentName, TakenByName = takenByName, Handlers = handlers
+            AgentName = agentName, TakenByName = takenByName, Handlers = handlers, CanOpenClaim = canOpenClaim
         };
     }
 

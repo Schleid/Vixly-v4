@@ -34,7 +34,10 @@ public sealed class GetOperationsCashierUseCase
 
     private readonly Vixly.Operations.Application.Customers.OperationsCustomerLookups _lookups;
 
+    private readonly IOperationsCreditRepository _credit;
+
     public GetOperationsCashierUseCase(
+        IOperationsCreditRepository credit,
         OperationsBillingDesk desk,
         IOperationsBillingRepository billing,
         IOperationsCustomerRepository customers,
@@ -46,6 +49,7 @@ public sealed class GetOperationsCashierUseCase
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _payments = payments ?? throw new ArgumentNullException(nameof(payments));
         _lookups = lookups ?? throw new ArgumentNullException(nameof(lookups));
+        _credit = credit ?? throw new ArgumentNullException(nameof(credit));
     }
 
     public async Task<GetOperationsCashierResponse> ExecuteAsync(
@@ -70,7 +74,8 @@ public sealed class GetOperationsCashierUseCase
         if (customer is null && request.Find?.Trim() is { Length: > 0 and <= 80 } find)
         {
             // An invoice, shipment or order number finds its customer; otherwise phone, email or customer code.
-            if (await _billing.FindByNumberAsync(find.ToUpperInvariant(), cancellationToken) is { } invoice && ids.Contains(invoice.WarehouseId))
+            // Found where it is paid: a freight-collect invoice at its destination (owner, 2026-11-05).
+            if (await _billing.FindByNumberAsync(find.ToUpperInvariant(), cancellationToken) is { } invoice && ids.Contains(await _desk.PayingWarehouseAsync(invoice, cancellationToken)))
             {
                 customer = await _customers.GetAsync(invoice.CustomerId, cancellationToken);
             }
@@ -96,6 +101,10 @@ public sealed class GetOperationsCashierUseCase
         {
             customer = null;
         }
-        return GetOperationsCashierResponse.Success(matches, customer, open, drawers, warehouses);
+        // Credit accounts (owner, 2026-11-11): the balance, to receive a payment on the account; never shown to a partner agent (R-8).
+        decimal? balance = customer is not null && !access.IsPartnerAgent && await _credit.FindByCustomerAsync(customer.Id, cancellationToken) is not null
+            ? (await _credit.ListAccountInvoicesAsync(new[] { customer.Id }, cancellationToken)).Where(invoice => invoice.ChargedToAccount).Sum(invoice => invoice.Owed)
+            : null;
+        return GetOperationsCashierResponse.Success(matches, customer, open, drawers, warehouses, balance);
     }
 }

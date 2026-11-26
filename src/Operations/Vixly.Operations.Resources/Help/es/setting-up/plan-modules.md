@@ -11,8 +11,8 @@ related: [plan-shipments, company-settings]
 sources:
   - src/Operations/Vixly.Operations.Application/Plans/OperationsPlanModules.cs
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerNewPage.razor
-updated: 2026-10-30
-review: ok
+updated: 2026-11-19
+review: needs-review
 ---
 
 El plan de {brandName} decide qué partes del espacio de trabajo usa. Cuando una parte no está en su plan, sus páginas no están en el menú y el mostrador no la ofrece.
@@ -35,4 +35,17 @@ Sin el portal de clientes, los clientes no se registran solos. El personal que g
 ## Bueno saber
 - El correo es obligatorio y no debe pertenecer a otro cliente: allí van los avisos y los recibos.
 - Cuando su plan incluye el portal de clientes, los clientes se registran solos y **Nuevo cliente** no se muestra.
-- Su plan se muestra en **Facturación**. Para usar una parte que su plan deja fuera, pida un plan más completo.
+- Su plan se muestra en **Facturación, plan y licencias**. Para usar una parte que su plan deja fuera, cambie allí a un plan más completo.
+
+## Ejemplo práctico
+Revise funciones del plan antes del procedimiento. Sin portal, utilice alta ofrecida al personal y verifique datos. Distinga esa entrada del registro y confirmación propios en portal.
+
+## Si la siguiente acción no está disponible
+Un módulo ausente no autoriza otra cuenta o página ajena. Un permiso no añade función al plan. Se requieren datos reales; no cree duplicados por una pantalla ausente.
+
+## En esta pantalla
+1. Nombre; 2. Apellido; 3. Empresa (opcional).
+
+[![Lo que incluye su plan, e ingresar clientes](/help/media/operations-v2/es-plan-modules.png)](/help/media/operations-v2/es-plan-modules.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

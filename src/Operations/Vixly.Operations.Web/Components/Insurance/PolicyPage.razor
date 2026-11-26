@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: PolicyPage.razor
 
@@ -14,12 +14,13 @@ IMPORTANT NOTES:
 - Shown again with what was typed when refused
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@(Policy is null ? T["ui.insurance_module.add_policy"].Value : Title)" Company="@Company" Section="insurance" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <a href="/staff/insurance" class="vx-button vx-button--secondary">@T["ui.insurance_module.back"]</a>
+            <a data-vx-return="off" href="@Return.Href("/staff/insurance")" class="vx-button vx-button--secondary">@Return.Label(T["ui.insurance_module.back"])</a>
             @if (Policy is not null && Covers.Count > 0)
             {
                 <span class="ops-editor__hint" style="margin: 0;">@VixlyText.Format(T, "ui.insurance_module.behind_covers", "modes", string.Join(", ", Covers.Select(cover => T["ui.insurance_module.mode." + cover.Mode].Value)))</span>
@@ -177,6 +178,10 @@ IMPORTANT NOTES:
     @if (Policy is not null)
     {
         <PolicyDocumentsPanel Policy="@Policy" CanManage="@CanManage" />
+        @if (Policy.Declarations != OperationsDeclarationFrequency.None)
+        {
+            <PolicyDeclarationsPanel Policy="@Policy" Declarations="@Declarations" DuePeriod="@DuePeriod" CanManage="@CanManage" />
+        }
     }
 </EditorShell>
 
@@ -192,6 +197,11 @@ IMPORTANT NOTES:
     [Parameter] public DateOnly Today { get; set; }
 
     [Parameter] public bool CanManage { get; set; }
+
+    // Claims step 3 (2026-11-08): the declarations to the insurer, and the period that can be prepared now.
+    [Parameter] public IReadOnlyList<OperationsInsuranceDeclaration> Declarations { get; set; } = Array.Empty<OperationsInsuranceDeclaration>();
+
+    [Parameter] public (DateOnly From, DateOnly To)? DuePeriod { get; set; }
 
     [Parameter] public string? Currency { get; set; }
 

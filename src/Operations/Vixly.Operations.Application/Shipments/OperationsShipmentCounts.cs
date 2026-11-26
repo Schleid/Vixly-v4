@@ -12,4 +12,4 @@
 // IMPORTANT NOTES:
 // - Read only
 // =========================================================
-public sealed record OperationsShipmentCounts(int ToSend, int Waiting, int Cancelled);
+public sealed record OperationsShipmentCounts(int ToSend, int Waiting, int Cancelled, int Completed = 0);

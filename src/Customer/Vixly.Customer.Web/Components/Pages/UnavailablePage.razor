@@ -7,11 +7,13 @@ The page shown when Operations cannot be reached (503, try again).
 
 RESPONSIBILITIES:
 - Show the page shown when Operations cannot be reached (503, try again)
+- Tell browsers and search engines it is temporary (Retry-After, no-store); "Try again" reloads the page asked for
 
 IMPORTANT NOTES:
 - Markup only. Text comes from CustomerText (L-10)
 - Tenant surface: never says "Vixly" (ADR-0012 W-1)
 - Placeholder look: Frontend/UI designs the final experience
+- Also shown by CustomerUnavailable when a later call finds Operations down; the customer stays signed in
 =========================================================
 *@
 @page "/unavailable"
@@ -20,16 +22,24 @@ IMPORTANT NOTES:
 <PageTitle>@T["ui.tenant.unavailable.title"]</PageTitle>
 <h1>@T["ui.tenant.unavailable.title"]</h1>
 <p>@T["ui.tenant.unavailable.body"]</p>
+<p><a href="@RetryUrl" class="vx-button vx-button--primary">@T["ui.tenant.unavailable.retry"]</a></p>
 
 @code {
     [CascadingParameter]
     public HttpContext? HttpContext { get; set; }
+
+    // The page the customer asked for (a page read again); after a form, the portal's home. Always a path on this site.
+    private string RetryUrl => HttpContext is { } http && HttpMethods.IsGet(http.Request.Method)
+        ? http.Request.PathBase + (http.Items[Vixly.Customer.Web.Tenancy.CustomerTenantMiddleware.AskedPathItem] as string ?? http.Request.Path.Value) + http.Request.QueryString
+        : (HttpContext?.Request.PathBase.Value ?? string.Empty) + "/";
 
     protected override void OnInitialized()
     {
         if (HttpContext is { Response.HasStarted: false } http)
         {
             http.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+            http.Response.Headers.RetryAfter = "60";
+            http.Response.Headers.CacheControl = "no-store";
         }
     }
 }

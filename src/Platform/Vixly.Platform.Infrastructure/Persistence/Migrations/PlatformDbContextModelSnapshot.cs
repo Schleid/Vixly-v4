@@ -3434,6 +3434,12 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<DateTimeOffset?>("LicenceNoticeForUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("LicenceNoticeStage")
+                        .HasColumnType("int");
+
                     b.Property<int>("Licences")
                         .HasColumnType("int");
 
@@ -4142,6 +4148,49 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                         .HasFilter("[Status] = 1");
 
                     b.ToTable("TenantChangeRequests", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Tenants.PlatformTenantDataExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ExpiresUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ReportedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("RequestedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("SentTo")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestedByUserId");
+
+                    b.HasIndex("PlatformTenantId", "CreatedUtc");
+
+                    b.ToTable("TenantDataExports", "platform");
                 });
 
             modelBuilder.Entity("Vixly.Platform.Domain.Tenants.PlatformTenantLifecycleEvent", b =>
@@ -5791,6 +5840,88 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("PlatformSubscriptionId");
                         });
 
+                    b.OwnsOne("Vixly.Platform.Domain.Subscriptions.PlatformSubscriptionScheduledChange", "PendingChange", b1 =>
+                        {
+                            b1.Property<Guid>("PlatformSubscriptionId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("EffectiveUtc")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("PendingEffectiveUtc");
+
+                            b1.Property<Guid?>("RequestedByUserId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("PendingByUserId");
+
+                            b1.Property<DateTimeOffset>("RequestedUtc")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("PendingUtc");
+
+                            b1.Property<int>("TargetLicences")
+                                .HasColumnType("int")
+                                .HasColumnName("PendingLicences");
+
+                            b1.Property<Guid>("TargetPlanId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("PendingPlanId");
+
+                            b1.Property<int>("TargetTerm")
+                                .HasColumnType("int")
+                                .HasColumnName("PendingTerm");
+
+                            b1.Property<Guid>("TargetVersionId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("PendingVersionId");
+
+                            b1.HasKey("PlatformSubscriptionId");
+
+                            b1.ToTable("Subscriptions", "platform");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlatformSubscriptionId");
+                        });
+
+                    b.OwnsOne("Vixly.Platform.Domain.Subscriptions.PlatformSubscriptionScheduledChange", "ScheduledChange", b1 =>
+                        {
+                            b1.Property<Guid>("PlatformSubscriptionId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTimeOffset>("EffectiveUtc")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("ScheduledEffectiveUtc");
+
+                            b1.Property<Guid?>("RequestedByUserId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("ScheduledByUserId");
+
+                            b1.Property<DateTimeOffset>("RequestedUtc")
+                                .HasColumnType("datetimeoffset")
+                                .HasColumnName("ScheduledUtc");
+
+                            b1.Property<int>("TargetLicences")
+                                .HasColumnType("int")
+                                .HasColumnName("ScheduledLicences");
+
+                            b1.Property<Guid>("TargetPlanId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("ScheduledPlanId");
+
+                            b1.Property<int>("TargetTerm")
+                                .HasColumnType("int")
+                                .HasColumnName("ScheduledTerm");
+
+                            b1.Property<Guid>("TargetVersionId")
+                                .HasColumnType("uniqueidentifier")
+                                .HasColumnName("ScheduledVersionId");
+
+                            b1.HasKey("PlatformSubscriptionId");
+
+                            b1.ToTable("Subscriptions", "platform");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PlatformSubscriptionId");
+                        });
+
                     b.OwnsMany("Vixly.Platform.Domain.Subscriptions.PlatformSubscriptionDiscount", "Discounts", b1 =>
                         {
                             b1.Property<Guid>("Id")
@@ -5914,50 +6045,11 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                                 .IsRequired();
                         });
 
-                    b.OwnsOne("Vixly.Platform.Domain.Subscriptions.PlatformSubscriptionScheduledChange", "ScheduledChange", b1 =>
-                        {
-                            b1.Property<Guid>("PlatformSubscriptionId")
-                                .HasColumnType("uniqueidentifier");
-
-                            b1.Property<DateTimeOffset>("EffectiveUtc")
-                                .HasColumnType("datetimeoffset")
-                                .HasColumnName("ScheduledEffectiveUtc");
-
-                            b1.Property<Guid?>("RequestedByUserId")
-                                .HasColumnType("uniqueidentifier")
-                                .HasColumnName("ScheduledByUserId");
-
-                            b1.Property<DateTimeOffset>("RequestedUtc")
-                                .HasColumnType("datetimeoffset")
-                                .HasColumnName("ScheduledUtc");
-
-                            b1.Property<int>("TargetLicences")
-                                .HasColumnType("int")
-                                .HasColumnName("ScheduledLicences");
-
-                            b1.Property<Guid>("TargetPlanId")
-                                .HasColumnType("uniqueidentifier")
-                                .HasColumnName("ScheduledPlanId");
-
-                            b1.Property<int>("TargetTerm")
-                                .HasColumnType("int")
-                                .HasColumnName("ScheduledTerm");
-
-                            b1.Property<Guid>("TargetVersionId")
-                                .HasColumnType("uniqueidentifier")
-                                .HasColumnName("ScheduledVersionId");
-
-                            b1.HasKey("PlatformSubscriptionId");
-
-                            b1.ToTable("Subscriptions", "platform");
-
-                            b1.WithOwner()
-                                .HasForeignKey("PlatformSubscriptionId");
-                        });
-
                     b.Navigation("Charges");
 
                     b.Navigation("Discounts");
+
+                    b.Navigation("PendingChange");
 
                     b.Navigation("ScheduledChange");
                 });
@@ -6183,6 +6275,21 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
                         .WithMany()
                         .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Tenants.PlatformTenantDataExport", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

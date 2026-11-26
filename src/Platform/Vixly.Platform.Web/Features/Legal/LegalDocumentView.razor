@@ -23,6 +23,7 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<PlatformText> T
 @inject PlatformErrorText Errors
 @inject NavigationManager Navigation
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 @if (Presenter.State.DoneKey is { } done)
 {
@@ -235,7 +236,7 @@ else if (Presenter.State.Detail is { } detail)
 
         if (Presenter.State.Deleted)
         {
-            Navigation.NavigateTo("/legal");
+            Navigation.NavigateTo(Return.Href("/legal"), replace: true);
         }
     }
 }

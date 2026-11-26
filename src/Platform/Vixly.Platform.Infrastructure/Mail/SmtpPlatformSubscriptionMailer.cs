@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using Vixly.Platform.Application.Messaging;
 using Vixly.Platform.Application.Ports;
 using Vixly.Platform.Domain.Subscriptions;
 using Vixly.Platform.Domain.Tenants;
@@ -102,6 +103,50 @@ public sealed class SmtpPlatformSubscriptionMailer : IPlatformSubscriptionMailer
                         ["support"] = _sender.SupportAddress
                     })
                     + (statementWording is null ? string.Empty : "\n\n" + VixlyText.Format(text, "email.renewal_reminder.statement", "wording", statementWording))),
+            cancellationToken);
+    }
+
+    public Task SendLicenceNoticeAsync(
+        PlatformTenant tenant,
+        PlatformTenantContact recipient,
+        PlatformLicenceNoticeKind kind,
+        int inUse,
+        int limit,
+        int licences,
+        DateTimeOffset dateUtc,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tenant);
+        ArgumentNullException.ThrowIfNull(recipient);
+
+        CultureInfo culture = CultureInfo.GetCultureInfo(tenant.DefaultLanguage.Value);
+        string key = kind switch
+        {
+            PlatformLicenceNoticeKind.ChangeDropped => "email.licence_notice.change_dropped",
+            PlatformLicenceNoticeKind.TrueUp => "email.licence_notice.true_up",
+            _ => "email.licence_notice.over_limit"
+        };
+
+        return _sender.SendAsync(
+            recipient.Email.Value,
+            recipient.Name,
+            tenant.DefaultLanguage,
+            text => (
+                text[key + ".subject"].Value,
+                VixlyText.Format(
+                    text,
+                    key + ".body",
+                    new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["name"] = recipient.Name,
+                        ["company"] = tenant.Company.DisplayName,
+                        ["inUse"] = inUse.ToString(culture),
+                        ["limit"] = limit.ToString(culture),
+                        ["licences"] = licences.ToString(culture),
+                        ["extra"] = Math.Max(0, inUse - limit).ToString(culture),
+                        ["date"] = dateUtc.UtcDateTime.ToString("D", culture),
+                        ["support"] = _sender.SupportAddress
+                    })),
             cancellationToken);
     }
 }

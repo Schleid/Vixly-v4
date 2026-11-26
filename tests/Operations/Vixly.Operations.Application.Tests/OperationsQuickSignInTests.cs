@@ -121,6 +121,26 @@ public sealed class OperationsQuickSignInTests
     }
 
     [Fact]
+    public async Task RequireMfa_DecidesTheDailyCheck_ForEveryone()
+    {
+        OperationsUser staff = OperationsUser.InviteStaff(_kit.TenantId, "Ada Lovelace", EmailAddress.Create("ada@northwind.example"), LanguageCode.En, _kit.Clock.GetUtcNow());
+        staff.AcceptInvitation(_kit.Services.Hash(Password), _kit.Clock.GetUtcNow());
+        _kit.Store.Users.Add(staff);
+        OperationsUser owner = _kit.Owner(withApp: true);
+        Guid device = _kit.Devices.Register("secret", null);
+
+        // Yes (the default): someone with no app signs in fully first, to set one up; someone with one uses it.
+        Assert.Equal("ops.auth.quick_full_sign_in_first", (await Scan(Badge(staff), device)).Error?.Code);
+        Assert.False((await Scan(Badge(owner), device)).PasswordCheck);
+
+        // No: the password, also for someone who set up an app (owner, 2026-11-06).
+        OperationsTenantSettings settings = OperationsTenantSettings.CreateDefault(_kit.TenantId, _kit.Clock.GetUtcNow());
+        settings.ChangeRequireMfa(false, _kit.Clock.GetUtcNow());
+        _kit.Store.Settings = settings;
+        Assert.True((await Scan(Badge(owner), device)).PasswordCheck);
+    }
+
+    [Fact]
     public async Task WithoutAnAuthenticator_AndMfaOff_TheDailyCheckIsThePassword()
     {
         OperationsUser staff = OperationsUser.InviteStaff(_kit.TenantId, "Ada Lovelace", EmailAddress.Create("ada@northwind.example"), LanguageCode.En, _kit.Clock.GetUtcNow());

@@ -136,3 +136,7 @@ Copy this into `docs/help/HELP-<n>-VERIFICATION.md`:
 - Every article exists in en, fr and es.
 - The verification record is complete and signed by the owner.
 - `needs-review` French and Spanish articles block the release, not the stage.
+
+Owner update, 2026-11-11: continue the remaining Operations guides with annotated browser-page illustrations (Operations Version 2), using ADR-0023 Amendment 3. Preserve the existing guides and later additions. Stage verification and owner sign-off remain separate from implementation.
+
+Owner completion instruction, 2026-11-11: complete Operations and place it in the V4 folder. This authorizes implementing the remaining chapters together, while retaining separate verification records and pending owner/native-language acceptance. The local starting point is [OPERATIONS-HELP.md](../../OPERATIONS-HELP.md); implementation and check results are in [HELP-4-COMPLETION.md](HELP-4-COMPLETION.md). This instruction does not authorize or imply deployment.

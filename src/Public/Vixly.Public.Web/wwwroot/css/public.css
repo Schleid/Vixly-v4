@@ -790,3 +790,15 @@ button.vx-button {
     border: 0;
     box-shadow: none;
 }
+
+/* Features page: chapter screenshots (owner, 2026-11-10). A thin frame so a light screen stands apart from the page. */
+.pub-feature-chapter__art--screen { border: 1px solid var(--vx-color-border); box-shadow: 0 12px 32px -18px rgba(15, 23, 42, .35); background: var(--vx-color-surface); }
+
+/* Home: the demo video (owner, 2026-11-10). */
+/* Owner, 2026-11-11: smaller on a wide screen, centred; full width on a phone. */
+.pub-demo__video { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 16 / 10; margin: var(--vx-space-6) auto var(--vx-space-3); border: 1px solid var(--vx-color-border); border-radius: var(--vx-radius-md); background: #0b1220; box-shadow: 0 16px 40px -24px rgba(15, 23, 42, .45); }
+.pub-demo > .pub-hint { text-align: center; }
+
+/* Contact: the support phone (owner, 2026-11-10). */
+.pub-contact-phone { margin-block: var(--vx-space-4) var(--vx-space-6); font-size: 1.125rem; }
+.pub-contact-phone a { font-weight: 650; white-space: nowrap; }

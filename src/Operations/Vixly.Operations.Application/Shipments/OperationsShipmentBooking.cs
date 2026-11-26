@@ -20,6 +20,7 @@ namespace Vixly.Operations.Application.Shipments;
 // - Book it: fix the amount, lock it, and write the booked event on each of its parcels
 // - Slice 5E: sell the supplies added to it (their stock moves)
 // - Slice 5F: issue its invoice (I-1)
+// - Claims step 3 (2026-11-08): fix an insured shipment's certificate (value and premium), as design section 4 says
 //
 // IMPORTANT NOTES:
 // - Called by whatever completes a shipment: a parcel entered at the counter, a parcel checked at the station, the customer changing the count
@@ -44,11 +45,14 @@ public sealed class OperationsShipmentBooking
 
     private readonly Vixly.Operations.Application.Settings.OperationsNumbering _numbering;
 
+    private readonly IOperationsInsuranceRepository _insurance;
+
     public OperationsShipmentBooking(IOperationsReceivingRepository receiving, OperationsRater rater, OperationsTracker tracker,
         Vixly.Operations.Application.Supplies.OperationsSupplySales supplies, IOperationsSupplyRepository supplyRepository, Vixly.Operations.Application.Billing.OperationsInvoicing invoicing,
-        Vixly.Operations.Application.Settings.OperationsNumbering numbering)
+        Vixly.Operations.Application.Settings.OperationsNumbering numbering, IOperationsInsuranceRepository insurance)
     {
         _numbering = numbering ?? throw new ArgumentNullException(nameof(numbering));
+        _insurance = insurance ?? throw new ArgumentNullException(nameof(insurance));
         _supplyRepository = supplyRepository ?? throw new ArgumentNullException(nameof(supplyRepository));
         _invoicing = invoicing ?? throw new ArgumentNullException(nameof(invoicing));
         _receiving = receiving ?? throw new ArgumentNullException(nameof(receiving));
@@ -157,6 +161,13 @@ public sealed class OperationsShipmentBooking
 
         // Slice 5E (S-15): the supplies added while it was processed are sold with it, from the counter's stock.
         await _supplies.ConfirmForShipmentAsync(shipment, userId, utcNow, cancellationToken);
+
+        // Design section 4 (claims step 3, 2026-11-08): an insured shipment's certificate keeps the value and premium it was booked with.
+        if (await _insurance.FindLiveCertificateAsync(shipment.Id, cancellationToken) is { } certificate)
+        {
+            certificate.MakeFinal(parcels.Sum(parcel => parcel.DeclaredValue ?? 0m),
+                rating.Lines.Where(line => line.Kind == Vixly.Operations.Domain.Charges.OperationsChargeLineKind.Insurance).Sum(line => line.Amount), currency, utcNow);
+        }
 
         // Slice 5F (I-1): its invoice, with the lines it was just priced with and its supplies.
         await _invoicing.IssueForShipmentAsync(shipment, rating, currency, await _supplyRepository.FindShipmentSaleAsync(shipment.Id, cancellationToken), utcNow, cancellationToken);

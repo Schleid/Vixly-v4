@@ -18,5 +18,8 @@ public enum OperationsCreditNoteKind
     Credit = 1,
 
     // The whole invoice, while nothing is paid or credited.
-    Void = 2
+    Void = 2,
+
+    // Owner, 2026-11-05 (C-4): a company shipment's invoice, cleared in full; approved company-wide by someone else.
+    CompanyUse = 3
 }

@@ -21,4 +21,11 @@ public sealed class SaveOperationsCreditSettingsRequest
     public OperationsCreditOverLimit OverLimit { get; init; }
 
     public bool Statements { get; init; }
+
+    // Interest (owner, 2026-11-11, A-8): on or off, the monthly percentage, the minimum charge (none: no minimum).
+    public bool ChargeInterest { get; init; }
+
+    public decimal? InterestMonthlyRate { get; init; }
+
+    public decimal? InterestMinimum { get; init; }
 }

@@ -29,3 +29,16 @@ También puede bloquearse el acceso de un dispositivo al espacio. La confirmaci�
 
 ## Qué ocurre después
 Puede volver al espacio después de las comprobaciones o necesitar asistencia de la empresa para el dispositivo. No registre repetidamente dispositivos de reemplazo, no comparta otra cuenta ni prometa a un cliente que el acceso está restablecido antes de poder entrar en la pantalla de su tarea.
+
+## Ejemplo práctico
+Si un viaje genera verificación, revise empresa y cuenta y use su propio autenticador o confirmación ofrecida. Si el dispositivo se bloquea, solicite revisión. Continúe cuando se resuelva el requisito mostrado.
+
+## Si la siguiente acción no está disponible
+Actualizar, cambiar cuenta o tomar un código ajeno no recupera acceso. Use el procedimiento previsto si no puede verificar. Comunique el mensaje sin contraseña ni códigos.
+
+## En esta pantalla
+1. code; 2. Verificar.
+
+[![Inicie sesión desde otro país](/help/media/operations-v2/es-signing-in-from-another-country.png)](/help/media/operations-v2/es-signing-in-from-another-country.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

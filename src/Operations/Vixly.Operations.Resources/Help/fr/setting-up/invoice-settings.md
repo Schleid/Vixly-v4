@@ -25,3 +25,16 @@ Les paramètres définissent la présentation des taxes et les notes de bas de f
 
 ## Et ensuite
 Lisez le résultat puis rouvrez la page pour confirmer les choix. Les notes figurent au bas des factures : vérifiez chaque langue au lieu de réunir toutes les traductions dans un champ. La numérotation appartient aux paramètres de l’entreprise. Ce formulaire n’émet aucune facture et n’enregistre aucun paiement.
+
+## Exemple concret
+Indiquez nom et numéro fiscal et taux des catégories. Vérifiez ligne unique ou par nature. Rédigez les instructions réelles de pied de facture dans les trois langues. Enregistrez puis examinez un nouveau document ; une facture émise conserve ses données d’émission.
+
+## Si l’action suivante est indisponible
+Un taux est un pourcentage, pas un montant. Une traduction vide peut reprendre l’anglais : contrôlez le document dans la langue du client. Numérotation et fiscalité ne réécrivent pas l’historique et ne remplacent pas un avoir.
+
+## Sur cet écran
+1. Nom de la taxe sur les factures; 2. Numéro fiscal de l’entreprise; 3. Taux sur Fret %.
+
+[![Paramètres des factures](/help/media/operations-v2/fr-invoice-settings.png)](/help/media/operations-v2/fr-invoice-settings.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

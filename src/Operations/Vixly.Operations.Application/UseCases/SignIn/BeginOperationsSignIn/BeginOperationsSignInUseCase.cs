@@ -150,9 +150,9 @@ public sealed class BeginOperationsSignInUseCase
         }
 
         // =====================================================
-        // PASSWORD ALONE: only for staff who need no second factor and have none (D-O2)
+        // PASSWORD ALONE: when the company does not require MFA, for everyone (owner, 2026-11-06)
         // =====================================================
-        if (!place.CountryChanged && !user.HasSecondFactor && !await _steps.NeedsSecondFactorAsync(user, cancellationToken))
+        if (!place.CountryChanged && !await _steps.NeedsSecondFactorAsync(user, cancellationToken))
         {
             OperationsIssuedSession? session = await _steps.StartSessionAsync(context, user, "password", cancellationToken, place);
             return session is null

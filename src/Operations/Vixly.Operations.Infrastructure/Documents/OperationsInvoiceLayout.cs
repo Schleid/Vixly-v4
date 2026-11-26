@@ -125,6 +125,14 @@ internal static class OperationsInvoiceLayout
                 {
                     column.Item().PaddingTop(6).Text(Word("voided")).FontSize(14).SemiBold().FontColor("#B42318");
                 }
+
+                // Owner, 2026-11-05 (E-5, E-6): the employee discount on its lines, and when the month's cap cut it.
+                if (invoice.EmployeeDiscountLevel is { } level)
+                {
+                    column.Item().PaddingTop(6).Text(Vixly.Shared.Localization.VixlyText.Format(text, invoice.EmployeeDiscountCapped ? "ui.invoice.pdf.employee_capped" : "ui.invoice.pdf.employee",
+                        new Dictionary<string, object> { ["level"] = level, ["percent"] = (invoice.EmployeeDiscountPercent ?? 0m).ToString("0.##", System.Globalization.CultureInfo.CurrentCulture) }))
+                        .FontSize(9);
+                }
             });
             page.Footer().Column(footer =>
             {
@@ -143,6 +151,12 @@ internal static class OperationsInvoiceLayout
         })).GeneratePdf();
     }
 
+    // "2026-10" as "October 2026" in the current language.
+    public static string InterestMonth(string? code) =>
+        DateOnly.TryParseExact(code + "-01", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateOnly day)
+            ? day.ToString("MMMM yyyy", CultureInfo.CurrentUICulture)
+            : code ?? string.Empty;
+
     // A line's words: the charge's name with its parcel, or the supply's name and code.
     public static string Describe(IStringLocalizer<OperationsText> text, OperationsInvoiceLine line)
     {
@@ -152,6 +166,12 @@ internal static class OperationsInvoiceLayout
         if (line.ChargeKind is not { } kind)
         {
             return (line.Label ?? string.Empty) + (line.Code is { } code ? " (" + code + ")" : string.Empty);
+        }
+
+        // Interest (owner, 2026-11-11): "Interest for October 2026", in the invoice's language.
+        if (kind == OperationsChargeLineKind.Interest)
+        {
+            return VixlyText.Format(text, "ui.charges.line.interest_for", "month", InterestMonth(line.Code));
         }
 
         string name = line.Label ?? text["ui.charges.line." + kind].Value;

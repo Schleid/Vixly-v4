@@ -103,6 +103,24 @@ public sealed class OperationsBillingDomainTests
             OperationsCreditNote.RequestVoid(Tenant, invoice, "Wrong customer", Clerk, Guid.NewGuid(), Now)).Error);
     }
 
+    // Owner, 2026-11-05 (C-4, C-6): company use clears the whole invoice, its taxes with it; approved by someone else, nothing is owed and the shipment is released.
+    [Fact]
+    public void CompanyUse_ClearsTheWholeInvoice_AndReleasesIt()
+    {
+        OperationsInvoice invoice = Invoice();
+        decimal total = invoice.Total;
+        OperationsCreditNote note = OperationsCreditNote.RequestCompanyUse(Tenant, invoice, "Router for the hub", Clerk, Guid.NewGuid(), Now);
+        Assert.Equal((OperationsCreditNoteKind.CompanyUse, total), (note.Kind, note.Total));
+        Assert.False(invoice.Released);
+        Assert.Equal(OperationsBillingErrors.ReasonRequired, Assert.Throws<DomainException>(() =>
+            OperationsCreditNote.RequestCompanyUse(Tenant, invoice, " ", Clerk, Guid.NewGuid(), Now)).Error);
+        Assert.Equal(OperationsBillingErrors.OwnRequest, Assert.Throws<DomainException>(() => note.Approve(invoice, "CN1", Clerk, DateOnly.FromDateTime(Now.UtcDateTime), Now)).Error);
+        note.Approve(invoice, "CN26000009", Finance, DateOnly.FromDateTime(Now.UtcDateTime), Now);
+        Assert.Equal((0m, total, true), (invoice.Owed, invoice.CreditedTotal, invoice.Released));
+        Assert.Equal(OperationsBillingErrors.NothingToCredit, Assert.Throws<DomainException>(() =>
+            OperationsCreditNote.RequestCompanyUse(Tenant, invoice, "Again", Clerk, Guid.NewGuid(), Now)).Error);
+    }
+
     // Review of 5F: a request made before another was approved has its taxes worked out again when it is approved.
     [Fact]
     public void ARequestMadeEarlier_TakesItsTaxFromTheInvoiceAsItIsWhenApproved()

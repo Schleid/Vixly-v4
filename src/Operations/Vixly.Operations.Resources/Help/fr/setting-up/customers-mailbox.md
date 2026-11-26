@@ -26,3 +26,16 @@ L’adresse de réception indique où les clients doivent faire livrer leurs col
 
 ## Et ensuite
 Rouvrez l’entrepôt et confirmez le choix enregistré. Un seul entrepôt sert d’adresse de réception des clients ; choisir celui-ci retire ce rôle au précédent. Examinez l’adresse présentée aux clients avant de diffuser des instructions de livraison. Modifier un entrepôt ne redirige pas les colis déjà envoyés à une ancienne adresse. Coordonnez les changements avec le soutien aux clients et l’équipe de réception de votre entreprise.
+
+## Exemple concret
+Choisissez l’entrepôt de réception dont les clients donnent l’adresse aux vendeurs. Vérifiez rue, complément, ville, région, code postal, pays et contact. Dans le portail, l’adresse désigne le lieu ; le code de boîte identifie le client. Expliquez qu’il doit accompagner le nom lors de commande.
+
+## Si l’action suivante est indisponible
+Ne choisissez pas le point de retrait final comme adresse d’achat à l’étranger. Un code absent ou faux peut laisser le carton non identifié. Changer la boîte de l’entreprise ne redirige pas automatiquement une commande déjà expédiée.
+
+## Sur cet écran
+1. Boîte postale des clients; 2. Adresse; 3. Ville.
+
+[![Choisir l’adresse de réception des clients](/help/media/operations-v2/fr-customers-mailbox.png)](/help/media/operations-v2/fr-customers-mailbox.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

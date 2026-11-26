@@ -81,7 +81,7 @@ public static class OperationsShipmentEndpoints
             {
                 Line(csv, new[]
                 {
-                    row.Number, codes.GetValueOrDefault(row.OriginWarehouseId), row.CustomerCode, row.Status.ToString(), row.CountryCode, row.City, row.RecipientName, row.ServiceCode,
+                    row.Number, codes.GetValueOrDefault(row.OriginWarehouseId), row.CustomerCode, (row.CompletedUtc is null ? row.Status.ToString() : "Completed"), row.CountryCode, row.City, row.RecipientName, row.ServiceCode,
                     row.Announced.ToString(CultureInfo.InvariantCulture), row.Parcels.ToString(CultureInfo.InvariantCulture), row.Labelled.ToString(CultureInfo.InvariantCulture),
                     row.CreatedUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)
                 });
@@ -184,6 +184,7 @@ public static class OperationsShipmentEndpoints
         "waiting" => OperationsShipmentView.Waiting,
         "cancelled" => OperationsShipmentView.Cancelled,
         "all" => OperationsShipmentView.All,
+        "completed" => OperationsShipmentView.Completed,
         _ => OperationsShipmentView.ToSend
     };
 

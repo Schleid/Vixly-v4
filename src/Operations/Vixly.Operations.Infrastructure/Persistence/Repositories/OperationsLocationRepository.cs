@@ -54,7 +54,7 @@ internal sealed class OperationsLocationRepository : IOperationsLocationReposito
         _context.RememberAsync<IReadOnlyList<OperationsWarehouse>>("warehouses", async () => await _context.Warehouses.OrderBy(item => item.Code).ToListAsync(cancellationToken));
 
     public async Task<IReadOnlyList<OperationsCountryContact>> ListContactsAsync(CancellationToken cancellationToken) =>
-        await _context.CountryContacts.OrderBy(item => item.SortOrder).ThenBy(item => item.CountryCode).ToListAsync(cancellationToken);
+        await _context.CountryContacts.OrderBy(item => item.CountryCode).ThenBy(item => item.Label).ToListAsync(cancellationToken);
 
     public async Task<bool> CodeTakenAsync(string code, Guid? exceptId, CancellationToken cancellationToken) =>
         await _context.Branches.AnyAsync(item => item.Code == code && item.Id != exceptId, cancellationToken)

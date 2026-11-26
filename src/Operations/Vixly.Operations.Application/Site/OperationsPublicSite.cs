@@ -39,6 +39,14 @@ public sealed record OperationsPublicSite(
     // The testimonials the company shows, in its order; empty when it shows none.
     public IReadOnlyList<OperationsSiteTestimonial> Testimonials { get; init; } = Array.Empty<OperationsSiteTestimonial>();
 
+    // Contact page (owner, 2026-11-19): where the company works, for "open now"; null when not set.
+    public string? TimeZone { get; init; }
+
+    // Owner, 2026-11-25: the company's terms and privacy notice for its customers, linked in the footer once published.
+    public bool TermsShown { get; init; }
+
+    public bool PrivacyShown { get; init; }
+
     // Countries in display order: those with locations or contacts, each once.
     public IReadOnlyList<string> Countries =>
         Locations.Select(location => location.CountryCode).Concat(Contacts.Select(contact => contact.CountryCode)).Distinct(StringComparer.Ordinal).ToList();

@@ -1,4 +1,4 @@
-﻿@*
+@*
 =========================================================
 FILE: InvoiceCredits.razor
 
@@ -39,7 +39,7 @@ IMPORTANT NOTES:
                         <AntiforgeryToken />
                         <input type="hidden" name="back" value="invoice" />
                         <button type="submit" name="approve" value="true" class="vx-button vx-button--primary">@T["ui.invoices.approve"]</button>
-                        <label>@T["ui.invoices.refusal_note"] <input name="note" maxlength="500" size="24" /></label>
+                        <label><span>@T["ui.invoices.refusal_note"]</span> <input name="note" maxlength="500" size="24" /></label>
                         <button type="submit" name="approve" value="false" class="vx-button vx-button--secondary">@T["ui.invoices.refuse"]</button>
                     </form>
                 }

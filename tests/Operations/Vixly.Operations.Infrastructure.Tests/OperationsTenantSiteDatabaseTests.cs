@@ -78,7 +78,7 @@ public sealed class OperationsTenantSiteDatabaseTests : IClassFixture<Operations
         {
             context.Branches.Add(branch);
             context.Warehouses.Add(warehouse);
-            context.CountryContacts.Add(OperationsCountryContact.Create(first, "HT", "Sales", new[] { "+50922223333", "+50922223334" }, "+50933334444", "info@northwind.example", "Mon-Sat", 1, Now));
+            context.CountryContacts.Add(OperationsCountryContact.Create(first, "HT", "Sales", new[] { "+50922223333", "+50922223334" }, "+50933334444", Now));
         });
         await Save(second, context => context.Branches.Add(OperationsBranch.Create(second, Details("PAP", "HT"), "HT", OperationsBranchLegal.None, Now)));
 

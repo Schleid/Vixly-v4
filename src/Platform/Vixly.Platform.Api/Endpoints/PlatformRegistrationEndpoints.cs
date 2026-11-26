@@ -6,6 +6,7 @@ using Vixly.Platform.Application.UseCases.Registration.CheckRegistrationPromotio
 using Vixly.Platform.Application.UseCases.Registration.CorrectRegistrationEmail;
 using Vixly.Platform.Application.UseCases.Registration.GetMyRegistrationStatus;
 using Vixly.Platform.Application.UseCases.Registration.GetRegistrationOffer;
+using Vixly.Platform.Application.UseCases.Registration.GetPublicPlatformContact;
 using Vixly.Platform.Application.UseCases.Registration.ListPublicPlatformPlans;
 using Vixly.Platform.Application.UseCases.Registration.ResendMyRegistrationVerification;
 using Vixly.Platform.Application.UseCases.Registration.SelectRegistrationPlan;
@@ -178,6 +179,18 @@ public static class PlatformRegistrationEndpoints
                 plan.Features.Select(FeatureCode).ToArray(),
                 plan.TrialDays) { MaxShipmentsPerMonth = plan.MaxShipmentsPerMonth, ExtraShipmentPrice = plan.ExtraShipmentPrice }).ToArray());
         }).RequireRateLimiting(PlatformApiRateLimits.Catalogue).RequireCors(PlatformApiHost.CorsPolicy);
+
+        // Owner, 2026-11-10: Vixly's support phone on the public Contact page, from Control's company profile.
+        group.MapGet("/contact", async (
+            HttpContext http,
+            GetPublicPlatformContactUseCase useCase,
+            CancellationToken cancellationToken) =>
+        {
+            GetPublicPlatformContactResponse response = await useCase.ExecuteAsync(Anonymous, new GetPublicPlatformContactRequest(), cancellationToken);
+            http.Response.Headers.CacheControl = "public, max-age=300";
+
+            return Results.Ok(new PlatformPublicContact(response.Phone, response.Email));
+        }).RequireRateLimiting(PlatformApiRateLimits.Catalogue);
 
         group.MapPost("/plan", async (
             HttpContext http,

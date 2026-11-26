@@ -25,3 +25,16 @@ Los ajustes definen cómo {brandName} registra importes, medidas y trabajo diari
 
 ## Qué ocurre después
 Lea el resultado y vuelva a abrir la página para confirmar los valores guardados. Guardar un ajuste no crea una factura, recibe un paquete ni configura un proveedor de pagos. Utilice las páginas específicas de facturas y pagos para sus reglas detalladas.
+
+## Ejemplo práctico
+Elija moneda antes de la primera factura: después no se cambia aquí. Seleccione unidades realmente utilizadas y zona horaria de fechas operativas. Revise por separado recogida, domicilio, crédito y pago en destino; guarde y reabra.
+
+## Si la siguiente acción no está disponible
+Cambiar unidades no vuelve a medir la caja. Pagar en destino permite viajar antes de pagar, no envío gratuito. Otra factura o prefijo no desbloquean una moneda bloqueada.
+
+## En esta pantalla
+1. Moneda de facturación AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN ; 2. Peso Kilogramos (kg) Libras (lb); 3. Zona horaria.
+
+[![Ajustes de la empresa](/help/media/operations-v2/es-company-settings.png)](/help/media/operations-v2/es-company-settings.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

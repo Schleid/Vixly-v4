@@ -102,6 +102,13 @@ public sealed class OperationsPlatformFeedClock
                         _outbox.Write(OperationsSetupMessages.OwnerInvitationRequested, readyTenant, readyTenant, new OperationsOwnerInvitationRequested(readyTenant));
                     }
 
+                    // Owner, 2026-11-26: Control asks for a closed company's data; queued in the company's scope, so a failure retries.
+                    if (item.TenantId is { } exportTenant && item.RequestId is { } exportRequest && item.Type == OperationsPlatformEventTypes.TenantDataExportRequested)
+                    {
+                        _outbox.Write(Vixly.Operations.Application.Exports.OperationsDataExportMessages.ControlRequested, exportTenant, exportRequest,
+                            new Vixly.Operations.Application.Exports.OperationsDataExportControlRequest(exportTenant, exportRequest));
+                    }
+
                     handled++;
                 }
 

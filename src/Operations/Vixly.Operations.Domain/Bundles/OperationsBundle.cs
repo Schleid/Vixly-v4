@@ -19,6 +19,8 @@ namespace Vixly.Operations.Domain.Bundles;
 // - Its destination is a destination warehouse, or a country for home delivery with none
 // - Never reopened once closed: a wrong one is voided and the work starts again (owner, A-4)
 // - Its parcel count and weights are stored, so two scans at once clash on its row version
+// - A hub bundle (owner, 2026-11-05, H-3 to H-8) is addressed to its hub, which is its destination warehouse, and takes packages and closed
+//   destination bundles for the hub's area; the small bundles ride inside it and come out at the hub
 // =========================================================
 public sealed class OperationsBundle : OperationsEntity
 {
@@ -88,6 +90,17 @@ public sealed class OperationsBundle : OperationsEntity
 
     public bool IsOpen => Status == OperationsBundleStatus.Open;
 
+    // Owner, 2026-11-05 (H-3): a destination bundle, or a hub bundle for the area of its destination warehouse, the hub.
+    public OperationsBundleKind Kind { get; private set; }
+
+    public bool IsHub => Kind == OperationsBundleKind.Hub;
+
+    // The hub bundle a small bundle travels in; kept once it came out at the hub, as its history (H-5, H-9).
+    public Guid? ParentBundleId { get; private set; }
+
+    // Still inside its hub bundle: it moves only with it, and cannot go on a dispatch or be voided on its own (H-8).
+    public bool RidesInside => ParentBundleId is not null && ArrivedUtc is null;
+
     // Slice 6B (D-3): the dispatch it is manifested on; it can no longer be voided.
     public Guid? DispatchId { get; private set; }
 
@@ -115,6 +128,11 @@ public sealed class OperationsBundle : OperationsEntity
 
     public void Manifest(Guid dispatchId, DateTimeOffset utcNow)
     {
+        if (RidesInside)
+        {
+            throw new DomainException(OperationsBundleErrors.InsideHubBundle);
+        }
+
         if (DispatchId is not null)
         {
             throw new DomainException(Vixly.Operations.Domain.Dispatch.OperationsDispatchErrors.BundleElsewhere);
@@ -159,6 +177,11 @@ public sealed class OperationsBundle : OperationsEntity
             throw new DomainException(OperationsBundleErrors.DestinationRequired);
         }
 
+        if (!Enum.IsDefined(draft.Kind) || (draft.Kind == OperationsBundleKind.Hub && draft.DestinationWarehouseId is null))
+        {
+            throw new DomainException(OperationsBundleErrors.HubRequired);
+        }
+
         if (string.IsNullOrWhiteSpace(draft.ServiceCode) || draft.ServiceCode.Trim().Length > 50)
         {
             throw new DomainException(OperationsBundleErrors.ServiceRequired);
@@ -187,6 +210,7 @@ public sealed class OperationsBundle : OperationsEntity
             TargetKg = draft.TargetKg is { } target ? decimal.Round(target, 3) : null,
             Divisor = draft.Divisor is > 0m ? draft.Divisor : null,
             Status = OperationsBundleStatus.Open,
+            Kind = draft.Kind,
             CreatedByUserId = userId,
             RequestKey = requestKey
         };
@@ -209,10 +233,13 @@ public sealed class OperationsBundle : OperationsEntity
     }
 
     // Why this shipment cannot travel in it (D-3): the destination first, then the service; none when it fits.
-    public Vixly.Shared.Kernel.Errors.Error? Refuses(OperationsShipment shipment)
+    // A hub bundle takes a shipment booked to a warehouse of its hub's area (H-4); with no area given, it takes none.
+    public Vixly.Shared.Kernel.Errors.Error? Refuses(OperationsShipment shipment, IReadOnlyCollection<Guid>? area = null)
     {
         ArgumentNullException.ThrowIfNull(shipment);
-        bool destination = DestinationWarehouseId is { } warehouse
+        bool destination = IsHub
+            ? shipment.DestinationWarehouseId is { } to && area is not null && area.Contains(to)
+            : DestinationWarehouseId is { } warehouse
             ? shipment.DestinationWarehouseId == warehouse
             : shipment.DestinationWarehouseId is null && shipment.DestinationCountryCode == DestinationCountryCode;
 
@@ -250,6 +277,78 @@ public sealed class OperationsBundle : OperationsEntity
         MarkAsModified(utcNow);
         return past;
     }
+
+    // Owner, 2026-11-05 (H-4, H-5, H-7): a closed destination bundle of this warehouse, free, for a warehouse of the area and the same service, goes in
+    // with its weight and size as it was closed; true when this bundle is now past its target and the company warns.
+    public bool TakeInner(OperationsBundle inner, IReadOnlyCollection<Guid> area, OperationsBundleTargetRule rule, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+        ArgumentNullException.ThrowIfNull(area);
+        EnsureOpen();
+
+        if (!IsHub || inner.IsHub || inner.Id == Id)
+        {
+            throw new DomainException(OperationsBundleErrors.OnlyHubTakesBundles);
+        }
+
+        if (inner.Status != OperationsBundleStatus.Closed)
+        {
+            throw new DomainException(OperationsBundleErrors.InnerNotClosed);
+        }
+
+        if (inner.ParentBundleId is not null || inner.DispatchId is not null || inner.ArrivedUtc is not null)
+        {
+            throw new DomainException(OperationsBundleErrors.InnerNotFree);
+        }
+
+        if (inner.WarehouseId != WarehouseId)
+        {
+            throw new DomainException(OperationsBundleErrors.WrongWarehouse);
+        }
+
+        if (inner.DestinationWarehouseId is not { } to || !area.Contains(to))
+        {
+            throw new DomainException(OperationsBundleErrors.WrongDestination);
+        }
+
+        if (inner.ServiceCode != ServiceCode)
+        {
+            throw new DomainException(OperationsBundleErrors.WrongService);
+        }
+
+        bool past = Take(inner.ParcelCount, inner.WeightKg ?? inner.ParcelsWeightKg, InnerVolumetric(inner), rule, utcNow);
+        inner.ParentBundleId = Id;
+        inner.MarkAsModified(utcNow);
+        return past;
+    }
+
+    // A small bundle taken out of the open hub bundle (H-6).
+    public void ReleaseInner(OperationsBundle inner, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+
+        if (inner.ParentBundleId != Id || inner.ArrivedUtc is not null)
+        {
+            throw new DomainException(OperationsBundleErrors.NotInBundle);
+        }
+
+        Release(inner.ParcelCount, inner.WeightKg ?? inner.ParcelsWeightKg, InnerVolumetric(inner), utcNow);
+        inner.ParentBundleId = null;
+        inner.MarkAsModified(utcNow);
+    }
+
+    // Its hub bundle was voided before it left: free again, at the warehouse that made it.
+    public void LeaveParent(DateTimeOffset utcNow)
+    {
+        if (ArrivedUtc is null)
+        {
+            ParentBundleId = null;
+            MarkAsModified(utcNow);
+        }
+    }
+
+    private decimal InnerVolumetric(OperationsBundle inner) =>
+        inner.LengthCm is { } length && inner.WidthCm is { } width && inner.HeightCm is { } height ? VolumetricOf(length, width, height) : inner.ParcelsVolumetricKg;
 
     // A wrong scan taken out of the open bundle (D-6).
     public void Release(int parcels, decimal weightKg, decimal volumetricKg, DateTimeOffset utcNow)
@@ -293,7 +392,7 @@ public sealed class OperationsBundle : OperationsEntity
             throw new DomainException(OperationsBundleErrors.ReasonRequired);
         }
 
-        if (Status == OperationsBundleStatus.Voided || (Status == OperationsBundleStatus.Open && ParcelCount > 0) || DispatchId is not null || ArrivedUtc is not null)
+        if (Status == OperationsBundleStatus.Voided || (Status == OperationsBundleStatus.Open && ParcelCount > 0) || DispatchId is not null || ArrivedUtc is not null || RidesInside)
         {
             throw new DomainException(OperationsBundleErrors.CannotVoid);
         }

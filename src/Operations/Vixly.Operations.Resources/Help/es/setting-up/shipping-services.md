@@ -27,3 +27,16 @@ Los servicios determinan qué prestaciones ofrece {brandName} y cómo se describ
 
 ## Qué ocurre después
 Vuelva a abrir la página para confirmar los servicios ofrecidos y sus valores. Ofrecer un servicio no crea automáticamente una lista de precios ni un calendario de salidas. Configure las tarifas correspondientes antes de utilizar una cotización. Los lectores sin campos editables pueden consultar estas opciones sin guardar cambios. Un nuevo código de etiqueta aparece en las etiquetas impresas a partir de entonces; las que ya están en los paquetes conservan el anterior.
+
+## Ejemplo práctico
+Active solo servicios vendidos. Revise nombre público, días laborables mínimo y máximo, código de clasificación de tres letras y tarifas. Use la unidad volumétrica mostrada. Guarde y verifique elección del cliente y clasificación impresa.
+
+## Si la siguiente acción no está disponible
+Activar no crea tarifas del trayecto ni acuerdo de transporte. Un nombre no debe ocultar otro servicio. Si falta, revise ruta y modo de entrega en lugar de alterar destino para forzarlo.
+
+## En esta pantalla
+1. Ofrecido; 2. Su nombre (opcional); 3. Código de etiqueta.
+
+[![Servicios de envío](/help/media/operations-v2/es-shipping-services.png)](/help/media/operations-v2/es-shipping-services.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

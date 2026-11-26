@@ -37,26 +37,68 @@ IMPORTANT NOTES:
         <p class="ops-editor__hint">@T["ui.company.legal_hint"]</p>
     </section>
 
-    <form method="post" action="/staff/company/profile" class="ops-editor__panel">
-        <AntiforgeryToken />
-        <h2>@T["ui.company.profile"]</h2>
-        <fieldset disabled="@(!View.CanRequestChange)" class="ops-form-grid">
-            <label>@T["ui.company.trading_name"] <input name="tradingName" value="@View.Company.Details.TradingName" maxlength="200" /></label>
-            <label>@T["ui.editor.email"] <input type="email" name="email" value="@View.Company.Details.Email" maxlength="254" required /></label>
-            <label>@T["ui.company.phone"] <input type="tel" name="phone" value="@View.Company.Details.Phone" maxlength="40" required /></label>
-            <label>@T["ui.editor.address.line1"] <input name="line1" value="@View.Company.Details.Address.Line1" maxlength="200" required /></label>
-            <label>@T["ui.editor.address.line2"] <input name="line2" value="@View.Company.Details.Address.Line2" maxlength="200" /></label>
-            <label>@T["ui.editor.address.city"] <input name="city" value="@View.Company.Details.Address.City" maxlength="100" required /></label>
-            <label>@T["ui.editor.address.region"] <input name="region" value="@View.Company.Details.Address.StateProvince" maxlength="100" /></label>
-            <label>@T["ui.editor.address.postal_code"] <input name="postalCode" value="@View.Company.Details.Address.PostalCode" maxlength="20" /></label>
-            <CountrySelect Name="country" Value="@View.Company.Details.Address.CountryCode" />
-        </fieldset>
-        <p class="ops-editor__hint">@T["ui.company.profile_hint"]</p>
-        @if (View.CanRequestChange)
-        {
-            <p class="ops-editor__actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></p>
-        }
-    </form>
+    <section class="ops-editor__panel ops-company-profile-card" aria-labelledby="company-profile-title">
+        <h2 id="company-profile-title">@T["ui.company.profile"]</h2>
+        <div class="ops-company-profile-layout">
+            <form method="post" action="/staff/company/profile" class="ops-company-profile-form">
+                <AntiforgeryToken />
+                <fieldset disabled="@(!View.CanRequestChange)" class="ops-company-profile-fieldset">
+                    <div class="ops-company-profile-columns">
+                        <div class="ops-company-col-identity">
+                            <label>
+                                <span>@T["ui.company.trading_name"]</span>
+                                <input name="tradingName" value="@View.Company.Details.TradingName" maxlength="200" />
+                            </label>
+                            <label>
+                                <span>@T["ui.editor.email"]</span>
+                                <input type="email" name="email" value="@View.Company.Details.Email" maxlength="254" required />
+                            </label>
+                            <label>
+                                <span>@T["ui.company.phone"]</span>
+                                <input type="tel" name="phone" value="@View.Company.Details.Phone" maxlength="40" required />
+                            </label>
+                        </div>
+                        <div class="ops-company-col-address">
+                            <label>
+                                <span>@T["ui.editor.address.line1"]</span>
+                                <input name="line1" value="@View.Company.Details.Address.Line1" maxlength="200" required />
+                            </label>
+                            <label>
+                                <span>@T["ui.editor.address.line2"]</span>
+                                <input name="line2" value="@View.Company.Details.Address.Line2" maxlength="200" />
+                            </label>
+                            <label>
+                                <span>@T["ui.editor.address.city"]</span>
+                                <input name="city" value="@View.Company.Details.Address.City" maxlength="100" required />
+                            </label>
+                            <div class="ops-company-address-triplet">
+                                <label class="ops-company-field-state">
+                                    <span>@T["ui.editor.address.region"]</span>
+                                    <input name="region" value="@View.Company.Details.Address.StateProvince" maxlength="100" />
+                                </label>
+                                <label class="ops-company-field-postal">
+                                    <span>@T["ui.editor.address.postal_code"]</span>
+                                    <input name="postalCode" value="@View.Company.Details.Address.PostalCode" maxlength="20" />
+                                </label>
+                                <CountrySelect Name="country" Value="@View.Company.Details.Address.CountryCode" Class="ops-company-field-country" />
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <p class="ops-editor__hint">@T["ui.company.profile_hint"]</p>
+                @if (View.CanRequestChange)
+                {
+                    <p class="ops-editor__actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></p>
+                }
+            </form>
+            @if (DocumentLogo is not null)
+            {
+                <div class="ops-company-profile-logo-col">
+                    <DocumentLogoPanel Logo="DocumentLogo" IsEmbedded="true" />
+                </div>
+            }
+        </div>
+    </section>
 
     <form method="post" action="/staff/company/contacts" class="ops-editor__panel">
         <AntiforgeryToken />
@@ -122,11 +164,6 @@ IMPORTANT NOTES:
         }
     </section>
 
-    @* Owner, 2026-10-28: the logo on documents and labels. *@
-    @if (DocumentLogo is not null)
-    {
-        <DocumentLogoPanel Logo="DocumentLogo" />
-    }
 </EditorShell>
 
 @code {

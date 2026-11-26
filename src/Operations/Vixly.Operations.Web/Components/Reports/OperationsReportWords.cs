@@ -95,7 +95,7 @@ public static class OperationsReportWords
                 Value(previous[item.Index], item.Column, run.CurrencyCode, run.WeightUnit), Number(previous[item.Index], item.Column, run.WeightUnit)))).ToList());
         }
 
-        return new OperationsReportSheet(Title(text, report), notes, new[] { text[report.OverTime ? "ui.reports.when" : "ui.reports.what"].Value }
+        return new OperationsReportSheet(Title(text, report), notes, new[] { text[report.Dimensions.Contains(OperationsReportDimension.Period) && run.Dimension == OperationsReportDimension.Period ? "ui.reports.when" : "ui.reports.what"].Value }
             .Concat(shown.Select(item => Header(text, item.Column))).ToList(), rows);
     }
 

@@ -51,6 +51,16 @@ public interface IOperationsBundleRepository
 
     Task<OperationsBundle?> FindBundleByKeyAsync(Guid requestKey, CancellationToken cancellationToken);
 
+    // Owner, 2026-11-05 (H-4 to H-10). Tracked: a bundle by its number, and the small bundles inside these hub bundles.
+    Task<OperationsBundle?> FindBundleForUpdateAsync(string number, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OperationsBundle>> ListInnerBundlesAsync(IReadOnlyCollection<Guid> parentIds, CancellationToken cancellationToken);
+
+    // Read only, at a hub: the packages out of their hub bundle waiting to go on, with their shipment, and the closed bundles that arrived and wait for a dispatch.
+    Task<IReadOnlyList<(OperationsParcel Parcel, OperationsShipment Shipment)>> ListToForwardAsync(Guid warehouseId, int take, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<OperationsBundle>> ListWaitingBundlesAsync(Guid warehouseId, int take, CancellationToken cancellationToken);
+
     // Read only, newest first: the open and closed bundles in these warehouses (voided ones of the last days too).
     Task<IReadOnlyList<OperationsBundle>> ListBundlesAsync(IReadOnlyCollection<Guid> warehouseIds, int take, CancellationToken cancellationToken);
 

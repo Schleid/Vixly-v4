@@ -29,3 +29,16 @@ Read the device page shown after sign-in. It explains whether this computer need
 
 ## What happens next
 An approved computer still requires the appropriate staff sign-in. Signing out does not remove its device approval. If the device is blocked, lost or no longer yours to use, contact the person responsible for device support. Do not share an account or use another person’s sign-in to get past the message.
+
+## Worked example
+Register the computer or handheld you will actually use, with a description the approver can recognize and the requested device kind and reason. Follow the pending-approval screen rather than treating it as a sign-in failure. Once approved, sign in normally and verify the correct company workspace before receiving or serving customers.
+
+## If the next action is unavailable
+Approving a person's account is different from approving a device. A blocked or stopped computer needs its own reviewed device decision. Do not register an unrelated computer under a familiar name or use another person's sign-in to get past approval. Device descriptions should help identify physical equipment without containing passwords or private account data.
+
+## On this screen
+1. Name of this computer; 2. Kind; 3. Ask to add this computer.
+
+[![Using an approved device](/help/media/operations-v2/en-this-device.png)](/help/media/operations-v2/en-this-device.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

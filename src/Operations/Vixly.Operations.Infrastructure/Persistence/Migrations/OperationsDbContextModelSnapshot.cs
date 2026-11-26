@@ -557,6 +557,78 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditEntries", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsAccountPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("BalanceBefore")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<int>("Channel")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("char(3)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<Guid>("RequestKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("TakenByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("TakenUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal>("Total")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "RequestKey")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "CustomerId", "TakenUtc");
+
+                    b.ToTable("AccountPayments", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCardCharge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -589,7 +661,7 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("EndedUtc")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<Guid>("InvoiceId")
+                    b.Property<Guid?>("InvoiceId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
@@ -640,10 +712,15 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CustomerId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CardCharges_Account_Started")
+                        .HasFilter("[Status] = 1 AND [InvoiceId] IS NULL");
+
                     b.HasIndex("InvoiceId")
                         .IsUnique()
                         .HasDatabaseName("IX_CardCharges_InvoiceId_Started")
-                        .HasFilter("[Status] = 1");
+                        .HasFilter("[Status] = 1 AND [InvoiceId] IS NOT NULL");
 
                     b.HasIndex("TenantId");
 
@@ -851,6 +928,14 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<bool>("HasPendingTerms")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("InterestMonth")
+                        .HasMaxLength(7)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(7)");
+
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -861,6 +946,13 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("OpenedByUserId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<decimal?>("PendingLimit")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<int?>("PendingTermsDays")
+                        .HasColumnType("int");
+
                     b.Property<string>("Reason")
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
@@ -869,6 +961,18 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("rowversion");
+
+                    b.Property<Guid?>("SignatureId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("SignatureReminders")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("SignatureRequestedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("SignedUtc")
+                        .HasColumnType("datetimeoffset");
 
                     b.Property<string>("StatementMonth")
                         .HasMaxLength(7)
@@ -893,7 +997,63 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "CustomerId")
                         .IsUnique();
 
+                    b.HasIndex("TenantId", "SignatureRequestedUtc")
+                        .HasFilter("[SignatureRequestedUtc] IS NOT NULL");
+
                     b.ToTable("CreditAccounts", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCreditContract", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AskedEveryone")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FileKeyEn")
+                        .HasMaxLength(300)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("FileKeyEs")
+                        .HasMaxLength(300)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<string>("FileKeyFr")
+                        .HasMaxLength(300)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UploadedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("CreditContracts", "ops");
                 });
 
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCreditNote", b =>
@@ -987,6 +1147,95 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("CreditNotes", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCreditSignature", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("ContractId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ContractVersion")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("InterestMinimum")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<decimal?>("InterestRate")
+                        .HasPrecision(6, 3)
+                        .HasColumnType("decimal(6,3)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(5)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("Limit")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<string>("SignedFileKey")
+                        .HasMaxLength(300)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(300)");
+
+                    b.Property<DateTimeOffset>("SignedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("TermsDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TypedName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("nvarchar(160)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("ContractId");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "AccountId", "SignedUtc");
+
+                    b.ToTable("CreditSignatures", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsInvoice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1000,6 +1249,13 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTimeOffset?>("AccountRequestedUtc")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal?>("ChargedAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<DateOnly?>("ChargedOn")
+                        .HasColumnType("date");
 
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("datetimeoffset");
@@ -1024,6 +1280,24 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.Property<DateOnly?>("DueOn")
                         .HasColumnType("date");
+
+                    b.Property<decimal?>("EmployeeDiscountAmount")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<bool>("EmployeeDiscountCapped")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EmployeeDiscountLevel")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal?>("EmployeeDiscountPercent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<Guid?>("EmployeeDiscountUserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Gross")
                         .HasPrecision(14, 2)
@@ -1161,6 +1435,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "CustomerId", "IssuedUtc");
 
+                    b.HasIndex("TenantId", "EmployeeDiscountUserId", "IssuedOn")
+                        .HasFilter("[EmployeeDiscountUserId] IS NOT NULL");
+
                     b.HasIndex("TenantId", "OnAccount", "CustomerId")
                         .HasFilter("[OnAccount] <> 0");
 
@@ -1172,6 +1449,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsPayment", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("AccountPaymentId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<DateTimeOffset>("CreatedUtc")
@@ -1234,6 +1514,8 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AccountPaymentId");
+
                     b.HasIndex("CustomerId");
 
                     b.HasIndex("DrawerId");
@@ -1243,6 +1525,8 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId");
 
                     b.HasIndex("WarehouseId");
+
+                    b.HasIndex("TenantId", "AccountPaymentId");
 
                     b.HasIndex("TenantId", "CreatedUtc");
 
@@ -1547,6 +1831,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .HasPrecision(8, 1)
                         .HasColumnType("decimal(8,1)");
 
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -1573,6 +1860,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("ParcelsWeightKg")
                         .HasPrecision(12, 3)
                         .HasColumnType("decimal(12,3)");
+
+                    b.Property<Guid?>("ParentBundleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<Guid?>("RequestKey")
                         .HasColumnType("uniqueidentifier");
@@ -1635,6 +1925,8 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DispatchId");
 
+                    b.HasIndex("ParentBundleId");
+
                     b.HasIndex("TenantId");
 
                     b.HasIndex("WarehouseId");
@@ -1647,6 +1939,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Number")
                         .IsUnique();
+
+                    b.HasIndex("TenantId", "ParentBundleId")
+                        .HasFilter("[ParentBundleId] IS NOT NULL");
 
                     b.HasIndex("TenantId", "RequestKey")
                         .IsUnique()
@@ -2184,6 +2479,341 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("RateCards", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Claims.OperationsClaim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Adjuster")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<decimal?>("AmountClaimed")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("ApprovedAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid?>("ApprovedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ApprovedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("ClosedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CoverNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(3)");
+
+                    b.Property<Guid?>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly?>("DeadlineOn")
+                        .HasColumnType("date");
+
+                    b.Property<Guid?>("DecidedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("DecidedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DecisionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<decimal?>("Deductible")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<DateOnly>("FoundOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("InsurerReference")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastCommandKey")
+                        .HasMaxLength(60)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("Late")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<decimal?>("Offered")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<bool>("OpenedByCustomer")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("OpenedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("Outcome")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("Reduction")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<decimal?>("Reserve")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int>("Responsibility")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResponsibilityNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<decimal?>("SettledAmount")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<Guid?>("SettledByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("SettledUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("SettlementMethod")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SettlementReference")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<Guid>("ShipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.PrimitiveCollection<string>("_parcelIds")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("ParcelIds");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("ShipmentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "CustomerId", "CreatedUtc");
+
+                    b.HasIndex("TenantId", "ShipmentId", "Kind", "Status");
+
+                    b.HasIndex("TenantId", "WarehouseId", "Status", "CreatedUtc");
+
+                    b.ToTable("Claims", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("AcceptedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("ClientIp")
+                        .HasMaxLength(45)
+                        .HasColumnType("nvarchar(45)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("EvidenceKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("RecordedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<byte>("Source")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("DocumentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "DocumentId");
+
+                    b.HasIndex("TenantId", "CustomerId", "DocumentId")
+                        .IsUnique();
+
+                    b.ToTable("CustomerTermsAcceptances", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("AcceptanceRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("BodyEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BodyEs")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("BodyFr")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("EffectiveUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("EmailCursor")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("EmailCustomers")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("EmailedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte>("Kind")
+                        .HasColumnType("tinyint");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("PublishedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("PublishedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("SummaryEn")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SummaryEs")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("SummaryFr")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Version")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Kind", "Version")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Kind", "Status", "EffectiveUtc");
+
+                    b.ToTable("CustomerTermsDocuments", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Customers.OperationsCustomer", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2229,6 +2859,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.Property<DateTimeOffset?>("HomeAddressUtc")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsCompanyAccount")
+                        .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
@@ -2308,6 +2941,11 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "Email")
                         .IsUnique();
+
+                    b.HasIndex("TenantId", "IsCompanyAccount")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Customers_CompanyAccount")
+                        .HasFilter("[IsCompanyAccount] = 1");
 
                     b.HasIndex("TenantId", "Phone");
 
@@ -3062,6 +3700,105 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("DispatchShipments", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("GivenByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("LevelId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Month")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MonthUsed")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("LevelId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "CustomerId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("EmployeeDiscounts", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountLevel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("IsRetired")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal>("MonthlyCap")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<decimal>("Percent")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "IsRetired");
+
+                    b.ToTable("EmployeeDiscountLevels", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Events.OperationsEventReason", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3109,6 +3846,83 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("EventReasons", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Exports.OperationsDataExport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Downloads")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ExpiresUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("FailureCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FileKey")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("LastDownloadUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LinkHash")
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<Guid?>("PlatformRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ReadyUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("RecipientEmail")
+                        .HasMaxLength(320)
+                        .HasColumnType("nvarchar(320)");
+
+                    b.Property<Guid?>("RequestedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("Rows")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("StartedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<int>("Tables")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LinkHash")
+                        .IsUnique()
+                        .HasFilter("[LinkHash] IS NOT NULL");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("DataExports", "ops");
                 });
 
             modelBuilder.Entity("Vixly.Operations.Domain.Holds.OperationsHoldAnswer", b =>
@@ -3960,6 +4774,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("CustomerId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<Guid?>("DeclarationId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal?>("DeclaredValue")
                         .HasPrecision(14, 2)
                         .HasColumnType("decimal(14,2)");
@@ -4005,6 +4822,8 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DeclarationId");
+
                     b.HasIndex("PlanId");
 
                     b.HasIndex("PolicyId");
@@ -4022,7 +4841,61 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "PolicyId", "CreatedUtc");
 
+                    b.HasIndex("TenantId", "PolicyId", "Status", "DeclarationId");
+
                     b.ToTable("InsuranceCertificates", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Insurance.OperationsInsuranceDeclaration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Count")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("PeriodFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly>("PeriodTo")
+                        .HasColumnType("date");
+
+                    b.Property<Guid>("PolicyId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PreparedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid?>("SentByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("SentUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PolicyId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "PolicyId", "PeriodFrom")
+                        .IsUnique();
+
+                    b.ToTable("InsuranceDeclarations", "ops");
                 });
 
             modelBuilder.Entity("Vixly.Operations.Domain.Insurance.OperationsInsurancePolicy", b =>
@@ -4484,14 +5357,6 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("datetimeoffset");
 
-                    b.Property<string>("Email")
-                        .HasMaxLength(254)
-                        .HasColumnType("nvarchar(254)");
-
-                    b.Property<string>("Hours")
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<string>("Label")
                         .HasMaxLength(60)
                         .HasColumnType("nvarchar(60)");
@@ -4505,9 +5370,6 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(252)")
                         .HasColumnName("Phones");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("int");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier");
@@ -5933,9 +6795,31 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CashOnDelivery")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("ChargeInterest")
+                        .HasColumnType("bit");
+
                     b.Property<decimal>("ChargesTaxPercent")
                         .HasPrecision(6, 3)
                         .HasColumnType("decimal(6,3)");
+
+                    b.Property<decimal?>("ClaimApprovalLimit")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("decimal(18,4)");
+
+                    b.Property<int?>("ClaimDamageDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClaimDelayDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClaimLossDays")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClaimShortageDays")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ClaimsOnPortal")
+                        .HasColumnType("bit");
 
                     b.Property<int>("ConsolidationWay")
                         .HasColumnType("int");
@@ -6037,6 +6921,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DocumentLogoUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("EmployeeDiscounts")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("EventEmails")
                         .HasColumnType("bit");
 
@@ -6053,6 +6940,14 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .HasDefaultValue(5);
 
                     b.Property<decimal>("InsuranceTaxPercent")
+                        .HasPrecision(6, 3)
+                        .HasColumnType("decimal(6,3)");
+
+                    b.Property<decimal?>("InterestMinimum")
+                        .HasPrecision(14, 2)
+                        .HasColumnType("decimal(14,2)");
+
+                    b.Property<decimal?>("InterestMonthlyRate")
                         .HasPrecision(6, 3)
                         .HasColumnType("decimal(6,3)");
 
@@ -6318,6 +7213,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<Guid?>("CompanyUseByUserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int?>("ConsolidationWay")
                         .HasColumnType("int");
 
@@ -6367,6 +7265,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("InsuranceRecordedByUserId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("IsCompanyUse")
+                        .HasColumnType("bit");
 
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
@@ -7171,12 +8072,18 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<int>("Flags")
                         .HasColumnType("int");
 
+                    b.Property<DateTimeOffset?>("ForwardUtc")
+                        .HasColumnType("datetimeoffset");
+
                     b.Property<decimal?>("HeightCm")
                         .HasPrecision(7, 1)
                         .HasColumnType("decimal(7,1)");
 
                     b.Property<int>("HoldReasons")
                         .HasColumnType("int");
+
+                    b.Property<Guid?>("HubBundleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("LabelCode")
                         .HasMaxLength(20)
@@ -7272,6 +8179,8 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DeliveryId");
 
+                    b.HasIndex("HubBundleId");
+
                     b.HasIndex("PreAlertId");
 
                     b.HasIndex("RouteId");
@@ -7294,6 +8203,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "DeliveryId");
 
+                    b.HasIndex("TenantId", "HubBundleId")
+                        .HasFilter("[HubBundleId] IS NOT NULL");
+
                     b.HasIndex("TenantId", "Milestone");
 
                     b.HasIndex("TenantId", "Number")
@@ -7310,6 +8222,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasIndex("TenantId", "ShipmentId");
 
                     b.HasIndex("TenantId", "WarehouseId", "CarrierTrackingNumber");
+
+                    b.HasIndex("TenantId", "WarehouseId", "ForwardUtc")
+                        .HasFilter("[ForwardUtc] IS NOT NULL");
 
                     b.HasIndex("TenantId", "WarehouseId", "ShippingLabelUtc");
 
@@ -7438,13 +8353,59 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsAccountPayment", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Vixly.Operations.Domain.Billing.OperationsAccountPaymentTender", "Tenders", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsAccountPaymentId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(14, 2);
+
+                            b1.Property<decimal?>("CashGiven")
+                                .HasPrecision(14, 2);
+
+                            b1.Property<int>("Method");
+
+                            b1.Property<string>("Reference")
+                                .HasMaxLength(60);
+
+                            b1.HasKey("OperationsAccountPaymentId", "__synthesizedOrdinal");
+
+                            b1.ToTable("AccountPayments", "ops");
+
+                            b1
+                                .ToJson("Tenders")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsAccountPaymentId");
+                        });
+
+                    b.Navigation("Tenders");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCardCharge", b =>
                 {
                     b.HasOne("Vixly.Operations.Domain.Billing.OperationsInvoice", null)
                         .WithMany()
                         .HasForeignKey("InvoiceId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
                         .WithMany()
@@ -7539,6 +8500,27 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Navigation("Lines");
 
                     b.Navigation("Taxes");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsCreditSignature", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Billing.OperationsCreditAccount", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Billing.OperationsCreditContract", null)
+                        .WithMany()
+                        .HasForeignKey("ContractId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsInvoice", b =>
@@ -7724,6 +8706,11 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Vixly.Operations.Domain.Billing.OperationsPayment", b =>
                 {
+                    b.HasOne("Vixly.Operations.Domain.Billing.OperationsAccountPayment", null)
+                        .WithMany()
+                        .HasForeignKey("AccountPaymentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
                         .WithMany()
                         .HasForeignKey("CustomerId")
@@ -7877,6 +8864,16 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                                 .HasColumnType("uniqueidentifier")
                                 .HasColumnName("Draft_AirImageId");
 
+                            b1.Property<string>("ContactEmail")
+                                .HasMaxLength(254)
+                                .HasColumnType("nvarchar(254)")
+                                .HasColumnName("Draft_ContactEmail");
+
+                            b1.Property<string>("ContactHours")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Draft_ContactHours");
+
                             b1.Property<string>("DisplayName")
                                 .IsRequired()
                                 .HasMaxLength(150)
@@ -8015,6 +9012,16 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                             b1.Property<Guid?>("AirImageId")
                                 .HasColumnType("uniqueidentifier")
                                 .HasColumnName("Published_AirImageId");
+
+                            b1.Property<string>("ContactEmail")
+                                .HasMaxLength(254)
+                                .HasColumnType("nvarchar(254)")
+                                .HasColumnName("Published_ContactEmail");
+
+                            b1.Property<string>("ContactHours")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Published_ContactHours");
 
                             b1.Property<string>("DisplayName")
                                 .IsRequired()
@@ -8160,6 +9167,11 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Operations.Domain.Dispatch.OperationsDispatch", null)
                         .WithMany()
                         .HasForeignKey("DispatchId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vixly.Operations.Domain.Bundles.OperationsBundle", null)
+                        .WithMany()
+                        .HasForeignKey("ParentBundleId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
@@ -8604,6 +9616,167 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Navigation("Versions");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Claims.OperationsClaim", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vixly.Operations.Domain.Shipments.OperationsShipment", null)
+                        .WithMany()
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Vixly.Operations.Domain.Claims.OperationsClaimEntry", "Entries", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsClaimId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<bool>("FromCustomer");
+
+                            b1.Property<int>("Kind");
+
+                            b1.Property<string>("Text")
+                                .IsRequired()
+                                .HasMaxLength(2000);
+
+                            b1.Property<Guid?>("UserId");
+
+                            b1.Property<DateTimeOffset>("Utc");
+
+                            b1.HasKey("OperationsClaimId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Claims", "ops");
+
+                            b1
+                                .ToJson("Entries")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsClaimId");
+                        });
+
+                    b.OwnsMany("Vixly.Operations.Domain.Claims.OperationsClaimFile", "Files", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsClaimId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<int>("Bytes");
+
+                            b1.Property<string>("ContentType")
+                                .IsRequired();
+
+                            b1.Property<bool>("FromCustomer");
+
+                            b1.Property<Guid>("Id");
+
+                            b1.Property<string>("Key")
+                                .IsRequired()
+                                .HasMaxLength(400);
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(200);
+
+                            b1.Property<string>("Sha256")
+                                .IsRequired();
+
+                            b1.Property<Guid?>("UserId");
+
+                            b1.Property<DateTimeOffset>("Utc");
+
+                            b1.HasKey("OperationsClaimId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Claims", "ops");
+
+                            b1
+                                .ToJson("Files")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsClaimId");
+                        });
+
+                    b.OwnsMany("Vixly.Operations.Domain.Claims.OperationsClaimRecovery", "Recoveries", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsClaimId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<decimal>("Asked")
+                                .HasPrecision(18, 4);
+
+                            b1.Property<DateTimeOffset>("CreatedUtc");
+
+                            b1.Property<Guid>("Id");
+
+                            b1.Property<DateOnly?>("NoticeBy");
+
+                            b1.Property<int>("Party");
+
+                            b1.Property<string>("PartyName")
+                                .IsRequired()
+                                .HasMaxLength(200);
+
+                            b1.Property<Guid?>("PolicyId");
+
+                            b1.Property<bool>("PursuedByInsurer");
+
+                            b1.Property<decimal>("Received")
+                                .HasPrecision(18, 4);
+
+                            b1.Property<string>("Reference")
+                                .HasMaxLength(60);
+
+                            b1.Property<int>("Status");
+
+                            b1.HasKey("OperationsClaimId", "__synthesizedOrdinal");
+
+                            b1.ToTable("Claims", "ops");
+
+                            b1
+                                .ToJson("Recoveries")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsClaimId");
+                        });
+
+                    b.Navigation("Entries");
+
+                    b.Navigation("Files");
+
+                    b.Navigation("Recoveries");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument", null)
+                        .WithMany()
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Customers.OperationsCustomer", b =>
                 {
                     b.OwnsOne("Vixly.Operations.Domain.Locations.OperationsPostalAddress", "HomeAddress", b1 =>
@@ -8822,6 +9995,21 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Operations.Domain.Shipments.OperationsShipment", null)
                         .WithMany()
                         .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscount", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountLevel", null)
+                        .WithMany()
+                        .HasForeignKey("LevelId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -9108,6 +10296,11 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Vixly.Operations.Domain.Insurance.OperationsInsuranceCertificate", b =>
                 {
+                    b.HasOne("Vixly.Operations.Domain.Insurance.OperationsInsuranceDeclaration", null)
+                        .WithMany()
+                        .HasForeignKey("DeclarationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Vixly.Operations.Domain.Charges.OperationsInsurancePlan", null)
                         .WithMany()
                         .HasForeignKey("PlanId")
@@ -9122,6 +10315,15 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Operations.Domain.Shipments.OperationsShipment", null)
                         .WithMany()
                         .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Insurance.OperationsInsuranceDeclaration", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Insurance.OperationsInsurancePolicy", null)
+                        .WithMany()
+                        .HasForeignKey("PolicyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -9925,6 +11127,11 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Operations.Domain.Receiving.OperationsInboundDelivery", null)
                         .WithMany()
                         .HasForeignKey("DeliveryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vixly.Operations.Domain.Bundles.OperationsBundle", null)
+                        .WithMany()
+                        .HasForeignKey("HubBundleId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Vixly.Operations.Domain.Receiving.OperationsPreAlert", null)

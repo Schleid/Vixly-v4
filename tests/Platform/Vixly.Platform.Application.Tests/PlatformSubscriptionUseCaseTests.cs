@@ -223,6 +223,38 @@ public sealed class PlatformSubscriptionUseCaseTests
         Assert.Equal(36m, renewed.PeriodAmount);
     }
 
+    // Owner, 2026-11-19 (P-10, P-11): an override ended with more devices holding a licence than the plan allows.
+    [Fact]
+    public async Task OverrideEnded_WarnsTheOwner_ThenTheRenewalBillsTheLicencesInUse()
+    {
+        PlatformTenant tenant = _kit.Tenants.Tenant("over", active: true);
+        PlatformPlan plan = _kit.Plan(maxDevices: 5);
+        PlatformSubscription subscription = _kit.Subscribe(tenant.Id, plan, licences: 8);
+        _kit.Store.Overrides.Add(PlatformTenantLimitOverride.Set(tenant.Id, PlatformPlanLimitKind.MaxLicensedDevices, 10, "Pilot", _kit.Now.AddDays(1), Guid.NewGuid(), _kit.Now.AddDays(-20)));
+        _kit.Store.ActiveLicences = 8;
+        PlatformSubscriptionClock clock = new(_kit.Subscriptions(), _kit.Tenants.Store, _kit.Sales, _kit.Tenants.Outbox());
+
+        await clock.ProcessDueAsync(CancellationToken.None);
+        Assert.DoesNotContain(_kit.Tenants.Tenants.Outbox, item => item.Type == PlatformMessageTypes.LicenceNotice);
+
+        _kit.Tenants.Clock.Advance(TimeSpan.FromDays(2));
+        await clock.ProcessDueAsync(CancellationToken.None);
+        await clock.ProcessDueAsync(CancellationToken.None);
+        PlatformLicenceNotice warned = PlatformOutboxWriter.Read<PlatformLicenceNotice>(_kit.Tenants.Tenants.Outbox.Single(item => item.Type == PlatformMessageTypes.LicenceNotice));
+        Assert.Equal(PlatformLicenceNoticeKind.OverLimit, warned.Kind);
+        Assert.Equal((8, 5), (warned.InUse, warned.Limit));
+
+        _kit.Tenants.Clock.Advance(TimeSpan.FromDays(15));
+        await clock.ProcessDueAsync(CancellationToken.None);
+
+        Assert.Equal(8, subscription.Licences);
+        Assert.Contains(_kit.Store.Events, item => item.EventCode == PlatformSubscriptionEventCodes.LicencesTrueUp);
+        Assert.Contains(_kit.Tenants.Tenants.Outbox, item => item.Type == PlatformMessageTypes.LicenceNotice
+            && PlatformOutboxWriter.Read<PlatformLicenceNotice>(item).Kind == PlatformLicenceNoticeKind.TrueUp);
+        PlatformSubscriptionMessage renewed = PlatformOutboxWriter.Read<PlatformSubscriptionMessage>(_kit.Tenants.Tenants.Outbox.Last(item => item.Type == PlatformMessageTypes.SubscriptionRenewed));
+        Assert.Equal(80m, renewed.PeriodAmount);
+    }
+
     [Theory]
     [InlineData(PlatformTenantStatus.Suspended, PlatformSubscriptionStatus.Suspended)]
     [InlineData(PlatformTenantStatus.Banned, PlatformSubscriptionStatus.Ended)]

@@ -38,6 +38,16 @@ public static class PlatformSubscriptionEventCodes
 
     public const string Renewed = "platform.subscription_history.renewed";
 
+    // Plan and licences (owner, 2026-11-19): a change the company asked for waits for its invoice to be paid; it lapses unpaid;
+    // a scheduled decrease is dropped at renewal while too many devices still hold a licence; licences above the limit are billed.
+    public const string ChangeAwaitingPayment = "platform.subscription_history.change_awaiting_payment";
+
+    public const string PendingChangeLapsed = "platform.subscription_history.pending_change_lapsed";
+
+    public const string ScheduledChangeDropped = "platform.subscription_history.scheduled_change_dropped";
+
+    public const string LicencesTrueUp = "platform.subscription_history.licences_true_up";
+
     public const string CancellationRequested = "platform.subscription_history.cancellation_requested";
 
     public const string Resumed = "platform.subscription_history.resumed";
@@ -70,6 +80,6 @@ public static class PlatformSubscriptionEventCodes
         Changed, ChangeScheduled, ScheduledChangeCancelled, Renewed, CancellationRequested, Resumed, Ended,
         SuspendedWithTenant, RestoredWithTenant, ActivatedNothingDue, DiscountRequested, DiscountApplied, DiscountApproved,
         DiscountRejected, DiscountEnded, ChargeAdded, ChargeCancelled, SetupFeeChanged, PastDue, InvoicePaid,
-        BlockedForNonPayment, BlockLifted, ShipmentsCharged
+        BlockedForNonPayment, BlockLifted, ShipmentsCharged, ChangeAwaitingPayment, PendingChangeLapsed, ScheduledChangeDropped, LicencesTrueUp
     };
 }

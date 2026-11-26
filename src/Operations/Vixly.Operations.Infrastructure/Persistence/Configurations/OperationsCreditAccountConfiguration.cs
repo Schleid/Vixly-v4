@@ -27,7 +27,12 @@ internal sealed class OperationsCreditAccountConfiguration : IEntityTypeConfigur
         builder.Property(account => account.Limit).HasPrecision(14, 2);
         builder.Property(account => account.Reason).HasMaxLength(OperationsBillingLimits.ReasonMaxLength);
         builder.Property(account => account.StatementMonth).HasMaxLength(7).IsUnicode(false);
+        builder.Property(account => account.InterestMonth).HasMaxLength(7).IsUnicode(false);
         builder.Ignore(account => account.IsActive);
+        builder.Ignore(account => account.AwaitsSignature);
+        builder.Ignore(account => account.FiguresToSign);
+        builder.Property(account => account.PendingLimit).HasPrecision(14, 2);
+        builder.HasIndex(account => new { account.TenantId, account.SignatureRequestedUtc }).HasFilter("[SignatureRequestedUtc] IS NOT NULL");
         builder.HasOne<OperationsCustomer>().WithMany().HasForeignKey(account => account.CustomerId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(account => new { account.TenantId, account.CustomerId }).IsUnique();
     }

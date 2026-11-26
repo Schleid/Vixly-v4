@@ -6,12 +6,12 @@ section: setting-up
 order: 106
 permissions: [ops.settings.edit]
 conditions: []
-routes: [/staff/billing]
+routes: []
 related: [company-settings]
 sources:
   - src/Operations/Vixly.Operations.Application/Plans/OperationsShipmentCap.cs
   - src/Operations/Vixly.Operations.Web/Components/SignIn/WorkspacePage.razor
-updated: 2026-10-30
+updated: 2026-11-19
 review: ok
 ---
 
@@ -30,4 +30,17 @@ The first time your company goes above 150%, new shipments are not stopped that 
 - Only the people who manage the company's settings see the notice in the workspace.
 - Customers who try to request a shipment in the portal while new shipments are stopped are asked to contact you; they are not told about your plan.
 - A new month starts the count again.
-- Your plan is shown on **Billing**. To raise your limit, ask for a larger plan.
+- Your plan is shown on **Billing, plan and licences**. To raise your limit, change to a larger plan there.
+
+## Worked example
+Review the current month's shipment use and the plan information before a busy receiving period. If the included amount is nearly used, review the displayed extra-shipment or plan option with the owner. Count work across the company's supported entry paths rather than assuming counter shipments and portal shipments have separate allowances.
+
+## If the next action is unavailable
+Deleting or recreating a workflow is not a way to avoid a plan limit. A cancelled shipment and a completed shipment have different counting treatment. Follow the actual billing or plan action offered; a role change does not purchase extra capacity or settle overdue subscription charges.
+
+## On this screen
+1. Pay online.
+
+[![Your plan's shipments each month](/help/media/operations-v2/en-plan-shipments.png)](/help/media/operations-v2/en-plan-shipments.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

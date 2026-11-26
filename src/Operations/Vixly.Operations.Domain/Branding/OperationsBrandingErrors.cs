@@ -36,6 +36,10 @@ public static class OperationsBrandingErrors
 
     public static Error LinkInvalid { get; } = Error.Create("ops.brand.link_invalid");
 
+    public static Error ContactEmailInvalid { get; } = Error.Create("ops.brand.contact_email_invalid");
+
+    public static Error HoursInvalid { get; } = Error.Create("ops.brand.hours_invalid");
+
     public static Error TextKeyInvalid { get; } = Error.Create("ops.brand.text_key_invalid");
 
     public static Error TextTooLong { get; } = Error.Create("ops.brand.text_too_long");

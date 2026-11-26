@@ -44,7 +44,7 @@ public static class OperationsSettingsEndpoints
             await PageAsync(http, get, brand, text, null, done is null ? null : texts["ui.staff.done.saved"].Value));
 
         staff.MapPost("/settings", async (HttpContext http, [FromForm] string? currencyCode, [FromForm] string? weightUnit, [FromForm] string? dimensionUnit,
-            [FromForm] bool? allowCollect, [FromForm] bool? allowCredit, [FromForm] bool? publicPricing, [FromForm] bool? pickup, [FromForm] bool? homeDelivery, [FromForm] bool? requireSecondFactor, [FromForm] bool? requireMfa,
+            [FromForm] bool? allowCollect, [FromForm] bool? allowCredit, [FromForm] bool? publicPricing, [FromForm] bool? pickup, [FromForm] bool? homeDelivery, [FromForm] bool? requireMfa,
             [FromForm] string? shipmentPrefix, [FromForm] string? receivingPrefix, [FromForm] string? invoicePrefix, [FromForm] string? paymentPrefix, [FromForm] string? customerPrefix, [FromForm] string? parcelPrefix, [FromForm] string? supplyOrderPrefix,
             [FromForm] string? creditNotePrefix, [FromForm] string? bundlePrefix, [FromForm] string? boxPrefix, [FromForm] string? dispatchPrefix, [FromForm] string? trackingPrefix,
             [FromForm] string? timeZone, [FromForm] string? staffIdle, [FromForm] string? customerIdle, [FromForm] string? idleWarn, UpdateOperationsTenantSettingsUseCase update, GetOperationsTenantSettingsUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
@@ -58,7 +58,6 @@ public static class OperationsSettingsEndpoints
                 AllowCredit = allowCredit == true,
                 PublicPricing = publicPricing == true,
                 DeliveryModes = (pickup == true ? OperationsDeliveryModes.Pickup : 0) | (homeDelivery == true ? OperationsDeliveryModes.HomeDelivery : 0),
-                RequireSecondFactorForAllStaff = requireSecondFactor == true,
                 RequireMfa = requireMfa,
                 ShipmentPrefix = shipmentPrefix ?? string.Empty,
                 ReceivingPrefix = receivingPrefix ?? string.Empty,

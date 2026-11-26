@@ -20,7 +20,7 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Rates
 @inject IStringLocalizer<CustomerText> T
 
-<link rel="stylesheet" href="css/customer-estimate.css?v=20261020-2" />
+<link rel="stylesheet" href="@AssetUrl.Url("css/customer-estimate.css")" />
 <aside class="customer-portal__estimate" id="shipment-estimate" aria-labelledby="estimate-title" aria-live="polite">
     <h2 id="estimate-title">@T["ui.estimate.title"] <span class="customer-portal__estimate-live" aria-hidden="true">● LIVE</span></h2>
     @if (Estimate is not { Priced: true } estimate)

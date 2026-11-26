@@ -79,7 +79,7 @@ IMPORTANT NOTES:
                 else if (Shipment.Status == OperationsShipmentStatus.Booked)
                 {
                     <p class="ops-editor__hint">@T["ui.counter.booked_hint"]</p>
-                    <CounterInvoiceNote T="T" Invoice="Invoice" />
+                    <CounterInvoiceNote T="T" Invoice="Invoice" CompanyUse="CompanyUse" ShipmentId="@Shipment.Id" />
                 }
                 @if (Parcels.Count > 0)
                 {
@@ -146,7 +146,7 @@ IMPORTANT NOTES:
                             <button type="submit" class="vx-button vx-button--primary">@T["ui.counter.sign_save"]</button>
                         </p>
                     </form>
-                    <script src="/js/ops-signature.js?v=20261020-1" defer></script>
+                    <script src="@AssetUrl.Url("/js/ops-signature.js")" defer></script>
                     @* Slice 5F step 3 (P-3): or on the customer screen, where the customer reads and signs it themselves. *@
                     @if (Screens.Count > 0)
                     {
@@ -166,7 +166,7 @@ IMPORTANT NOTES:
         </div>
         <div class="ops-counter__side">
             <EstimatePanel Estimate="Panel" WeightUnit="WeightUnit" DimensionUnit="DimensionUnit" Final="@Shipment.BookedTotal" />
-            <script src="/js/ops-counter-side.js?v=20261020-1" defer></script>
+            <script src="@AssetUrl.Url("/js/ops-counter-side.js")" defer></script>
         </div>
     </div>
 </EditorShell>
@@ -202,8 +202,9 @@ IMPORTANT NOTES:
 
     [Parameter] public DateTimeOffset UtcNow { get; set; }
 
-    // Slice 5F: its invoice once final.
+    // Slice 5F: its invoice once final. Owner, 2026-11-05 (C-4, C-5): a company shipment's clearing; none for a customer's shipment.
     [Parameter] public Vixly.Operations.Domain.Billing.OperationsInvoice? Invoice { get; set; }
+    [Parameter] public Vixly.Operations.Application.Counter.OperationsCompanyUseState? CompanyUse { get; set; }
 
     private Vixly.Operations.Domain.Charges.OperationsInsurancePlan? Chosen => Shipment.InsurancePlanId is { } id ? Insurance.FirstOrDefault(product => product.Id == id) : null;
 

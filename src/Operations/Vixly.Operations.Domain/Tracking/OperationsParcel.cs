@@ -388,10 +388,27 @@ public sealed class OperationsParcel : OperationsEntity
         MarkAsModified(utcNow);
     }
 
-    // Slice 7 (R-1): received at a destination warehouse: it is now there, off any shelf.
+    // Slice 7 (R-1): received at a destination warehouse: it is now there, off any shelf; it no longer waits to be forwarded from where it was.
     public void ArriveAt(Guid warehouseId, DateTimeOffset utcNow)
     {
-        (WarehouseId, StorageLocationId) = (warehouseId, null);
+        (WarehouseId, StorageLocationId, ForwardUtc) = (warehouseId, null, null);
+        MarkAsModified(utcNow);
+    }
+
+    // Owner, 2026-11-05 (H-9, H-10): out of its hub bundle at the hub, it waits to go on to its town in a bundle made there.
+    public DateTimeOffset? ForwardUtc { get; private set; }
+
+    // The hub bundle it travelled in loose, kept once it came out at the hub (its dispatch's history and manifest).
+    public Guid? HubBundleId { get; private set; }
+
+    public void WaitToForward(DateTimeOffset utcNow)
+    {
+        if (BundleId is not { } bundle)
+        {
+            return;
+        }
+
+        (HubBundleId, BundleId, ForwardUtc) = (bundle, null, utcNow);
         MarkAsModified(utcNow);
     }
 

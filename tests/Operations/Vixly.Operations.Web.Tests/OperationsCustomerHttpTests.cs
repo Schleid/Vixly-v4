@@ -91,6 +91,23 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
         Assert.Contains("Enter a reason.", noReason, StringComparison.Ordinal);
         (HttpResponseMessage suspended, string _) = await owner.PostAsync(customerPath + "/status", page, ("status", "suspended"), ("reason", "Unpaid shipments"));
         Assert.Equal(customerPath + "?done=status", suspended.Headers.Location?.OriginalString);
+
+        // Owner, 2026-11-19: opened from the filtered list, the back link returns there, named; a save keeps the origin; another site never.
+        string origin = "/staff/customers?search=C00001";
+        (HttpResponseMessage _, string fromList) = await owner.GetAsync(customerPath + "?from=" + Uri.EscapeDataString(origin));
+        Assert.Contains("href=\"" + origin + "\"", fromList, StringComparison.Ordinal);
+        Assert.Contains("Back to Customers", fromList, StringComparison.Ordinal);
+        Assert.Contains("data-vx-return", fromList, StringComparison.Ordinal);
+        (HttpResponseMessage kept, string _) = await owner.PostAsync(customerPath + "/status?from=" + Uri.EscapeDataString(origin), fromList, ("status", "suspended"), ("reason", "Unpaid shipments"));
+        Assert.Equal(customerPath + "?done=status&from=" + Uri.EscapeDataString(origin), kept.Headers.Location?.OriginalString);
+        foreach (string unsafeOrigin in new[] { "//evil.example/x", "https://evil.example", "/customer/packages", "/staff/../evil" })
+        {
+            (HttpResponseMessage _, string refused) = await owner.GetAsync(customerPath + "?from=" + Uri.EscapeDataString(unsafeOrigin));
+            Assert.DoesNotContain("evil.example", refused, StringComparison.Ordinal);
+            Assert.Contains("href=\"/staff/customers\" class=\"ops-editor__back-link\"", refused, StringComparison.Ordinal);
+            (HttpResponseMessage notKept, string _) = await owner.PostAsync(customerPath + "/status?from=" + Uri.EscapeDataString(unsafeOrigin), refused, ("status", "suspended"), ("reason", "Unpaid shipments"));
+            Assert.Equal(customerPath + "?done=status", notKept.Headers.Location?.OriginalString);
+        }
         // Slice 5F step 2b: credit is the credit department's account now; the old toggle is gone.
         (HttpResponseMessage credit, string _) = await owner.PostAsync(customerPath + "/credit", page, ("allowed", "true"), ("reason", "Good customer since 2019"));
         Assert.True(credit.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.MethodNotAllowed);
@@ -274,6 +291,20 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
         Assert.Contains("Status only", WebUtility.HtmlDecode(forged), StringComparison.Ordinal);
         Assert.DoesNotContain("Amount due", forged, StringComparison.Ordinal);
 
+        // Owner, 2026-11-06: a ticket on behalf of the caller with nothing found under a number (a package not seen yet), their reference kept as said.
+        Assert.Contains("A ticket for this caller", WebUtility.HtmlDecode(notTheirs), StringComparison.Ordinal);
+        (HttpResponseMessage forCaller, string _) = await ada.PostAsync("/staff/support/request", notTheirs, ("caller", token), ("reference", "TBA3021884455"), ("topic", "Package"),
+            ("text", "Amazon says delivered, not in his account"));
+        Assert.Equal("/staff/support?done=request", forCaller.Headers.Location?.OriginalString);
+        (HttpResponseMessage noCaller, string _) = await ada.PostAsync("/staff/support/request", notTheirs, ("caller", "not-a-token"), ("text", "Anything"));
+        Assert.Null(noCaller.Headers.Location);
+        (HttpResponseMessage _, string packages) = await owner.GetAsync("/staff/tickets?topic=Package");
+        Assert.Contains("TBA3021884455", packages, StringComparison.Ordinal);
+        string callerTicket = Regex.Match(packages, "/staff/tickets/(?<id>[0-9a-f-]{36})\"").Groups["id"].Value;
+        (HttpResponseMessage _, string callerPage) = await owner.GetAsync("/staff/tickets/" + callerTicket);
+        Assert.Contains("Amazon says delivered, not in his account", callerPage, StringComparison.Ordinal);
+        Assert.Contains("Ada Lovelace", callerPage, StringComparison.Ordinal);
+
         // A carrier's number needs the phone first.
         (HttpResponseMessage _, string carrier) = await ada.PostAsync("/staff/support/case", caller, ("number", "1Z999AA10123456784"));
         Assert.Contains("A carrier's tracking number needs the caller's phone number first.", WebUtility.HtmlDecode(carrier), StringComparison.Ordinal);
@@ -285,7 +316,7 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
         Assert.Contains("Open customer service tickets", WebUtility.HtmlDecode(workspace), StringComparison.Ordinal);
 
         // Owner, 2026-10-29 (ticket desk): the call ticket is a ticket of the desk, for customer service, never the customer's.
-        (HttpResponseMessage _, string desk) = await owner.GetAsync("/staff/tickets");
+        (HttpResponseMessage _, string desk) = await owner.GetAsync("/staff/tickets?topic=Other");
         Assert.Contains("Support call", desk, StringComparison.Ordinal);
         string ticket = Regex.Match(desk, "/staff/tickets/(?<id>[0-9a-f-]{36})\"").Groups["id"].Value;
         (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/tickets/" + ticket);
@@ -310,6 +341,139 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
         await owner.PostAsync("/staff/people/" + adaId + "/outside", again, ("outside", "true"), ("days", tomorrow.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         (HttpResponseMessage _, string closed) = await ada.GetAsync("/staff/support");
         Assert.DoesNotContain("Find the caller", closed, StringComparison.Ordinal);
+    }
+
+    // Slice 5B step 2 (owner, 2026-11-06: "Claim processing module"): a claim from the first notice to closed, the approval above the company's amount,
+    // a recovery from the carrier, and nobody without the right sees any of it.
+    [SqlServerFact]
+    public async Task Claims_FromFirstNoticeToClosed_WithTheApprovalAboveTheCompanysAmount()
+    {
+        Guid tenant = NewTenant("claimco", "Claim Co");
+        using CookieClient owner = await OwnerAsync("claimco");
+        Guid jean = await RegisteredCustomerAsync(tenant, "jean@example.com", "C00001", "+50937123456");
+        string tracking = Vixly.Operations.Domain.Shipments.OperationsTrackingNumbers.Make("VX", new[] { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3 });
+        await ShipmentAsync(tenant, (jean, tracking));
+        string today = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        static string Key() => Guid.NewGuid().ToString("N");
+
+        using CookieClient handler = await StaffAsync(owner, "claimco", "Claims", "ops.claims.handle");
+        Assert.Contains("/staff/claims", (await handler.GetAsync("/staff")).Html, StringComparison.Ordinal);
+
+        // Opened on the shipment; the same incident twice is refused (the case holds every claim of it).
+        (HttpResponseMessage _, string desk) = await handler.GetAsync("/staff/claims");
+        (HttpResponseMessage opened, string _) = await handler.PostAsync("/staff/claims", desk, ("number", tracking), ("kind", "Damage"), ("foundOn", today), ("amount", "400"),
+            ("description", "The TV screen is cracked"), ("key", Key()));
+        string claim = opened.Headers.Location!.OriginalString.Split('?')[0];
+        Assert.StartsWith("/staff/claims/", claim, StringComparison.Ordinal);
+        (HttpResponseMessage _, string twice) = await handler.PostAsync("/staff/claims", desk, ("number", tracking), ("kind", "Damage"), ("foundOn", today), ("amount", "400"),
+            ("description", "Again"), ("key", Key()));
+        Assert.Contains("A claim of this kind is already open for this shipment", WebUtility.HtmlDecode(twice), StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string page) = await handler.GetAsync(claim);
+        page = WebUtility.HtmlDecode(page);
+        Assert.Contains("CL" + DateTime.UtcNow.ToString("yy", System.Globalization.CultureInfo.InvariantCulture), page, StringComparison.Ordinal);
+        Assert.Contains("Not insured", page, StringComparison.Ordinal);
+        Assert.Contains("C00001", page, StringComparison.Ordinal);
+
+        // Assessed, decided; with no approval amount set, the handler cannot settle alone.
+        Assert.Equal(claim + "?done=saved", (await handler.PostAsync(claim + "/change", page, ("action", "assess"), ("responsibility", "Transporter"), ("reserve", "380"),
+            ("key", Key()))).Response.Headers.Location?.OriginalString);
+        Assert.Equal(claim + "?done=decided", (await handler.PostAsync(claim + "/decide", page, ("outcome", "AcceptedInFull"), ("reason", "Accepted: the box arrived crushed"),
+            ("key", Key()))).Response.Headers.Location?.OriginalString);
+
+        // Claims step 3 (owner, 2026-11-08): the customer is emailed about a message and the decision, never about an internal note.
+        Guid claimId = Guid.Parse(claim["/staff/claims/".Length..]);
+        Assert.Equal(1, await OutboxCountAsync(Vixly.Operations.Application.Claims.OperationsClaimNotice.MessageType, claimId));
+        Assert.Equal(claim + "?done=written#history", (await handler.PostAsync(claim + "/write", page, ("message", "false"), ("text", "Internal: check the scans"), ("key", Key())))
+            .Response.Headers.Location?.OriginalString);
+        Assert.Equal(1, await OutboxCountAsync(Vixly.Operations.Application.Claims.OperationsClaimNotice.MessageType, claimId));
+        Assert.Equal(claim + "?done=written#history", (await handler.PostAsync(claim + "/write", page, ("message", "true"), ("text", "We will credit your account."), ("key", Key())))
+            .Response.Headers.Location?.OriginalString);
+        Assert.Equal(2, await OutboxCountAsync(Vixly.Operations.Application.Claims.OperationsClaimNotice.MessageType, claimId));
+        (HttpResponseMessage _, string alone) = await handler.PostAsync(claim + "/settle", page, ("method", "CreditOnAccount"), ("amount", "400"), ("key", Key()));
+        Assert.Contains("needs the approval", WebUtility.HtmlDecode(alone), StringComparison.Ordinal);
+        (HttpResponseMessage notApprover, string _) = await handler.PostAsync(claim + "/settle", page, ("approve", "true"), ("key", Key()));
+        Assert.Null(notApprover.Headers.Location);
+
+        // The Administrator approves; the handler settles.
+        (HttpResponseMessage _, string ownerPage) = await owner.GetAsync(claim);
+        Assert.Contains("Approve 400", WebUtility.HtmlDecode(ownerPage), StringComparison.Ordinal);
+        Assert.Equal(claim + "?done=approved", (await owner.PostAsync(claim + "/settle", ownerPage, ("approve", "true"), ("key", Key()))).Response.Headers.Location?.OriginalString);
+        Assert.Equal(claim + "?done=settled", (await handler.PostAsync(claim + "/settle", page, ("method", "CreditOnAccount"), ("amount", "400"), ("reference", "CN-1"),
+            ("key", Key()))).Response.Headers.Location?.OriginalString);
+
+        // A recovery from the carrier: open, then paid in part; closing waits for it.
+        Assert.Equal(claim + "?done=recovery", (await handler.PostAsync(claim + "/recoveries", page, ("party", "Transporter"), ("name", "Sky Cargo"), ("asked", "400"),
+            ("noticeBy", today), ("key", Key()))).Response.Headers.Location?.OriginalString.Split('#')[0]);
+        (HttpResponseMessage _, string withRecovery) = await handler.GetAsync(claim);
+        Assert.Contains("Some recoveries are still open", WebUtility.HtmlDecode((await handler.PostAsync(claim + "/change", withRecovery, ("action", "close"), ("key", Key()))).Html),
+            StringComparison.Ordinal);
+        string recovery = Regex.Match(withRecovery, "name=\"recovery\" value=\"(?<id>[0-9a-f-]{36})\"").Groups["id"].Value;
+        Assert.NotEmpty(recovery);
+        await handler.PostAsync(claim + "/recoveries", withRecovery, ("recovery", recovery), ("status", "Paid"), ("received", "150"), ("reference", "SC-88"), ("key", Key()));
+        (HttpResponseMessage _, string recovered) = await handler.GetAsync(claim);
+        Assert.Contains("250.00 USD", WebUtility.HtmlDecode(recovered), StringComparison.Ordinal);
+        Assert.Equal(claim + "?done=closed", (await handler.PostAsync(claim + "/change", recovered, ("action", "close"), ("key", Key()))).Response.Headers.Location?.OriginalString);
+        Assert.Contains(claim, (await handler.GetAsync("/staff/claims?group=closed")).Html, StringComparison.Ordinal);
+
+        // Claims step 3 (owner, 2026-11-08): the claims reports. The carrier was asked 400 and paid 150, nothing outstanding; the company paid 400 and got 150 back; nothing stays open.
+        string recoveries = WebUtility.HtmlDecode((await owner.GetAsync("/staff/reports/claims_recoveries")).Html);
+        Assert.Contains("400.00 USD", recoveries, StringComparison.Ordinal);
+        Assert.Contains("150.00 USD", recoveries, StringComparison.Ordinal);
+        Assert.Contains("The transporter", recoveries, StringComparison.Ordinal);
+        string loss = WebUtility.HtmlDecode((await owner.GetAsync("/staff/reports/claims_loss_ratio")).Html);
+        Assert.Contains("400.00 USD", loss, StringComparison.Ordinal);
+        Assert.Contains("150.00 USD", loss, StringComparison.Ordinal);
+        (HttpResponseMessage openReport, string openHtml) = await owner.GetAsync("/staff/reports/claims_open");
+        Assert.Equal(HttpStatusCode.OK, openReport.StatusCode);
+        Assert.Matches("<tbody>\\s*</tbody>", openHtml);
+        Assert.Contains("Your role does not allow this.", (await handler.GetAsync("/staff/reports/claims_loss_ratio")).Html, StringComparison.Ordinal);
+
+        // Nobody without the right: no menu item, no list, no case. The claim settings show only to whoever manages insurance.
+        using CookieClient wally = await PersonAsync(owner, "claimco", "wally", "Warehouse", "ops.parcels.view", "ops.insurance.view");
+        Assert.DoesNotContain("/staff/claims", (await wally.GetAsync("/staff")).Html, StringComparison.Ordinal);
+        Assert.Contains("Your role does not allow this.", (await wally.GetAsync("/staff/claims")).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await wally.GetAsync(claim)).Response.StatusCode);
+        Assert.DoesNotContain("/staff/insurance/claims-settings", (await wally.GetAsync("/staff/insurance")).Html, StringComparison.Ordinal);
+        Assert.Contains("/staff/insurance/claims-settings", (await owner.GetAsync("/staff/insurance")).Html, StringComparison.Ordinal);
+    }
+
+    // Claims step 3 (owner, 2026-11-08): a damage or claim ticket opens the claim with its reference and what was said already filled in.
+    [SqlServerFact]
+    public async Task ClaimTicket_OpensTheClaimForm_FilledIn()
+    {
+        Guid tenant = NewTenant("claimdesk", "Claim Desk Co");
+        using CookieClient owner = await OwnerAsync("claimdesk");
+        Guid jean = await RegisteredCustomerAsync(tenant, "jean@example.com", "C00001", "+50937123456");
+        string jeans = Vixly.Operations.Domain.Shipments.OperationsTrackingNumbers.Make("VX", new[] { 7, 7, 7, 1, 2, 3, 4, 5, 6, 7 });
+        await ShipmentAsync(tenant, (jean, jeans));
+
+        using CookieClient agent = await StaffAsync(owner, "claimdesk", "Calls", "ops.support.lookup");
+        (HttpResponseMessage _, string start) = await agent.GetAsync("/staff/support");
+        (HttpResponseMessage _, string caller) = await agent.PostAsync("/staff/support/caller", start, ("phone", "+50937123456"));
+        string token = Regex.Match(caller, "name=\"caller\" value=\"(?<token>[^\"]+)\"").Groups["token"].Value;
+        (HttpResponseMessage _, string found) = await agent.PostAsync("/staff/support/case", caller, ("caller", token), ("number", jeans));
+        Assert.Equal("/staff/support?done=request", (await agent.PostAsync("/staff/support/request", found, ("caller", token), ("number", jeans), ("topic", "Claim"),
+            ("text", "The fridge door is dented"))).Response.Headers.Location?.OriginalString);
+
+        string ticket = Regex.Match((await owner.GetAsync("/staff/tickets?topic=Claim")).Html, "/staff/tickets/(?<id>[0-9a-f-]{36})").Groups["id"].Value;
+        Assert.NotEmpty(ticket);
+        string page = WebUtility.HtmlDecode((await owner.GetAsync("/staff/tickets/" + ticket)).Html);
+        Match link = Regex.Match(page, "href=\"(?<link>/staff/claims\\?open=[^\"]+)\"");
+        Assert.True(link.Success);
+        Assert.Contains("Open a claim", page, StringComparison.Ordinal);
+        string form = WebUtility.HtmlDecode((await owner.GetAsync(link.Groups["link"].Value.Split('#')[0])).Html);
+        string reference = Vixly.Operations.Domain.Shipments.OperationsTrackingNumbers.Format(jeans);
+        Assert.Contains("value=\"" + reference + "\"", form, StringComparison.Ordinal);
+        Assert.Contains("The fridge door is dented</textarea>", form, StringComparison.Ordinal);
+
+        // Sent as filled in: the claim opens on the ticket's shipment.
+        (HttpResponseMessage opened, string _) = await owner.PostAsync("/staff/claims", (await owner.GetAsync("/staff/claims")).Html, ("number", reference), ("kind", "Damage"),
+            ("amount", "250"), ("description", "The fridge door is dented"), ("key", Guid.NewGuid().ToString("N")));
+        Assert.StartsWith("/staff/claims/", opened.Headers.Location?.OriginalString, StringComparison.Ordinal);
+
+        // The agent (no claims right) sees no such button where it can open the ticket.
+        Assert.DoesNotContain("/staff/claims?open=", (await agent.GetAsync("/staff/tickets/" + ticket)).Html, StringComparison.Ordinal);
     }
 
     // Owner, 2026-10-29 (ticket desk): a billing ticket goes to Finance only; the warehouse never sees it. Nobody takes it in time: the managers are told, once.
@@ -343,6 +507,10 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
 
         (HttpResponseMessage _, string fionaDesk) = await finance.GetAsync("/staff/tickets");
         Assert.Contains(ticket, fionaDesk, StringComparison.Ordinal);
+
+        // Owner, 2026-11-06: when managers are told is a setting, for whoever changes the company's settings only.
+        Assert.DoesNotContain("/staff/tickets/settings", fionaDesk, StringComparison.Ordinal);
+        Assert.Contains("/staff/tickets/settings", ownerDesk, StringComparison.Ordinal);
         (HttpResponseMessage _, string fionaPage) = await finance.GetAsync("/staff/tickets/" + ticket);
         Assert.Contains("Disputes the amount", fionaPage, StringComparison.Ordinal);
         Assert.Contains("I'm on it", WebUtility.HtmlDecode(fionaPage), StringComparison.Ordinal);
@@ -384,8 +552,7 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient browser = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await browser.GetAsync(new Uri(link).PathAndQuery);
-        await browser.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await browser.AcceptInvitationAsync(link, Password);
         await EnrolAsync(browser);
         return browser;
     }
@@ -555,8 +722,7 @@ public sealed partial class OperationsCustomerHttpTests : IClassFixture<Operatio
 
         string link = _host.Mailer.Invitations.Last().Link;
         CookieClient ada = _host.Browser(slug + ".techcrafters.ltd");
-        (HttpResponseMessage _, string invitation) = await ada.GetAsync(new Uri(link).PathAndQuery);
-        await ada.PostAsync("/invitation", invitation, ("token", Uri.UnescapeDataString(link.Split("token=")[1])), ("password", Password));
+        await ada.AcceptInvitationAsync(link, Password);
         await EnrolAsync(ada);
         return ada;
     }

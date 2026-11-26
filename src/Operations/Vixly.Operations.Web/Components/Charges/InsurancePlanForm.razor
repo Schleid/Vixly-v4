@@ -20,7 +20,7 @@ IMPORTANT NOTES:
     <input type="hidden" name="mode" value="@Mode" />
     @if (Plan is not null) { <input type="hidden" name="plan" value="@Plan.Id" /> }
     <div class="ops-charges-duo ops-editor__form-full">
-        <fieldset class="ops-editor__panel">
+        <fieldset class="ops-editor__panel ops-insurance-card">
             <legend>@T["ui.charges.insurance.product"]</legend>
             <div class="ops-editor__inline-field" style="margin-bottom: 0.5rem;">
                 <label style="flex: 1 1 14rem;">@T["ui.charges.insurance.name"] <input name="name" value="@(Plan?.Name)" maxlength="@OperationsInsurancePlan.NameMaxLength" required placeholder="@T["ui.charges.insurance.name_hint"]" /></label>
@@ -31,7 +31,7 @@ IMPORTANT NOTES:
             <label>@T["ui.charges.insurance.pitch_es"] <textarea name="pitch_es" rows="2" maxlength="@OperationsInsurancePlan.PitchMaxLength">@Plan?.PitchEs</textarea></label>
             <p class="ops-editor__hint">@T["ui.charges.insurance.pitch_hint"]</p>
         </fieldset>
-        <fieldset class="ops-editor__panel">
+        <fieldset class="ops-editor__panel ops-insurance-card">
             <legend>@T["ui.charges.insurance.price"]</legend>
             <label>@T["ui.charges.insurance.method"]
                 <select name="method">

@@ -11,6 +11,7 @@
 //
 // IMPORTANT NOTES:
 // - All means every status
+// - To send leaves out completed shipments
 // =========================================================
 public enum OperationsShipmentView
 {
@@ -22,5 +23,8 @@ public enum OperationsShipmentView
     // The waiting shipments of Slice 4D: packages not yet placed by their customer.
     Waiting = 2,
 
-    Cancelled = 3
+    Cancelled = 3,
+
+    // Owner, 2026-11-20: every parcel delivered or collected.
+    Completed = 4
 }

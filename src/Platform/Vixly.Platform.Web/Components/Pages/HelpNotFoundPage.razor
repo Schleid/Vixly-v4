@@ -1,5 +1,6 @@
 ﻿@page "/help-not-found"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 @* =========================================================
    FILE: HelpNotFoundPage.razor
@@ -15,4 +16,4 @@
    ========================================================= *@
 <PageTitle>@T["ui.help.not_found"]</PageTitle>
 <h1>@T["ui.help.not_found"]</h1>
-<p><a href="/help">@T["ui.help.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/help")">@Return.Label(T["ui.help.back"])</a></p>

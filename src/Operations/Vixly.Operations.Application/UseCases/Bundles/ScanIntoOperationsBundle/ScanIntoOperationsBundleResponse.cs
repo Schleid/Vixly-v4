@@ -34,6 +34,12 @@ public sealed class ScanIntoOperationsBundleResponse
 
     public bool Split { get; private init; }
 
+    // Owner, 2026-11-05 (H-4): a small bundle scanned into a hub bundle.
+    public Guid? InnerBundleId { get; private init; }
+
+    public static ScanIntoOperationsBundleResponse Inner(Guid innerBundleId, bool repeat, bool pastTarget) =>
+        new() { Succeeded = true, InnerBundleId = innerBundleId, Repeat = repeat, PastTarget = pastTarget };
+
     public static ScanIntoOperationsBundleResponse Success(Guid? parcelId, Guid? boxId, bool repeat, bool pastTarget, bool split)
     {
         return new ScanIntoOperationsBundleResponse { Succeeded = true, ParcelId = parcelId, BoxId = boxId, Repeat = repeat, PastTarget = pastTarget, Split = split };

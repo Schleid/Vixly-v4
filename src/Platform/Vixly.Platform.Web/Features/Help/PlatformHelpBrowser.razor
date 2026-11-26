@@ -1,6 +1,7 @@
 ﻿@inherits PlatformPresenterComponent<PlatformHelpPresenter>
 @using System.Globalization
 @using Vixly.Shared.UI.Primitives
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 @inject NavigationManager Navigation
 @* =========================================================
@@ -20,14 +21,14 @@
 @if (Presenter.State.NotFound)
 {
     <h1>@T["ui.help.not_found"]</h1>
-    <p><a href="/help">@T["ui.help.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/help")">@Return.Label(T["ui.help.back"])</a></p>
 }
 else
 {
     <section class="control-help">
         @if (Presenter.State.Article is { } article)
         {
-            <p><a href="/help">@T["ui.help.back"]</a></p>
+            <p><a data-vx-return="off" href="@Return.Href("/help")">@Return.Label(T["ui.help.back"])</a></p>
             <VxHelpArticle Title="@article.Metadata.Title" Html="@article.Html" RelatedLabel="@T["ui.help.related"]"
                 Related="@Presenter.State.Related.Select(item => new VxHelpRelatedLink(item.Metadata.Title, PlatformHelpCatalogue.Address(item.Language, item.Metadata.Slug))).ToArray()" />
         }

@@ -21,7 +21,8 @@ IMPORTANT NOTES:
 <EditorShell Title="@VixlyText.Format(T, "ui.pickup.shipment_title", "number", Number)" Company="@Company" Section="pickup" Error="@Error" Info="@Info">
     <div class="ops-list-bar" style="margin-bottom: 0.75rem;">
         <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
-            <a href="/staff/pickup?warehouse=@Here.Id" class="vx-button vx-button--secondary">@T["ui.pickup.back"]</a>
+            @* Owner, 2026-11-07: the pickup is processed here, so the clerk clears the screen for the next customer from here. *@
+            <a href="/staff/pickup" class="vx-button vx-button--secondary">@T["ui.pickup.clear"]</a>
             <span class="ops-editor__hint" style="margin: 0;">@Here.Code · @Here.Name</span>
         </div>
         <div class="ops-list-bar__actions">

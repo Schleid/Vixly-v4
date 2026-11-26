@@ -10,6 +10,7 @@ namespace Vixly.Operations.Application.UseCases.Staff.InviteOperationsStaffMembe
 //
 // RESPONSIBILITIES:
 // - Report success with its values, or the error code
+// - Say when the person was added but the email did not leave (owner, 2026-11-05), so the page offers to send it again
 //
 // IMPORTANT NOTES:
 // - Failure carries a code, never text (L-1)
@@ -26,9 +27,11 @@ public sealed class InviteOperationsStaffMemberResponse
 
     public Guid UserId { get; private init; }
 
-    public static InviteOperationsStaffMemberResponse Success(Guid userId)
+    public bool MailFailed { get; private init; }
+
+    public static InviteOperationsStaffMemberResponse Success(Guid userId, bool mailFailed = false)
     {
-        return new InviteOperationsStaffMemberResponse { Succeeded = true, UserId = userId };
+        return new InviteOperationsStaffMemberResponse { Succeeded = true, UserId = userId, MailFailed = mailFailed };
     }
 
     public static InviteOperationsStaffMemberResponse Failure(Error error)

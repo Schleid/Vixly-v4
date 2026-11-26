@@ -11,7 +11,7 @@ related: [branches-and-warehouses, ticket-desk]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Support/SupportPage.razor
   - src/Operations/Vixly.Operations.Web/Components/Staff/StaffMemberPage.razor
-updated: 2026-10-29
+updated: 2026-11-06
 review: needs-review
 ---
 
@@ -32,5 +32,21 @@ Un compte externe ne peut utiliser que les **Appels clients**, seulement ses jou
 
 Un appelant sans compte, comme un destinataire, n'obtient que le statut, avec le numéro de suivi de votre entreprise.
 
+## Un ticket pour l'appelant, sans rien trouvé
+Quand le téléphone de l'appelant correspond mais qu'aucun envoi ni colis n'est trouvé sous le numéro qu'il donne (un colis pas encore reçu, une question sur son compte), utilisez **Un ticket pour cet appelant**. Choisissez le sujet, ajoutez sa référence s'il en donne une (numéro de suivi du transporteur, numéro de commande) et écrivez ce qu'il demande. Le personnel voit le compte de l'appelant et agit ; vous ne voyez toujours rien de plus.
+
 ## Et ensuite
 L'agent choisit le sujet du ticket ; le service qui traite ce sujet le voit dans **Tickets** (voir *Le bureau des tickets*). Chaque recherche par téléphone ou numéro de suivi est enregistrée dans le journal d'audit, et un agent peut en faire au plus 60 par heure.
+
+## Exemple concret
+Le soutien externe retrouve exactement client ou expédition et répond avec la vue autorisée. À la création, choisissez date de fin, horaires et rôle. Vérifiez le fonctionnement durant la période permise.
+
+## Si l’action suivante est indisponible
+L’accès externe est plus étroit qu’un annuaire client. Ne partagez pas le compte propriétaire pour élargir la consultation. Fin et horaires sont des conditions réelles, à traiter par gestion du compte.
+
+## Sur cet écran
+1. Sujet Colis manquant ou erroné Facturation et paiement Retrait, livraison, destinataire Dommage ou réclamation; 2. Ouvrir un ticket d'appel.
+
+[![Appels clients et comptes externes](/help/media/operations-v2/fr-support-calls.png)](/help/media/operations-v2/fr-support-calls.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

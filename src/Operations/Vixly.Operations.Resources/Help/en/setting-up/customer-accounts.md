@@ -4,14 +4,16 @@ title: Suspend, reactivate, close or ban a customer
 summary: When a customer breaks your terms or asks to leave: what each action does, who can do it, and what the customer is told.
 section: setting-up
 order: 109
-permissions: [ops.customers.manage]
+permissions: [ops.customers.manage, ops.customer_terms.manage]
 conditions: []
-routes: [/staff/customers]
+routes: [/staff/settings/terms]
 related: [plan-modules]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerStatusPanel.razor
   - src/Operations/Vixly.Operations.Domain/Customers/OperationsCustomer.cs
-updated: 2026-10-31
+  - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsPage.razor
+  - src/Operations/Vixly.Operations.Domain/CustomerTerms/OperationsCustomerTermsDocument.cs
+updated: 2026-11-25
 review: ok
 ---
 
@@ -25,9 +27,25 @@ Open the customer from **Customers**. At the bottom of the page, choose the chan
 
 Only the Owner and administrators can ban a customer or reopen a closed account. Those who manage customers can suspend, reactivate and close.
 
+## Your terms and privacy notice
+Write them under **Terms and privacy**. Choose **New version**, a version name and **Start from**: **The starting text** is a plain template filled with your company's details. It is a starting point, not legal advice: have your lawyer review it. Replace every point marked [[ … ]], write English at least, then **Publish**. Untick **Customers must accept this version** for a small change. Customers accept at sign-up, and new terms come first at their next sign-in; **Tell my active customers by email when it takes effect** also emails them. At the counter, the customer's page shows whether they accepted: choose **Record the acceptance** once they sign on the screen, or **Record the signed paper** with a scan. Once published, a version never changes, and your website shows it with a footer link. Only staff allowed to write the terms see this page: by default the Owner and administrators.
+
 ## What happens to work in progress
 Packages already received and shipments already paid keep moving, and can still be picked up. A customer who is not active cannot be billed on credit: they pay before their goods are released.
 
 ## Good to know
 - The customer's page also lists their latest shipments, with where each one stands.
 - Credit accounts are opened and changed from **Credit**, not from the customer's page.
+
+## Worked example
+When a customer must temporarily stop using the service, open that customer's status area and choose the appropriate offered action with a factual reason. Review what the customer will be told before confirming. To restore service, use the supported reactivation action and inspect the saved status, rather than registering the same person again.
+
+## If the next action is unavailable
+Suspension, closure and banning have different purposes and consequences. Do not pick the strongest action because it appears first. Existing shipments or account obligations remain real work; a status change is not a refund, debt settlement or physical disposal decision. Never use another customer's account to continue the same visit.
+
+## On this screen
+1. New status Close the account Ban (breaks our terms, permanent); 2. Reason; 3. Change the status.
+
+[![Suspend, reactivate, close or ban a customer](/help/media/operations-v2/en-customer-accounts.png)](/help/media/operations-v2/en-customer-accounts.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

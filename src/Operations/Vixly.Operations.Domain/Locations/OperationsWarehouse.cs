@@ -109,6 +109,9 @@ public sealed class OperationsWarehouse : OperationsEntity
     // Slice 4C: an origin, where packages are dropped off.
     public bool IsOrigin => Status == OperationsLocationStatus.Active && Roles.HasFlag(OperationsWarehouseRoles.Receiving);
 
+    // Owner, 2026-11-05 (H-1): in use with the dispatch hub role: where packages land after customs, sorted and sent on to its towns.
+    public bool IsHub => Status == OperationsLocationStatus.Active && Roles.HasFlag(OperationsWarehouseRoles.DispatchHub);
+
     public bool Offers(OperationsDeliveryModes mode) => IsDestination && mode switch
     {
         OperationsDeliveryModes.Pickup => Roles.HasFlag(OperationsWarehouseRoles.PickupPoint),

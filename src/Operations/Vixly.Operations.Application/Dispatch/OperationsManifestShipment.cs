@@ -13,4 +13,8 @@
 // - Weights in kilograms; the layout shows the company's unit
 // =========================================================
 public sealed record OperationsManifestShipment(string Number, string CustomerCode, string Consignee, string CountryCode, int Pieces, decimal WeightKg, decimal DeclaredValue, string CurrencyCode,
-    string Contents);
+    string Contents)
+{
+    // Owner, 2026-11-05 (H-8): the small bundle it rides in, inside a hub bundle.
+    public string? Inside { get; init; }
+}

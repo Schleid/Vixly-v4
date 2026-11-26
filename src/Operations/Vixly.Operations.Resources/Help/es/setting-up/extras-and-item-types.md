@@ -27,3 +27,16 @@ Los suplementos añaden un cargo cuando se cumplen sus criterios en el trabajo d
 
 ## Qué ocurre después
 Compruebe la entrada y los importes programados. Desactivar un suplemento o tipo conserva su registro en lugar de eliminarlo. Crear un tipo no proporciona su precio: revise también la lista marítima correspondiente. Compruebe una cotización representativa antes de utilizar las reglas modificadas para atender a los clientes.
+
+## Ejemplo práctico
+Para un extra por declaración, nombre la línea pública, elija cálculo, conteo, palabras, servicio, entrega y destino. Revise si es tasa gubernamental. Para tipo marítimo, defina nombre y palabras y su precio en la lista correspondiente.
+
+## Si la siguiente acción no está disponible
+Un extra general afecta cotizaciones ajenas. La tasa pública queda separada y sin descuento ordinario. Precio por artículo marítimo difiere de peso aéreo. Pruebe declaraciones coincidentes y no coincidentes.
+
+## En esta pantalla
+1. Agregar un cargo adicional; 2. Nombre que se muestra en la línea; 3. Cargo del gobierno trasladado (aparte, nunca con descuento).
+
+[![Suplementos y tipos de artículos](/help/media/operations-v2/es-extras-and-item-types.png)](/help/media/operations-v2/es-extras-and-item-types.png)
+
+Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

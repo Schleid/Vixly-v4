@@ -28,3 +28,16 @@ Price lists give {brandName} the freight prices for a service, route and, option
 
 ## What happens next
 Check the version history after saving. A version that has started is read-only; create a new dated version for later prices. A scheduled version can be removed before it starts. Confirm the effective date before using the list in a quote. Publishing prices is a separate choice from saving them.
+
+## Worked example
+Choose the service and exact route, then decide whether the list is standard or belongs to a verified customer code. Add a price version with the intended start date and fill the rate fields for that service's charging method. Review the currently effective version separately from a future scheduled change. Test a quote for the intended route and customer before promising the new amount.
+
+## If the next action is unavailable
+A list can exist but have no price version effective on the quotation date. A customer-specific list can take precedence over the standard list. Editing a future version does not explain a different current price. Keep route, customer and effective date together when investigating a surprising quote.
+
+## On this screen
+1. Service Air standard; 2. From 1; 3. Amount 1.
+
+[![Price lists and versions](/help/media/operations-v2/en-price-lists.png)](/help/media/operations-v2/en-price-lists.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

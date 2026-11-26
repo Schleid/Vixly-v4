@@ -34,7 +34,10 @@ public sealed class OperationsCardCharge : OperationsEntity
         CurrencyCode = string.Empty;
     }
 
-    public Guid InvoiceId { get; private set; }
+    // None for a payment on the customer's credit account (credit accounts, owner, 2026-11-11, package 2).
+    public Guid? InvoiceId { get; private set; }
+
+    public bool OnAccount => InvoiceId is null;
 
     public Guid CustomerId { get; private set; }
 
@@ -90,7 +93,7 @@ public sealed class OperationsCardCharge : OperationsEntity
     public decimal OtherTotal => OtherTenders.Sum(tender => tender.Amount);
 
     public static OperationsCardCharge Start(Guid tenantId, OperationsInvoice invoice, OperationsCardChannel channel, Guid? startedBy, Guid? readerId, bool live, DateTimeOffset utcNow,
-        IReadOnlyList<OperationsTenderDraft>? others = null, bool zelleTermsAccepted = false)
+        IReadOnlyList<OperationsTenderDraft>? others = null, bool zelleTermsAccepted = false, Guid? at = null)
     {
         ArgumentNullException.ThrowIfNull(invoice);
         invoice.EnsureIssued();
@@ -119,13 +122,54 @@ public sealed class OperationsCardCharge : OperationsEntity
         {
             InvoiceId = invoice.Id,
             CustomerId = invoice.CustomerId,
-            WarehouseId = invoice.WarehouseId,
+            // Charged where it is paid: a freight-collect invoice at its destination (owner, 2026-11-05).
+            WarehouseId = at ?? invoice.WarehouseId,
             Channel = channel,
             Status = OperationsCardChargeStatus.Started,
             Amount = amount,
             OtherTenders = before,
             ZelleTermsAccepted = zelleTermsAccepted && before.Any(tender => tender.Method == OperationsPaymentMethod.Zelle),
             CurrencyCode = invoice.CurrencyCode,
+            StartedByUserId = startedBy,
+            ReaderId = readerId,
+            Live = live
+        };
+    }
+
+    // Credit accounts (owner, 2026-11-11, section 6): a card payment of any amount up to the balance, on the account, not on an invoice.
+    public static OperationsCardCharge StartOnAccount(Guid tenantId, Guid customerId, Guid warehouseId, decimal amount, decimal balance, string currencyCode, OperationsCardChannel channel,
+        Guid? startedBy, Guid? readerId, bool live, DateTimeOffset utcNow)
+    {
+        if (amount <= 0m || decimal.Round(amount, 2) != amount)
+        {
+            throw new DomainException(OperationsPaymentErrors.AmountInvalid);
+        }
+
+        if (amount > balance)
+        {
+            throw new DomainException(OperationsCreditErrors.PaymentAboveBalance);
+        }
+
+        if (ZeroDecimal.Contains(currencyCode, StringComparer.OrdinalIgnoreCase) && decimal.Truncate(amount) != amount)
+        {
+            throw new DomainException(OperationsPaymentErrors.AmountInvalid);
+        }
+
+        if (!Enum.IsDefined(channel) || (channel == OperationsCardChannel.Reader) != (readerId is not null) || (channel == OperationsCardChannel.Portal) != (startedBy is null))
+        {
+            throw new DomainException(OperationsCardErrors.ReaderInvalid);
+        }
+
+        return new OperationsCardCharge(tenantId, utcNow)
+        {
+            InvoiceId = null,
+            CustomerId = customerId,
+            WarehouseId = warehouseId,
+            Channel = channel,
+            Status = OperationsCardChargeStatus.Started,
+            Amount = amount,
+            OtherTenders = new List<OperationsTenderDraft>(),
+            CurrencyCode = currencyCode,
             StartedByUserId = startedBy,
             ReaderId = readerId,
             Live = live

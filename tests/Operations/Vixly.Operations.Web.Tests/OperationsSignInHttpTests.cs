@@ -151,6 +151,23 @@ public sealed class OperationsSignInHttpTests : IClassFixture<OperationsWebDatab
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    // Owner, 2026-11-19: a sign-in page left open too long (or signed in from another tab) goes to the workspace instead of an error;
+    // the stale form is never processed.
+    [SqlServerFact]
+    public async Task StaleSignInForm_FromOurPage_GoesToTheWorkspace()
+    {
+        Guid tenant = NewTenant("stalecorp", "active");
+        await _host.InviteOwnerAsync(tenant);
+        using CookieClient browser = _host.Browser("stalecorp.techcrafters.ltd");
+        (HttpResponseMessage _, string page) = await browser.GetAsync("/staff");
+
+        (HttpResponseMessage response, string _) = await browser.PostAsync("/staff/sign-in", page.Replace("value=\"", "value=\"x", StringComparison.Ordinal),
+            ("email", "a@b.example"), ("password", "x"));
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/staff", response.Headers.Location?.OriginalString);
+    }
+
     [SqlServerFact]
     public async Task LiveTenant_NeverShowsSetup()
     {

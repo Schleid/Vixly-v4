@@ -25,3 +25,16 @@ Les paramètres définissent comment {brandName} enregistre la livraison à domi
 
 ## Et ensuite
 Lisez le résultat et rouvrez le formulaire pour confirmer les choix. Une tentative et une remise réussie sont des résultats différents. Le personnel doit encore enregistrer le résultat réel et ses justificatifs dans le parcours de livraison. Autoriser les espèces ici ne reçoit pas d’argent et ne règle aucune facture.
+
+## Exemple concret
+Choisissez téléphone ou feuille signée, preuves à la porte, avis de départ, espèces et issue des visites échouées. Vérifiez planning et écran livreur avant d’affecter une tournée réelle.
+
+## Si l’action suivante est indisponible
+Sans espèces à livraison, un impayé n’est pas admissible parce qu’un livreur est libre. La signature papier se recueille sur feuille ; la photo exige le téléphone. Fixez le traitement des échecs avant les tentatives répétées.
+
+## Sur cet écran
+1. Sur une page téléphone, au fil de la tournée (les livreurs se connectent); 2. Sur la feuille de route imprimée ; le personnel saisit les résultats ensuite; 3. Une signature.
+
+[![Paramètres de livraison](/help/media/operations-v2/fr-delivery-settings.png)](/help/media/operations-v2/fr-delivery-settings.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

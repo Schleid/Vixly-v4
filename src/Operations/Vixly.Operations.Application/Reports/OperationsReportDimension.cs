@@ -24,5 +24,10 @@ public enum OperationsReportDimension
 
     Warehouse = 5,
 
-    Method = 6
+    Method = 6,
+
+    // Owner, 2026-11-07 (manager reports): one line per dispatch that arrived, and one line per driver.
+    Dispatch = 7,
+
+    Driver = 8
 }

@@ -26,3 +26,16 @@ The customer mailbox identifies the receiving address that {brandName} gives its
 
 ## What happens next
 Reopen the warehouse and check the recorded choice. Only one warehouse is the customer mailbox; selecting this one removes that choice from the previous warehouse. Review the customer-facing mailbox address before distributing delivery instructions. Changing warehouse information does not redirect packages already sent to an old address. Coordinate address changes with your company’s customer support and receiving team.
+
+## Worked example
+Choose the receiving warehouse whose real street address customers should give online sellers. Confirm street, suite, city, region, postal code, country and receiving contact information. Check the customer portal's mailbox display using a sample customer: the address identifies the receiving place, while that customer's mailbox code identifies whose box it is. Explain that the code must accompany the customer's name when ordering.
+
+## If the next action is unavailable
+Do not choose a destination pickup point as the overseas buying address merely because it is nearest the customer. A missing or wrong mailbox code can leave a received box unidentified. Changing the company's mailbox choice does not automatically redirect a package already ordered to the previous address.
+
+## On this screen
+1. Customers’ mailbox; 2. Street address; 3. City.
+
+[![Choose the customers’ mailbox](/help/media/operations-v2/en-customers-mailbox.png)](/help/media/operations-v2/en-customers-mailbox.png)
+
+Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

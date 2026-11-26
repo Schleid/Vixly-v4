@@ -31,7 +31,10 @@ public sealed class GetMyOperationsCardPaymentUseCase
 
     private readonly IOperationsBillingRepository _billing;
 
+    private readonly IOperationsPaymentRepository _payments;
+
     public GetMyOperationsCardPaymentUseCase(
+        IOperationsPaymentRepository payments,
         OperationsCustomerAccounts accounts,
         OperationsCardDesk cards,
         IOperationsCardRepository store,
@@ -41,6 +44,7 @@ public sealed class GetMyOperationsCardPaymentUseCase
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
         _store = store ?? throw new ArgumentNullException(nameof(store));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
+        _payments = payments ?? throw new ArgumentNullException(nameof(payments));
     }
 
     public async Task<GetMyOperationsCardPaymentResponse> ExecuteAsync(
@@ -56,8 +60,14 @@ public sealed class GetMyOperationsCardPaymentUseCase
             return GetMyOperationsCardPaymentResponse.Failure(OperationsCustomerAuthErrors.SessionRequired);
         }
 
-        if (await _store.GetChargeAsync(request.ChargeId, cancellationToken) is not { } charge || charge.CustomerId != signedIn.Customer.Id
-            || await _billing.GetInvoiceAsync(charge.InvoiceId, cancellationToken) is not { } invoice)
+        if (await _store.GetChargeAsync(request.ChargeId, cancellationToken) is not { } charge || charge.CustomerId != signedIn.Customer.Id)
+        {
+            return GetMyOperationsCardPaymentResponse.Failure(OperationsCardErrors.ChargeNotFound);
+        }
+
+        Vixly.Operations.Domain.Billing.OperationsInvoice? invoice = charge.InvoiceId is { } invoiceId ? await _billing.GetInvoiceAsync(invoiceId, cancellationToken) : null;
+
+        if (invoice is null && !charge.OnAccount)
         {
             return GetMyOperationsCardPaymentResponse.Failure(OperationsCardErrors.ChargeNotFound);
         }
@@ -67,7 +77,9 @@ public sealed class GetMyOperationsCardPaymentUseCase
             await _cards.RefreshAsync(secret, charge, cancellationToken);
         }
 
-        return GetMyOperationsCardPaymentResponse.Success(invoice.Id, invoice.Number, charge.Status, charge.Amount, charge.CurrencyCode,
-            charge.Status == OperationsCardChargeStatus.Started ? charge.PageUrl : null);
+        // Credit accounts (owner, 2026-11-11): a card payment on the account names the customer's code, and leads to its receipt once paid.
+        Guid? receipt = charge.OnAccount && charge.PaymentId is { } part ? (await _payments.GetPaymentAsync(part, cancellationToken))?.AccountPaymentId : null;
+        return GetMyOperationsCardPaymentResponse.Success(invoice?.Id ?? Guid.Empty, invoice?.Number ?? signedIn.Customer.Code ?? string.Empty, charge.Status, charge.Amount,
+            charge.CurrencyCode, charge.Status == OperationsCardChargeStatus.Started ? charge.PageUrl : null, charge.OnAccount, receipt);
     }
 }

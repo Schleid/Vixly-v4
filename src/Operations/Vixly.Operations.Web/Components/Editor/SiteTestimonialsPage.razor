@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: SiteTestimonialsPage.razor
 
@@ -21,11 +21,12 @@ IMPORTANT NOTES:
 @inherits OperationsAllowedComponent
 @using Vixly.Operations.Domain.Access
 @using Vixly.Operations.Application.Site
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.testimonials.title"]" Company="@Company" Section="site" Error="@Error" Info="@Info">
     <div class="ops-record-top">
-        <a class="ops-editor__back-link" href="/staff/site">← @T["ui.testimonials.back"]</a>
+        <a class="ops-editor__back-link" data-vx-return="off" href="@Return.Href("/staff/site")">← @Return.Label(T["ui.testimonials.back"])</a>
     </div>
 
     @if (PortalInPlan && Can(OperationsPermissions.BrandEdit))

@@ -25,3 +25,16 @@ Les paramètres définissent comment {brandName} enregistre la remise au comptoi
 
 ## Et ensuite
 Rouvrez la page et confirmez les règles avant de les appliquer au comptoir. Les jours gratuits et les frais de stockage sont distincts des justificatifs recueillis à la remise. Modifier cette configuration ne libère aucune expédition, ne règle aucun solde et ne prouve pas qu’un client a reçu ses marchandises.
+
+## Exemple concret
+Choisissez les preuves demandées : identité, signature, code ou photo. Vérifiez facturation à destination et stockage, activation, gratuité et tarif journalier par colis. Enregistrez puis examinez le retrait d’une expédition prête pour vérifier la politique.
+
+## Si l’action suivante est indisponible
+Les preuves concernent le collecteur réel. Un tarif de stockage ne paie ni ne libère. Une preuve activée nécessite matériel et procédure utilisables ; ne faites pas inventer une signature ou contourner un code.
+
+## Sur cet écran
+1. Une pièce d’identité (ses 4 derniers caractères sont gardés); 2. Une signature à l’écran; 3. Un code de retrait envoyé au client.
+
+[![Paramètres du retrait](/help/media/operations-v2/fr-pickup-settings.png)](/help/media/operations-v2/fr-pickup-settings.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

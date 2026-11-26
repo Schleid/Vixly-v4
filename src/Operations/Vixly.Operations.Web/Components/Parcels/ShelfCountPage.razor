@@ -14,10 +14,11 @@ IMPORTANT NOTES:
 =========================================================
 *@
 @using Vixly.Operations.Application.Receiving
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.shelfcount.of", "shelf", Count.ShelfCode)" Company="@Company" Section="inventory" Error="@Error" Info="@(Done is null ? null : T["ui.shelfcount.done." + Done].Value)">
-    <p><a href="/staff/parcels/shelf-counts">@T["ui.shelfcount.back"]</a></p>
+    <p><a data-vx-return="off" href="@Return.Href("/staff/parcels/shelf-counts")">@Return.Label(T["ui.shelfcount.back"])</a></p>
     <section class="ops-editor__panel" aria-labelledby="count-title">
         <h2 id="count-title" class="ops-section-title">@Count.ShelfCode · @Count.WarehouseName</h2>
         @if (Count.IsOpen)

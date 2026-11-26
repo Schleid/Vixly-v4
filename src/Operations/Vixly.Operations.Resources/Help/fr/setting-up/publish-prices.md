@@ -27,3 +27,16 @@ Les prix publics permettent à {brandName} de choisir les tarifs standards visib
 
 ## Et ensuite
 Consultez les prix présentés aux clients une fois les deux choix corrects. Un tarif public ne garantit pas le montant total de chaque expédition : suppléments et caractéristiques restent applicables. Retirer la publication est distinct de désactiver le tarif utilisé par le personnel.
+
+## Exemple concret
+Vérifiez service, trajet et prix actifs de la liste standard. Marquez sa publication puis activez les prix publics dans les réglages. Consultez la vue visiteur pour le bon trajet. Les tarifs négociés d’un client restent privés.
+
+## Si l’action suivante est indisponible
+Réglage global et choix de publication de la liste comptent tous deux. Un seul ne publie pas tous les prix. Une version future n’est pas celle d’aujourd’hui ; une estimation publique n’impose pas le même montant final à chacun.
+
+## Sur cet écran
+1. Publier les tarifs sur le site public (les grilles marquées à publier).
+
+[![Afficher les prix sur le site et le portail](/help/media/operations-v2/fr-publish-prices.png)](/help/media/operations-v2/fr-publish-prices.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

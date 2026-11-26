@@ -72,6 +72,13 @@ public sealed class GetOperationsInsurancePolicyUseCase
 
         DateOnly today = Vixly.Operations.Domain.Locations.OperationsTimeZones.Today(_timeProvider.GetUtcNow(), (await _settings.FindAsync(cancellationToken))?.TimeZone);
         IReadOnlyList<OperationsInsurancePlan> covers = (await _charges.ListInsurancePlansAsync(cancellationToken)).Where(plan => plan.PolicyId == policy.Id).ToList();
-        return GetOperationsInsurancePolicyResponse.Success(policy, covers, today, access!.Has(OperationsPermissions.InsuranceManage) || access.IsAdministrator);
+        IReadOnlyList<OperationsInsuranceDeclaration> declarations = policy.Declarations == OperationsDeclarationFrequency.None
+            ? Array.Empty<OperationsInsuranceDeclaration>()
+            : await _insurance.ListDeclarationsAsync(policy.Id, cancellationToken);
+        (DateOnly From, DateOnly To)? due = OperationsInsuranceDeclaration.LastPeriod(policy.Declarations, today) is { } period && declarations.All(item => item.PeriodFrom != period.From)
+            && !(policy.StartsOn > period.To)
+            ? period
+            : null;
+        return GetOperationsInsurancePolicyResponse.Success(policy, covers, today, access!.Has(OperationsPermissions.InsuranceManage) || access.IsAdministrator, declarations, due);
     }
 }

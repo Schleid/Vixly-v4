@@ -31,11 +31,17 @@ internal sealed class OperationsReportReaderMoney
         _context = context ?? throw new ArgumentNullException(nameof(context));
     }
 
+    // Owner, 2026-11-05 (C-7): company shipments are not sales; their invoices, sent from the company's own account, are left out.
+    private Task<Guid> CompanyAccountAsync(CancellationToken cancellationToken) =>
+        _context.Customers.AsNoTracking().Where(item => item.IsCompanyAccount).Select(item => item.Id).FirstOrDefaultAsync(cancellationToken);
+
     internal async Task<OperationsReportTable> SalesAsync(OperationsReportQuery query, CancellationToken cancellationToken)
     {
         List<Guid> places = query.Places.Select(place => place.Id).ToList();
+        Guid company = await CompanyAccountAsync(cancellationToken);
         var invoices = await _context.Invoices.AsNoTracking()
-            .Where(item => item.Status == OperationsInvoiceStatus.Issued && item.IssuedOn >= query.From && item.IssuedOn <= query.To && places.Contains(item.WarehouseId))
+            .Where(item => item.Status == OperationsInvoiceStatus.Issued && item.IssuedOn >= query.From && item.IssuedOn <= query.To && places.Contains(item.WarehouseId)
+                && item.CustomerId != company)
             .GroupBy(item => new { item.IssuedOn, item.ServiceCode, item.Route, item.CustomerId, item.WarehouseId })
             .Select(group => new { group.Key, Count = group.Count(), Subtotal = group.Sum(item => item.Subtotal), Tax = group.Sum(item => item.TaxTotal), Total = group.Sum(item => item.Total) })
             .ToListAsync(cancellationToken);
@@ -110,8 +116,9 @@ internal sealed class OperationsReportReaderMoney
     internal async Task<OperationsReportTable> ReceivablesAsync(OperationsReportQuery query, CancellationToken cancellationToken)
     {
         List<Guid> places = query.Places.Select(place => place.Id).ToList();
+        Guid company = await CompanyAccountAsync(cancellationToken);
         var owed = await _context.Invoices.AsNoTracking()
-            .Where(item => item.Status == OperationsInvoiceStatus.Issued && item.IssuedOn <= query.To && places.Contains(item.WarehouseId)
+            .Where(item => item.Status == OperationsInvoiceStatus.Issued && item.IssuedOn <= query.To && places.Contains(item.WarehouseId) && item.CustomerId != company
                 && item.Total - item.CreditedTotal - item.PaidTotal - item.PendingTotal + item.RefundedTotal > 0m)
             .Select(item => new { item.CustomerId, Due = item.DueOn ?? item.IssuedOn, Owed = item.Total - item.CreditedTotal - item.PaidTotal - item.PendingTotal + item.RefundedTotal })
             .ToListAsync(cancellationToken);
@@ -191,7 +198,7 @@ internal sealed class OperationsReportReaderMoney
     {
         (DateTimeOffset fromUtc, DateTimeOffset toUtc) = Range(query);
         TimeZoneInfo zone = Zone(query.CompanyTimeZone);
-        List<DateTimeOffset> created = await _context.Customers.AsNoTracking().Where(item => item.CreatedUtc >= fromUtc && item.CreatedUtc < toUtc)
+        List<DateTimeOffset> created = await _context.Customers.AsNoTracking().Where(item => item.CreatedUtc >= fromUtc && item.CreatedUtc < toUtc && !item.IsCompanyAccount)
             .Select(item => item.CreatedUtc).ToListAsync(cancellationToken);
         var booked = await _context.Shipments.AsNoTracking().Where(item => item.BookedUtc >= fromUtc && item.BookedUtc < toUtc)
             .Select(item => new { item.CustomerId, Booked = item.BookedUtc!.Value }).ToListAsync(cancellationToken);
@@ -227,7 +234,7 @@ internal sealed class OperationsReportReaderMoney
         List<Guid> places = query.Places.Select(place => place.Id).ToList();
         Dictionary<Guid, TimeZoneInfo> zones = Zones(query);
         var shipments = (await _context.Shipments.AsNoTracking()
-                .Where(item => places.Contains(item.OriginWarehouseId) && item.BookedUtc >= fromUtc && item.BookedUtc < toUtc)
+                .Where(item => places.Contains(item.OriginWarehouseId) && item.BookedUtc >= fromUtc && item.BookedUtc < toUtc && !item.IsCompanyUse)
                 .Select(item => new
                 {
                     item.CustomerId,
@@ -265,7 +272,7 @@ internal sealed class OperationsReportReaderMoney
         DateTime midnight = query.To.AddDays(1).ToDateTime(TimeOnly.MinValue);
         DateTimeOffset end = new DateTimeOffset(midnight, zone.GetUtcOffset(midnight)).ToUniversalTime();
         DateTimeOffset since = end.AddDays(-query.Days);
-        var last = await _context.Shipments.AsNoTracking().Where(item => item.BookedUtc != null && item.BookedUtc < end)
+        var last = await _context.Shipments.AsNoTracking().Where(item => item.BookedUtc != null && item.BookedUtc < end && !item.IsCompanyUse)
             .GroupBy(item => item.CustomerId)
             .Select(group => new { group.Key, Count = group.Count(), Last = group.Max(item => item.BookedUtc!.Value) })
             .Where(item => item.Last < since)
@@ -295,6 +302,67 @@ internal sealed class OperationsReportReaderMoney
                 group.Count(), group.Sum(item => item.Estimated ?? 0m), group.Sum(item => item.BilledTotal ?? 0m),
                 group.Where(item => item.BilledTotal is not null).Sum(item => item.BilledTotal!.Value - (item.Estimated ?? 0m))
             }))), 0, 4) is var table ? table with { Totals = Hide(query, table.Totals.ToArray()) } : null!;
+    }
+
+    // Owner, 2026-11-05 (C-7): each company shipment booked in the period, in booking order: its number, the reason, who asked and who approved (or "waiting");
+    // its parcels, the value it was priced at and its share of the carriers' cost. Not sales: nothing earned.
+    internal async Task<OperationsReportTable> CompanyShipmentsAsync(OperationsReportQuery query, CancellationToken cancellationToken)
+    {
+        (DateTimeOffset fromUtc, DateTimeOffset toUtc) = Range(query);
+        List<Guid> places = query.Places.Select(place => place.Id).ToList();
+        var shipments = await _context.Shipments.AsNoTracking()
+            .Where(item => item.IsCompanyUse && item.BookedUtc >= fromUtc && item.BookedUtc < toUtc && places.Contains(item.OriginWarehouseId))
+            .OrderBy(item => item.BookedUtc).Select(item => new { item.Id, item.Number }).Take(2000).ToListAsync(cancellationToken);
+        List<Guid> ids = shipments.Select(item => item.Id).ToList();
+        var invoices = await _context.Invoices.AsNoTracking().Where(item => item.ShipmentId != null && ids.Contains(item.ShipmentId.Value) && item.Kind == OperationsInvoiceKind.Shipment)
+            .Select(item => new { item.Id, Shipment = item.ShipmentId!.Value, item.Total }).ToListAsync(cancellationToken);
+        List<Guid> invoiceIds = invoices.Select(item => item.Id).ToList();
+        var notes = await _context.CreditNotes.AsNoTracking().Where(item => item.Kind == OperationsCreditNoteKind.CompanyUse && invoiceIds.Contains(item.InvoiceId))
+            .Select(item => new { item.InvoiceId, item.Reason, item.RequestedByUserId, item.DecidedByUserId, item.Status, item.RequestedUtc }).ToListAsync(cancellationToken);
+        Dictionary<Guid, int> parcels = await _context.Parcels.AsNoTracking().Where(item => item.ShipmentId != null && ids.Contains(item.ShipmentId.Value))
+            .GroupBy(item => item.ShipmentId!.Value).Select(group => new { group.Key, Count = group.Count() }).ToDictionaryAsync(item => item.Key, item => item.Count, cancellationToken);
+        Dictionary<Guid, decimal> cost = await _context.DispatchShipments.AsNoTracking().Where(item => ids.Contains(item.ShipmentId))
+            .GroupBy(item => item.ShipmentId).Select(group => new { group.Key, Cost = group.Sum(item => item.CostShare ?? 0m) }).ToDictionaryAsync(item => item.Key, item => item.Cost, cancellationToken);
+        List<Guid> people = notes.SelectMany(item => new[] { item.RequestedByUserId, item.DecidedByUserId ?? Guid.Empty }).Where(id => id != Guid.Empty).Distinct().ToList();
+        Dictionary<Guid, string> names = await _context.Users.AsNoTracking().Where(item => people.Contains(item.Id)).ToDictionaryAsync(item => item.Id, item => item.FullName, cancellationToken);
+        List<OperationsReportRow> rows = new();
+
+        foreach (var shipment in shipments)
+        {
+            var invoice = invoices.FirstOrDefault(item => item.Shipment == shipment.Id);
+            var note = invoice is null ? null : notes.Where(item => item.InvoiceId == invoice.Id).OrderByDescending(item => item.RequestedUtc).FirstOrDefault();
+            string who = note is null ? "—"
+                : names.GetValueOrDefault(note.RequestedByUserId, "—") + " → " + (note.Status == OperationsCreditNoteStatus.Approved && note.DecidedByUserId is { } approver
+                    ? names.GetValueOrDefault(approver, "—") : "…");
+            rows.Add(new OperationsReportRow(new OperationsReportLabel(Text: (shipment.Number ?? string.Empty) + " · " + (note?.Reason ?? "—") + " · " + who),
+                Hide(query, new decimal?[] { parcels.GetValueOrDefault(shipment.Id), invoice?.Total ?? 0m, cost.GetValueOrDefault(shipment.Id) })));
+        }
+
+        decimal?[] totals = Hide(query, new decimal?[] { rows.Sum(row => row.Values[0] ?? 0m), rows.Sum(row => row.Values[1] ?? 0m), rows.Sum(row => row.Values[2] ?? 0m) });
+        return new OperationsReportTable(rows.Take(OperationsReportTable.MaxRows).ToList(), totals) { Truncated = rows.Count > OperationsReportTable.MaxRows };
+    }
+
+    // Owner, 2026-11-05 (E-9): each employee's discounted invoices issued in the period, one line per employee and month: how many, the discount and the level's cap now.
+    internal async Task<OperationsReportTable> EmployeeDiscountsAsync(OperationsReportQuery query, CancellationToken cancellationToken)
+    {
+        var invoices = await _context.Invoices.AsNoTracking()
+            .Where(item => item.EmployeeDiscountUserId != null && item.Status == OperationsInvoiceStatus.Issued && item.IssuedOn >= query.From && item.IssuedOn <= query.To)
+            .Select(item => new { User = item.EmployeeDiscountUserId!.Value, item.IssuedOn, item.EmployeeDiscountLevel, Amount = item.EmployeeDiscountAmount ?? 0m })
+            .ToListAsync(cancellationToken);
+        List<Guid> people = invoices.Select(item => item.User).Distinct().ToList();
+        Dictionary<Guid, string> names = await _context.Users.AsNoTracking().Where(item => people.Contains(item.Id)).ToDictionaryAsync(item => item.Id, item => item.FullName, cancellationToken);
+        Dictionary<Guid, decimal> caps = await (from discount in _context.EmployeeDiscounts.AsNoTracking()
+                                                join level in _context.EmployeeDiscountLevels.AsNoTracking() on discount.LevelId equals level.Id
+                                                where people.Contains(discount.UserId)
+                                                select new { discount.UserId, level.MonthlyCap }).ToDictionaryAsync(item => item.UserId, item => item.MonthlyCap, cancellationToken);
+        List<OperationsReportRow> rows = invoices.GroupBy(item => (item.User, Month: new DateOnly(item.IssuedOn.Year, item.IssuedOn.Month, 1)))
+            .OrderBy(group => names.GetValueOrDefault(group.Key.User, string.Empty), StringComparer.CurrentCulture).ThenBy(group => group.Key.Month)
+            .Select(group => new OperationsReportRow(new OperationsReportLabel(Text: names.GetValueOrDefault(group.Key.User, "—") + " · " + group.Key.Month.ToString("yyyy-MM",
+                    System.Globalization.CultureInfo.InvariantCulture) + " · " + (group.Last().EmployeeDiscountLevel ?? string.Empty)),
+                Hide(query, new decimal?[] { group.Count(), group.Sum(item => item.Amount), caps.TryGetValue(group.Key.User, out decimal cap) ? cap : null })))
+            .ToList();
+        decimal?[] totals = Hide(query, new decimal?[] { rows.Sum(row => row.Values[0] ?? 0m), rows.Sum(row => row.Values[1] ?? 0m), null });
+        return new OperationsReportTable(rows.Take(OperationsReportTable.MaxRows).ToList(), totals) { Truncated = rows.Count > OperationsReportTable.MaxRows };
     }
 
     // Hours from departure to arrival of each leg that arrived in the period, per carrier and route.

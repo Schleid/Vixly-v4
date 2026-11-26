@@ -6,7 +6,7 @@ PURPOSE:
 The number of things waiting on a page, beside its menu entry (owner, 2026-11-04).
 
 RESPONSIBILITIES:
-- Show the count when it is above zero; refresh it when the person moves to another page
+- Show the count when it is above zero; refresh it when the person moves to another page, and every 30 seconds while the page is open (owner, 2026-11-08)
 
 IMPORTANT NOTES:
 - Feature component (ADR-0001): behaviour lives in the presenter
@@ -28,6 +28,8 @@ IMPORTANT NOTES:
 
     private bool _listening;
 
+    private readonly CancellationTokenSource _stop = new();
+
     protected override async Task OnParametersSetAsync()
     {
         if (!_listening)
@@ -39,6 +41,35 @@ IMPORTANT NOTES:
         await Presenter.LoadAsync(Attention);
     }
 
+    // Only once the page is live in the browser: a prerendered page has nobody to update.
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _ = WatchAsync(_stop.Token);
+        }
+    }
+
+    private async Task WatchAsync(CancellationToken stop)
+    {
+        try
+        {
+            using PeriodicTimer timer = new(NavCountPresenter.Every);
+            while (await timer.WaitForNextTickAsync(stop))
+            {
+                await InvokeAsync(() => Presenter.RefreshAsync(Attention));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The page closed.
+        }
+        catch (ObjectDisposedException)
+        {
+            // The page closed.
+        }
+    }
+
     private void Moved(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs args) =>
         _ = InvokeAsync(() => Presenter.LoadAsync(Attention));
 
@@ -47,6 +78,8 @@ IMPORTANT NOTES:
         if (disposing)
         {
             Navigation.LocationChanged -= Moved;
+            _stop.Cancel();
+            _stop.Dispose();
         }
 
         base.Dispose(disposing);

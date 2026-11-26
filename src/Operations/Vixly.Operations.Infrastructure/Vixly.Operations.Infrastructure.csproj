@@ -30,6 +30,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Items\item-starter-list.json" LogicalName="Vixly.Operations.Infrastructure.Items.item-starter-list.json" />
+    <!-- Owner, 2026-11-25: the starting terms and privacy notice, one file per kind and language. -->
+    <EmbeddedResource Include="CustomerTerms\*.md" LogicalName="Vixly.Operations.Infrastructure.CustomerTerms.%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

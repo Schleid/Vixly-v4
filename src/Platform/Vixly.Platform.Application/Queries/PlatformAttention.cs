@@ -16,5 +16,8 @@ public enum PlatformAttention
 {
     Approvals = 0,
     Zelle = 1,
-    TenantChanges = 2
+    TenantChanges = 2,
+
+    // Contact requests not yet answered (owner, 2026-11-08).
+    Leads = 3
 }

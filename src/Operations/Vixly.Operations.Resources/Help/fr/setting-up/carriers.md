@@ -27,3 +27,16 @@ Les fiches décrivent les transporteurs utilisés par {brandName} et leurs tarif
 
 ## Et ensuite
 Vérifiez destination et date après l’enregistrement. Un tarif ultérieur remplace le précédent à partir de son début. Un tarif futur peut être retiré avant cette date. Enregistrer un transporteur ou coût ne publie pas de prix clients et ne crée pas de départ ; configurez ces éléments dans leurs parcours respectifs.
+
+## Exemple concret
+Créez le transporteur réel avec mode, compte et préfixe aérien si nécessaire. Choisissez destination, début et coût aérien ou maritime. Distinguez coût transporteur et prix vendu au client. Vérifiez le coût calculé du départ.
+
+## Si l’action suivante est indisponible
+Sans tarif applicable, coût inconnu ne signifie pas zéro. Une version future n’est pas celle d’aujourd’hui. Enregistrer une référence principale n’émet pas le document de la compagnie aérienne.
+
+## Sur cet écran
+1. Nom; 2. Préfixe de la compagnie; 3. Type Aérien Maritime Routier.
+
+[![Transporteurs et leurs tarifs](/help/media/operations-v2/fr-carriers.png)](/help/media/operations-v2/fr-carriers.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

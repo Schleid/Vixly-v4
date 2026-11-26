@@ -1,0 +1,95 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsPanel.razor
+
+PURPOSE:
+A customer's acceptance of the company's terms, on the counter and on the customer's page (owner, 2026-11-25).
+
+RESPONSIBILITIES:
+- Say whether the customer accepted the terms in effect, when and how
+- At the counter: record it, signed on the screen or on paper scanned; list every acceptance with its proof
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown only when the company has terms that need acceptance, or the customer accepted some before
+- The counter is never held back: shipping, paying and pickup go on whether or not the customer accepted
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.CustomerTerms
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+@inject Vixly.Shared.Hosting.Assets.VixlyAssetUrls AssetUrl
+
+@if (Status is { } status && (status.Current is not null || status.History.Count > 0))
+{
+    <section class="ops-editor__panel ops-customer-terms-panel" aria-labelledby="customer-terms-title">
+        <h2 id="customer-terms-title">@T["ui.customer_terms.kind.Terms"]</h2>
+        @if (status.Accepted is { } accepted)
+        {
+            <p><span class="ops-editor__status" data-status="accepted">@T["ui.customer_terms.customer.accepted"]</span> @Line(accepted)</p>
+        }
+        else if (status.Current is { } current)
+        {
+            <p><span class="ops-editor__status" data-status="due">@T["ui.customer_terms.customer.not_accepted"]</span> @VixlyText.Format(T, "ui.customer_terms.customer.version", "version", current.Version)</p>
+            @if (CanRecord)
+            {
+                <p class="ops-editor__hint">@T["ui.customer_terms.customer.counter_hint"] <a href="@("/" + Language + "/terms")" target="_blank" rel="noopener">@T["ui.customer_terms.customer.print"]</a></p>
+                <form method="post" action="@("/staff/counter/customers/" + status.CustomerId + "/terms")" class="ops-counter__pad" data-signature-pad>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="documentId" value="@current.Id" />
+                    <input type="hidden" name="signature" />
+                    <p class="ops-editor__hint">@T["ui.customer_terms.customer.sign_here"]</p>
+                    <canvas width="600" height="160" aria-label="@T["ui.customer_terms.customer.sign_here"]"></canvas>
+                    <p>
+                        <button type="button" class="vx-button vx-button--secondary" data-signature-clear>@T["ui.counter.sign_clear"]</button>
+                        <button type="submit" class="vx-button vx-button--primary">@T["ui.customer_terms.customer.record_signed"]</button>
+                    </p>
+                </form>
+                <script src="@AssetUrl.Url("/js/ops-signature.js")" defer></script>
+                <form method="post" action="@("/staff/counter/customers/" + status.CustomerId + "/terms/paper")" enctype="multipart/form-data" class="ops-editor__inline">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="documentId" value="@current.Id" />
+                    <label>@T["ui.customer_terms.customer.scan"] <input type="file" name="scan" accept="application/pdf,image/png,image/jpeg" required /></label>
+                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.customer_terms.customer.record_paper"]</button>
+                </form>
+            }
+        }
+        @if (status.History.Any(item => item.Id != status.Accepted?.Id))
+        {
+            <details>
+                <summary>@T["ui.customer_terms.customer.history"]</summary>
+                <ul>
+                    @foreach (OperationsCustomerTermsAcceptance item in status.History.Where(item => item.Id != status.Accepted?.Id))
+                    {
+                        <li>@Line(item)</li>
+                    }
+                </ul>
+            </details>
+        }
+    </section>
+}
+
+@code {
+    [Parameter] public OperationsCustomerTermsView? Status { get; set; }
+
+    [Parameter] public bool CanRecord { get; set; }
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    private static string Language => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "fr" or "es" ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : "en";
+
+    private RenderFragment Line(OperationsCustomerTermsAcceptance item) => __builder =>
+    {
+        <span>@VixlyText.Format(T, "ui.customer_terms.customer.line", new Dictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["version"] = item.Version,
+            ["date"] = Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(item.AcceptedUtc, TimeZone),
+            ["source"] = T["ui.customer_terms.source." + item.Source].Value
+        })</span>
+        @if (item.EvidenceKey is not null)
+        {
+            <span> · <a href="@("/staff/customers/" + item.CustomerId + "/terms/" + item.Id + "/proof")" target="_blank" rel="noopener">@T["ui.customer_terms.customer.proof"]</a></span>
+        }
+    };
+}

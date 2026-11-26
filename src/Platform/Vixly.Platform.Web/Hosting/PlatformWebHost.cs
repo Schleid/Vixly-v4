@@ -66,6 +66,8 @@ public static class PlatformWebHost
         Vixly.Shared.Hosting.Jobs.VixlyJobStagger.Add(builder.Services);
         builder.Services.AddPlatformApplication();
         builder.Services.AddVixlyForwardedHeaders(builder.Configuration);
+        // Owner, 2026-11-07: addresses outside the Blazor router (the sign-in pages) carry a fingerprint of their content too.
+        Vixly.Shared.Hosting.Assets.VixlyAssetUrlsServiceCollectionExtensions.AddVixlyAssetUrls(builder.Services);
 
         builder.Services.AddHttpContextAccessor();
         builder.Services.AddScoped<PlatformInteractiveRequest>();
@@ -104,6 +106,9 @@ public static class PlatformWebHost
         });
 
         builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+        // Back links return to the page they were opened from (owner, 2026-11-19).
+        Vixly.Shared.Hosting.Navigation.VixlyReturnSetup.AddVixlyReturn<Vixly.Platform.Web.Navigation.PlatformReturnPages>(builder.Services);
 
         configure?.Invoke(builder);
 

@@ -28,3 +28,16 @@ Préparez un emplacement sûr avant de remplacer les codes de récupération. Ga
 
 ## Et ensuite
 Les nouveaux codes rendent les anciens inutilisables et ne sont affichés qu’une fois. Fermer une session n’approuve ni ne révoque cet appareil pour le personnel. Si vous ne reconnaissez pas une session, prévenez la personne responsable du soutien aux comptes de votre entreprise.
+
+## Exemple concret
+Utilisez votre page pour mot de passe, vérification et préférences proposées. Vérifiez le compte, confirmez et lisez le résultat. Gardez la récupération hors notes partagées. Pour l’état ou les sessions d’un autre, utilisez la gestion du personnel.
+
+## Si l’action suivante est indisponible
+Modifier votre compte n’ajoute pas d’entrepôt ni de menu. Ne partagez pas mot de passe ou authentificateur. Avant de terminer toutes les sessions, vérifiez que vous pouvez réussir votre prochaine connexion.
+
+## Sur cet écran
+1. Langue de mes pages et e-mails English Français Español; 2. Enregistrer.
+
+[![Votre mot de passe, vos codes et votre langue](/help/media/operations-v2/fr-your-account.png)](/help/media/operations-v2/fr-your-account.png)
+
+Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

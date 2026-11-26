@@ -64,7 +64,13 @@ public static class CustomerInvoiceEndpoints
                 Invoices = call.Value,
                 Credit = credit.Value is { HasAccount: true } account ? account : null,
                 Error = call.Value is null ? CustomerPortalEndpoints.Describe(text, call) : null,
-                Info = done == "reported" ? Vixly.Shared.Localization.VixlyText.Format(text, "ui.pay.reported", "number", Clip(number)) : null
+                Info = done switch
+                {
+                    "reported" => Vixly.Shared.Localization.VixlyText.Format(text, "ui.pay.reported", "number", Clip(number)),
+                    "account_reported" => Vixly.Shared.Localization.VixlyText.Format(text, "ui.account_pay.reported", "number", Clip(number)),
+                    "signed" => text["ui.credit_sign.done"].Value,
+                    _ => null
+                }
             });
         });
 

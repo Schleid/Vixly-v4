@@ -38,7 +38,7 @@ public static class OperationsPlanModules
 
     private static readonly Dictionary<string, string[]> Permissions = new(StringComparer.Ordinal)
     {
-        [Insurance] = new[] { OperationsPermissions.InsuranceView, OperationsPermissions.InsuranceManage },
+        [Insurance] = new[] { OperationsPermissions.InsuranceView, OperationsPermissions.InsuranceManage, OperationsPermissions.ClaimsHandle, OperationsPermissions.ClaimsApprove },
         [CreditAccounts] = new[] { OperationsPermissions.CustomersCredit },
         [Supplies] = new[] { OperationsPermissions.SuppliesStock },
         [HomeDelivery] = new[] { OperationsPermissions.DeliveryPlan, OperationsPermissions.DeliveryDrive },
@@ -49,7 +49,7 @@ public static class OperationsPlanModules
     // Staff pages of each module, also those shared with other permissions (settings, configuration).
     private static readonly Dictionary<string, string[]> Pages = new(StringComparer.Ordinal)
     {
-        [Insurance] = new[] { "/staff/insurance" },
+        [Insurance] = new[] { "/staff/insurance", "/staff/claims" },
         [CreditAccounts] = new[] { "/staff/credit", "/staff/settings/credit" },
         [Supplies] = new[] { "/staff/supplies" },
         [HomeDelivery] = new[] { "/staff/delivery", "/staff/drive", "/staff/settings/delivery" },

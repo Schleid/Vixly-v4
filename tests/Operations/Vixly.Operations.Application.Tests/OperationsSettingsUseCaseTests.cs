@@ -37,15 +37,16 @@ public sealed class OperationsSettingsUseCaseTests
     private readonly FakeShippingServiceStore _services = new();
 
     [Fact]
-    public async Task StaffWideRule_MakesStaffWithoutAnAppEnrol()
+    public async Task RequireMfaYes_MakesStaffWithoutAnAppEnrol()
     {
         OperationsUser staff = Staff("ada@northwind.example");
+        _kit.Store.Settings = OperationsTenantSettings.CreateDefault(_kit.TenantId, _kit.Clock.GetUtcNow());
+        _kit.Store.Settings.ChangeRequireMfa(false, _kit.Clock.GetUtcNow());
 
         BeginOperationsSignInResponse before = await Begin("ada@northwind.example");
         Assert.NotEmpty(before.SessionToken);
 
-        _kit.Store.Settings = OperationsTenantSettings.CreateDefault(_kit.TenantId, _kit.Clock.GetUtcNow());
-        _kit.Store.Settings.RequireSecondFactor(true, _kit.Clock.GetUtcNow());
+        _kit.Store.Settings.ChangeRequireMfa(true, _kit.Clock.GetUtcNow());
 
         BeginOperationsSignInResponse after = await Begin("ada@northwind.example");
         Assert.Empty(after.SessionToken);
@@ -60,25 +61,24 @@ public sealed class OperationsSettingsUseCaseTests
         OperationsUser owner = _kit.Owner(withApp: true);
         OperationsUser clerk = Staff("ada@northwind.example");
 
-        Assert.Equal("ops.access.permission_required", (await Update(As(clerk), secondFactor: false)).Error?.Code);
-        Assert.True((await Update(As(owner), secondFactor: true)).Succeeded);
-        Assert.True(_kit.Store.Settings!.RequireSecondFactorForAllStaff);
+        Assert.Equal("ops.access.permission_required", (await Update(As(clerk))).Error?.Code);
+        Assert.True((await Update(As(owner))).Succeeded);
+        Assert.NotNull(_kit.Store.Settings);
         Assert.Contains(_kit.Store.Audit, entry => entry.ActionCode == "ops.settings.changed");
     }
 
     [Fact]
-    public async Task TurningTheRuleOff_NeedsAFreshCode()
+    public async Task ChangingTheCurrency_NeedsAFreshCode()
     {
         OperationsUser owner = _kit.Owner(withApp: true);
         OperationsAuthorizationContext context = As(owner);
-        Assert.True((await Update(context, secondFactor: true)).Succeeded);
+        Assert.True((await Update(context)).Succeeded);
 
         _kit.Clock.Advance(TimeSpan.FromMinutes(10));
 
-        Assert.True((await Update(context, secondFactor: true)).Succeeded);
-        Assert.Equal("ops.access.step_up_required", (await Update(context, secondFactor: false)).Error?.Code);
-        Assert.Equal("ops.access.step_up_required", (await Update(context, secondFactor: true, currency: "HTG")).Error?.Code);
-        Assert.True(_kit.Store.Settings!.RequireSecondFactorForAllStaff);
+        Assert.True((await Update(context)).Succeeded);
+        Assert.Equal("ops.access.step_up_required", (await Update(context, currency: "HTG")).Error?.Code);
+        Assert.Equal("USD", _kit.Store.Settings!.CurrencyCode);
     }
 
     [Fact]
@@ -93,7 +93,7 @@ public sealed class OperationsSettingsUseCaseTests
         Assert.False(Assert.Single(first.Items, item => item.Code == "settings").Done);
         Assert.True(Assert.Single(first.Items, item => item.Code == "staff").Done);
 
-        Assert.True((await Update(As(owner), secondFactor: false)).Succeeded);
+        Assert.True((await Update(As(owner))).Succeeded);
         Assert.True(Assert.Single((await Checklist(As(owner))).Items, item => item.Code == "settings").Done);
     }
 
@@ -154,14 +154,13 @@ public sealed class OperationsSettingsUseCaseTests
     private Task<BeginOperationsSignInResponse> Begin(string email) =>
         _kit.Begin().ExecuteAsync(_kit.Context, new BeginOperationsSignInRequest { Email = email, Password = "a long enough password" }, CancellationToken.None);
 
-    private Task<UpdateOperationsTenantSettingsResponse> Update(OperationsAuthorizationContext context, bool secondFactor, string currency = "USD") =>
+    private Task<UpdateOperationsTenantSettingsResponse> Update(OperationsAuthorizationContext context, string currency = "USD") =>
         new UpdateOperationsTenantSettingsUseCase(new Fakes.FakeChargeStore(), new Fakes.FakeBillingStore(), Access(), _kit.Store, _kit.Audit, _kit.Store, _kit.Clock, new Fakes.FakeIdleTimes()).ExecuteAsync(context, new UpdateOperationsTenantSettingsRequest
         {
             CurrencyCode = currency,
             WeightUnit = OperationsWeightUnit.Kilogram,
             DimensionUnit = OperationsDimensionUnit.Centimetre,
             DeliveryModes = OperationsDeliveryModes.Pickup,
-            RequireSecondFactorForAllStaff = secondFactor,
             ShipmentPrefix = "SH",
             ReceivingPrefix = "RC",
             InvoicePrefix = "INV",

@@ -12,7 +12,7 @@ Platform.Api must be running first. Operations.Web asks it which demo tenants ar
 |---|---|---|---|
 | Owner (if their invitation was never used) | the Owner contact Platform has for the tenant (Platform console, tenant page) | `Harbour demo 2026!` | code from the demo key |
 | Administrator | `admin@{slug}.example`, for example `admin@andes-courier.example` | `Harbour demo 2026!` | code from the demo key |
-| Front desk (the counter: find customers, create their shipments, enter their parcels; staff, locations, services and website, read only) | `staff@{slug}.example` | `Harbour demo 2026!` | none |
+| Front desk (the counter: find customers, create their shipments, enter their parcels; staff, locations, services and website, read only) | `staff@{slug}.example` | `Harbour demo 2026!` | code from the demo key (since 2026-11-06: Require MFA is for every staff member; a front desk seeded before sets up an app at the next sign-in, or with Require MFA = No signs in with the password) |
 
 ## Customer portal
 

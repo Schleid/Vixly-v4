@@ -13,8 +13,8 @@ namespace Vixly.Shared.Hosting;
 // Treats a request the browser abandoned (closed tab, second click, lost connection) as normal, not as an error (ADR-0019).
 //
 // RESPONSIBILITIES:
-// - Catch the cancellation raised because the client went away, including the database error SqlClient raises instead
-//   ("Operation cancelled by user") when a query is cancelled mid-read
+// - Catch the cancellation raised because the client went away, including the errors SqlClient raises instead
+//   ("Operation cancelled by user", as a SqlException or as an InvalidOperationException) when a query is cancelled
 // - Log it at Debug and answer 499 when nothing was sent yet
 //
 // IMPORTANT NOTES:
@@ -59,12 +59,16 @@ public static class VixlyClientDisconnects
         }
     }
 
-    // A cancelled query surfaces as OperationCanceledException, or as a DbException (SqlException "Operation cancelled by user") from a reader cancelled mid-read.
+    private const string SqlClient = "Microsoft.Data.SqlClient";
+
+    // A cancelled query surfaces as OperationCanceledException, as a DbException (SqlException "Operation cancelled by user") from a reader cancelled mid-read,
+    // or as an InvalidOperationException from SqlClient with the same words (owner's startup errors, 2026-11-08).
     private static bool IsCancellation(Exception exception)
     {
         for (Exception? current = exception; current is not null; current = current.InnerException)
         {
-            if (current is OperationCanceledException or DbException)
+            if (current is OperationCanceledException or DbException
+                || (current is InvalidOperationException && string.Equals(current.Source, SqlClient, StringComparison.Ordinal)))
             {
                 return true;
             }

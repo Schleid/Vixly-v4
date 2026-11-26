@@ -26,6 +26,15 @@ public static class OperationsInvoiceWords
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(line);
 
+        // Interest (owner, 2026-11-11): "Interest for October 2026".
+        if (line.ChargeKind == Vixly.Operations.Domain.Charges.OperationsChargeLineKind.Interest)
+        {
+            return Vixly.Shared.Localization.VixlyText.Format(text, "ui.charges.line.interest_for", "month",
+                DateOnly.TryParseExact(line.Code + "-01", "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateOnly day)
+                    ? day.ToString("MMMM yyyy", System.Globalization.CultureInfo.CurrentUICulture)
+                    : line.Code ?? string.Empty);
+        }
+
         return line.ChargeKind is { } kind
             ? OperationsChargeWords.Line(text, kind, line.Label, line.Piece, line.Quantity, line.Basis)
             : (line.Label ?? string.Empty) + (line.Code is { } code ? " (" + code + ")" : string.Empty);

@@ -46,6 +46,12 @@ internal sealed class OperationsBundleConfiguration : IEntityTypeConfiguration<O
 
         builder.Ignore(bundle => bundle.IsOpen);
         builder.Ignore(bundle => bundle.Filled);
+
+        // Owner, 2026-11-05 (H-3, H-5): the kind, and the hub bundle a small bundle travels in.
+        builder.Ignore(bundle => bundle.IsHub);
+        builder.Ignore(bundle => bundle.RidesInside);
+        builder.HasOne<OperationsBundle>().WithMany().HasForeignKey(bundle => bundle.ParentBundleId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(bundle => new { bundle.TenantId, bundle.ParentBundleId }).HasFilter("[ParentBundleId] IS NOT NULL");
         builder.HasOne<OperationsWarehouse>().WithMany().HasForeignKey(bundle => bundle.WarehouseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<OperationsWarehouse>().WithMany().HasForeignKey(bundle => bundle.DestinationWarehouseId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(bundle => new { bundle.TenantId, bundle.Number }).IsUnique();

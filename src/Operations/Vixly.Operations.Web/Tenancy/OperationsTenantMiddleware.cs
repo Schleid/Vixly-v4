@@ -20,7 +20,7 @@ namespace Vixly.Operations.Web.Tenancy;
 // - Send unknown hosts to 404, suspended tenants to "not available", tenants being set up to the setup pages
 //
 // IMPORTANT NOTES:
-// - Health checks and static files skip it
+// - Health checks, static files and the emailed data export link skip it
 // - Platform unreachable gives a "try again" page (503), never a 404
 // - The tenant comes only from the host, never from a cookie or form (S-2)
 // =========================================================
@@ -55,7 +55,8 @@ public sealed class OperationsTenantMiddleware
 
         PathString path = http.Request.Path;
 
-        if (path.StartsWithSegments("/health") || path.StartsWithSegments("/_framework") || path.StartsWithSegments("/_content") || (Path.HasExtension(path.Value) && !IsTenantFile(path)))
+        // Owner, 2026-11-26: the data export link of a closed company works while its site does not; the link names the company itself.
+        if (path.StartsWithSegments("/health") || path.StartsWithSegments("/data-export") || path.StartsWithSegments("/_framework") || path.StartsWithSegments("/_content") || (Path.HasExtension(path.Value) && !IsTenantFile(path)))
         {
             await _next(http);
             return;

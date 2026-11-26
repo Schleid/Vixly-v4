@@ -37,6 +37,15 @@ internal sealed class OperationsInvoiceConfiguration : IEntityTypeConfiguration<
         builder.Property(invoice => invoice.TaxName).HasMaxLength(OperationsBillingLimits.TaxNameMaxLength);
         builder.Property(invoice => invoice.Note).HasMaxLength(OperationsBillingLimits.NoteMaxLength);
 
+        // Owner, 2026-11-05 (E-5, E-9): the employee discount it carries, and the report's month by employee.
+        builder.Property(invoice => invoice.EmployeeDiscountLevel).HasMaxLength(Vixly.Operations.Domain.EmployeeDiscounts.OperationsEmployeeDiscountLimits.NameMaxLength);
+        builder.Property(invoice => invoice.EmployeeDiscountPercent).HasPrecision(5, 2);
+        builder.Property(invoice => invoice.EmployeeDiscountAmount).HasPrecision(14, 2);
+        // Credit accounts (owner, 2026-11-11): what was charged to the account.
+        builder.Property(invoice => invoice.ChargedAmount).HasPrecision(14, 2);
+        builder.Ignore(invoice => invoice.ChargedToAccount);
+        builder.HasIndex(invoice => new { invoice.TenantId, invoice.EmployeeDiscountUserId, invoice.IssuedOn }).HasFilter("[EmployeeDiscountUserId] IS NOT NULL");
+
         foreach (string money in new[] { nameof(OperationsInvoice.Gross), nameof(OperationsInvoice.DiscountTotal), nameof(OperationsInvoice.Subtotal), nameof(OperationsInvoice.TaxTotal),
             nameof(OperationsInvoice.Total), nameof(OperationsInvoice.CreditedTotal), nameof(OperationsInvoice.PaidTotal), nameof(OperationsInvoice.PendingTotal),
             nameof(OperationsInvoice.RefundedTotal) })

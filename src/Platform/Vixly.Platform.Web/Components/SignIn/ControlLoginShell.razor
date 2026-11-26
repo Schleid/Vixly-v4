@@ -9,6 +9,7 @@ IMPORTANT NOTES:
 - Other authentication screens keep their own shell
 =========================================================
 *@
+@inject Vixly.Shared.Hosting.Assets.VixlyAssetUrls AssetUrl
 @inject IStringLocalizer<PlatformText> T
 <!DOCTYPE html>
 <html lang="@CurrentLang">
@@ -19,13 +20,13 @@ IMPORTANT NOTES:
     <meta name="robots" content="noindex" />
     <title>@Title · @T["ui.app.name"]</title>
     <link rel="icon" type="image/png" href="/img/vixly-icon.png" />
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-theme.css" />
-    <link rel="stylesheet" href="/css/vixly.css" />
-    <link rel="stylesheet" href="/_content/Vixly.Shared.UI/vixly-primitives.css" />
-    <link rel="stylesheet" href="/css/control-entry.css?v=20261020-3" />
-    <script src="/js/control-theme.js"></script>
-    <script src="/js/passkeys.js" defer></script>
-    <script src="/_content/Vixly.Shared.UI/vixly-forms.js" defer></script>
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-theme.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/vixly.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-primitives.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/control-entry.css")" />
+    <script src="@AssetUrl.Url("/js/control-theme.js")"></script>
+    <script src="@AssetUrl.Url("/js/passkeys.js")" defer></script>
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-forms.js")" defer></script>
 </head>
 <body class="vx-auth control-entry">
     <header class="control-entry__bar">

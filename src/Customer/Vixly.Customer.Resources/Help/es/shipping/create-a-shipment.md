@@ -12,7 +12,7 @@ sources:
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentFormPage.razor
   - src/Customer/Vixly.Customer.Web/Components/Portal/ShipmentDestinationFields.razor
   - src/Customer/Vixly.Customer.Web/Portal/CustomerShipmentEndpoints.cs
-updated: 2026-10-27
+updated: 2026-11-11
 review: needs-review
 signed_out: false
 ---
@@ -23,9 +23,9 @@ Un envío indica a {brandName} adónde debe mandar sus mercancías después de q
 1. Abra **Mis paquetes** y elija **Nuevo envío**.
 2. Elija el destino mostrado. Seleccione recogida o entrega a domicilio cuando se ofrezcan. Para domicilio, complete la dirección del destinatario, no la del almacén.
 3. Revise **Servicio** si aparece. En **Número de paquetes**, indique cuántos paquetes espera en este envío. El valor previsto ayuda a estimar; no es un pago.
-4. Compruebe **Destinatario** y **Teléfono del destinatario (con el código del país, por ejemplo +509)**. Corresponden a quien recibe las mercancías en el destino final.
+4. Compruebe **Destinatario** y **Teléfono del destinatario (con el código del país, por ejemplo +1)**. Corresponden a quien recibe las mercancías en el destino final.
 5. Revise las opciones. Elija seguro después de leer las condiciones y completar la aceptación solicitada.
-6. En **Paquetes para poner en él**, seleccione los paquetes anunciados o recibidos correspondientes, si aparecen.
+6. En **Paquetes para poner en él**, seleccione los paquetes anunciados o recibidos correspondientes, si aparecen. Si no aparece ninguno, puede crear el envío para mercancías que entregue a la empresa y añadir paquetes después.
 7. Revise destino y selección y elija **Crear el envío**.
 
 ## Qué ocurre después

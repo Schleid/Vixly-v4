@@ -25,8 +25,9 @@ IMPORTANT NOTES:
             @* The action waiting for this code (owner, 2026-11-04): only this page's code sends it. *@
             <input type="hidden" name="step" value="@Step" />
         }
-        <p class="ops-stepup-desc">@T[HasSecondFactor ? "ui.confirm.body" : PasswordConfirms ? "ui.confirm.body_password" : "ui.confirm.enrol_first"]</p>
-        @if (HasSecondFactor)
+        <p class="ops-stepup-desc">@T[PasswordConfirms ? "ui.confirm.body_password" : HasSecondFactor ? "ui.confirm.body" : "ui.confirm.enrol_first"]</p>
+        @* Require MFA = No: the password for everyone, also someone who set up an app (owner, 2026-11-06). *@
+        @if (!PasswordConfirms && HasSecondFactor)
         {
             <div class="ops-stepup-row">
                 <div class="ops-stepup-field">

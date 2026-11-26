@@ -37,13 +37,14 @@ public static class OperationsSiteJsonLd
                 ["url"] = url,
                 ["description"] = description,
                 ["logo"] = page.Image(site.Settings.LogoImageId) is { } logo ? page.Origin + logo : null,
+                ["email"] = site.Settings.ContactEmail,
                 ["sameAs"] = new[] { site.Settings.FacebookUrl, site.Settings.InstagramUrl, site.Settings.XUrl, site.Settings.LinkedInUrl, site.Settings.YouTubeUrl, site.Settings.TikTokUrl }
                     .Where(link => link is not null).ToArray(),
                 ["contactPoint"] = site.Contacts.SelectMany(contact => contact.Phones.Select(phone => new Dictionary<string, object?>
                 {
                     ["@type"] = "ContactPoint",
                     ["telephone"] = phone,
-                    ["email"] = contact.Email,
+                    ["email"] = site.Settings.ContactEmail,
                     ["contactType"] = "customer service",
                     ["areaServed"] = contact.CountryCode
                 })).ToArray()

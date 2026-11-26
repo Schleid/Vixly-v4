@@ -11,6 +11,8 @@ namespace Vixly.Platform.Web.Tests;
 //
 // RESPONSIBILITIES:
 // - A sign-in post without the antiforgery token is refused
+// - The passkey enrolment options, which read no form field,
+//   are refused without the token too (app review 2026-11-08)
 // - The eleventh sign-in post in a minute from one address
 //   answers 429
 // - Every response carries the security headers
@@ -52,6 +54,17 @@ public sealed class PlatformConsoleHttpTests
         HttpResponseMessage response = await host.Client().PostAsync("/sign-in", SignInForm);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PasskeyEnrolmentOptions_WithoutTheAntiforgeryToken_AreRefused()
+    {
+        await using PlatformConsoleHost host = await PlatformConsoleHost.StartAsync();
+
+        HttpResponseMessage response = await host.Client().PostAsync("/sign-in/enrol/passkey/options", new FormUrlEncodedContent(new Dictionary<string, string>()));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(response.Headers.TryGetValues("Set-Cookie", out IEnumerable<string>? cookies) && cookies.Any(cookie => cookie.StartsWith(Vixly.Platform.Web.Security.PlatformCookies.PasskeyCeremony + "=", StringComparison.Ordinal)));
     }
 
     [Fact]

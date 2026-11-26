@@ -198,6 +198,22 @@ public sealed class OperationsUser : OperationsEntity
     }
 
     // =====================================================
+    // METHOD: CORRECT INVITED EMAIL (owner, 2026-11-05): a mistyped address is fixed while the invitation is still open
+    // =====================================================
+    public void CorrectInvitedEmail(EmailAddress email, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(email);
+
+        if (Account.Status != OperationsUserAccountStatus.Invited)
+        {
+            throw new DomainException(OperationsIdentityErrors.InvitationNotPending);
+        }
+
+        Email = email;
+        MarkAsModified(utcNow);
+    }
+
+    // =====================================================
     // METHOD: PASSWORD AND SIGN-IN
     // =====================================================
     public void AcceptInvitation(string passwordHash, DateTimeOffset utcNow)

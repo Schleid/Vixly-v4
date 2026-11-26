@@ -33,4 +33,7 @@ public sealed record OperationsReportDefinition(
     public bool Now { get; init; }
 
     public bool OverTime => Dimensions.Count > 0 && Dimensions[0] == OperationsReportDimension.Period;
+
+    // Owner, 2026-11-05 (E-9): a further right the reader holds for the whole company; none for most reports.
+    public string? Permission { get; init; }
 }

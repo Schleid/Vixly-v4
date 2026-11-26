@@ -90,7 +90,8 @@ public sealed class UpdateOperationsSiteDraftUseCase
                 brand.Draft.With(request.DisplayName, request.Preset, request.PrimaryColour, request.AccentColour, request.Services, request.ShowSteps, request.ShowFaq,
                     (request.FacebookUrl, request.InstagramUrl, request.XUrl, request.LinkedInUrl, request.YouTubeUrl, request.TikTokUrl))
                     .WithLook(theme, font)
-                    .WithMarketing(request.ShowDelivered, request.ShowRates, request.ShowTestimonials),
+                    .WithMarketing(request.ShowDelivered, request.ShowRates, request.ShowTestimonials)
+                    .WithContact(request.ContactEmail, OperationsOpeningWeek.FromFields(request.ContactHours)),
                 utcNow);
 
             foreach ((string key, string? value) in request.Texts)
