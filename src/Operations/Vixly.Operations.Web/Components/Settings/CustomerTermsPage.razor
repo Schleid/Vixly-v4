@@ -61,7 +61,7 @@ IMPORTANT NOTES:
                 }
                 else
                 {
-                    <form method="post" action="/staff/settings/terms/new" class="ops-editor__inline">
+                    <form method="post" action="/staff/settings/terms/new" class="ops-editor__inline ops-customer-terms__starter">
                         <AntiforgeryToken />
                         <input type="hidden" name="kind" value="@kind" />
                         <label>@T["ui.customer_terms.version"] <input name="version" maxlength="@OperationsCustomerTermsLimits.VersionMaxLength" required size="10" placeholder="@DateTime.UtcNow.ToString("yyyy.MM", System.Globalization.CultureInfo.InvariantCulture)" /></label>

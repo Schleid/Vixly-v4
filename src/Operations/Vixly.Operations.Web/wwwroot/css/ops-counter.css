@@ -404,7 +404,6 @@
 }
 
 /* Parcel Count Inline Toolbar */
-.ops-editor__panel > form.ops-editor__inline,
 .ops-counter__count-form {
     margin-top: 1rem;
     padding: 0.5rem 0.75rem;
@@ -415,7 +414,6 @@
     align-items: center;
     gap: 0.65rem;
 }
-.ops-editor__panel > form.ops-editor__inline label,
 .ops-counter__count-form label {
     display: flex;
     align-items: center;
@@ -425,7 +423,6 @@
     color: var(--vx-color-text);
     margin: 0;
 }
-.ops-editor__panel > form.ops-editor__inline input,
 .ops-counter__count-form input {
     height: 32px !important;
     min-height: 32px !important;
@@ -437,7 +434,6 @@
     border-radius: 0.35rem;
     padding: 0.25rem 0.5rem;
 }
-.ops-editor__panel > form.ops-editor__inline .vx-button,
 .ops-counter__count-form .vx-button {
     height: 32px !important;
     min-height: 32px !important;

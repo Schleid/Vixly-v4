@@ -7709,42 +7709,80 @@ tr[data-status="held"] {
 }
 
 /* Inline form to start a new version */
-.ops-customer-terms form.ops-editor__inline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 0.75rem 1rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+.ops-customer-terms form.ops-editor__inline,
+.ops-customer-terms__starter {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    gap: 0.75rem 1rem !important;
+    margin-top: 1.25rem !important;
+    padding-top: 1rem !important;
+    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9) !important;
+    background: transparent !important;
+    border-inline: none !important;
+    border-bottom: none !important;
+    border-radius: 0 !important;
+    padding-inline: 0 !important;
+    padding-bottom: 0 !important;
 }
 
-.ops-customer-terms form.ops-editor__inline label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--vx-color-text-muted, #475569);
+.ops-customer-terms form.ops-editor__inline label,
+.ops-customer-terms__starter label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.35rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    color: var(--vx-color-text-muted, #475569) !important;
+    margin: 0 !important;
 }
 
 .ops-customer-terms form.ops-editor__inline input,
-.ops-customer-terms form.ops-editor__inline select {
-    height: 32px;
-    padding: 0.25rem 0.6rem;
-    font-size: 0.8125rem;
-    border: 1px solid var(--vx-color-border-control, #cbd5e1);
-    border-radius: 0.35rem;
-    background: var(--vx-color-surface, #ffffff);
-    box-sizing: border-box;
+.ops-customer-terms form.ops-editor__inline select,
+.ops-customer-terms__starter input,
+.ops-customer-terms__starter select {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    box-sizing: border-box !important;
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 500 !important;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1) !important;
+    border-radius: 0.35rem !important;
+    background: var(--vx-color-surface, #ffffff) !important;
+    color: var(--vx-color-text, #0f172a) !important;
+    text-align: left !important;
+    margin: 0 !important;
 }
 
-.ops-customer-terms form.ops-editor__inline button.vx-button {
-    height: 32px;
-    padding: 0 1rem;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    border-radius: 0.35rem;
+.ops-customer-terms form.ops-editor__inline input[name="version"],
+.ops-customer-terms__starter input[name="version"] {
+    width: 8rem !important;
+}
+
+.ops-customer-terms form.ops-editor__inline select[name="from"],
+.ops-customer-terms__starter select[name="from"] {
+    min-width: 11rem !important;
+    width: auto !important;
+}
+
+.ops-customer-terms form.ops-editor__inline button.vx-button,
+.ops-customer-terms__starter button.vx-button,
+.ops-customer-terms form.ops-editor__inline .vx-button,
+.ops-customer-terms__starter .vx-button {
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    box-sizing: border-box !important;
+    padding: 0 1.25rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    border-radius: 0.35rem !important;
+    align-self: flex-end !important;
+    margin: 0 !important;
+    flex-shrink: 0 !important;
 }
 
 /* Document Page & Draft Form */
