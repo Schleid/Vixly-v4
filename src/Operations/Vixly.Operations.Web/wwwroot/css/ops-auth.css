@@ -94,3 +94,89 @@ body.ops-auth { background:radial-gradient(ellipse at top,var(--vx-color-primary
 /* Owner, 2026-11-01: the Operations icon replaces the bar before the company name. */
 .ops-auth .vx-auth__brand-title:has(.ops-auth__mark)::before { content:none; }
 .ops-auth .ops-auth__mark { display:inline-grid; place-items:center; width:1.6rem; height:1.6rem; border-radius:.5rem; background:linear-gradient(135deg,#2563eb,#1e40af); color:#fff; flex:none; }
+
+
+/* Badge & PIN Quick Sign-In (Slice 12A) + Auth Utility Pages */
+.ops-auth form[data-quick-badge] .vx-input {
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    border-width: 2px;
+    border-color: var(--vx-color-primary, #2563eb);
+    background: var(--vx-color-primary-soft, #eff6ff);
+}
+
+.ops-auth input#pin.vx-input {
+    min-height: 64px;
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: 0.55em;
+    text-align: center;
+    padding-inline: 1rem 0.55rem;
+    border-width: 2px;
+    border-color: var(--vx-color-primary, #2563eb);
+    background: var(--vx-color-primary-soft, #eff6ff);
+    font-variant-numeric: tabular-nums;
+}
+
+.ops-auth .ops-quick-people {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 0.75rem;
+}
+
+.ops-auth .ops-quick-people li {
+    display: flex;
+}
+
+.ops-auth .ops-quick-people .vx-button {
+    width: 100%;
+    min-height: 52px;
+    justify-content: center;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    border-radius: 0.6rem;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    transition: border-color 140ms ease, background 140ms ease, transform 120ms ease;
+}
+
+.ops-auth .ops-quick-people .vx-button:hover {
+    border-color: var(--vx-color-primary, #2563eb);
+    background: var(--vx-color-primary-soft, #eff6ff);
+    color: var(--vx-color-primary, #1d4ed8);
+    text-decoration: none;
+}
+
+.ops-auth .vx-auth__content > p:has(> a:not(.vx-button)) {
+    margin: 0.85rem 0 0;
+    font-size: 0.875rem;
+}
+
+.ops-auth .vx-auth__content > p:has(> a:not(.vx-button)) a {
+    color: var(--vx-color-link, #2563eb);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.ops-auth .vx-auth__content > p:has(> a:not(.vx-button)) a:hover {
+    text-decoration: underline;
+}
+
+.ops-auth .vx-auth__content > p:has(> a.vx-button) {
+    margin: 1rem 0;
+}
+
+.ops-auth .vx-auth__content > p:has(> a.vx-button) .vx-button {
+    width: 100%;
+}
+
+.ops-auth select.vx-input {
+    cursor: pointer;
+    appearance: auto;
+}

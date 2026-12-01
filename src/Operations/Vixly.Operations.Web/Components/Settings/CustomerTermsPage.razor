@@ -8,6 +8,7 @@ Settings → Terms and privacy (owner, 2026-11-25): every version of the company
 RESPONSIBILITIES:
 - List the versions of each kind with their state, date and acceptances
 - Start a new version from the starting text, the version in effect or a blank page
+- Link each version’s acceptances to the Acceptances tab (owner, 2026-11-26)
 
 IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10)
@@ -21,6 +22,7 @@ IMPORTANT NOTES:
 <EditorShell Title="@T["ui.customer_terms.title"]" Company="@Company" Section="customer_terms" Error="@Error" Info="@Info">
     @if (Succeeded)
     {
+        <CustomerTermsTabs Current="versions" />
         <p class="ops-editor__hint">@T["ui.customer_terms.intro"] <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="customer-accounts" /></p>
         @foreach (OperationsCustomerTermsKind kind in new[] { OperationsCustomerTermsKind.Terms, OperationsCustomerTermsKind.Privacy })
         {
@@ -44,7 +46,7 @@ IMPORTANT NOTES:
                                         <td><a href="@("/staff/settings/terms/" + row.Id)">@row.Version</a></td>
                                         <td><span class="ops-editor__status" data-status="@row.State">@T["ui.customer_terms.state." + row.State]</span>@if (row.State != OperationsCustomerTermsState.Draft && kind == OperationsCustomerTermsKind.Terms && !row.AcceptanceRequired) { <span> · @T["ui.customer_terms.notice_only"]</span> }</td>
                                         <td>@Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(row.EffectiveUtc, TimeZone)</td>
-                                        @if (kind == OperationsCustomerTermsKind.Terms) { <td class="ops-editor__number">@(row.State == OperationsCustomerTermsState.Draft ? string.Empty : row.Accepted.ToString(System.Globalization.CultureInfo.CurrentCulture))</td> }
+                                        @if (kind == OperationsCustomerTermsKind.Terms) { <td class="ops-editor__number">@if (row.State != OperationsCustomerTermsState.Draft) { <a href="@("/staff/settings/terms/acceptances?version=" + row.Id)">@row.Accepted.ToString(System.Globalization.CultureInfo.CurrentCulture)</a> }</td> }
                                     </tr>
                                 }
                             </tbody>

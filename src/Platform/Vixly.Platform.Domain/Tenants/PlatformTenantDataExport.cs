@@ -19,8 +19,6 @@ namespace Vixly.Platform.Domain.Tenants;
 // =========================================================
 public sealed class PlatformTenantDataExport : AuditableEntity
 {
-    public const int WindowDays = 30;
-
     public const int AddressMaxLength = 320;
 
     public const int CodeMaxLength = 100;

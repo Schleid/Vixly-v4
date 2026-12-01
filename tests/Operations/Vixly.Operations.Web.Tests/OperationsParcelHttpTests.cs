@@ -3142,6 +3142,10 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/insurance")).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/bills")).Response.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/settings/credit")).Response.StatusCode);
+        // Owner, 2026-11-26: the company's terms go with the customer portal.
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/settings/terms")).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/settings/terms/acceptances")).Response.StatusCode);
+        Assert.DoesNotContain("href=\"/staff/settings/terms\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
 
         string list = (await owner.GetAsync("/staff/customers")).Html;
         Assert.DoesNotContain("href=\"/staff/insurance\"", list, StringComparison.Ordinal);
@@ -5673,67 +5677,95 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.True(invoice.Total > 0m);
     }
 
-    // Owner, 2026-11-25: a customer who never uses the portal accepts the terms at the counter, signed on screen or on paper scanned. The counter is never
-    // held back; a file that is not a picture or a PDF is refused; the proof stays with the acceptance; a customer accepts a version once.
+    // Owner, 2026-11-26: Settings → Terms and privacy → Acceptances lists who accepted which version, when, how, from which address and browser; it filters by version,
+    // searches by customer and exports what it shows as CSV (in the activity history). A proof kept from the counter opens from there; the counter records nothing any more.
     [SqlServerFact]
-    public async Task CustomerTerms_AreRecordedAtTheCounter_SignedOnScreenOrOnPaper()
+    public async Task CustomerTerms_Acceptances_AreListedFilteredAndExported_InOnePlace()
     {
-        Guid tenant = NewTenant("termscounter", "Terms Counter");
-        (CookieClient owner, string _) = await OwnerWithKeyAsync("termscounter");
+        Guid tenant = NewTenant("termslist", "Terms List");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("termslist");
         using CookieClient _owner = owner;
         await WarehouseAsync(tenant);
-        (Guid ana, string _) = await CustomerAsync(tenant, "ana.counter@example.com");
-        (Guid ben, string _) = await CustomerAsync(tenant, "ben.counter@example.com");
-        Guid terms;
+        (Guid ana, string anaCode) = await CustomerAsync(tenant, "ana.list@example.com");
+        (Guid ben, string benCode) = await CustomerAsync(tenant, "ben.list@example.com");
+        Guid first;
+        Guid second;
+        Guid proofId;
 
         await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
         {
             scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
-            DateTimeOffset now = DateTimeOffset.UtcNow.AddMinutes(-1);
-            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument document = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(
-                tenant, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, "2026.12", Guid.NewGuid(), now);
-            document.ChangeText("en", "Our terms.", null, now);
-            document.Publish(Guid.NewGuid(), now);
+            DateTimeOffset now = DateTimeOffset.UtcNow.AddMinutes(-10);
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument one = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(
+                tenant, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, "2026.11", Guid.NewGuid(), now);
+            one.ChangeText("en", "First terms.", null, now);
+            one.ChangeText("fr", "Premières conditions.", null, now);
+            one.Publish(Guid.NewGuid(), now);
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument two = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(
+                tenant, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Terms, "2026.12", Guid.NewGuid(), now.AddMinutes(1));
+            two.ChangeText("en", "Second terms.", null, now.AddMinutes(1));
+            two.Publish(Guid.NewGuid(), now.AddMinutes(1));
             OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
-            context.Add(document);
+            context.AddRange(one, two);
+            const string Chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
+            context.Add(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance.Online(tenant, ana, one, "fr", true, "203.0.113.7", Chrome, now.AddMinutes(2)));
+            context.Add(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance.Online(tenant, ana, two, "en", false, "203.0.113.8", Chrome, now.AddMinutes(3)));
+            // Recorded at the counter before 4.0.297, with its signature kept.
+            string key = await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsFileStore>().SaveAsync(tenant, "terms", Png(), "image/png",
+                CancellationToken.None);
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance signed = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance.ByStaff(tenant, ben,
+                two, "en", false, Guid.NewGuid(), key, now.AddMinutes(4));
+            context.Add(signed);
             await context.SaveChangesAsync();
-            terms = document.Id;
+            (first, second, proofId) = (one.Id, two.Id, signed.Id);
         }
 
-        string anaPath = "/staff/counter/customers/" + ana;
-        (HttpResponseMessage _, string anaPage) = await owner.GetAsync(anaPath);
-        Assert.Contains("Not accepted", anaPage, StringComparison.Ordinal);
-        Assert.Contains("Record the signed paper", anaPage, StringComparison.Ordinal);
-        Assert.Contains("Draw the signature, or choose a PDF, PNG or JPEG", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
-            ("signature", "data:image/png;base64," + Convert.ToBase64String("not a picture at all, only words that pretend to be a signature"u8.ToArray())))).Html, StringComparison.Ordinal);
-        Assert.Equal(anaPath + "?done=terms", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
-            ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())))).Response.Headers.Location?.OriginalString);
-        Assert.Contains("This customer already accepted these terms.", (await owner.PostAsync(anaPath + "/terms", anaPage, ("documentId", terms.ToString()),
-            ("signature", "data:image/png;base64," + Convert.ToBase64String(Png())))).Html, StringComparison.Ordinal);
+        const string Path = "/staff/settings/terms/acceptances";
+        Assert.Contains("href=\"" + Path + "?version=" + second + "\"", (await owner.GetAsync("/staff/settings/terms")).Html, StringComparison.Ordinal);
 
-        (HttpResponseMessage _, string accepted) = await owner.GetAsync(anaPath);
-        Assert.Contains("at the counter, signed on screen", accepted, StringComparison.Ordinal);
-        string proof = Regex.Match(accepted, "href=\"(?<url>/staff/customers/[0-9a-f-]{36}/terms/[0-9a-f-]{36}/proof)\"").Groups["url"].Value;
-        (HttpResponseMessage image, string _) = await owner.GetAsync(proof);
+        string all = WebUtility.HtmlDecode((await owner.GetAsync(Path)).Html);
+        Assert.Contains("3 acceptances", all, StringComparison.Ordinal);
+        Assert.Contains("203.0.113.7", all, StringComparison.Ordinal);
+        Assert.Contains("Chrome on Windows", all, StringComparison.Ordinal);
+        Assert.Contains("At sign-up", all, StringComparison.Ordinal);
+        Assert.Contains("At the counter, signed on screen", all, StringComparison.Ordinal);
+        Assert.Contains("href=\"/staff/settings/terms/" + first + "?language=fr\"", all, StringComparison.Ordinal);
+        Assert.Contains("href=\"/staff/customers/" + ana + "\"", all, StringComparison.Ordinal);
+
+        string filtered = WebUtility.HtmlDecode((await owner.GetAsync(Path + "?version=" + first)).Html);
+        Assert.Contains("1 acceptances", filtered, StringComparison.Ordinal);
+        Assert.DoesNotContain("203.0.113.8", filtered, StringComparison.Ordinal);
+        string searched = WebUtility.HtmlDecode((await owner.GetAsync(Path + "?search=" + benCode)).Html);
+        Assert.Contains("1 acceptances", searched, StringComparison.Ordinal);
+        Assert.Contains(benCode, searched, StringComparison.Ordinal);
+        Assert.DoesNotContain(anaCode, searched, StringComparison.Ordinal);
+        Assert.Contains("No acceptance found.", (await owner.GetAsync(Path + "?search=nobody-at-all")).Html, StringComparison.Ordinal);
+
+        // The CSV of what the filter shows: guarded cells, the full browser and the text's fingerprint.
+        (HttpResponseMessage file, string csv) = await owner.GetRawAsync(Path + "/export?version=" + second);
+        Assert.Equal(("text/csv", "nosniff"), (file.Content.Headers.ContentType?.MediaType, file.Headers.GetValues("X-Content-Type-Options").Single()));
+        string[] lines = csv.TrimStart('\uFEFF').Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(3, lines.Length);
+        Assert.StartsWith("\"Customer\",\"Customer number\",\"Version\",\"Accepted (UTC)\"", lines[0], StringComparison.Ordinal);
+        Assert.Contains("\"203.0.113.8\"", csv, StringComparison.Ordinal);
+        Assert.Contains("Chrome/130.0.0.0", csv, StringComparison.Ordinal);
+        Assert.DoesNotContain("203.0.113.7", csv, StringComparison.Ordinal);
+
+        // The signature kept from the counter, from the tab; the counter and the customer's page no longer carry the terms.
+        Assert.Contains("href=\"" + Path + "/" + proofId + "/proof\"", all, StringComparison.Ordinal);
+        (HttpResponseMessage image, string _) = await owner.GetAsync(Path + "/" + proofId + "/proof");
         Assert.Equal(("image/png", "nosniff"), (image.Content.Headers.ContentType?.MediaType, image.Headers.GetValues("X-Content-Type-Options").Single()));
+        (HttpResponseMessage _, string counter) = await owner.GetAsync("/staff/counter/customers/" + ana);
+        Assert.DoesNotContain("Record the acceptance", counter, StringComparison.Ordinal);
+        Assert.DoesNotContain("/terms/paper", counter, StringComparison.Ordinal);
+        Assert.Contains((await owner.PostAsync("/staff/counter/customers/" + ana + "/terms", counter, ("documentId", second.ToString()))).Response.StatusCode,
+            new[] { HttpStatusCode.NotFound, HttpStatusCode.MethodNotAllowed });
+        Assert.DoesNotContain("customer-terms-title", (await owner.GetAsync("/staff/customers/" + ana)).Html, StringComparison.Ordinal);
 
-        string benPath = "/staff/counter/customers/" + ben;
-        (HttpResponseMessage _, string benPage) = await owner.GetAsync(benPath);
-        byte[] paper = "%PDF-1.4\n% the customer's signed copy of the terms, scanned at the counter\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"u8.ToArray();
-        Assert.Contains("Draw the signature, or choose a PDF, PNG or JPEG", (await owner.PostFormWithFileAsync(benPath + "/terms/paper", benPage, "scan", "terms.txt", "text/plain",
-            "plain words, not a scan of anything signed by the customer at the counter today"u8.ToArray(), ("documentId", terms.ToString()))).Html, StringComparison.Ordinal);
-        Assert.Equal(benPath + "?done=terms", (await owner.PostFormWithFileAsync(benPath + "/terms/paper", benPage, "scan", "terms.pdf", "application/pdf", paper,
-            ("documentId", terms.ToString()))).Response.Headers.Location?.OriginalString);
-        Assert.Contains("on paper", (await owner.GetAsync("/staff/customers/" + ben)).Html, StringComparison.Ordinal);
-
-        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
-        {
-            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
-            List<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance> recorded = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>()
-                .CustomerTermsAcceptances.AsNoTracking().ToListAsync();
-            Assert.Equal(2, recorded.Count);
-            Assert.All(recorded, item => Assert.True(item.RecordedByUserId is not null && item.EvidenceKey is not null));
-        }
+        await using AsyncServiceScope check = _host.Services.CreateAsyncScope();
+        check.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        Assert.Equal(1, await check.ServiceProvider.GetRequiredService<OperationsDbContext>().AuditEntries.AsNoTracking()
+            .CountAsync(item => item.ActionCode == "ops.customer_terms.acceptances_exported"));
     }
 
     // Owner, 2026-11-25: someone without the right never sees the terms and privacy page, in the menu or on the page, and cannot start a version.
@@ -5751,6 +5783,8 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.DoesNotContain("name=\"version\"", page, StringComparison.Ordinal);
         (HttpResponseMessage refused, string _) = await clerk.PostAsync(Path + "/new", page, ("kind", "Terms"), ("version", "1"), ("from", "Blank"));
         Assert.NotEqual(HttpStatusCode.Redirect, refused.StatusCode);
+        Assert.DoesNotContain("<table", (await clerk.GetAsync(Path + "/acceptances")).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await clerk.GetRawAsync(Path + "/acceptances/export")).Response.StatusCode);
         Assert.Contains("href=\"" + Path + "\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
     }
 

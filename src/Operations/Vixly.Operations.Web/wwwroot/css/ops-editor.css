@@ -7929,76 +7929,8 @@ tr[data-status="held"] {
     margin-bottom: 0.35rem;
 }
 
-/* Front Desk & Customer Profile Terms Acceptance Panel */
-.ops-customer-terms-panel {
-    background: var(--vx-color-surface, #ffffff);
-    border: 1px solid var(--vx-color-border, #e2e8f0);
-    border-radius: 0.5rem;
-    padding: 1.25rem 1.5rem;
-    margin: 1.25rem 0;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-}
-
-.ops-customer-terms-panel h2 {
-    font-size: 1rem;
-    font-weight: 700;
-    margin: 0 0 0.75rem;
-}
-
-.ops-customer-terms-panel form.ops-counter__pad {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    margin: 1rem 0;
-    padding: 1.25rem;
-    background: var(--vx-color-surface-sunken, #f8fafc);
-    border: 1px solid var(--vx-color-border-control, #cbd5e1);
-    border-radius: 0.45rem;
-    max-width: 620px;
-}
-
-.ops-customer-terms-panel form.ops-counter__pad canvas {
-    width: 100%;
-    max-width: 600px;
-    height: 160px;
-    background: #ffffff;
-    border: 1px solid var(--vx-color-border-control, #cbd5e1);
-    border-radius: 0.35rem;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
-    touch-action: none;
-}
-
-.ops-customer-terms-panel form.ops-counter__pad p {
-    margin: 0;
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-}
-
-.ops-customer-terms-panel form.ops-editor__inline {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 0.75rem;
-}
-
-.ops-customer-terms-panel details {
-    margin-top: 1rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9);
-    font-size: 0.8125rem;
-}
-
-.ops-customer-terms-panel details summary {
-    cursor: pointer;
-    font-weight: 600;
-    color: var(--vx-color-text-muted, #475569);
-}
-
-.ops-customer-terms-panel details ul {
-    margin: 0.5rem 0 0 1rem;
-    padding: 0;
-}
+/* Legacy counter terms acceptance panel (.ops-customer-terms-panel) removed 2026-11-26;
+   customer terms acceptances now live at /staff/settings/terms/acceptances. */
 
 /* =========================================================
    Credit Account Payments (Cashier & Account Desk)
@@ -8353,4 +8285,403 @@ p.ops-editor__hint[data-list="found"] {
         flex-direction: column;
         align-items: stretch;
     }
+}
+
+/* =========================================================
+   Billing: Payment Opening Redirect Panel (BillingPage.razor)
+   ========================================================= */
+.ops-editor__panel[data-pay-opening] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    border: 1px solid color-mix(in srgb, var(--vx-color-primary, #2563eb) 35%, var(--vx-color-border, #e2e8f0));
+    border-inline-start: 4px solid var(--vx-color-primary, #2563eb);
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, color-mix(in srgb, var(--vx-color-primary, #2563eb) 6%, var(--vx-color-surface, #ffffff)) 0%, var(--vx-color-surface, #ffffff) 70%);
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+}
+
+.ops-editor__panel[data-pay-opening] > p:first-of-type {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.ops-editor__panel[data-pay-opening] > p:first-of-type::before {
+    content: "";
+    display: inline-block;
+    width: 1.05rem;
+    height: 1.05rem;
+    border: 2.5px solid var(--vx-color-primary, #2563eb);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: ops-stepup-spin 0.75s linear infinite;
+    flex-shrink: 0;
+}
+
+.ops-editor__panel[data-pay-opening] > .ops-editor__hint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--vx-color-text-muted, #475569);
+}
+
+.ops-editor__panel[data-pay-opening] > .vx-button {
+    margin-top: 0.25rem;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 1.25rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ops-editor__panel[data-pay-opening] > p:first-of-type::before {
+        animation: none;
+    }
+}
+
+/* =========================================================
+   Customer Terms Acceptances (/staff/settings/terms/acceptances)
+   ========================================================= */
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted, #475569);
+    margin: 0;
+    white-space: nowrap;
+}
+
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] select {
+    height: 32px;
+    min-height: 32px;
+    min-width: 12rem;
+    max-width: 18rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.35rem;
+    background: var(--vx-color-surface, #ffffff);
+    color: var(--vx-color-text, #0f172a);
+    box-sizing: border-box;
+}
+
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] input[name="search"] {
+    height: 32px;
+    min-height: 32px;
+    flex: 1 1 14rem;
+    max-width: 22rem;
+    box-sizing: border-box;
+}
+
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] .vx-button {
+    height: 32px;
+    min-height: 32px;
+    box-sizing: border-box;
+}
+
+form.ops-list-bar[action="/staff/settings/terms/acceptances"] .ops-list-bar__new {
+    margin-inline-start: auto;
+}
+
+.ops-editor__table td.vx-truncate {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--vx-color-text-muted, #475569);
+    font-size: 0.8125rem;
+}
+
+.ops-editor__table .ops-editor__identity-cell small {
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 0.75rem;
+    color: var(--vx-color-text-muted, #64748b);
+    font-weight: 500;
+}
+
+/* =========================================================
+   Company Data Export (/staff/company/export)
+   ========================================================= */
+.ops-data-export,
+section.ops-editor__panel[aria-labelledby="export-last"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ops-data-export h2,
+section.ops-editor__panel[aria-labelledby="export-last"] h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+}
+
+.ops-data-export p,
+section.ops-editor__panel[aria-labelledby="export-last"] p {
+    margin: 0;
+    max-width: 54rem;
+    line-height: 1.55;
+}
+
+.ops-data-export form {
+    margin-top: 0.35rem;
+}
+
+p.ops-editor__status[data-status="due"] {
+    display: block;
+    width: 100%;
+    max-width: 44rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--vx-color-status-warning-border, #f59e0b);
+    border-inline-start: 4px solid var(--vx-color-warning, #d97706);
+    background: var(--vx-color-warning-bg, #fffbeb);
+    color: var(--vx-color-status-staged, #92400e);
+    font-size: 0.875rem;
+    font-weight: 600;
+    white-space: normal;
+    line-height: 1.5;
+    box-sizing: border-box;
+}
+
+.ops-editor__status[data-status="waiting" i],
+.ops-editor__status[data-status="building" i] {
+    background: var(--vx-color-info-bg, #eff6ff);
+    color: var(--vx-color-link, #1d4ed8);
+    border: 1px solid var(--vx-color-status-info-border, #bfdbfe);
+}
+
+.ops-editor__status[data-status="ready" i] {
+    background: var(--vx-color-success-bg, #ecfdf5);
+    color: var(--vx-color-success, #047857);
+    border: 1px solid var(--vx-color-status-success-border, #a7f3d0);
+}
+
+.ops-editor__status[data-status="failed" i] {
+    background: var(--vx-color-danger-bg, #fef2f2);
+    color: var(--vx-color-danger, #b91c1c);
+    border: 1px solid var(--vx-color-status-danger-border, #fecaca);
+}
+
+.ops-editor__status[data-status="expired" i] {
+    background: var(--vx-color-inactive-bg, #f1f5f9);
+    color: var(--vx-color-inactive, #475569);
+    border: 1px solid var(--vx-color-inactive-border, #cbd5e1);
+}
+
+/* =========================================================
+   Portable Phone Printer Pairing (PhonePairingPanel & PrintersPage)
+   ========================================================= */
+section.ops-editor__panel[aria-labelledby="phone-title"] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+section.ops-editor__panel[aria-labelledby="phone-title"] img {
+    display: block;
+    padding: 0.75rem;
+    background: #ffffff;
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.65rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+[data-pairing-code] {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    font-family: var(--vx-font-mono, monospace);
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: 0.14em;
+    color: var(--vx-color-primary, #2563eb);
+    background: var(--vx-color-primary-soft, #eff6ff);
+    border: 1px solid color-mix(in srgb, var(--vx-color-primary, #2563eb) 30%, transparent);
+    border-radius: 0.4rem;
+    user-select: all;
+}
+
+section.ops-editor__panel[aria-labelledby="phone-title"] form.ops-editor__inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+}
+
+section.ops-editor__panel[aria-labelledby="phone-title"] form.ops-editor__inline label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted, #475569);
+    margin: 0;
+}
+
+section.ops-editor__panel[aria-labelledby="phone-title"] form.ops-editor__inline input {
+    height: 32px;
+    min-height: 32px;
+    width: 16rem;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+section.ops-editor__panel[aria-labelledby="phone-title"] form.ops-editor__inline .vx-button {
+    height: 32px;
+    min-height: 32px;
+    align-self: flex-end;
+}
+
+[data-phone-printer] {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding: 0.55rem 0.85rem;
+    margin: 0.4rem 0;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
+    border-radius: 0.4rem;
+    font-size: 0.8125rem;
+    color: var(--vx-color-text, #0f172a);
+}
+
+[data-phone-printer] strong {
+    font-weight: 650;
+}
+
+/* =========================================================
+   Supplies Count & Movements (SupplyCountPage & SupplyMovementsPage)
+   ========================================================= */
+.ops-supply-count__form .ops-editor__table input[name^="count_"] {
+    height: 30px;
+    min-height: 30px;
+    width: 5.5rem;
+    padding: 0.2rem 0.5rem;
+    font-family: var(--vx-font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: right;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.35rem;
+    background: var(--vx-color-surface, #ffffff);
+    color: var(--vx-color-text, #0f172a);
+    box-sizing: border-box;
+}
+
+.ops-supply-count__form .ops-editor__table input[name^="count_"]:focus-visible {
+    outline: 2px solid var(--vx-color-focus, #2563eb);
+    outline-offset: 1px;
+    border-color: var(--vx-color-primary, #2563eb);
+}
+
+.ops-supply-count__form .ops-editor__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin: 0.5rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+}
+
+section.ops-editor__panel[aria-labelledby="movements-title"] .ops-editor__table td.ops-editor__number {
+    font-family: var(--vx-font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+}
+
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="Receive"] td:first-child,
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="TransferIn"] td:first-child {
+    border-inline-start: 3px solid var(--vx-color-success, #16a34a);
+}
+
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="Sale"] td:first-child,
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="TransferOut"] td:first-child {
+    border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
+}
+
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="Adjust"] td:first-child,
+section.ops-editor__panel[aria-labelledby="movements-title"] tr[data-kind="Count"] td:first-child {
+    border-inline-start: 3px solid var(--vx-color-warning, #d97706);
+}
+
+/* =========================================================
+   Operations Legal Acceptance Page & Slim Access Banner
+   ========================================================= */
+.ops-editor__pre {
+    white-space: pre-line;
+    padding: 0.9rem 1.15rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
+    border-radius: 0.4rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    max-width: 56rem;
+    margin: 0.5rem 0 1rem;
+}
+
+form[action="/staff/legal/accept"] {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.85rem;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9);
+}
+
+form[action="/staff/legal/accept"] label {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+    color: var(--vx-color-text, #0f172a);
+    cursor: pointer;
+    line-height: 1.45;
+}
+
+form[action="/staff/legal/accept"] input[type="checkbox"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: 0.15rem;
+    accent-color: var(--vx-color-primary, #2563eb);
+    flex-shrink: 0;
+}
+
+.ops-editor__main > .ops-editor__alert[role="status"],
+.ops-editor__main > .ops-editor__notice[role="status"] {
+    padding: 0.5rem 0.95rem;
+    margin: 0 0 0.9rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    border-radius: 0.4rem;
 }

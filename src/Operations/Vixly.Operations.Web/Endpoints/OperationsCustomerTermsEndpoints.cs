@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Localization;
 using Vixly.Operations.Application.CustomerTerms;
 using Vixly.Operations.Application.UseCases.CustomerTerms.DeleteOperationsCustomerTermsDraft;
+using Vixly.Operations.Application.UseCases.CustomerTerms.ExportOperationsCustomerTermsAcceptances;
+using Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsProof;
+using Vixly.Operations.Application.UseCases.CustomerTerms.ListOperationsCustomerTermsAcceptances;
 using Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsDocument;
 using Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsList;
 using Vixly.Operations.Application.UseCases.CustomerTerms.PublishOperationsCustomerTermsDocument;
@@ -25,11 +28,13 @@ namespace Vixly.Operations.Web.Endpoints;
 //
 // RESPONSIBILITIES:
 // - GET the list and one version; POST start, save, publish and delete
+// - GET the Acceptances tab, its CSV and the proof of an acceptance recorded at the counter (owner, 2026-11-26)
 //
 // IMPORTANT NOTES:
 // - ops.customer_terms.manage, company-wide; the use cases check it
 // - Static forms with antiforgery and the form guard (ADR-0019)
 // - A refused save shows the page again with what was typed, so nothing is lost
+// - The CSV and the proof are sent with no-store and nosniff
 // =========================================================
 public static class OperationsCustomerTermsEndpoints
 {
@@ -106,6 +111,70 @@ public static class OperationsCustomerTermsEndpoints
             return response.Succeeded
                 ? Results.Redirect(Root + "?done=deleted")
                 : await DocumentAsync(http, documentId, "en", response.Error, null, null, get, brand, errors);
+        });
+
+        // Owner, 2026-11-26: who accepted, filtered by version and searched by customer.
+        staff.MapGet("/settings/terms/acceptances", async (HttpContext http, Guid? version, string? search, int? page, ListOperationsCustomerTermsAcceptancesUseCase list,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            ListOperationsCustomerTermsAcceptancesResponse response = await list.ExecuteAsync(OperationsCurrentUser.Context(http), new ListOperationsCustomerTermsAcceptancesRequest
+            {
+                DocumentId = version,
+                Search = search,
+                Page = page ?? 1
+            }, http.RequestAborted);
+            return OperationsStaffResults.Page<CustomerTermsAcceptancesPage>(http, new
+            {
+                Company = await OperationsStaffResults.CompanyAsync(http, brand),
+                response.Succeeded,
+                response.Lines,
+                response.Total,
+                response.Page,
+                response.Versions,
+                response.TimeZone,
+                Version = version,
+                Search = search,
+                Error = errors.Describe(response.Error)
+            });
+        });
+
+        staff.MapGet("/settings/terms/acceptances/export", async (HttpContext http, Guid? version, string? search, ExportOperationsCustomerTermsAcceptancesUseCase export,
+            IStringLocalizer<OperationsText> texts) =>
+        {
+            ExportOperationsCustomerTermsAcceptancesResponse response = await export.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new ExportOperationsCustomerTermsAcceptancesRequest { DocumentId = version, Search = search }, http.RequestAborted);
+
+            if (!response.Succeeded)
+            {
+                return Results.NotFound();
+            }
+
+            http.Response.Headers.CacheControl = "private, no-store";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            byte[] csv = OperationsCustomerTermsAcceptanceCsv.Write(response.Lines,
+                OperationsCustomerTermsAcceptanceCsv.Columns.Select(key => texts["ui.customer_terms.acceptances.column." + key].Value).ToList(),
+                source => texts["ui.customer_terms.how." + source].Value);
+            return Results.File(csv, "text/csv; charset=utf-8", "terms-acceptances-" + DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + ".csv");
+        });
+
+        staff.MapGet("/settings/terms/acceptances/{acceptanceId:guid}/proof", async (HttpContext http, Guid acceptanceId, GetOperationsCustomerTermsProofUseCase proof) =>
+        {
+            GetOperationsCustomerTermsProofResponse response = await proof.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new GetOperationsCustomerTermsProofRequest { AcceptanceId = acceptanceId }, http.RequestAborted);
+
+            if (!response.Succeeded)
+            {
+                return Results.NotFound();
+            }
+
+            http.Response.Headers.CacheControl = "private, no-store";
+            http.Response.Headers.XContentTypeOptions = "nosniff";
+            return Results.File(response.Content, response.ContentType, "terms-" + acceptanceId.ToString("N")[..8] + (response.ContentType switch
+            {
+                "application/pdf" => ".pdf",
+                "image/jpeg" => ".jpg",
+                _ => ".png"
+            }));
         });
 
         return endpoints;

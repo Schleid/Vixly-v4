@@ -18,7 +18,7 @@ review: needs-review
 Le forfait de {brandName} décide des parties de l'espace de travail que vous utilisez. Quand une partie n'est pas dans votre forfait, ses pages ne sont pas dans le menu et le comptoir ne la propose pas.
 
 ## Parties qu'un forfait peut laisser de côté
-- *Portail client :* les clients ne peuvent ni créer de compte, ni se connecter, ni demander d'envoi en ligne. Votre site n'affiche aucun bouton de connexion ou de compte ; il garde la page de suivi.
+- *Portail client :* les clients ne peuvent ni créer de compte, ni se connecter, ni demander d'envoi en ligne. Votre site n'affiche aucun bouton de connexion ou de compte ; il garde la page de suivi. Sans lui, il n’y a pas non plus **Conditions et confidentialité**.
 - **Assurance** : aucun produit d'assurance au comptoir, aucun envoi assuré.
 - **Comptes de crédit** : pas de facturation sur compte à la caisse.
 - **Fournitures** : pas de fournitures vendues au comptoir.

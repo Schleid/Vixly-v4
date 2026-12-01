@@ -43,6 +43,7 @@ public sealed class PlatformCollectionsDatabaseTests : IClassFixture<PlatformDat
     public async Task CaseHistoryAndBlockedSubscription_RoundTrip_AndTheReadModelsFindThem()
     {
         (PlatformTenant tenant, PlatformSubscription subscription, PlatformInvoice invoice) = NewOverdue();
+        tenant.Activate(Guid.NewGuid(), Now);
         PlatformCollectionsSettings settings = PlatformCollectionsSettings.Create(Now);
         (PlatformCollectionCase collection, PlatformCollectionCaseEvent opened) = PlatformCollectionCase.Open(tenant.Id, subscription.Id, invoice.DueUtc, Now.AddDays(1));
         PlatformCollectionCaseEvent warning = collection.Advance(PlatformCollectionStep.FinalWarning, settings, Now.AddDays(10));
@@ -84,6 +85,21 @@ public sealed class PlatformCollectionsDatabaseTests : IClassFixture<PlatformDat
         PagedResult<PlatformCollectionCaseItem> listed = await queries.ListCasesAsync(
             new PlatformCollectionCaseFilter(PlatformCollectionCaseStatus.Open, PlatformCollectionStage.Blocked, "USD", false, "Atlas", tenant.Id), PagedRequest.Create(1, 25), Later, CancellationToken.None);
         PlatformCollectionCaseItem row = Assert.Single(listed.Items);
+
+        // Owner, 2026-11-26: the Tenants list shows and filters the company's standing, not only its account status.
+        PlatformTenantQueries tenants = new(check);
+        PlatformTenantListItem standing = Assert.Single((await tenants.ListAsync(new PlatformTenantListFilter(tenant.TenantCode, null, null, null,
+            PlatformTenantStanding.BlockedForNonPayment), PagedRequest.Create(1, 25), CancellationToken.None)).Items);
+        Assert.Equal(PlatformTenantStanding.BlockedForNonPayment, standing.Standing);
+        Assert.Empty((await tenants.ListAsync(new PlatformTenantListFilter(tenant.TenantCode, null, null, null, PlatformTenantStanding.Active), PagedRequest.Create(1, 25),
+            CancellationToken.None)).Items);
+        PlatformTenantDetail detail = (await tenants.GetAsync(tenant.Id, CancellationToken.None))!;
+        Assert.Equal((PlatformTenantStanding.BlockedForNonPayment, subscription.BlockedUtc), (detail.Standing, detail.StandingSinceUtc));
+
+        // Owner, 2026-11-27: what the company owes, for the payment rule on its data.
+        PlatformTenantDebt debt = await new PlatformTenantDebtQueries(check).ForTenantAsync(tenant.Id, Later, CancellationToken.None);
+        Assert.Equal((new PlatformMoneyItem("USD", 99m), new PlatformMoneyItem("USD", 99m)), (Assert.Single(debt.Owed), Assert.Single(debt.Overdue)));
+        Assert.Empty((await new PlatformTenantDebtQueries(check).ForTenantAsync(tenant.Id, invoice.DueUtc.AddDays(-1), CancellationToken.None)).Overdue);
         Assert.Equal(PlatformSubscriptionStatus.BlockedForNonPayment, row.SubscriptionStatus);
         Assert.Equal(new PlatformMoneyItem("USD", 99m), Assert.Single(row.Overdue));
         Assert.Equal(new[] { PlatformCollectionEventCodes.Blocked, PlatformCollectionEventCodes.FinalWarning, PlatformCollectionEventCodes.Opened },
@@ -125,6 +141,47 @@ public sealed class PlatformCollectionsDatabaseTests : IClassFixture<PlatformDat
         Assert.True(await new PlatformCollectionsRepository(third).RetryRecordedAsync(PlatformCollectionCase.RetryKeyFor(invoice.Id, 3), CancellationToken.None));
         third.CollectionCaseEvents.Add(loaded.RecordRetry(invoice.Id, invoice.Number, 3, Now.AddDays(3)));
         Assert.False(await new PlatformUnitOfWork(third).SaveChangesAsync(CancellationToken.None));
+    }
+
+    // Owner, 2026-11-27: the deletion schedule finds a closed company once, an ended subscription only after the cutoff, and a deletion round-trips.
+    [SqlServerFact]
+    public async Task DeletionQueries_FindClosedCompanies_AndEndedSubscriptions()
+    {
+        (PlatformTenant tenant, PlatformSubscription subscription, PlatformInvoice invoice) = NewOverdue();
+        tenant.Activate(Guid.NewGuid(), Now);
+        subscription.EndNow("Closing", Guid.NewGuid(), Now.AddDays(2));
+
+        await using (PlatformDbContext context = _database.NewContext())
+        {
+            context.Tenants.Add(tenant);
+            context.Plans.AddRange(_plans);
+            context.Subscriptions.Add(subscription);
+            context.Invoices.Add(invoice);
+            await context.SaveChangesAsync();
+        }
+
+        await using (PlatformDbContext check = _database.NewContext())
+        {
+            PlatformTenantDeletionRepository deletions = new(check);
+            Assert.DoesNotContain(tenant.Id, await deletions.ListSubscriptionEndedAsync(Now.AddDays(1), 1000, CancellationToken.None));
+            Assert.Contains(tenant.Id, await deletions.ListSubscriptionEndedAsync(Now.AddDays(40), 1000, CancellationToken.None));
+
+            PlatformTenant loaded = (await new PlatformTenantRepository(check).GetAsync(tenant.Id, CancellationToken.None))!;
+            loaded.CloseAfterSubscriptionEnded("Subscription ended", Now.AddDays(40));
+            await check.SaveChangesAsync();
+            Assert.Contains(tenant.Id, await deletions.ListClosedWithoutDeletionAsync(1000, CancellationToken.None));
+
+            Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion deletion = Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion.Schedule(tenant.Id, Now.AddDays(40),
+                Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.Create(Now), Now.AddDays(40));
+            deletions.Add(deletion);
+            Assert.True(await new PlatformUnitOfWork(check).SaveChangesAsync(CancellationToken.None));
+            Assert.DoesNotContain(tenant.Id, await deletions.ListClosedWithoutDeletionAsync(1000, CancellationToken.None));
+            Assert.Contains(deletion.Id, await deletions.ListOpenIdsAsync(1000, CancellationToken.None));
+        }
+
+        await using PlatformDbContext again = _database.NewContext();
+        Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion read = (await new PlatformTenantDeletionRepository(again).GetOpenAsync(tenant.Id, CancellationToken.None))!;
+        Assert.Equal((Vixly.Platform.Domain.CompanyData.PlatformTenantDeletionStatus.Scheduled, Now.AddDays(130)), (read.Status, read.DueUtc));
     }
 
     private (PlatformTenant Tenant, PlatformSubscription Subscription, PlatformInvoice Invoice) NewOverdue()

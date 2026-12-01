@@ -250,6 +250,10 @@ public sealed class CustomerOperationsApi
     public Task<CustomerCall<CustomerTermsDto>> GetMyTermsAsync(Guid tenantId, string session, string language, HttpContext http, CancellationToken cancellationToken) =>
         SendAsync<CustomerTermsDto>(HttpMethod.Get, "internal/v1/customers/me/terms?language=" + Uri.EscapeDataString(language), tenantId, session, null, http, cancellationToken);
 
+    // Owner, 2026-11-26: the last version the customer accepted; with its text for the page that shows it.
+    public Task<CustomerCall<CustomerTermsAcceptedDto>> GetMyAcceptedTermsAsync(Guid tenantId, string session, bool withText, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<CustomerTermsAcceptedDto>(HttpMethod.Get, "internal/v1/customers/me/terms/accepted" + (withText ? "?text=true" : string.Empty), tenantId, session, null, http, cancellationToken);
+
     public Task<CustomerCall<object>> AcceptMyTermsAsync(Guid tenantId, string session, CustomerTermsAcceptBody body, HttpContext http, CancellationToken cancellationToken) =>
         SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/terms", tenantId, session, body, http, cancellationToken);
 

@@ -44,6 +44,9 @@ public static class PlatformJobNames
     // A reminder 7 days before an annual renewal charged to a saved card (2026-11-02).
     public const string RenewalReminders = "renewal_reminders";
 
+    // Owner, 2026-11-27: closing companies whose subscription ended, and the deletion of closed companies' data.
+    public const string CompanyData = "company_data";
+
     public static IReadOnlyList<string> All { get; } = new[]
     {
         Subscriptions,

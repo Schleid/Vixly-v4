@@ -6,12 +6,13 @@ section: setting-up
 order: 109
 permissions: [ops.customers.manage, ops.customer_terms.manage]
 conditions: []
-routes: [/staff/settings/terms]
+routes: [/staff/settings/terms, /staff/settings/terms/acceptances]
 related: [plan-modules]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerStatusPanel.razor
   - src/Operations/Vixly.Operations.Domain/Customers/OperationsCustomer.cs
   - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsPage.razor
+  - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsAcceptancesPage.razor
   - src/Operations/Vixly.Operations.Domain/CustomerTerms/OperationsCustomerTermsDocument.cs
 updated: 2026-11-25
 review: needs-review
@@ -28,7 +29,7 @@ Abra el cliente desde **Clientes**. Al final de la página, elija el cambio e in
 Solo el propietario y los administradores pueden bloquear a un cliente o reabrir una cuenta cerrada. Quienes gestionan clientes pueden suspender, reactivar y cerrar.
 
 ## Sus condiciones y su aviso de privacidad
-Redáctelos en **Condiciones y privacidad**. Elija **Nueva versión**, un nombre de versión y **Empezar desde**: **El texto inicial** es una plantilla sencilla con los datos de su empresa. Es un punto de partida, no asesoramiento legal: pida a su abogado que lo revise. Sustituya cada punto marcado [[ … ]], redacte al menos el inglés y elija **Publicar**. Desmarque **Los clientes deben aceptar esta versión** para un cambio pequeño. Los clientes aceptan al registrarse, y las nuevas condiciones van primero en su próximo inicio de sesión; **Avisar a mis clientes activos por correo cuando entre en vigor** también les avisa por correo. En el mostrador, la página del cliente indica si aceptó: elija **Registrar la aceptación** cuando firme en la pantalla, o **Registrar el papel firmado** con un escaneo. Una vez publicada, una versión no cambia, y su sitio web la muestra con un enlace al pie. Solo el personal autorizado a redactar las condiciones ve esta página: por defecto, el propietario y los administradores.
+Redáctelos en **Condiciones y privacidad**. Elija **Nueva versión**, un nombre de versión y **Empezar desde**: **El texto inicial** es una plantilla sencilla con los datos de su empresa. Es un punto de partida, no asesoramiento legal: pida a su abogado que lo revise. Sustituya cada punto marcado [[ … ]], redacte al menos el inglés y elija **Publicar**. Desmarque **Los clientes deben aceptar esta versión** para un cambio pequeño. Los clientes aceptan al registrarse, y las nuevas condiciones van primero en su próximo inicio de sesión; **Avisar a mis clientes activos por correo cuando entre en vigor** también les avisa por correo. La pestaña **Aceptaciones** lista cada cliente que aceptó: cuándo, cómo, la dirección IP y el navegador. Filtre por **Versión** (o **Todas las versiones**), busque un cliente y elija **Exportar CSV** para descargar lo que se muestra; cada exportación queda en el historial de actividad. Haga clic en una versión de la lista para leer el texto exacto que aceptó el cliente. Los clientes aceptan solo en el portal; su perfil muestra la versión aceptada, con un enlace para leerla. Una vez publicada, una versión no cambia, y su sitio web la muestra con un enlace al pie. Solo el personal autorizado a redactar las condiciones ve esta página: por defecto, el propietario y los administradores. Va con el portal de clientes: un plan sin portal no tiene **Condiciones y privacidad**.
 
 ## Qué pasa con el trabajo en curso
 Los paquetes ya recibidos y los envíos ya pagados siguen su curso y se pueden retirar. A un cliente que no está activo no se le puede facturar a crédito: paga antes de que se entreguen sus mercancías.

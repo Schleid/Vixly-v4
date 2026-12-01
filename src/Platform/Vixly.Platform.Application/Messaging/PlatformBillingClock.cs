@@ -89,6 +89,39 @@ public sealed class PlatformBillingClock
             }
         }
 
-        return handled;
+        return handled + await RemindTrialInvoicesAsync(utcNow, cancellationToken);
+    }
+
+    // Owner, 2026-11-27: a few days before the trial's invoice is due, it is emailed again (once), unless already paid.
+    private async Task<int> RemindTrialInvoicesAsync(DateTimeOffset utcNow, CancellationToken cancellationToken)
+    {
+        int reminded = 0;
+
+        foreach (PlatformSubscription subscription in await _subscriptions.Subscriptions.ListTrialReminderCandidatesAsync(utcNow, BatchSize, cancellationToken))
+        {
+            if (!subscription.MarkTrialReminderDue(utcNow))
+            {
+                continue;
+            }
+
+            PlatformInvoice? invoice = (await _billing.Invoices.ListFirstPeriodAsync(subscription.Id, cancellationToken))
+                .LastOrDefault(item => item.Status == PlatformInvoiceStatus.Issued);
+
+            if (invoice is not null)
+            {
+                await _billing.RemindAsync(invoice, cancellationToken);
+            }
+
+            if (await _unitOfWork.SaveChangesAsync(cancellationToken))
+            {
+                reminded++;
+            }
+            else
+            {
+                _unitOfWork.DiscardChanges();
+            }
+        }
+
+        return reminded;
     }
 }

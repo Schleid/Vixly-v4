@@ -24,4 +24,5 @@ public sealed record PlatformTenantListItem(
     string? AccountManagerName,
     bool AccountManagerIsActive,
     IReadOnlyList<string> Tags,
-    DateTimeOffset CreatedUtc);
+    DateTimeOffset CreatedUtc,
+    PlatformTenantStanding Standing = PlatformTenantStanding.Active);

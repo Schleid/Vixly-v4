@@ -198,12 +198,14 @@ public sealed class PlatformCollectionsAdministration
             await ClearIfSettledAsync(subscription, overdue, cancellationToken);
         }
 
-        if (open is not null && (overdue.Count == 0 || subscription is null))
+        // Owner, 2026-11-26: when the subscription ends unpaid, the case stays open while invoices are owed, so the debt is still followed;
+        // it no longer moves on its own (every step speaks of access, which an ended subscription no longer has).
+        if (open is not null && overdue.Count == 0)
         {
             bool wasBlocked = open.IsBlocked;
-            Close(open, overdue.Count == 0 ? PlatformCollectionCloseReason.Settled : PlatformCollectionCloseReason.SubscriptionEnded, events);
+            Close(open, PlatformCollectionCloseReason.Settled, events);
 
-            if (wasBlocked && overdue.Count == 0)
+            if (wasBlocked && subscription is not null)
             {
                 Notice(tenantId, open.Id, PlatformCollectionsNoticeKind.AccessRestored);
             }
@@ -220,7 +222,7 @@ public sealed class PlatformCollectionsAdministration
 
         bool blockedNow = false;
 
-        if (open is not null)
+        if (open is not null && subscription is not null)
         {
             bool held = open.Held;
             // A credit-note request or a Zelle payment report waiting for staff pauses the timeline.

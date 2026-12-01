@@ -21,4 +21,7 @@ public interface IOperationsFileStore
 
     // Removes a file whose record was never saved (a refused or failed command); unknown keys are ignored.
     Task DeleteAsync(Guid tenantId, string key, CancellationToken cancellationToken);
+
+    // Owner, 2026-11-27: every file of a company whose data is deleted; returns how many were removed.
+    Task<int> DeleteAllAsync(Guid tenantId, CancellationToken cancellationToken);
 }

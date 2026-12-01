@@ -26,5 +26,6 @@ public interface IPlatformBillingMailer
         PlatformBillingDocument document,
         string? payLink,
         string? statementWording,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        PlatformBillingMailNote note = PlatformBillingMailNote.None);
 }

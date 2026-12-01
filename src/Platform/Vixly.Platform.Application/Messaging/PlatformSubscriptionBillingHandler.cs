@@ -60,9 +60,24 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
     public async Task HandleAsync(PlatformOutboxMessage message, CancellationToken cancellationToken)
     {
         PlatformSubscriptionMessage change = PlatformOutboxWriter.Read<PlatformSubscriptionMessage>(message);
+
+        // Owner, 2026-11-27: the trial's invoice is issued when it starts and follows the trial until it is paid.
+        if (await TrialAsync(change, cancellationToken) is { } handled)
+        {
+            if (handled && !await _unitOfWork.SaveChangesAsync(cancellationToken))
+            {
+                _unitOfWork.DiscardChanges();
+                throw new DomainException(Vixly.Platform.Application.Security.PlatformCommonErrors.ConcurrencyConflict);
+            }
+
+            return;
+        }
+
         PlatformInvoiceKind? kind = change.EventCode switch
         {
-            PlatformSubscriptionEventCodes.StartedAwaitingPayment or PlatformSubscriptionEventCodes.TrialEnded or PlatformSubscriptionEventCodes.TrialExpired => PlatformInvoiceKind.FirstPeriod,
+            PlatformSubscriptionEventCodes.StartedTrial or PlatformSubscriptionEventCodes.StartedAwaitingPayment or PlatformSubscriptionEventCodes.TrialEnded
+                or PlatformSubscriptionEventCodes.TrialExpired => PlatformInvoiceKind.FirstPeriod,
+            PlatformSubscriptionEventCodes.Changed when change.Status == PlatformSubscriptionStatus.Trialing => PlatformInvoiceKind.FirstPeriod,
             PlatformSubscriptionEventCodes.Changed or PlatformSubscriptionEventCodes.ChangeAwaitingPayment when change.ChargeNow > 0m => PlatformInvoiceKind.Change,
             PlatformSubscriptionEventCodes.Renewed => PlatformInvoiceKind.Renewal,
             _ => null
@@ -94,13 +109,25 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
         List<PlatformInvoiceDraftLine> lines = new();
         DateTimeOffset? from = null;
         DateTimeOffset? to = null;
+        DateTimeOffset? due = null;
         bool withCharges = false;
 
         switch (kind)
         {
             case PlatformInvoiceKind.FirstPeriod:
             {
-                if (subscription.Status != PlatformSubscriptionStatus.PendingPayment)
+                if (subscription.Status == PlatformSubscriptionStatus.Trialing)
+                {
+                    // A changed trial: its invoice is issued again for the new plan or licences, due when the trial ends.
+                    if (subscription.PaidAheadUtc is not null || subscription.TrialEndsUtc is not { } trialEnd || trialEnd <= _billing.UtcNow)
+                    {
+                        return;
+                    }
+
+                    await VoidOpenTrialInvoicesAsync(subscription.Id, PlatformInvoice.TrialReplaced, cancellationToken);
+                    due = trialEnd;
+                }
+                else if (subscription.Status != PlatformSubscriptionStatus.PendingPayment)
                 {
                     return;
                 }
@@ -116,6 +143,28 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
                 }
 
                 withCharges = true;
+                break;
+            }
+
+            case PlatformInvoiceKind.Change when subscription.Status == PlatformSubscriptionStatus.Trialing:
+            {
+                // Owner, 2026-11-27: bought during the trial: the full first period for the new plan or licences, due at once.
+                PlatformPlanVersion version = plan.Version(change.PlanVersionId);
+                lines.Add(PeriodLine(plan, language, change.Term, change.Licences, version.PricePerLicence(change.Term), null, null));
+                AddDiscount(lines, subscription.NextPeriodOff(change.PeriodAmount, _billing.UtcNow));
+
+                if (subscription.PaidAheadUtc is not null)
+                {
+                    PlatformPlanVersion paid = (await _plans.GetAsync(subscription.PlatformPlanId, cancellationToken))?.Version(subscription.PlanVersionId) ?? version;
+                    lines.Add(new PlatformInvoiceDraftLine(PlatformInvoiceLineKind.Discount, "ui.invoice_line.already_paid", Arguments(), 1m,
+                        -PlatformPricing.PeriodAmount(paid, subscription.Term, subscription.Licences)));
+                }
+                else if (!subscription.SetupFeeCharged && subscription.SetupFeeFor(version) is > 0m and decimal fee)
+                {
+                    lines.Add(new PlatformInvoiceDraftLine(PlatformInvoiceLineKind.SetupFee, "ui.invoice_line.setup_fee", Arguments(("plan", language.Of(plan))), 1m, fee));
+                }
+
+                due = _billing.UtcNow;
                 break;
             }
 
@@ -151,7 +200,14 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
             return;
         }
 
-        await _issuer.IssueAsync(tenant, subscription.Id, kind.Value, sourceKey, change.CurrencyCode, from, to, lines, cancellationToken);
+        PlatformInvoice issued = await _issuer.IssueAsync(tenant, subscription.Id, kind.Value, sourceKey, change.CurrencyCode, from, to, lines, cancellationToken, due);
+
+        // Owner, 2026-11-27: full access until the trial's invoice is due (and for a trial that ended before this rule, until its invoice is due).
+        if (kind == PlatformInvoiceKind.FirstPeriod && (subscription.Status == PlatformSubscriptionStatus.Trialing
+            || change.EventCode is PlatformSubscriptionEventCodes.TrialEnded or PlatformSubscriptionEventCodes.TrialExpired))
+        {
+            subscription.FirstPeriodBilled(issued.DueUtc, _billing.UtcNow);
+        }
 
         if (charges.Length > 0)
         {
@@ -163,6 +219,68 @@ public abstract class PlatformSubscriptionBillingHandler : IPlatformOutboxHandle
             _unitOfWork.DiscardChanges();
             throw new DomainException(Vixly.Platform.Application.Security.PlatformCommonErrors.ConcurrencyConflict);
         }
+    }
+
+    // null: not a trial case, billed as before. true: something changed. false: nothing to do.
+    private async Task<bool?> TrialAsync(PlatformSubscriptionMessage change, CancellationToken cancellationToken)
+    {
+        bool trialEnd = change.EventCode is PlatformSubscriptionEventCodes.TrialEnded or PlatformSubscriptionEventCodes.TrialExpired;
+        bool cancelled = change.EventCode == PlatformSubscriptionEventCodes.Ended
+            && change.Details?.GetValueOrDefault("duringTrial") == bool.TrueString;
+
+        if (!trialEnd && !cancelled && change.EventCode != PlatformSubscriptionEventCodes.TrialExtended)
+        {
+            return null;
+        }
+
+        if (await _subscriptions.GetAsync(change.PlatformSubscriptionId, cancellationToken) is not { } subscription)
+        {
+            return false;
+        }
+
+        IReadOnlyList<PlatformInvoice> invoices = await _billing.Invoices.ListFirstPeriodAsync(subscription.Id, cancellationToken);
+
+        if (cancelled)
+        {
+            return await VoidOpenTrialInvoicesAsync(subscription.Id, PlatformInvoice.TrialCancelled, cancellationToken);
+        }
+
+        // A trial that started before this rule has no invoice yet: it is billed at its end, as before.
+        if (trialEnd && invoices.All(invoice => invoice.Status == PlatformInvoiceStatus.Void))
+        {
+            return null;
+        }
+
+        DateTimeOffset? dueUtc = change.EventCode == PlatformSubscriptionEventCodes.TrialExpired ? null : subscription.PaymentDueUtc ?? subscription.TrialEndsUtc;
+        bool changed = false;
+
+        foreach (PlatformInvoice invoice in invoices.Where(item => item.Status == PlatformInvoiceStatus.Issued))
+        {
+            if (dueUtc is { } moved && invoice.MoveDue(moved, _billing.UtcNow) is { } dueChanged)
+            {
+                _billing.Record(null, invoice, dueChanged, "platform.billing.invoice_due_changed", null);
+                changed = true;
+            }
+        }
+
+        return changed;
+    }
+
+    private async Task<bool> VoidOpenTrialInvoicesAsync(Guid subscriptionId, string reasonKey, CancellationToken cancellationToken)
+    {
+        bool changed = false;
+
+        foreach (PlatformInvoice invoice in (await _billing.Invoices.ListFirstPeriodAsync(subscriptionId, cancellationToken)).Where(item => item.Status == PlatformInvoiceStatus.Issued))
+        {
+            if (invoice.VoidUnpaidFirstPeriod(await _billing.NextNumberAsync(PlatformBillingDocumentKind.CreditNote, cancellationToken), reasonKey, _billing.UtcNow) is { } voided)
+            {
+                _billing.Record(null, invoice, voided.Event, "platform.billing.invoice_voided", null);
+                await _billing.StoreCreditDocumentAsync(invoice, voided.Credit, cancellationToken);
+                changed = true;
+            }
+        }
+
+        return changed;
     }
 
     private static PlatformInvoiceDraftLine PeriodLine(PlatformPlan plan, LanguageCodeName language, PlatformSubscriptionTerm term, int licences, decimal price, DateTimeOffset? from, DateTimeOffset? to)

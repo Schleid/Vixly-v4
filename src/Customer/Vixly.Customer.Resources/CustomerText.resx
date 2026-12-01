@@ -2396,4 +2396,22 @@
   <data name="ops.customer_terms.not_in_effect" xml:space="preserve">
     <value>These terms were just replaced. Read the new ones and accept them.</value>
   </data>
+  <data name="ui.profile.terms" xml:space="preserve">
+    <value>Terms of service</value>
+  </data>
+  <data name="ui.profile.terms_line" xml:space="preserve">
+    <value>You accepted version {version} on {date}.</value>
+  </data>
+  <data name="ui.profile.terms_read" xml:space="preserve">
+    <value>Read the terms you accepted</value>
+  </data>
+  <data name="ui.profile.terms_title" xml:space="preserve">
+    <value>The terms you accepted</value>
+  </data>
+  <data name="ui.profile.terms_back" xml:space="preserve">
+    <value>Back to my profile</value>
+  </data>
+  <data name="ui.profile.terms_accepted_on" xml:space="preserve">
+    <value>Accepted on {date}.</value>
+  </data>
 </root>

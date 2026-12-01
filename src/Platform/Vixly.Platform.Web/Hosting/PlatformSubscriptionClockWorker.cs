@@ -105,6 +105,10 @@ public sealed class PlatformSubscriptionClockWorker : BackgroundService
         await RunStepAsync(PlatformJobNames.Collections,
             (services, token) => services.GetRequiredService<PlatformCollectionsClock>().RunAsync(token), cancellationToken);
 
+        // Owner, 2026-11-27: after collections, so a payment made today counts before a deletion moves on.
+        await RunStepAsync(PlatformJobNames.CompanyData,
+            (services, token) => services.GetRequiredService<Vixly.Platform.Application.CompanyData.PlatformCompanyDataClock>().RunAsync(token), cancellationToken);
+
         await RunStepAsync(PlatformJobNames.Licensing,
             (services, token) => services.GetRequiredService<PlatformLicensingClock>().RunAsync(token), cancellationToken);
 

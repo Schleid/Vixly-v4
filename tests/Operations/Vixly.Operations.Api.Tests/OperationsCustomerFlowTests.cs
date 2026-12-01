@@ -223,6 +223,14 @@ public sealed partial class OperationsCustomerFlowTests : IClassFixture<Operatio
         Assert.Contains("Hello Ana", await bob.GetStringAsync("/customer/"), StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, (await bob.GetAsync("/customer/packages")).StatusCode);
 
+        // Owner, 2026-11-26: the profile shows the version accepted and links its text.
+        string profile = System.Net.WebUtility.HtmlDecode(await bob.GetStringAsync("/customer/profile"));
+        Assert.Contains("You accepted version 2026.12 on", profile, StringComparison.Ordinal);
+        Assert.Contains("href=\"/customer/terms/accepted\"", profile, StringComparison.Ordinal);
+        string read = await bob.GetStringAsync("/customer/terms/accepted");
+        Assert.Contains("Pack your items with care.", read, StringComparison.Ordinal);
+        Assert.DoesNotContain("<script>alert(1)", read, StringComparison.Ordinal);
+
         // Sign-up: refused without the box, then accepted with it.
         Browser carla = OpenBrowser(NorthSlug);
         string refused = await Read(await carla.PostAsync("/customer/sign-up", "/customer/sign-up", SignUpForm("terms.carla@example.com")));

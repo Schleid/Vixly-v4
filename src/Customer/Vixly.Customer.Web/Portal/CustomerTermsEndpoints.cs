@@ -18,6 +18,7 @@ namespace Vixly.Customer.Web.Portal;
 //
 // RESPONSIBILITIES:
 // - GET /customer/terms: read the terms in effect; POST: accept them
+// - GET /customer/terms/accepted: read again the last version the customer accepted (owner, 2026-11-26)
 // - Turn a call refused for terms not yet accepted into this page
 //
 // IMPORTANT NOTES:
@@ -49,6 +50,31 @@ public static class CustomerTermsEndpoints
 
             CustomerCall<object> call = await api.AcceptMyTermsAsync(signedIn.Tenant, signedIn.Session, new CustomerTermsAcceptBody(documentId ?? Guid.Empty, language), http, http.RequestAborted);
             return call.Succeeded ? Results.Redirect("/customer/") : await PageAsync(http, api, CustomerPortalEndpoints.Describe(text, call));
+        });
+
+        portal.MapGet("/accepted", async (HttpContext http, CustomerOperationsApi api) =>
+        {
+            if (Signed(http) is not { } signedIn)
+            {
+                return Results.Redirect("/customer/sign-in");
+            }
+
+            CustomerCall<CustomerTermsAcceptedDto> call = await api.GetMyAcceptedTermsAsync(signedIn.Tenant, signedIn.Session, true, http, http.RequestAborted);
+
+            if (call.Unavailable)
+            {
+                return CustomerUnavailable.Page();
+            }
+
+            if (call.ErrorCode == "ops.customers.session_required")
+            {
+                CustomerSessionCookie.Delete(http.Response);
+                return Results.Redirect("/customer/sign-in");
+            }
+
+            return call.Value is { Body: not null } accepted
+                ? new RazorComponentResult<TermsAcceptedPage>(new { Brand = await api.GetBrandAsync(signedIn.Tenant, http.RequestAborted), Accepted = accepted })
+                : Results.Redirect("/customer/profile");
         });
 
         return endpoints;

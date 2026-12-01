@@ -1,7 +1,10 @@
 ﻿using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Vixly.Operations.Application.Ports;
+using Vixly.Operations.Infrastructure.Persistence;
 using OtpNet;
 using Vixly.Operations.Application.Exports;
 using Vixly.Operations.Application.Messaging;
@@ -131,6 +134,38 @@ public sealed class OperationsDataExportHttpTests : IClassFixture<OperationsWebD
         Assert.Empty(_host.Mailer.DataExports);
     }
 
+    // Owner, 2026-11-27: the payment rule, decided by Control: while an invoice is overdue the Owner is sent to Billing and the export is refused;
+    // when Control cannot answer, the export waits.
+    [SqlServerFact]
+    public async Task TheOwner_CannotExport_WhileAnInvoiceIsOverdue()
+    {
+        Guid tenant = NewTenant("expdue", "Export Due");
+        using CookieClient owner = await OwnerAsync("expdue");
+        _host.DataExportAllowance.Answers[tenant] = new Vixly.Operations.Application.Ports.OperationsDataExportAllowance(false,
+            new[] { new Vixly.Operations.Application.Ports.OperationsDataExportOverdue("USD", 84m) }, false);
+
+        (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/company/export");
+        Assert.Contains("Overdue invoices (84.00 USD) must be paid before the data can be exported.", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.Contains("href=\"/staff/billing\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("Prepare the export", page, StringComparison.Ordinal);
+
+        (HttpResponseMessage asked, string answer) = await owner.PostAsync("/staff/company/export", page);
+
+        if (asked.Headers.Location?.OriginalString.StartsWith("/staff/confirm", StringComparison.Ordinal) == true)
+        {
+            (HttpResponseMessage _, string confirm) = await owner.GetAsync(asked.Headers.Location.OriginalString);
+            await owner.PostAsync("/staff/confirm", confirm, ("code", Code(_ownerKey, DateTime.UtcNow.AddSeconds(30))), ("returnUrl", "/staff/company/export"));
+            (asked, answer) = await owner.PostAsync("/staff/company/export", page);
+        }
+
+        Assert.Null(asked.Headers.Location);
+        Assert.Contains("84.00 USD", System.Net.WebUtility.HtmlDecode(answer), StringComparison.Ordinal);
+
+        _host.DataExportAllowance.Answers[tenant] = Vixly.Operations.Application.Ports.OperationsDataExportAllowance.NotAnswered;
+        Assert.Contains("Try again in a few minutes.", (await owner.GetAsync("/staff/company/export")).Html, StringComparison.Ordinal);
+        Assert.Empty(_host.Mailer.DataExports);
+    }
+
     // Owner, 2026-11-26: after the account ends, Control asks; the Owner on file gets a 7-day link that works while the site is closed.
     [SqlServerFact]
     public async Task Control_AsksForAClosedCompanysData_TheOwnerGetsALink_AndControlIsTold()
@@ -187,6 +222,95 @@ public sealed class OperationsDataExportHttpTests : IClassFixture<OperationsWebD
         await _host.Services.GetRequiredService<OperationsDataExportWorker>().RunAsync(CancellationToken.None);
         Assert.Single(_host.Mailer.DataExports, item => item.Kind == "link");
     }
+
+    // Owner, 2026-11-27: Control asks to delete a closed company's data: every row of the company and its files go, the other company keeps everything,
+    // the record of the deletion stays, Control is told once, and a replayed request deletes nothing more.
+    [SqlServerFact]
+    public async Task Control_DeletesAClosedCompanysData_AndNothingOfAnotherCompany()
+    {
+        Guid keep = NewTenant("keepco", "Keep Co");
+        using CookieClient keeper = await OwnerAsync("keepco");
+        Guid tenant = NewTenant("goneco", "Gone Co");
+        using CookieClient owner = await OwnerAsync("goneco");
+        string fileKey;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            fileKey = await scope.ServiceProvider.GetRequiredService<IOperationsFileStore>().SaveAsync(tenant, "terms", Png(), "image/png", CancellationToken.None);
+        }
+
+        Assert.True(await CountAsync(tenant) > 0);
+        long kept = await CountAsync(keep);
+        Guid request = Guid.NewGuid();
+        long sequence = DateTime.UtcNow.Ticks;
+        _host.Platform.Tenant("goneco", tenant, "deactivated");
+        _host.Platform.Events.Add(new OperationsPlatformEvent(sequence, OperationsPlatformEventTypes.TenantDataDeleteRequested, tenant, request));
+        await FeedAsync();
+
+        OperationsDataDeletionWorker worker = _host.Services.GetRequiredService<OperationsDataDeletionWorker>();
+        Assert.Equal(1, await worker.RunAsync(CancellationToken.None));
+        await DeliverAsync();
+
+        Assert.Equal(0, await CountAsync(tenant));
+        Assert.Equal(kept, await CountAsync(keep));
+        (Guid reportedTenant, Vixly.Operations.Application.Deletions.OperationsDataDeletionReport report) = Assert.Single(_host.DataDeletionReports.Reports);
+        Assert.Equal((tenant, request), (reportedTenant, report.RequestId));
+        Assert.True(report.Rows > 0);
+        Assert.True(report.Files >= 1);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Null(await scope.ServiceProvider.GetRequiredService<IOperationsFileStore>().ReadAsync(tenant, fileKey, CancellationToken.None));
+            Vixly.Operations.Domain.Deletions.OperationsDataDeletion record = Assert.Single(await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().DataDeletions.ToListAsync());
+            Assert.Equal(Vixly.Operations.Domain.Deletions.OperationsDataDeletionStatus.Done, record.Status);
+        }
+
+        _host.Platform.Events.Add(new OperationsPlatformEvent(sequence + 1, OperationsPlatformEventTypes.TenantDataDeleteRequested, tenant, request));
+        await FeedAsync();
+        Assert.Equal(0, await worker.RunAsync(CancellationToken.None));
+        Assert.Single(_host.DataDeletionReports.Reports);
+        Assert.Equal(kept, await CountAsync(keep));
+    }
+
+    // Every row carrying the company's id, in every table but the deletion records, the system's and the feed's. The outbox is left out:
+    // the report to Control is written there once everything else is gone.
+    private async Task<long> CountAsync(Guid tenantId)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().EnterSystem();
+        OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+        System.Data.Common.DbConnection connection = context.Database.GetDbConnection();
+        await connection.OpenAsync();
+        List<string> tables = new();
+
+        await using (System.Data.Common.DbCommand list = connection.CreateCommand())
+        {
+            list.CommandText = "SELECT TABLE_SCHEMA + '.' + TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME = 'TenantId' AND TABLE_SCHEMA = 'ops' "
+                + "AND TABLE_NAME NOT IN ('DataDeletions', 'DataProtectionKeys', 'JobRuns', 'PlatformFeedPositions', 'OutboxMessages')";
+            await using System.Data.Common.DbDataReader reader = await list.ExecuteReaderAsync();
+
+            while (await reader.ReadAsync())
+            {
+                tables.Add(reader.GetString(0));
+            }
+        }
+
+        long total = 0;
+
+        foreach (string table in tables)
+        {
+            await using System.Data.Common.DbCommand count = connection.CreateCommand();
+            count.CommandText = "SELECT COUNT_BIG(*) FROM " + string.Join('.', table.Split('.').Select(part => "[" + part + "]")) + " WHERE TenantId = @tenant";
+            count.Parameters.Add(new Microsoft.Data.SqlClient.SqlParameter("@tenant", tenantId));
+            total += (long)(await count.ExecuteScalarAsync())!;
+        }
+
+        return total;
+    }
+
+    private static byte[] Png() => Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=");
 
     // Nobody to send it to: Control is told at once.
     [SqlServerFact]

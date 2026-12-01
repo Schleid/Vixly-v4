@@ -1083,3 +1083,166 @@
     border-radius: 0.45rem;
     margin-top: 0.5rem;
 }
+
+/* =========================================================
+   Customer Profile (#terms, #notices), Accepted Terms,
+   Driver Live Tracking & Message Pages
+   ========================================================= */
+.customer-portal__profile-grid > section.customer-portal__form {
+    padding: 1.5rem;
+    margin: 0;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.customer-portal__profile-grid > section#terms h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.customer-portal__profile-grid > section#terms p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--vx-color-text-muted, #475569);
+}
+
+.customer-portal__profile-grid > section#terms a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    font-size: 0.8125rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.customer-portal__profile-grid > section#terms a:hover {
+    border-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    background: color-mix(in srgb, var(--customer-primary, #2563eb) 8%, var(--vx-color-surface, #ffffff));
+}
+
+/* Profile #notices consent checkbox alignment */
+form#notices > label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--vx-color-text, #0f172a);
+    cursor: pointer;
+}
+
+form#notices > label input[type="checkbox"] {
+    width: 1.15rem;
+    height: 1.15rem;
+    min-height: 1.15rem;
+    margin-top: 0.15rem;
+    flex-shrink: 0;
+    accent-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+}
+
+/* Accepted Terms Reader (/customer/terms/accepted) */
+.customer-portal[data-page="/customer/terms/accepted"] .customer-portal__content > p:first-child {
+    margin: 0 0 1rem;
+}
+
+.customer-portal[data-page="/customer/terms/accepted"] .customer-portal__content > p:first-child a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    background: var(--vx-color-surface, #ffffff);
+    color: var(--vx-color-text-muted, #475569);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, color 140ms ease;
+}
+
+.customer-portal[data-page="/customer/terms/accepted"] .customer-portal__content > p:first-child a:hover {
+    border-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+}
+
+.customer-terms:last-child .customer-terms__body {
+    max-height: none;
+}
+
+/* Driver on the Way & Private Tracking (DriverPanel.razor, TrackPage.razor) */
+.customer-driver {
+    padding: 1.5rem;
+    margin: 1.25rem 0;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-inline-start: 4px solid var(--customer-primary, var(--vx-color-primary, #2563eb));
+    border-radius: 0.75rem;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.customer-driver h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 750;
+    color: var(--vx-color-text, #0f172a);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.customer-driver h2::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--vx-color-success, #16a34a);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--vx-color-success, #16a34a) 22%, transparent);
+    flex-shrink: 0;
+}
+
+.customer-driver [data-driver-line] {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--customer-primary, #2563eb) 7%, var(--vx-color-surface, #ffffff));
+    border: 1px solid color-mix(in srgb, var(--customer-primary, #2563eb) 22%, var(--vx-color-border, #e2e8f0));
+    font-size: 1rem;
+    font-weight: 650;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.customer-driver__map {
+    width: 100%;
+    min-height: 280px;
+    border: 1px solid var(--vx-color-border, #cbd5e1);
+    border-radius: 0.65rem;
+    overflow: hidden;
+    background: var(--vx-color-surface-sunken, #f1f5f9);
+}
+
+.customer-driver__map[hidden] {
+    display: none !important;
+}
+
+/* Short Message Page (MessagePage.razor) */
+.customer-portal__content > p + p:has(> a.vx-button) {
+    margin-top: 1.25rem;
+}

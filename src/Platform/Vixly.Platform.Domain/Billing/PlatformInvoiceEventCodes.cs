@@ -46,9 +46,12 @@ public static class PlatformInvoiceEventCodes
 
     public const string DisputeLost = "platform.invoice_history.dispute_lost";
 
+    // Owner, 2026-11-27: the trial's invoice follows the trial's end (extended, or ended early).
+    public const string DueChanged = "platform.invoice_history.due_changed";
+
     public static IReadOnlyList<string> All { get; } = new[]
     {
         Issued, Emailed, PaymentRecorded, PaymentReversed, CreditRequested, CreditIssued, CreditRejected, VoidRequested, Voided, PastDue,
-        CardRefunded, CardFailed, CardActionRequired, Disputed, DisputeWon, DisputeLost
+        CardRefunded, CardFailed, CardActionRequired, Disputed, DisputeWon, DisputeLost, DueChanged
     };
 }

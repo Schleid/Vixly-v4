@@ -49,6 +49,25 @@ internal sealed class OperationsFolderFileProvider : IOperationsFileProvider
         return Task.CompletedTask;
     }
 
+    public Task<int> DeleteAllAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        if (tenantId == Guid.Empty)
+        {
+            throw new ArgumentException("A company is required.", nameof(tenantId));
+        }
+
+        string tenantFolder = Path.GetFullPath(Path.Combine(_root, tenantId.ToString("N")));
+
+        if (!tenantFolder.StartsWith(_root, StringComparison.Ordinal) || !Directory.Exists(tenantFolder))
+        {
+            return Task.FromResult(0);
+        }
+
+        int files = Directory.EnumerateFiles(tenantFolder, "*", SearchOption.AllDirectories).Count();
+        Directory.Delete(tenantFolder, recursive: true);
+        return Task.FromResult(files);
+    }
+
     private string Resolve(Guid tenantId, string path)
     {
         string tenantFolder = Path.GetFullPath(Path.Combine(_root, tenantId.ToString("N")));

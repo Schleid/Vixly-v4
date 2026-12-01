@@ -206,6 +206,23 @@ public sealed class PlatformBillingAdministration
         }
     }
 
+    // Owner, 2026-11-27: the trial's invoice is emailed again a few days before it is due (when documents are emailed at all).
+    public async Task<bool> RemindAsync(PlatformInvoice invoice, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(invoice);
+
+        if (!(await SettingsAsync(cancellationToken)).EmailDocuments)
+        {
+            return false;
+        }
+
+        _outbox.Write(
+            PlatformMessageTypes.BillingDocumentIssued,
+            invoice.PlatformTenantId,
+            new PlatformBillingDocumentIssued(PlatformBillingDocumentKind.Invoice, invoice.Id, invoice.Id, invoice.PlatformTenantId, UtcNow, Reminder: true));
+        return true;
+    }
+
     // =====================================================
     // METHOD: RECORD (D-2)
     // =====================================================

@@ -136,6 +136,23 @@ public static class OperationsInternalCustomerEndpoints
             return Results.Ok(new CustomerTermsDto(terms.Id, terms.Version, shown, terms.Body(shown), terms.Summary(shown), effective, response.Due));
         }).WithMetadata(OperationsCustomerTermsOpen.Instance);
 
+        // Owner, 2026-11-26: the last version the customer accepted, for their profile; with ?text=true, its text in the language accepted.
+        customers.MapGet("/me/terms/accepted", async (HttpContext http, bool? text,
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTermsAccepted.GetMyOperationsCustomerTermsAcceptedUseCase useCase, CancellationToken cancellationToken) =>
+        {
+            var response = await useCase.ExecuteAsync(Context(http),
+                new Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTermsAccepted.GetMyOperationsCustomerTermsAcceptedRequest { SessionToken = Session(http) },
+                cancellationToken);
+
+            if (response.Acceptance is not { } acceptance || response.Document is not { } document)
+            {
+                return OperationsApiErrors.Problem(http, response.Error!);
+            }
+
+            string shown = document.Shown(acceptance.Language);
+            return Results.Ok(new CustomerTermsAcceptedDto(document.Id, acceptance.Version, shown, acceptance.AcceptedUtc, text == true ? document.Body(shown) : null));
+        });
+
         customers.MapPost("/me/terms", async (HttpContext http, CustomerTermsAcceptBody body,
             Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsUseCase useCase, CancellationToken cancellationToken) =>
             Done(http, (await useCase.ExecuteAsync(Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsRequest

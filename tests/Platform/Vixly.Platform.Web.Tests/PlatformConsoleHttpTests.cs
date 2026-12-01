@@ -1,4 +1,7 @@
 ﻿using System.Net;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.Extensions.DependencyInjection;
+using Vixly.Platform.Application.Security;
 
 namespace Vixly.Platform.Web.Tests;
 
@@ -17,6 +20,8 @@ namespace Vixly.Platform.Web.Tests;
 //   answers 429
 // - Every response carries the security headers
 // - A protected page sends an anonymous visitor to sign-in
+// - A sign-out after the session ended goes to sign-in and is never
+//   a return address; signed in, it still needs the page's token
 //
 // IMPORTANT NOTES:
 // - No database: see PlatformConsoleHost
@@ -133,6 +138,54 @@ public sealed class PlatformConsoleHttpTests
         Uri location = response.Headers.Location!;
         Assert.StartsWith("/sign-in", location.IsAbsoluteUri ? location.PathAndQuery : location.OriginalString, StringComparison.Ordinal);
         Assert.Equal("DENY", Header(response, "X-Frame-Options"));
+    }
+
+    // Owner, 2026-11-28: a sign-out after the session had already ended came back after sign-in as /sign-out by address (HTTP 405).
+    [Fact]
+    public async Task SignOut_WithTheSessionAlreadyEnded_GoesToSignIn_AndIsNeverAReturnAddress()
+    {
+        await using PlatformConsoleHost host = await PlatformConsoleHost.StartAsync();
+        HttpClient client = host.Client();
+
+        HttpResponseMessage ended = await client.PostAsync("/sign-out", new FormUrlEncodedContent(new Dictionary<string, string> { ["reason"] = "idle" }));
+        Assert.Equal(HttpStatusCode.Redirect, ended.StatusCode);
+        Assert.Equal("/sign-in?done=idle", ended.Headers.Location!.OriginalString);
+
+        HttpResponseMessage opened = await client.GetAsync("/sign-out");
+        Assert.Equal(HttpStatusCode.Redirect, opened.StatusCode);
+        Assert.Equal("/", opened.Headers.Location!.OriginalString);
+
+        string page = await client.GetStringAsync("/sign-in?returnUrl=%2Fsign-out");
+        Assert.DoesNotContain("value=\"/sign-out\"", page, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task SignOut_SignedIn_WithoutThePagesToken_IsRefused()
+    {
+        await using PlatformConsoleHost host = await PlatformConsoleHost.StartAsync(services =>
+        {
+            services.AddSingleton<IPlatformPermissionReader>(new PlatformHelpTestPermissions { SuperUser = true });
+            services.AddAuthentication(options => options.DefaultAuthenticateScheme = "help-tests")
+                .AddScheme<AuthenticationSchemeOptions, PlatformHelpTestAccess>("help-tests", _ => { });
+        });
+
+        HttpClient client = host.Client();
+        HttpResponseMessage response = await client.PostAsync("/sign-out", new FormUrlEncodedContent(new Dictionary<string, string>()));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        // With the page's own token it gets past the check (this test host has no database behind the sign-out itself).
+        HttpResponseMessage overview = await client.GetAsync("/");
+        string token = System.Text.RegularExpressions.Regex.Match(await overview.Content.ReadAsStringAsync(),
+            "<form id=\"vx-sign-out\"[^>]*>\\s*<input[^>]*name=\"__RequestVerificationToken\"[^>]*value=\"(?<token>[^\"]+)\"").Groups["token"].Value;
+        string cookie = string.Join("; ", overview.Headers.GetValues("Set-Cookie").Select(value => value.Split(';')[0]));
+        using HttpRequestMessage signOut = new(HttpMethod.Post, "/sign-out")
+        {
+            Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["__RequestVerificationToken"] = token })
+        };
+        signOut.Headers.Add("Cookie", cookie);
+
+        Assert.NotEqual(HttpStatusCode.BadRequest, (await client.SendAsync(signOut)).StatusCode);
     }
 
     private static string Header(HttpResponseMessage response, string name)

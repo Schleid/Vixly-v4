@@ -25,7 +25,6 @@ IMPORTANT NOTES:
     <div class="ops-counter__main">
     <CounterFindBar />
     <CounterCustomerCard Customer="Customer" Standing="Standing" />
-    <Vixly.Operations.Web.Components.Customers.CustomerTermsPanel Status="Terms" CanRecord="true" />
     <section class="ops-editor__panel" aria-labelledby="counter-shipments">
         <h2 id="counter-shipments">@T["ui.counter.shipments"]</h2>
         @if (Shipments.Count == 0)
@@ -209,8 +208,6 @@ IMPORTANT NOTES:
     [Parameter] public OperationsShipmentDraft? Entered { get; set; }
 
     [Parameter] public int? EnteredCount { get; set; }
-
-    [Parameter] public Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView? Terms { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

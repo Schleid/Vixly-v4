@@ -964,3 +964,64 @@ body.site { font-family: var(--site-font, var(--vx-font)); }
     border-radius: 0 var(--site-radius, 0.5rem) var(--site-radius, 0.5rem) 0;
     font-style: italic;
 }
+
+/* =========================================================
+   Public Shipment Tracking (SiteTrackPage.razor)
+   ========================================================= */
+.site-section .site-message {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1.25rem 0 0;
+    padding: 0.55rem 1rem;
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--site-primary, #0284c7) 8%, var(--site-surface, #ffffff));
+    border: 1px solid color-mix(in srgb, var(--site-primary, #0284c7) 25%, var(--site-line, #e2e8f0));
+    font-family: var(--vx-font-mono, ui-monospace, monospace);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--site-text, #0f172a);
+}
+
+.site-milestones {
+    padding: 0.5rem 0 0.5rem 0.75rem;
+    margin: 1.5rem 0 2rem;
+    max-width: 44rem;
+}
+
+.site-milestones li {
+    padding: 0.75rem 1.15rem 0.75rem 1.65rem;
+    margin-bottom: 0.5rem;
+    border-left: 2px solid color-mix(in srgb, var(--site-primary, #0284c7) 30%, var(--site-line, #e2e8f0));
+    background: var(--vx-color-surface, #ffffff);
+    border-radius: 0 0.5rem 0.5rem 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.site-milestones li::before {
+    top: 1.05rem;
+    left: -0.45rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    box-shadow: 0 0 0 3px var(--site-surface, #ffffff);
+}
+
+.site-milestones li:last-child {
+    border-left-color: var(--site-primary, #0284c7);
+}
+
+.site-milestones li strong {
+    font-size: 0.95rem;
+    font-weight: 650;
+    color: var(--site-text, #0f172a);
+}
+
+.site-milestones time {
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--site-surface, #f8fafc);
+    border: 1px solid var(--site-line, #e2e8f0);
+    font-size: 0.8rem;
+    font-weight: 600;
+}

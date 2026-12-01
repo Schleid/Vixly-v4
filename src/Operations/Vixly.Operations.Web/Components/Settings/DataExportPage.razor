@@ -30,6 +30,15 @@ IMPORTANT NOTES:
             {
                 <p><span class="ops-editor__status" data-status="@Export.Status.ToString().ToLowerInvariant()">@T["ui.exports.status." + Export.Status.ToString().ToLowerInvariant()]</span> @T["ui.exports.preparing"]</p>
             }
+            else if (!Allowance.Allowed)
+            {
+                @* Owner, 2026-11-27: the payment rule: no export while an invoice is overdue. *@
+                <p class="ops-editor__status" data-status="due">@(Allowance.Unavailable ? T["ui.exports.not_checked"].Value : VixlyText.Format(T, "ui.exports.overdue", "amount", Allowance.OverdueText))</p>
+                @if (!Allowance.Unavailable)
+                {
+                    <p><a class="vx-button vx-button--secondary" href="/staff/billing">@T["ui.exports.pay_first"]</a></p>
+                }
+            }
             else
             {
                 <form method="post" action="/staff/company/export">
@@ -65,6 +74,8 @@ IMPORTANT NOTES:
     [Parameter] public bool Succeeded { get; set; }
 
     [Parameter] public OperationsDataExport? Export { get; set; }
+
+    [Parameter] public Vixly.Operations.Application.Ports.OperationsDataExportAllowance Allowance { get; set; } = Vixly.Operations.Application.Ports.OperationsDataExportAllowance.Yes;
 
     [Parameter] public string? Error { get; set; }
 

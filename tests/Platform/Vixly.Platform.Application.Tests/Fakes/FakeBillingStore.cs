@@ -65,6 +65,10 @@ internal sealed class FakeBillingStore :
         return Task.FromResult(Invoices.Any(item => item.PlatformSubscriptionId == platformSubscriptionId && item.Id != exceptInvoiceId && item.IsOverdueAt(utcNow)));
     }
 
+    public Task<IReadOnlyList<PlatformInvoice>> ListFirstPeriodAsync(Guid platformSubscriptionId, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PlatformInvoice>>(Invoices.Where(item => item.PlatformSubscriptionId == platformSubscriptionId && item.Kind == PlatformInvoiceKind.FirstPeriod)
+            .OrderBy(item => item.IssuedUtc).ToList());
+
     public Task<Guid?> FindOpenFirstPeriodAsync(Guid platformTenantId, CancellationToken cancellationToken)
     {
         return Task.FromResult(Invoices
@@ -122,8 +126,12 @@ internal sealed class FakeBillingStore :
 
     public List<string?> Statements { get; } = new();
 
-    public Task SendDocumentAsync(PlatformTenant tenant, PlatformTenantContact recipient, PlatformInvoice invoice, PlatformBillingDocument document, string? payLink, string? statementWording, CancellationToken cancellationToken)
+    public List<PlatformBillingMailNote> Notes { get; } = new();
+
+    public Task SendDocumentAsync(PlatformTenant tenant, PlatformTenantContact recipient, PlatformInvoice invoice, PlatformBillingDocument document, string? payLink, string? statementWording, CancellationToken cancellationToken,
+        PlatformBillingMailNote note = PlatformBillingMailNote.None)
     {
+        Notes.Add(note);
         PayLinks.Add(payLink);
         Statements.Add(statementWording);
         Mailed.Add(recipient.Email.Value + ":" + document.Number);

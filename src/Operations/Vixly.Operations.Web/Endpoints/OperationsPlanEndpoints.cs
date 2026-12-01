@@ -88,7 +88,7 @@ public static class OperationsPlanEndpoints
     };
 
     public static async Task<IResult> BillingPageAsync(HttpContext http, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text,
-        int page, Error? error, string? info, OperationsPlanPreview? preview)
+        int page, Error? error, string? info, OperationsPlanPreview? preview, Uri? payUrl = null)
     {
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(get);
@@ -102,7 +102,7 @@ public static class OperationsPlanEndpoints
 
         return billing.View is null
             ? new RazorComponentResult<EditorMessagePage>(new { Title = Text(http, "ui.billing.title"), Company = name, Section = "billing", Error = text.Describe(billing.Error) })
-            : new RazorComponentResult<BillingPage>(new { Company = name, View = billing.View, Error = text.Describe(error), Info = info, Preview = preview });
+            : new RazorComponentResult<BillingPage>(new { Company = name, View = billing.View, Error = text.Describe(error), Info = info, Preview = preview, PayUrl = payUrl });
     }
 
     private static ChangeOperationsPlanRequest Request(Guid? plan, string? term, int? licences, bool confirm, string? code) => new()

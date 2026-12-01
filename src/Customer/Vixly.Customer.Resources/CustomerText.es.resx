@@ -2481,4 +2481,22 @@
   <data name="ops.customer_terms.not_in_effect" xml:space="preserve">
     <value>Estas condiciones acaban de ser sustituidas. Lea las nuevas y acéptelas.</value>
   </data>
+  <data name="ui.profile.terms" xml:space="preserve">
+    <value>Condiciones de servicio</value>
+  </data>
+  <data name="ui.profile.terms_line" xml:space="preserve">
+    <value>Aceptó la versión {version} el {date}.</value>
+  </data>
+  <data name="ui.profile.terms_read" xml:space="preserve">
+    <value>Leer las condiciones que aceptó</value>
+  </data>
+  <data name="ui.profile.terms_title" xml:space="preserve">
+    <value>Las condiciones que aceptó</value>
+  </data>
+  <data name="ui.profile.terms_back" xml:space="preserve">
+    <value>Volver a mi perfil</value>
+  </data>
+  <data name="ui.profile.terms_accepted_on" xml:space="preserve">
+    <value>Aceptadas el {date}.</value>
+  </data>
 </root>

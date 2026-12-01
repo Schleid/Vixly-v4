@@ -58,7 +58,8 @@ public sealed class OperationsPlatformClient : IOperationsPlatformClient
     // Owner, 2026-11-26: the export request Control asked for; any other event carries none.
     private static Guid? RequestId(PlatformEventInfo item)
     {
-        if (item.Type != OperationsPlatformEventTypes.TenantDataExportRequested || item.Data.ValueKind != System.Text.Json.JsonValueKind.Object)
+        if (item.Type is not (OperationsPlatformEventTypes.TenantDataExportRequested or OperationsPlatformEventTypes.TenantDataDeleteRequested)
+            || item.Data.ValueKind != System.Text.Json.JsonValueKind.Object)
         {
             return null;
         }

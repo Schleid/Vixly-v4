@@ -1674,3 +1674,187 @@ Owner, 2026-11-19: "while we're in the tenant page we cannot go back to subscrip
 2. Open a company deactivated less than 30 days ago (or deactivate a test company) and choose **Prepare a data export**: the section says *Being prepared*.
 3. Within two minutes the Owner on file gets an email with a link; the section shows *Sent* with the address and the date the link stops working.
 4. Open the link in a private window: a ZIP downloads. Change one character of the link: *This link has expired or is not valid.*
+
+## 104. Ninety-ninth update (2026-11-26): the company's terms in one place, with who accepted them
+**Database: no.** Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.297. **Settings:** none. Needs 4.0.292 to 4.0.294.
+
+- **Settings → Terms and privacy** has two tabs. **Versions** is the page as before; the number under *Accepted by* now opens that version's acceptances.
+- **Acceptances** (new) lists every customer's acceptance, newest first, 50 a page: the customer (linked to their page), the version, when, how (*At sign-up*, *On the portal*, and for those recorded before this update *At the counter, signed on screen* or *On paper*), the language, the **IP address** and the **browser** (shown short, such as *Chrome on Windows*; the full text on hover). The version links to the exact text the customer accepted, in their language. A signature or scan kept from the counter opens from *Proof*.
+- Filter by **Version** (or **All versions**) and search by customer name, number or email. **Export CSV** downloads what the filter shows (up to 50,000 lines): customer, number, version, time in UTC, how, language, IP address, full browser, SHA-256 of the text. Each export is in the activity history (`ops.customer_terms.acceptances_exported`). The file is sent with no-store and nosniff.
+- Both tabs need the terms right (`ops.customer_terms.manage`), as before; hidden from everyone else, and refused.
+- **The counter no longer records acceptances**, and the customer's page and the counter no longer show the terms. Customers accept on the portal only (owner, 2026-11-26). Acceptances recorded at the counter before stay, with their proof, in the Acceptances tab.
+- **Terms and privacy goes with the customer portal:** a plan without the portal (Lite) has no menu item, and the pages answer not found, the Owner included. Nothing is deleted.
+- **Customer portal:** **Profile** shows *Terms of service*: the version the customer last accepted and the day, with *Read the terms you accepted*, which opens that exact text inside their account, even once it is replaced.
+- Help: *Suspend, reactivate, close or ban a customer* (terms section) and *What your plan includes, and entering customers* updated (en, fr, es).
+- **For the dev team (files no longer used; we cannot delete on the server, please delete them in git):** `src/Operations/Vixly.Operations.Web/Endpoints/OperationsCustomerTermsCounterEndpoints.cs`, `src/Operations/Vixly.Operations.Web/Components/Customers/CustomerTermsPanel.razor`, `src/Operations/Vixly.Operations.Application/CustomerTerms/OperationsCustomerTermsReaders.cs`, `src/Operations/Vixly.Operations.Application/CustomerTerms/OperationsCustomerTermsView.cs`, and the folders `UseCases/CustomerTerms/RecordOperationsCustomerTermsAcceptance`, `UseCases/CustomerTerms/GetOperationsCustomerTermsStatus` and `UseCases/CustomerTerms/GetOperationsCustomerTermsEvidence` under `src/Operations/Vixly.Operations.Application`. They still build, and nothing calls them.
+
+**Checks:**
+1. Open **Settings → Terms and privacy**: the tabs **Versions** and **Acceptances**. As a staff member without the terms right, neither is in the menu.
+2. **Acceptances**: customers who accepted show with their IP address and browser. Choose a version under **Version** and **Show**: only that version's acceptances. Click a version number: the text in the customer's language.
+3. **Export CSV**: the file opens in Excel with the same lines; **History** shows `ops.customer_terms.acceptances_exported`.
+4. Open a customer at the counter: no terms section.
+5. On the portal, sign in as a customer who accepted: **Profile** shows the version and day; *Read the terms you accepted* opens the text.
+
+## 105. One hundredth update (2026-11-26): a cancelled subscription ends even when unpaid; the Tenants list shows each company's standing
+**Database: no.** Copy **Control (Platform Web)**. The subscription and collections jobs run in Control. Version 4.0.298. **Settings:** none.
+
+- **Fix:** a subscription cancelled at the period end now ends on its end date even while *Blocked for non-payment* or *Pending payment*. Before, it was skipped: the banner kept a date in the past ("ends on 11/5/2026"), the period stayed stuck, and the licences were never released. Subscriptions already in that state end at the next run of the subscription job (within the hour).
+- **What it owes stays owed** (owner, 2026-11-26): the invoice stays open and the collections case stays open while it is unpaid, so the debt is still followed in **Collections**. The case no longer moves on its own: its emails speak of access, which an ended subscription no longer has. Paying later closes the case as *Settled*, without an "access restored" email.
+- **Blocked and not cancelled:** no new period starts until it is paid (unchanged). The **Current period** line now reads *On hold since {date}: no new period starts while payment is owed* instead of a period already over.
+- **Standing** (owner, 2026-11-26): the status in the Tenants list, on the home page's company list and at the top of the company page now shows where the company stands. The account comes first (*Suspended*, *Deactivated*, *Banned*), then the subscription (*Trial*, *Pending payment*, *Past due*, *Blocked for non-payment*, *Subscription ended*). *Active* now means open and in good standing. The company page adds the date the standing started.
+  - The **Status** filter offers the same standings; old links such as `?status=Active` keep working.
+  - Nothing is stored differently: the account status and the subscription status stay apart, with their own history.
+- **Counts:** "1 open invoices", "1 invoices" and similar now read "Open invoices: 1", "Invoices: 1" throughout Control (en, fr, es).
+- Help: *Find a company* explains the standings (en, fr, es).
+- Checked, not a bug: the demo renewal invoice dated 10/20 for the period starting 10/5 is dated the day the demo data was loaded.
+
+**Checks:**
+1. Open **Tenants** with **Status** *Blocked for non-payment*: Dakar Transit is listed with a red *Blocked for non-payment* badge. With *Active* it is not listed.
+2. Within the hour, Dakar Transit's subscription shows *Ended*. The company shows *Subscription ended*. **Billing** still shows the 84.00 USD invoice open, and its collections case is still open.
+3. A blocked company that did not cancel shows *On hold since …* under **Current period**.
+
+## 106. One hundred and first update (2026-11-27): the payment rule on a company's data (1 of 4)
+**Database: yes.** Run the global SQL script in SSMS (migration `CompanyDataSettings`: one new table, `platform.CompanyDataSettings`). Copy **Control (Platform Web)**, **Platform API** and **Operations Web**. Version 4.0.299. **Settings:** none. The rule ships **switched off**.
+
+- **The rule** (owner, 2026-11-27): while a company owes money, its data is neither exported nor deleted. An open company's Owner may export only with no invoice overdue (an invoice issued but not yet due does not block it). A closed company's export (from Control) needs every invoice paid. A credit note or a void settles an invoice like a payment.
+- **Off until the terms say so.** Vixly's terms 2026.10 (§5.4) promise the export and the deletion with no condition. Turn the rule on only once a new version of the terms that says so is in effect (see the design for a suggested wording for the lawyer).
+- **Control, new page Company data** (`/company-data/settings`, in the settings part of the menu):
+  - **Apply the payment rule to exports and deletion** (off) and **Days to ask for the export** (30, from 7 to 90). The 30 days were fixed in code before.
+  - Saving asks for the authenticator code and is in the activity history (`platform.company_data.settings_updated`).
+  - Shown only to staff with the new right **Company data: settings, holds and deletion** (`platform.tenants.delete`), which the Administrator role now holds. Hidden from everyone else, and refused.
+- **Control, Data export on a closed company:** with the rule on, *Prepare a data export* is refused while anything is owed, with the amount ("This company owes 84.00 USD…"). Once the account is settled, the days to ask count from that day, so a company that pays late can still get its export.
+- **Operations, Company → Export your data:** with the rule on and an invoice overdue, the button is replaced by "Overdue invoices (84.00 USD) must be paid before the data can be exported." and a link **Pay the overdue invoices first** to Billing. The rule is checked again when the export is started. Control decides; if Control cannot answer, the export waits ("Try again in a few minutes.").
+- New internal call `GET /internal/v1/tenant/data-export/allowance` (`PlatformDataExportAllowanceInfo`).
+- Help (Control): *Deactivate a company* explains the rule and the settings (en, fr, es).
+- Next: the deletion schedule in Control (2 of 4).
+
+**Checks:**
+1. Run the global script. Sign in to Control as an administrator: **Company data** is in the menu; the rule is off, 30 days. As staff without the right, it is not in the menu.
+2. Leave the rule off: nothing changes for exports.
+3. On a test database only, turn the rule on. As the Owner of a company with an overdue invoice, open **Company → Export your data**: the overdue message and the link to Billing. Turn the rule off again.
+
+## 107. One hundred and second update (2026-11-27): the deletion schedule for closed companies (2 of 4)
+**Database: yes.** Run the global SQL script in SSMS (migration `TenantDeletions`: five columns on `platform.CompanyDataSettings`, with their defaults, and a new table `platform.TenantDeletions`). Copy **Control (Platform Web)**. Version 4.0.300. **Settings:** none. Switched **off**: nothing is closed, scheduled or emailed until you turn it on.
+
+- **Company data** (Control) gains **Automatic closing and deletion**:
+  - **Close and delete companies automatically** (off);
+  - close a company this many days after its subscription ended (30);
+  - delete the data this many days after the account ends (90; never fewer than the days to ask for the export);
+  - remind the Owner this many days before (7);
+  - with the payment rule, keep an unpaid company's data at most this many days (365).
+- **Once on, the job `company_data` (hourly, after collections):**
+  - closes an open company whose last subscription ended that many days ago and was not renewed (history: *Company closed: subscription ended*; Operations is told as for any closing);
+  - schedules the deletion of every closed company (deactivated or banned) and emails its Owner on file: when the account ended, the deletion date, until when the export can be asked, and, with the payment rule on, what is still owed;
+  - reminds the Owner before the deletion;
+  - at the deletion date: *Ready to delete*; with the payment rule on and money owed, *Waiting for payment* until the account is settled or the limit is reached;
+  - cancels the deletion when the company is reopened; a later closing starts a new one.
+- **A company closed long ago** is never deleted without warning: its deletion date is at least the reminder days after the day it is scheduled, and the reminder goes out at once.
+- **On the company page, Data deletion** (staff with *Company data: settings, holds and deletion* only): the state, when the account ended, the deletion date, the latest date while unpaid and the amount owed, the emails sent, and **Put on hold** with a **Reason for the hold** / **Lift the hold** (authenticator code asked). A hold stops everything, the one-year limit too.
+- **Nothing is deleted yet:** *Ready to delete* waits for package 3, which deletes the data in Operations.
+- History: `platform.company_data.deletion_scheduled`, `_waiting`, `_ready`, `_rescheduled`, `_held`, `_released`, `_cancelled`, and `platform.tenants.closed_subscription_ended`.
+- Help (Control): *Deactivate a company* explains the deletion and the hold (en, fr, es).
+
+**Checks:**
+1. Run the global script. **Company data** shows the new section, off, with 30 / 90 / 7 / 365.
+2. Leave it off in production until the new terms are in effect; nothing changes.
+3. On a test database, turn it on with a test company deactivated: within the hour the company page shows **Data deletion** *Scheduled* and the Owner gets the email. **Put on hold** with a reason, then **Lift the hold**.
+
+## 108. One hundred and third update (2026-11-27): Operations deletes a closed company's data (3 of 4)
+**Database: yes.** Run the global SQL script in SSMS (migration `DataDeletions`: a new table `ops.DataDeletions`; migration `TenantDeletionResults`: four columns on `platform.TenantDeletions`). Copy **Control (Platform Web)**, **Platform API** and **Operations Web**. Version 4.0.301. **Settings:** none. Still switched **off** with **Close and delete companies automatically**: nothing is deleted until you turn it on.
+
+- **Control:** at the deletion date, a deletion that is *Ready to delete* and not on hold becomes *Deleting*, and Control asks Operations once, through its event feed (`platform.tenant.delete_requested.v1`). History: *Data deletion started*. Reopening the company no longer cancels a deletion that has started.
+- **Operations, job `ops.deletions` (every minute):**
+  - deletes every row that carries the company's id, and the rows that hang from them, child tables first, in batches of 2,000 rows and at most 20,000 rows a round, so the database stays responsive;
+  - the list of tables is built from the database model, so a table added later is deleted without anyone remembering it; a build test fails if a company table cannot be ordered;
+  - two links that point in a circle (a staff member's partner warehouse, a warehouse's manager) are emptied first;
+  - kept: the deletion record itself, the sign-in keys, the job history and the feed position, which carry no company data;
+  - when the rows are gone, deletes the company's whole file folder (photos, documents, signatures, logos, exports);
+  - resumes where it stopped after a restart; an error is kept on the record and the next round tries again;
+  - reports to Control the rows and files removed, retried until Control takes it.
+- **Control, company page, Data deletion:** *Deleted*, with **Deleted on**, **Records removed** and **Files removed**. History: *Data deleted*. A repeated report changes nothing; a report for another company is refused.
+- **Not yet:** Control's own clean-up (contacts, notes, devices, the *Data deleted* record) is package 4.
+- Help (Control): *Deactivate a company* says what happens on the day (en, fr, es).
+
+**Checks:**
+1. Run the global script. Nothing changes while the switch is off.
+2. On a test database, with a test company deactivated and its deletion *Ready to delete* (or the days shortened): within the hour it becomes *Deleting*; within a few minutes after, *Deleted* with the counts. In Operations, the company's site and its staff sign-in are gone; another company is untouched.
+3. **Jobs** in Operations shows `ops.deletions` running every minute.
+
+## 109. One hundred and fourth update (2026-11-27): Control clears its own records of a deleted company (4 of 4)
+**Database: yes.** Run the global SQL script in SSMS (migration `TenantDataDeleted`: one column `DataDeletedUtc` on `platform.Tenants`). Copy **Control (Platform Web)** and **Platform API**. Version 4.0.302. **Settings:** none. Still switched **off** with **Close and delete companies automatically**.
+
+- **Once Operations reports the data deleted**, the next run of the job `company_data` (hourly) clears what Control holds about the company:
+  - **removed:** notes, change requests with their proofs, devices with their history, challenges, links and support requests, terms reminders;
+  - **emptied:** the contacts (the Owner contact stays, with no name, email or phone, because one is required), the tags, the company's email, phone and address (the country stays), the registration's Owner details and consent address;
+  - **retired:** saved cards (brand and last four digits stay, because card payments point to them), automatic charging and the consent email;
+  - **kept:** names, code, country, tax number and dates; invoices (with their own copy of the billing details), payments, card payments, credit notes, collections, subscriptions, the acceptance of Vixly's terms and the history; the company's address (`slug`) is never given to another company.
+- **The company page** shows **Data deleted** beside the name and, under **Overview**, when it happened. **Access and status** offers no move: the company can never be reopened. Profile, contacts, account manager, address correction and notes can no longer be changed; Control refuses them too.
+- **No email** goes to a deleted company's emptied address.
+- **Data deletion** shows **Control's records cleared** with the date. History: *Control's records of the company cleared* (`platform.company_data.cleared`).
+- Help (Control): *Deactivate a company* says that Control clears its records and the company can never be reopened (en, fr, es).
+- **Not cleared:** the card at the payment provider (Stripe). Remove the customer there by hand if the provider holds it.
+
+**Checks:**
+1. Run the global script. Nothing changes while the switch is off.
+2. On a test database, after package 3's check: within the hour, the company page shows **Data deleted**, **Access and status** offers nothing, and **Contacts** shows the Owner contact emptied. Invoices still open with the company's billing details.
+
+## 110. One hundred and fifth update (2026-11-27): the first invoice is issued when the trial starts
+**Database: yes.** Run the global SQL script in SSMS (migration `TrialInvoices`: three columns on `platform.Subscriptions`; it also fills the due date for trials that already ended and wait for payment). Copy **Control (Platform Web)** and **Platform API**. Version 4.0.303. **Settings:** none.
+
+- **Fixed: a company waiting for payment was read-only before anything was due.** Its first invoice now sets the day payment is required: full access until the invoice is due, then the read-only days from your collections settings, then payment required. **The pilot company whose trial ended on 11/26 gets full access back until its invoice is due (12/10).**
+- **New trials:** the first invoice is issued (and emailed, with its pay link) when the trial starts, **due on the trial's last day**. The email says nothing is charged before that day. A reminder email goes **3 days before**, once, if it is still unpaid.
+  - Extending the trial moves the due date; ending it early in Control makes it due at once.
+  - A change made in Control during the trial keeps the trial; the invoice is voided and issued again for the new amount, same due date.
+  - Cancelled or ended during the trial: the invoice is voided by a credit note (*Trial cancelled before its end*). Nothing is owed.
+  - **Paid during the trial:** the trial runs to its end; the paid period starts the day the trial ends.
+  - **The company adds licences or picks a dearer plan itself during the trial:** an invoice for the full first period of the new choice, **due at once**. Until it is paid the company keeps its trial licences and its trial. Once paid, the trial ends, the paid period starts that day, and the trial's invoice is voided (*Replaced by a new invoice*). Unused trial days are not added back. A decrease keeps the trial.
+  - Unpaid at the trial's end: overdue the next day, then collections as usual.
+- **Trials that started before this update** keep the old way: invoiced at the end with your payment terms, with full access until that invoice is due.
+- **A plan bought without a trial:** unchanged.
+- **Sales feed (TechOS):** unchanged. It already sends invoices and payments as separate events, so revenue counts when a payment arrives; a voided trial invoice arrives as voided. A trial invoice's service period starts at the trial's end.
+- Subscription and invoice history: *paid during the trial*, *trial over, already paid*, *due date moved with the trial*. Help (Control): *Change a company's plan and licence quantity* gained **Trials** (en, fr, es).
+
+**Checks:**
+1. Run the global script. The pilot company has full access again (Operations shows no payment banner) and its invoice still shows due 12/10.
+2. On a test company, start a trial: an invoice is issued at once, due on the trial's last day, and emailed. **Extend the trial** in Control: the invoice's due date moves.
+3. Cancel that trial: the invoice shows *Void* with its credit note.
+
+## 111. One hundred and sixth update (2026-11-27): .NET security update (November 2026)
+**Database: no.** Copy **every site**: Control (Platform Web), Platform API, Operations Web, Operations API, Customer portal, Public site. Version 4.0.304. **Settings:** none.
+
+**Before copying, on each server: install the .NET 10.0.15 Hosting Bundle** (`dotnet-hosting-10.0.15-win.exe`, from Microsoft's .NET 10.0 download page), then restart IIS or the server. On the build PC, install the .NET SDK 10.0.404 (Visual Studio Installer, or the same page).
+
+- Microsoft's November 10 update fixes 17 security issues in .NET 10, ASP.NET Core and Visual Studio. The server fixes come from the Hosting Bundle; this package brings the libraries the sites carry with them to the same release: Entity Framework Core, Data Protection, configuration, hosting, health checks and cryptography move from 10.0.13 to 10.0.15. The `dotnet-ef` tool moves to 10.0.15 too.
+- Two of the fixes need more than the server update. **Neither affects us:** the sign-in screens were not generated from Microsoft's Identity templates, and every password reset email goes to the address stored on the account, never to the one typed in the form. The passkey library's CBOR component was already pinned to the fixed version 9.0.24.
+- **Warehouse computers running the print program:** install the .NET Runtime 10.0.15 there too (or let Microsoft Update do it). Reinstalling the print program is not required.
+- No vulnerable package is left in any project (NuGet audit, all three solutions).
+
+**Checks:**
+1. On each server, `dotnet --list-runtimes` (or Apps and features) shows Microsoft.AspNetCore.App 10.0.15.
+2. Sign in to Control and Operations with a passkey, and once with password plus code.
+3. Control and Operations health pages are green (database reached).
+
+## 112. One hundred and seventh update (2026-11-28): Control's sign-out no longer ends on "HTTP ERROR 405"
+**Database: no.** Copy **Control (Platform Web)**. Version 4.0.305. **Settings:** none.
+
+- **Fixed:** signing out after the session had already ended (the idle time-out on the server, a sign-out in another tab, a restart) sent you to sign-in with the sign-out as the page to return to. Signing in again then opened `/sign-out` by address and the browser showed *This page isn't working right now, HTTP ERROR 405*.
+  - A sign-out whose session has already ended now goes straight to the sign-in page (with the idle message when the idle timer sent it).
+  - The sign-out is never a page to return to after signing in; `/sign-out` opened by address goes to the console.
+  - Signed in, the sign-out still requires the page's own security token, so another site cannot sign you out.
+- Operations and the customer portal were checked: they do not have this problem.
+
+**Checks:**
+1. Sign in to Control, open a second tab, sign out in the first, then click **Sign out** in the second: you land on the sign-in page, and signing in opens the console.
+2. Open `https://control.vixly.ltd/sign-out` in the address bar: you get the console (or the sign-in page), never an error.
+
+## 113. One hundred and eighth update (2026-12-01): Operations' "Pay online" opens the payment page
+**Database: no.** Copy **Operations Web**. Version 4.0.306. **Settings:** none.
+
+- **Fixed:** *Pay online* (invoice list) and *Pay now* (change waiting for payment) on *Billing, plan and licences* did nothing. The button asked Operations for the payment link and Operations answered with a redirect to the payment site, but the page's security policy only lets its forms go to the company's own site, so the browser silently refused it.
+  - The billing page now comes back with *Opening the secure payment page…* and opens it straight away; a **Continue to payment** button is there in case the browser does not.
+  - Only an `https` link from Control is ever opened. The page's security policy is unchanged.
+- Texts in English, French and Spanish; help *Subscription invoices* says what to do if the page does not open.
+
+**Checks:**
+1. Operations → Company → **Billing, plan and licences** → **Pay online** on an open invoice: the payment page opens with the invoice and its amount.
+2. Go back: the billing page is as before.

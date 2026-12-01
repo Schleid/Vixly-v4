@@ -22,7 +22,7 @@ La facturation d’abonnement concerne le compte de service de {brandName}. Elle
 2. Vérifiez formule, période, renouvellement ou fin et licences utilisées.
 3. Retrouvez le numéro dans **Factures**. Comparez émission, échéance, total et solde.
 4. Ouvrez le document proposé et vérifiez sa période de facturation.
-5. Utilisez **Payer en ligne** seulement pour un paiement voulu et proposé. Vérifiez les détails externes avant de payer.
+5. Utilisez **Payer en ligne** seulement pour un paiement voulu et proposé. Vérifiez les détails externes avant de payer. La page de paiement s’ouvre d’elle-même ; sinon, sélectionnez **Continuer vers le paiement**.
 6. Revenez vérifier l’état enregistré ; ouvrir la page de paiement ne règle pas la facture.
 
 ## Ce qui se passe ensuite

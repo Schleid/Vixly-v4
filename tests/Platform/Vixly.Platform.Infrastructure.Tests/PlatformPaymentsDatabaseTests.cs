@@ -172,6 +172,57 @@ public sealed class PlatformPaymentsDatabaseTests : IClassFixture<PlatformDataba
         return (tenant, invoice);
     }
 
+    // Owner, 2026-11-27: after Operations deleted a company's data, Control clears its own; another company keeps everything.
+    [SqlServerFact]
+    public async Task TheCleanUp_RetiresTheCardsAndConsent_KeepsTheCardPayments_AndTouchesNoOtherCompany()
+    {
+        (PlatformTenant tenant, PlatformInvoice invoice) = NewInvoice();
+        (PlatformTenant other, PlatformInvoice _) = NewInvoice();
+        PlatformTenantCardProfile profile = PlatformTenantCardProfile.Create(tenant.Id, PlatformCardProvider.Stripe, PlatformPaymentMode.Test, "cus_" + Suffix(), Now);
+        profile.GiveConsent("owner@atlas.example", "2026-10", Now);
+        PlatformSavedCard card = PlatformSavedCard.Create(tenant.Id, PlatformCardProvider.Stripe, "pm_" + Suffix(), "visa", "4242", 12, 2030, PlatformCardAddedVia.SaveCardLink, Now);
+        PlatformSavedCard otherCard = PlatformSavedCard.Create(other.Id, PlatformCardProvider.Stripe, "pm_" + Suffix(), "visa", "1881", 12, 2030, PlatformCardAddedVia.SaveCardLink, Now);
+        PlatformCardTransaction charge = PlatformCardTransaction.Charge(tenant.Id, invoice.Id, PlatformCardTransactionOrigin.PayLink, PlatformCardProvider.Stripe, invoice.Balance, "USD", card.Id, null, Now);
+        tenant.Activate(Guid.NewGuid(), Now);
+        tenant.Deactivate("Left", Guid.NewGuid(), Now);
+
+        await using (PlatformDbContext context = _database.NewContext())
+        {
+            context.Tenants.AddRange(tenant, other);
+            context.Invoices.Add(invoice);
+            PlatformPaymentsRepository repository = new(context);
+            repository.AddProfile(profile);
+            repository.AddCard(card);
+            repository.AddCard(otherCard);
+            repository.AddTransaction(charge);
+            Assert.True(await new PlatformUnitOfWork(context).SaveChangesAsync(CancellationToken.None));
+        }
+
+        await using (PlatformDbContext context = _database.NewContext())
+        {
+            Vixly.Platform.Infrastructure.CompanyData.PlatformTenantDataCleaner cleaner = new(context);
+            Assert.Equal(2, await cleaner.CleanAsync(tenant.Id, Now.AddDays(90), CancellationToken.None));
+            PlatformTenant loaded = (await new PlatformTenantRepository(context).GetAsync(tenant.Id, CancellationToken.None))!;
+            Assert.True(loaded.ClearAfterDataDeletion(Now.AddDays(90)));
+            Assert.True(await new PlatformUnitOfWork(context).SaveChangesAsync(CancellationToken.None));
+            Assert.Equal(0, await cleaner.CleanAsync(tenant.Id, Now.AddDays(90), CancellationToken.None));
+        }
+
+        await using PlatformDbContext check = _database.NewContext();
+        PlatformPaymentsRepository payments = new(check);
+        PlatformTenantCardProfile cleared = (await payments.GetProfileAsync(tenant.Id, CancellationToken.None))!;
+        Assert.Equal((false, (string?)null), (cleared.AutoCharge, cleared.ConsentEmail));
+        Assert.Equal(PlatformSavedCardStatus.Removed, Assert.Single(await payments.ListCardsAsync(tenant.Id, CancellationToken.None)).Status);
+        Assert.Equal(PlatformSavedCardStatus.Active, Assert.Single(await payments.ListCardsAsync(other.Id, CancellationToken.None)).Status);
+        Assert.Equal(card.Id, (await payments.GetOpenChargeAsync(invoice.Id, CancellationToken.None))!.SavedCardId);
+        PlatformTenant deleted = (await new PlatformTenantRepository(check).GetAsync(tenant.Id, CancellationToken.None))!;
+        Assert.True(deleted.DataDeleted);
+        Assert.Equal(PlatformTenantErasure.Email, deleted.Company.Email);
+        Assert.Equal(tenant.Company.Address.CountryCode, deleted.Company.Address.CountryCode);
+        Assert.Equal(PlatformTenantErasure.Removed, Assert.Single(deleted.Contacts).Name);
+        Assert.NotEqual(PlatformTenantErasure.Email, (await new PlatformTenantRepository(check).GetAsync(other.Id, CancellationToken.None))!.Company.Email);
+    }
+
     private static string Hash() => Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(Guid.NewGuid().ToByteArray()));
 
     private static string Suffix() => Guid.NewGuid().ToString("N")[..10];

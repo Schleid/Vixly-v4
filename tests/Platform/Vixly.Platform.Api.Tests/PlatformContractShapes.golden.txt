@@ -3,12 +3,13 @@ Common.PlatformPageInfo`1: items:IReadOnlyList<T>, page:int, pageSize:int, total
 Events.PlatformDeviceChangedEvent: tenantId:Guid, deviceId:Guid, number:string, status:string, reason:string?, occurredUtc:DateTimeOffset
 Events.PlatformEventInfo: sequence:long, type:string, tenantId:Guid?, occurredUtc:DateTimeOffset, data:JsonElement
 Events.PlatformEventPageInfo: items:IReadOnlyList<PlatformEventInfo>, next:long, more:bool
-Events.PlatformEventTypes: TenantStatusChanged=platform.tenant.status_changed.v1, TenantSlugCorrected=platform.tenant.slug_corrected.v1, SubscriptionStatusChanged=platform.subscription.status_changed.v1, PlanVersionPublished=platform.plan.version_published.v1, DeviceApproved=platform.device.approved.v1, DeviceReleased=platform.device.released.v1, DeviceRevoked=platform.device.revoked.v1, SeatsChanged=platform.licensing.seats_changed.v1, LegalVersionPublished=platform.legal.version_published.v1, TermsAccepted=platform.legal.terms_accepted.v1, RegistrationAccountSetupReady=platform.registration.account_setup_ready.v1, TenantDataExportRequested=platform.tenant.export_requested.v1
+Events.PlatformEventTypes: TenantStatusChanged=platform.tenant.status_changed.v1, TenantSlugCorrected=platform.tenant.slug_corrected.v1, SubscriptionStatusChanged=platform.subscription.status_changed.v1, PlanVersionPublished=platform.plan.version_published.v1, DeviceApproved=platform.device.approved.v1, DeviceReleased=platform.device.released.v1, DeviceRevoked=platform.device.revoked.v1, SeatsChanged=platform.licensing.seats_changed.v1, LegalVersionPublished=platform.legal.version_published.v1, TermsAccepted=platform.legal.terms_accepted.v1, RegistrationAccountSetupReady=platform.registration.account_setup_ready.v1, TenantDataExportRequested=platform.tenant.export_requested.v1, TenantDataDeleteRequested=platform.tenant.delete_requested.v1
 Events.PlatformLegalVersionPublishedEvent: documentId:Guid, kind:string, version:string, acceptanceRequired:bool, effectiveUtc:DateTimeOffset?, deadlineUtc:DateTimeOffset?, occurredUtc:DateTimeOffset
 Events.PlatformPlanVersionPublishedEvent: planId:Guid, planCode:string, versionId:Guid, versionNumber:int, occurredUtc:DateTimeOffset
 Events.PlatformRegistrationAccountSetupReadyEvent: tenantId:Guid, registrationId:Guid, occurredUtc:DateTimeOffset
 Events.PlatformSeatsChangedEvent: tenantId:Guid, cause:string, occurredUtc:DateTimeOffset
 Events.PlatformSubscriptionStatusChangedEvent: tenantId:Guid, subscriptionId:Guid, status:string, change:string, planId:Guid, term:string, licences:int, periodEndUtc:DateTimeOffset?, occurredUtc:DateTimeOffset
+Events.PlatformTenantDataDeleteRequestedEvent: tenantId:Guid, requestId:Guid, occurredUtc:DateTimeOffset
 Events.PlatformTenantDataExportRequestedEvent: tenantId:Guid, requestId:Guid, occurredUtc:DateTimeOffset
 Events.PlatformTenantSlugCorrectedEvent: tenantId:Guid, fromSlug:string, toSlug:string, occurredUtc:DateTimeOffset
 Events.PlatformTenantStatusChangedEvent: tenantId:Guid, tenantCode:string, fromStatus:string?, toStatus:string, category:string?, occurredUtc:DateTimeOffset
@@ -49,6 +50,8 @@ Internal.Tenant.PlatformCompanyChangeBody: legalName:string, tradingName:string?
 Internal.Tenant.PlatformCompanyChangeInfo: requestId:Guid, status:string, previous:PlatformCompanyDetailsInfo, proposed:PlatformCompanyDetailsInfo, reason:string, submittedByName:string, submittedUtc:DateTimeOffset, decidedUtc:DateTimeOffset?, decisionNote:string?
 Internal.Tenant.PlatformCompanyChangeReceipt: requestId:Guid
 Internal.Tenant.PlatformCompanyDetailsInfo: legalName:string, tradingName:string?, email:string, phone:string, address:PlatformPostalAddressInfo
+Internal.Tenant.PlatformDataDeletionResultBody: rows:long, files:int
+Internal.Tenant.PlatformDataExportAllowanceInfo: allowed:bool, overdue:IReadOnlyList<PlatformMoneyInfo>
 Internal.Tenant.PlatformDataExportResultBody: status:string, sentTo:string?, expiresUtc:DateTimeOffset?, failureCode:string?
 Internal.Tenant.PlatformPostalAddressInfo: line1:string, line2:string?, city:string, stateProvince:string?, postalCode:string?, countryCode:string
 Internal.Tenant.PlatformSupportInfo: companyName:string, email:string?, phone:string?, website:string?

@@ -13,7 +13,8 @@ sources:
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscriptionForm.razor
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantLimits.razor
   - src/Platform/Vixly.Platform.Domain/Subscriptions/PlatformSubscription.cs
-updated: 2026-11-19
+  - src/Platform/Vixly.Platform.Application/Messaging/PlatformSubscriptionBillingHandler.cs
+updated: 2026-11-27
 review: needs-review
 ---
 
@@ -34,3 +35,6 @@ Le propriétaire et les administrateurs prévisualisent leurs changements dans F
 Une réduction peut être programmée même si trop d’appareils occupent encore des licences. Il faut réellement les libérer avant le renouvellement; les demandes en attente comptent toujours. Si la cible n’est pas atteinte, la réduction est annulée, le forfait actuel reste et le Propriétaire reçoit un e-mail.
 
 Au-delà de la limite en vigueur, l’ajout de licences et d’appareils est restreint. Au renouvellement, les licences inutilisées dépassant la limite sont retirées, mais celles occupées restent facturables. Par exemple, huit achetées, six occupées et une limite de cinq donnent six licences renouvelées. Vérifiez les limites particulières autorisées avant de conseiller l’entreprise; Operations affiche la limite effective sans son origine interne.
+
+## Essais
+La première facture d'une entreprise est émise au début de son essai et est due le dernier jour de l'essai. Rien n'est prélevé avant, et l'entreprise garde l'usage complet d'Operations jusqu'à l'échéance. Prolonger l'essai déplace l'échéance ; y mettre fin plus tôt rend la facture due tout de suite. Un changement fait ici pendant l'essai garde l'essai et émet à nouveau la facture pour le nouveau montant. Annuler pendant l'essai annule la facture. Si l'entreprise paie en avance, sa période payée commence quand même à la fin de l'essai. Si elle ajoute elle-même des licences pendant l'essai, elle les paie tout de suite, et l'essai prend fin quand cette facture est payée.

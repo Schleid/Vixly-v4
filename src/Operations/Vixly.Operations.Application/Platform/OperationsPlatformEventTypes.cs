@@ -24,4 +24,7 @@ public static class OperationsPlatformEventTypes
 
     // Owner, 2026-11-26: Control asks for the data export of a company whose account ended.
     public const string TenantDataExportRequested = "platform.tenant.export_requested.v1";
+
+    // Owner, 2026-11-27: Control asks to delete a closed company's data.
+    public const string TenantDataDeleteRequested = "platform.tenant.delete_requested.v1";
 }

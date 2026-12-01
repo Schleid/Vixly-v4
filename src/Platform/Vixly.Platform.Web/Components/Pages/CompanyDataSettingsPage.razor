@@ -1,0 +1,24 @@
+﻿@*
+=========================================================
+FILE: CompanyDataSettingsPage.razor
+
+PURPOSE:
+Company data settings (owner, 2026-11-27): the payment rule on exports and deletion, and the export window.
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+- Shown in the menu only with platform.tenants.delete; the use cases refuse everyone else
+=========================================================
+*@
+@page "/company-data/settings"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.company_data.title"]</PageTitle>
+<div class="vx-summary-strip">
+    <div class="vx-summary-strip__main">
+        <h1 class="vx-summary-strip__title">@T["ui.company_data.title"]</h1>
+    </div>
+</div>
+<Vixly.Platform.Web.Features.CompanyData.CompanyDataSettingsForm />

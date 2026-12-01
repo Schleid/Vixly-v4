@@ -40,4 +40,7 @@ public sealed record PlatformTenantDetail(
     IReadOnlyList<string> Tags,
     IReadOnlyList<PlatformTenantContactItem> Contacts,
     PlatformTenantSuspensionItem? OpenSuspension,
-    DateTimeOffset CreatedUtc);
+    DateTimeOffset CreatedUtc,
+    PlatformTenantStanding Standing = PlatformTenantStanding.Active,
+    DateTimeOffset? StandingSinceUtc = null,
+    DateTimeOffset? DataDeletedUtc = null);

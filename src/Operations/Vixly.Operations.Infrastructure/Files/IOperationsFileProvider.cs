@@ -22,4 +22,7 @@ public interface IOperationsFileProvider
     Task<byte[]?> ReadAsync(Guid tenantId, string path, CancellationToken cancellationToken);
 
     Task DeleteAsync(Guid tenantId, string path, CancellationToken cancellationToken);
+
+    // Owner, 2026-11-27: every file of a company whose data is deleted; returns how many.
+    Task<int> DeleteAllAsync(Guid tenantId, CancellationToken cancellationToken);
 }

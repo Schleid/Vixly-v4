@@ -22,7 +22,7 @@ Subscription billing concerns the service account used by {brandName}. These inv
 2. Review the plan, billing term, renewal or end date and licence usage shown.
 3. Find the intended number under **Invoices**. Compare issue date, due date, total and remaining balance.
 4. Open the billing document offered for that invoice and check that it belongs to the intended billing period.
-5. Use **Pay online** only when payment is intended and the link is offered. Review the external payment details before completing any payment.
+5. Use **Pay online** only when payment is intended and the link is offered. Review the external payment details before completing any payment. The payment page opens by itself; if it does not, select **Continue to payment**.
 6. Return to billing afterward to check the recorded status; opening a payment page alone does not settle an invoice.
 
 ## What happens next

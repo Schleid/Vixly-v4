@@ -267,8 +267,11 @@ public sealed class PlatformSalesFeedRecorder
             .FirstOrDefault(value => value is not null)
             ?? subscription?.Term;
 
+        // Owner, 2026-11-27: a trial's invoice covers the period that starts when the trial ends.
+        DateTimeOffset begins = subscription?.TrialEndsUtc is { } trialEnd && trialEnd > invoice.IssuedUtc ? trialEnd : invoice.IssuedUtc;
+
         return term is { } priced
-            ? (invoice.IssuedUtc, PlatformPricing.PeriodEnd(invoice.IssuedUtc, priced))
+            ? (begins, PlatformPricing.PeriodEnd(begins, priced))
             : (invoice.PeriodStartUtc, invoice.PeriodEndUtc);
     }
 

@@ -167,7 +167,6 @@ IMPORTANT NOTES:
                 </div>
             </form>
         }
-        <CustomerTermsPanel Status="Terms" />
         @if (CanManage)
         {
             <CustomerStatusPanel T="T" Customer="Customer" CanBan="CanBan" />
@@ -195,8 +194,6 @@ IMPORTANT NOTES:
     [Parameter] public bool CanSeeShipments { get; set; }
 
     [Parameter] public bool CanBan { get; set; }
-
-    [Parameter] public Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView? Terms { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

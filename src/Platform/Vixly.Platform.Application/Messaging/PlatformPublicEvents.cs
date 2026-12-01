@@ -35,7 +35,8 @@ public static class PlatformPublicEvents
         PlatformMessageTypes.LegalVersionPublished,
         PlatformMessageTypes.TermsAccepted,
         PlatformMessageTypes.RegistrationAccountSetupReady,
-        PlatformMessageTypes.TenantDataExportRequested
+        PlatformMessageTypes.TenantDataExportRequested,
+        PlatformMessageTypes.TenantDataDeleteRequested
     };
 
     public static IReadOnlyList<PlatformPublicEvent> From(PlatformOutboxMessage message)
@@ -133,6 +134,13 @@ public static class PlatformPublicEvents
                 PlatformTenantDataExportRequested item = PlatformOutboxWriter.Read<PlatformTenantDataExportRequested>(message);
                 return One(PlatformEventTypes.TenantDataExportRequested, item.PlatformTenantId, item.OccurredUtc,
                     new PlatformTenantDataExportRequestedEvent(item.PlatformTenantId, item.RequestId, item.OccurredUtc));
+            }
+
+            case PlatformMessageTypes.TenantDataDeleteRequested:
+            {
+                PlatformTenantDataDeleteRequested item = PlatformOutboxWriter.Read<PlatformTenantDataDeleteRequested>(message);
+                return One(PlatformEventTypes.TenantDataDeleteRequested, item.PlatformTenantId, item.OccurredUtc,
+                    new PlatformTenantDataDeleteRequestedEvent(item.PlatformTenantId, item.RequestId, item.OccurredUtc));
             }
 
             default:

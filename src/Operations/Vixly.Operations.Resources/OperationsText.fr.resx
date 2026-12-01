@@ -3040,6 +3040,15 @@ Le rapport programmé « {report} » ({period}) est en pièce jointe.
   <data name="ui.billing.pay" xml:space="preserve">
     <value>Payer en ligne</value>
   </data>
+  <data name="ui.billing.pay_opening" xml:space="preserve">
+    <value>Ouverture de la page de paiement sécurisée…</value>
+  </data>
+  <data name="ui.billing.pay_fallback" xml:space="preserve">
+    <value>Si elle ne s’ouvre pas, utilisez ce bouton :</value>
+  </data>
+  <data name="ui.billing.pay_continue" xml:space="preserve">
+    <value>Continuer vers le paiement</value>
+  </data>
   <data name="ui.billing.plan" xml:space="preserve">
     <value>Formule</value>
   </data>
@@ -19506,5 +19515,107 @@ Comme demandé, voici un export de toutes les données de votre entreprise, en f
   </data>
   <data name="ops.exports.no_owner" xml:space="preserve">
     <value>L’entreprise n’a pas d’adresse e-mail de propriétaire à laquelle envoyer l’export.</value>
+  </data>
+  <data name="ui.customer_terms.tab.versions" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="ui.customer_terms.tab.acceptances" xml:space="preserve">
+    <value>Acceptations</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.intro" xml:space="preserve">
+    <value>Chaque client qui a accepté vos conditions d’utilisation : quand, comment, et depuis quelle adresse IP et quel navigateur. Cliquez sur une version pour lire le texte exact que le client a accepté.</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.all_versions" xml:space="preserve">
+    <value>Toutes les versions</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.search" xml:space="preserve">
+    <value>Nom, numéro ou courriel du client</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.show" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.export" xml:space="preserve">
+    <value>Exporter en CSV</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.none" xml:space="preserve">
+    <value>Aucune acceptation trouvée.</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.count" xml:space="preserve">
+    <value>{count} acceptations</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.customer_gone" xml:space="preserve">
+    <value>Ce client n’existe plus</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.read" xml:space="preserve">
+    <value>Lire le texte que le client a accepté</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.open_proof" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.browser_on" xml:space="preserve">
+    <value>{browser} sur {system}</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.customer" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.number" xml:space="preserve">
+    <value>Numéro du client</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.accepted" xml:space="preserve">
+    <value>Accepté le</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.accepted_utc" xml:space="preserve">
+    <value>Accepté le (UTC)</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.how" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.ip" xml:space="preserve">
+    <value>Adresse IP</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.browser" xml:space="preserve">
+    <value>Navigateur</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.proof" xml:space="preserve">
+    <value>Preuve</value>
+  </data>
+  <data name="ui.customer_terms.acceptances.column.sha256" xml:space="preserve">
+    <value>SHA-256 du texte</value>
+  </data>
+  <data name="ui.customer_terms.how.SignUp" xml:space="preserve">
+    <value>À l’inscription</value>
+  </data>
+  <data name="ui.customer_terms.how.SignIn" xml:space="preserve">
+    <value>Sur le portail</value>
+  </data>
+  <data name="ui.customer_terms.how.Counter" xml:space="preserve">
+    <value>Au comptoir, signé à l’écran</value>
+  </data>
+  <data name="ui.customer_terms.how.Paper" xml:space="preserve">
+    <value>Sur papier</value>
+  </data>
+  <data name="ui.exports.overdue" xml:space="preserve">
+    <value>Les factures en retard ({amount}) doivent être payées avant d’exporter les données.</value>
+  </data>
+  <data name="ui.exports.not_checked" xml:space="preserve">
+    <value>L’export ne peut pas être préparé pour le moment. Réessayez dans quelques minutes.</value>
+  </data>
+  <data name="ui.exports.pay_first" xml:space="preserve">
+    <value>Payer d’abord les factures en retard</value>
+  </data>
+  <data name="ops.exports.overdue" xml:space="preserve">
+    <value>Les factures en retard ({amount}) doivent être payées avant d’exporter les données.</value>
+  </data>
+  <data name="ops.exports.not_checked" xml:space="preserve">
+    <value>L’export ne peut pas être préparé pour le moment. Réessayez dans quelques minutes.</value>
+  </data>
+  <data name="ops.deletions.failed" xml:space="preserve">
+    <value>Les données de l'entreprise n'ont pas pu être supprimées. Une nouvelle tentative aura lieu.</value>
   </data>
 </root>

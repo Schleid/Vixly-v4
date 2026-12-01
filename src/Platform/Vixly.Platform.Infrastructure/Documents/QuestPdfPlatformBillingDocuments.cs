@@ -288,7 +288,7 @@ internal sealed class QuestPdfPlatformBillingDocuments : IPlatformBillingDocumen
         {
             column.Spacing(10);
             column.Item().Text(text["ui.billing_document.reason"].Value).FontColor(Quiet);
-            column.Item().Text(credit.Reason == PlatformInvoice.ChangeNotPaid ? text[PlatformInvoice.ChangeNotPaid].Value : credit.Reason);
+            column.Item().Text(PlatformInvoice.IsSystemReason(credit.Reason) ? text[credit.Reason!].Value : credit.Reason);
             column.Item().AlignRight().Width(260).Column(totals =>
             {
                 Total(totals, text["ui.billing_document.invoice_total"].Value, Money(invoice.Total, invoice, culture));

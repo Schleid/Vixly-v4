@@ -50,6 +50,7 @@ public sealed class PlatformReturnPages : IVixlyReturnPages
         ["/payments/settings"] = "ui.payments_settings.title",
         ["/sales-feed"] = "ui.sales_feed.title",
         ["/collections/settings"] = "ui.collections_settings.title",
+        ["/company-data/settings"] = "ui.company_data.title",
         ["/legal"] = "ui.legal.title",
     };
 

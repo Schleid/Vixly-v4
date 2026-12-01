@@ -105,6 +105,11 @@ public sealed class PlatformTenant : AuditableEntity
 
     public bool HasBeenActive => ActivatedUtc is not null;
 
+    // Owner, 2026-11-27: set once Operations deleted the company's data and Control cleared its own; the company can never be reopened.
+    public DateTimeOffset? DataDeletedUtc { get; private set; }
+
+    public bool DataDeleted => DataDeletedUtc is not null;
+
     public bool CanCorrectSlug => !HasBeenActive
         && Status is PlatformTenantStatus.Draft or PlatformTenantStatus.PendingActivation;
 
@@ -275,6 +280,17 @@ public sealed class PlatformTenant : AuditableEntity
         return PlatformTenantLifecycleEvent.Record(this, PlatformTenantEventCodes.Deactivated, from, actor, utcNow, reason: why);
     }
 
+    // Owner, 2026-11-27: Control closes an open company whose subscription ended and was not renewed; no person acts, so no actor.
+    public PlatformTenantLifecycleEvent CloseAfterSubscriptionEnded(string reason, DateTimeOffset utcNow)
+    {
+        string why = PlatformTenantText.Reason(reason);
+        PlatformTenantStatus from = Require(PlatformTenantStatus.Deactivated, PlatformTenantStatus.Active);
+
+        MoveTo(PlatformTenantStatus.Deactivated, utcNow);
+
+        return PlatformTenantLifecycleEvent.Record(this, PlatformTenantEventCodes.Deactivated, from, null, utcNow, reason: why);
+    }
+
     public PlatformTenantLifecycleEvent Ban(string? reason, Guid actorUserId, DateTimeOffset utcNow)
     {
         string why = PlatformTenantText.Reason(reason);
@@ -366,6 +382,7 @@ public sealed class PlatformTenant : AuditableEntity
     public bool UpdateCompanyProfile(PlatformCompanyDetails profile, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        RefuseWhenDataDeleted();
 
         if (profile.LegalName != Company.LegalName)
         {
@@ -386,6 +403,7 @@ public sealed class PlatformTenant : AuditableEntity
     internal PlatformTenantLifecycleEvent ApplyCompanyChange(PlatformCompanyDetails company, Guid requestId, Guid actorUserId, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(company);
+        RefuseWhenDataDeleted();
 
         Dictionary<string, string> arguments = new(StringComparer.Ordinal)
         {
@@ -432,6 +450,7 @@ public sealed class PlatformTenant : AuditableEntity
     public bool ReplaceContacts(IReadOnlyList<PlatformTenantContactDetails> contacts, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(contacts);
+        RefuseWhenDataDeleted();
 
         if (contacts.Select(contact => contact.Role).Distinct().Count() != contacts.Count)
         {
@@ -474,6 +493,7 @@ public sealed class PlatformTenant : AuditableEntity
     public bool SetTags(IEnumerable<string?> tags, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(tags);
+        RefuseWhenDataDeleted();
 
         List<string> wanted = tags.Select(PlatformTenantTag.Normalize).Distinct(StringComparer.Ordinal).ToList();
 
@@ -508,8 +528,44 @@ public sealed class PlatformTenant : AuditableEntity
         return Status;
     }
 
+    // =====================================================
+    // METHOD: AFTER THE DATA IS DELETED (owner, 2026-11-27)
+    // Keeps the short record the invoices and tax need: names, code, country, tax number, slug, dates.
+    // Removes the tags, every contact but the Owner's (which is emptied: one is required) and the company's own email, phone and address.
+    // =====================================================
+    public bool ClearAfterDataDeletion(DateTimeOffset utcNow)
+    {
+        if (DataDeleted)
+        {
+            return false;
+        }
+
+        if (Status is not (PlatformTenantStatus.Deactivated or PlatformTenantStatus.Banned))
+        {
+            throw new DomainException(PlatformTenantErrors.DataDeletionOpen);
+        }
+
+        _tags.Clear();
+        _contacts.RemoveAll(contact => contact.Role != PlatformTenantContactRole.Owner);
+        _contacts.FirstOrDefault()?.Change(PlatformTenantErasure.Contact(), utcNow);
+        Company = PlatformTenantErasure.Company(Company);
+        DataDeletedUtc = utcNow;
+        MarkAsModified(utcNow);
+        return true;
+    }
+
+    private void RefuseWhenDataDeleted()
+    {
+        if (DataDeleted)
+        {
+            throw new DomainException(PlatformTenantErrors.DataDeleted);
+        }
+    }
+
     private void MoveTo(PlatformTenantStatus status, DateTimeOffset utcNow)
     {
+        RefuseWhenDataDeleted();
+
         Status = status;
         StatusChangedUtc = utcNow;
         MarkAsModified(utcNow);

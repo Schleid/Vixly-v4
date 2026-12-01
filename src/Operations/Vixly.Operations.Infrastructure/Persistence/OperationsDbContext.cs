@@ -236,6 +236,9 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     // Owner, 2026-11-26: the company data exports.
     public DbSet<Vixly.Operations.Domain.Exports.OperationsDataExport> DataExports => Set<Vixly.Operations.Domain.Exports.OperationsDataExport>();
 
+    // Owner, 2026-11-27: the deletion of a closed company's data; the one row kept.
+    public DbSet<Vixly.Operations.Domain.Deletions.OperationsDataDeletion> DataDeletions => Set<Vixly.Operations.Domain.Deletions.OperationsDataDeletion>();
+
     // Slice 6A: bundles and repack boxes.
     public DbSet<Vixly.Operations.Domain.Bundles.OperationsBundle> Bundles => Set<Vixly.Operations.Domain.Bundles.OperationsBundle>();
 

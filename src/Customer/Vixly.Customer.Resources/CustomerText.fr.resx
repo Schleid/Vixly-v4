@@ -2481,4 +2481,22 @@
   <data name="ops.customer_terms.not_in_effect" xml:space="preserve">
     <value>Ces conditions viennent d’être remplacées. Lisez les nouvelles et acceptez-les.</value>
   </data>
+  <data name="ui.profile.terms" xml:space="preserve">
+    <value>Conditions d’utilisation</value>
+  </data>
+  <data name="ui.profile.terms_line" xml:space="preserve">
+    <value>Vous avez accepté la version {version} le {date}.</value>
+  </data>
+  <data name="ui.profile.terms_read" xml:space="preserve">
+    <value>Lire les conditions que vous avez acceptées</value>
+  </data>
+  <data name="ui.profile.terms_title" xml:space="preserve">
+    <value>Les conditions que vous avez acceptées</value>
+  </data>
+  <data name="ui.profile.terms_back" xml:space="preserve">
+    <value>Retour à mon profil</value>
+  </data>
+  <data name="ui.profile.terms_accepted_on" xml:space="preserve">
+    <value>Acceptées le {date}.</value>
+  </data>
 </root>

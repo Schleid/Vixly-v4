@@ -35,6 +35,13 @@ public interface IOperationsCustomerTermsRepository
 
     Task<bool> HasAcceptedAsync(Guid customerId, Guid documentId, CancellationToken cancellationToken);
 
+    // Owner, 2026-11-26: the Acceptances tab, read only, newest first, with the customer's name and number; Total counts every match.
+    Task<(IReadOnlyList<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsAcceptanceLine> Items, int Total)> ListAcceptancesAsync(
+        Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsAcceptanceFilter filter, int skip, int take, CancellationToken cancellationToken);
+
+    // Read only.
+    Task<OperationsCustomerTermsAcceptance?> GetAcceptanceAsync(Guid acceptanceId, CancellationToken cancellationToken);
+
     // Read only, newest first.
     Task<IReadOnlyList<OperationsCustomerTermsAcceptance>> ListForCustomerAsync(Guid customerId, CancellationToken cancellationToken);
 

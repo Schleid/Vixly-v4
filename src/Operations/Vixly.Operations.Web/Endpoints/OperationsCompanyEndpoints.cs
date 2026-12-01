@@ -221,7 +221,11 @@ public static class OperationsCompanyEndpoints
         staff.MapPost("/billing/invoices/{invoiceId:guid}/pay", async (HttpContext http, Guid invoiceId, CreateOperationsPayLinkUseCase pay, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
         {
             CreateOperationsPayLinkResponse response = await Unavailable(() => pay.ExecuteAsync(OperationsCurrentUser.Context(http), new CreateOperationsPayLinkRequest { InvoiceId = invoiceId }, http.RequestAborted));
-            return response.Succeeded ? Results.Redirect(response.Url) : await OperationsPlanEndpoints.BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
+            // Owner, 2026-12-01: a redirect from this form to the payment site was blocked by the browser (the page only lets its forms go to
+            // this site, CSP form-action 'self'), so the button did nothing. The billing page now opens the payment page itself.
+            return response.Succeeded && Uri.TryCreate(response.Url, UriKind.Absolute, out Uri? payUrl) && payUrl.Scheme == Uri.UriSchemeHttps
+                ? await OperationsPlanEndpoints.BillingPageAsync(http, get, brand, text, 1, null, null, null, payUrl)
+                : await OperationsPlanEndpoints.BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
         });
 
         staff.MapGet("/billing/documents/{kind}/{documentId:guid}", async (HttpContext http, string kind, Guid documentId, GetOperationsBillingDocumentUseCase get) =>

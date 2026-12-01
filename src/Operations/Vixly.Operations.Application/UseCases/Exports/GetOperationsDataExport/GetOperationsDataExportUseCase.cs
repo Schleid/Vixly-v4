@@ -31,9 +31,12 @@ public sealed class GetOperationsDataExportUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly IOperationsDataExportAllowance _allowance;
+
     public GetOperationsDataExportUseCase(OperationsAccess access, IOperationsDataExportRepository exports, IOperationsFileStore files, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider, IOperationsDataExportAllowance allowance)
     {
+        _allowance = allowance ?? throw new ArgumentNullException(nameof(allowance));
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _exports = exports ?? throw new ArgumentNullException(nameof(exports));
         _files = files ?? throw new ArgumentNullException(nameof(files));
@@ -54,6 +57,6 @@ public sealed class GetOperationsDataExportUseCase
         }
 
         _ = access;
-        return GetOperationsDataExportResponse.Success(await _exports.LatestAsync(cancellationToken));
+        return GetOperationsDataExportResponse.Success(await _exports.LatestAsync(cancellationToken), await _allowance.CheckAsync(context.RequiredTenantId, cancellationToken));
     }
 }

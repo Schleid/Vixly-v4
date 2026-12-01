@@ -6,12 +6,13 @@ section: setting-up
 order: 109
 permissions: [ops.customers.manage, ops.customer_terms.manage]
 conditions: []
-routes: [/staff/settings/terms]
+routes: [/staff/settings/terms, /staff/settings/terms/acceptances]
 related: [plan-modules]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerStatusPanel.razor
   - src/Operations/Vixly.Operations.Domain/Customers/OperationsCustomer.cs
   - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsPage.razor
+  - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsAcceptancesPage.razor
   - src/Operations/Vixly.Operations.Domain/CustomerTerms/OperationsCustomerTermsDocument.cs
 updated: 2026-11-25
 review: ok
@@ -28,7 +29,7 @@ Open the customer from **Customers**. At the bottom of the page, choose the chan
 Only the Owner and administrators can ban a customer or reopen a closed account. Those who manage customers can suspend, reactivate and close.
 
 ## Your terms and privacy notice
-Write them under **Terms and privacy**. Choose **New version**, a version name and **Start from**: **The starting text** is a plain template filled with your company's details. It is a starting point, not legal advice: have your lawyer review it. Replace every point marked [[ … ]], write English at least, then **Publish**. Untick **Customers must accept this version** for a small change. Customers accept at sign-up, and new terms come first at their next sign-in; **Tell my active customers by email when it takes effect** also emails them. At the counter, the customer's page shows whether they accepted: choose **Record the acceptance** once they sign on the screen, or **Record the signed paper** with a scan. Once published, a version never changes, and your website shows it with a footer link. Only staff allowed to write the terms see this page: by default the Owner and administrators.
+Write them under **Terms and privacy**. Choose **New version**, a version name and **Start from**: **The starting text** is a plain template filled with your company's details. It is a starting point, not legal advice: have your lawyer review it. Replace every point marked [[ … ]], write English at least, then **Publish**. Untick **Customers must accept this version** for a small change. Customers accept at sign-up, and new terms come first at their next sign-in; **Tell my active customers by email when it takes effect** also emails them. The **Acceptances** tab lists every customer who accepted: when, how, the IP address and the browser. Filter by **Version** (or **All versions**), search by customer, and choose **Export CSV** to download what is shown; each export is noted in the activity history. Click a version in the list to read the exact text the customer accepted. Customers accept on the portal only; their profile shows the version they accepted, with a link to read it. Once published, a version never changes, and your website shows it with a footer link. Only staff allowed to write the terms see this page: by default the Owner and administrators. It comes with the customer portal: a plan without the portal has no **Terms and privacy**.
 
 ## What happens to work in progress
 Packages already received and shipments already paid keep moving, and can still be picked up. A customer who is not active cannot be billed on credit: they pay before their goods are released.

@@ -33,9 +33,12 @@ public sealed class StartOperationsDataExportUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly IOperationsDataExportAllowance _allowance;
+
     public StartOperationsDataExportUseCase(OperationsAccess access, IOperationsDataExportRepository exports, IOperationsFileStore files, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider, IOperationsDataExportAllowance allowance)
     {
+        _allowance = allowance ?? throw new ArgumentNullException(nameof(allowance));
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _exports = exports ?? throw new ArgumentNullException(nameof(exports));
         _files = files ?? throw new ArgumentNullException(nameof(files));
@@ -63,6 +66,14 @@ public sealed class StartOperationsDataExportUseCase
         if ((await _exports.ListOpenAsync(cancellationToken)).Count > 0)
         {
             return StartOperationsDataExportResponse.Failure(OperationsDataExportErrors.Running);
+        }
+
+        // Owner, 2026-11-27: the payment rule, decided by Control: nothing overdue.
+        OperationsDataExportAllowance allowed = await _allowance.CheckAsync(context.RequiredTenantId, cancellationToken);
+
+        if (!allowed.Allowed)
+        {
+            return StartOperationsDataExportResponse.Failure(allowed.Unavailable ? OperationsDataExportErrors.NotChecked : OperationsDataExportErrors.Overdue(allowed.OverdueText));
         }
 
         OperationsDataExport export = OperationsDataExport.ForOwner(context.RequiredTenantId, access.User.Id, _timeProvider.GetUtcNow());

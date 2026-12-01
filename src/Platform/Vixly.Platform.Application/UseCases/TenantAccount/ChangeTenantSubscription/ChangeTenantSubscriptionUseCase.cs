@@ -73,7 +73,7 @@ public sealed class ChangeTenantSubscriptionUseCase
 
         try
         {
-            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow);
+            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow, byCompany: true);
             // Owner, 2026-11-19 (P-2, P-3): what the company buys counts once its invoice is paid.
             change = subscription.Apply(quote, current.Code, null, _administration.UtcNow, payFirst: true);
         }

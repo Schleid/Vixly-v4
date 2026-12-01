@@ -18,7 +18,11 @@ public static class PlatformTenantDataExportErrors
 {
     public static Error NotClosed { get; } = Error.Create("platform.tenants.export_not_closed");
 
-    public static Error WindowOver { get; } = Error.Create("platform.tenants.export_window_over", ("days", PlatformTenantDataExport.WindowDays));
+    // Owner, 2026-11-27: the window comes from the company data settings.
+    public static Error WindowOverAfter(int days) => Error.Create("platform.tenants.export_window_over", ("days", days));
+
+    // Owner, 2026-11-27: the payment rule; amount lists what is owed, per currency.
+    public static Error BalanceOwed(string amount) => Error.Create("platform.tenants.export_balance_owed", ("amount", amount));
 
     public static Error AlreadyOpen { get; } = Error.Create("platform.tenants.export_open");
 

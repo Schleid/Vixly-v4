@@ -10,7 +10,7 @@ routes: [/tenants]
 related: [company-page, registrations]
 sources:
   - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantList.razor
-updated: 2026-10-23
+updated: 2026-11-26
 review: needs-review
 ---
 
@@ -23,6 +23,8 @@ La búsqueda de la barra superior también conduce al directorio. Una inscripci�
 2. Introduzca el nombre o el código en **Buscar nombre, código, dirección, correo o teléfono**. Utilice una parte distintiva del nombre si no conoce su escritura completa.
 3. Limite la lista con **Estado** o **Etiqueta** cuando conozca esos datos. Elija **Aplicar** para aplicar los filtros.
 4. Abra el nombre que coincida. Confirme la identidad de la empresa en su ficha antes de continuar con una tarea de soporte o facturación.
+
+El estado muestra la situación de la empresa: primero su cuenta (**Suspendido**, **Desactivado**, **Vetado**), luego su suscripción (**Prueba**, **Pago pendiente**, **Pago vencido**, **Bloqueada por impago**, **Suscripción terminada**). **Activo** significa que la cuenta está abierta y la suscripción al día. Filtre por **Bloqueada por impago** para encontrar las empresas que deben pagar antes de volver a trabajar.
 
 ## Qué ocurre después
 La ficha reúne el perfil y las secciones disponibles para su cuenta. Buscar o abrir una ficha no modifica nada. Si no encuentra coincidencias, revise los filtros y las inscripciones antes de iniciar otro registro.

@@ -21,6 +21,8 @@ public static class PlatformMessageTypes
     // For Operations (owner, 2026-11-26): prepare the data export of a company whose account ended.
     public const string TenantDataExportRequested = "platform.tenant.export_requested.v1";
 
+    public const string TenantDataDeleteRequested = "platform.tenant.delete_requested.v1";
+
     public const string SubscriptionStarted = "platform.subscription.started.v1";
 
     public const string SubscriptionChanged = "platform.subscription.changed.v1";
@@ -51,6 +53,9 @@ public static class PlatformMessageTypes
     public const string CardPaymentFailed = "platform.payments.card_payment_failed.v1";
 
     public const string CollectionsNotice = "platform.collections.notice.v1";
+
+    // Owner, 2026-11-27: the emails about a closed company's data (closed, and the reminder before the deletion).
+    public const string CompanyDataNotice = "platform.company_data.notice.v1";
 
     public const string LicensingNotice = "platform.licensing.notice.v1";
 

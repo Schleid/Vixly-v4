@@ -5942,7 +5942,7 @@ Vixly</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.promotions.count" xml:space="preserve">
-    <value>{count} promotions</value>
+    <value>Promotions : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.promotions.empty" xml:space="preserve">
@@ -6186,7 +6186,7 @@ Vixly</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.offers.count" xml:space="preserve">
-    <value>{count} liens de proposition</value>
+    <value>Liens de proposition : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.offers.empty" xml:space="preserve">
@@ -7014,7 +7014,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.invoices.count" xml:space="preserve">
-    <value>{count} factures</value>
+    <value>Factures : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.invoices.empty" xml:space="preserve">
@@ -7358,7 +7358,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.tenant_billing.open_invoices" xml:space="preserve">
-    <value>{count} factures ouvertes</value>
+    <value>Factures ouvertes : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.tenant_billing.overdue" xml:space="preserve">
@@ -7646,7 +7646,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.card_payments.count" xml:space="preserve">
-    <value>{count} transactions par carte</value>
+    <value>Transactions par carte : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.card_payments.empty" xml:space="preserve">
@@ -8329,7 +8329,7 @@ Votre banque vous demande de confirmer le paiement de {amount} pour la facture {
     <comment>needs-review</comment>
   </data>
   <data name="ui.collections.count" xml:space="preserve">
-    <value>{count} dossiers</value>
+    <value>Dossiers : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.collections.empty" xml:space="preserve">
@@ -9051,7 +9051,7 @@ Merci : nous avons reçu le paiement et l’accès complet à Vixly est rétabli
     <comment>needs-review</comment>
   </data>
   <data name="ui.devices.count" xml:space="preserve">
-    <value>{count} appareil(s)</value>
+    <value>Appareils : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.devices.last_seen" xml:space="preserve">
@@ -9449,7 +9449,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.zelle.count" xml:space="preserve">
-    <value>{count} signalement(s)</value>
+    <value>Signalements : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.zelle.reported" xml:space="preserve">
@@ -9985,7 +9985,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.legal.count" xml:space="preserve">
-    <value>{count} client(s)</value>
+    <value>Clients : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.legal.tenant" xml:space="preserve">
@@ -10265,7 +10265,7 @@ Des questions ? Écrivez-nous à {support}.</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.leads.count" xml:space="preserve">
-    <value>{count} demandes</value>
+    <value>Demandes : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.leads.received" xml:space="preserve">
@@ -10428,7 +10428,7 @@ Ouvrez-la dans la console : {link}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.tenant_changes.count" xml:space="preserve">
-    <value>{count} demandes</value>
+    <value>Demandes : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.tenant_changes.status" xml:space="preserve">
@@ -10793,7 +10793,7 @@ Si personne chez {company} ne l’a demandé, contactez-nous immédiatement à {
     <value>Afficher tout le monde</value>
   </data>
   <data name="ui.activity.count" xml:space="preserve">
-    <value>{count} connexions</value>
+    <value>Connexions : {count}</value>
   </data>
   <data name="ui.activity.who" xml:space="preserve">
     <value>Qui</value>
@@ -11103,7 +11103,7 @@ Si personne chez {company} ne l’a demandé, contactez-nous immédiatement à {
     <comment>needs-review</comment>
   </data>
   <data name="ui.jobs.count" xml:space="preserve">
-    <value>{count} exécutions</value>
+    <value>Exécutions : {count}</value>
     <comment>needs-review</comment>
   </data>
   <data name="ui.jobs.empty" xml:space="preserve">
@@ -12121,5 +12121,308 @@ Des questions ? Écrivez-nous à {support}.</value>
   </data>
   <data name="ui.audit.action.platform.tenants.export_failed" xml:space="preserve">
     <value>Échec de l’export des données</value>
+  </data>
+  <data name="ui.tenants.standing.active" xml:space="preserve">
+    <value>Actif</value>
+  </data>
+  <data name="ui.tenants.standing.draft" xml:space="preserve">
+    <value>Brouillon</value>
+  </data>
+  <data name="ui.tenants.standing.pending_activation" xml:space="preserve">
+    <value>En attente d'activation</value>
+  </data>
+  <data name="ui.tenants.standing.suspended" xml:space="preserve">
+    <value>Suspendu</value>
+  </data>
+  <data name="ui.tenants.standing.deactivated" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="ui.tenants.standing.banned" xml:space="preserve">
+    <value>Banni</value>
+  </data>
+  <data name="ui.tenants.standing.trialing" xml:space="preserve">
+    <value>Essai</value>
+  </data>
+  <data name="ui.tenants.standing.pending_payment" xml:space="preserve">
+    <value>Paiement en attente</value>
+  </data>
+  <data name="ui.tenants.standing.past_due" xml:space="preserve">
+    <value>En retard de paiement</value>
+  </data>
+  <data name="ui.tenants.standing.blocked_for_non_payment" xml:space="preserve">
+    <value>Bloqué pour non-paiement</value>
+  </data>
+  <data name="ui.tenants.standing.subscription_ended" xml:space="preserve">
+    <value>Abonnement terminé</value>
+  </data>
+  <data name="ui.subscriptions.on_hold" xml:space="preserve">
+    <value>En pause depuis le {date} : aucune nouvelle période ne commence tant qu’un paiement est dû.</value>
+  </data>
+  <data name="ui.company_data.title" xml:space="preserve">
+    <value>Données des entreprises</value>
+  </data>
+  <data name="ui.company_data.payment_rule" xml:space="preserve">
+    <value>Règle de paiement</value>
+  </data>
+  <data name="ui.company_data.payment_rule_on" xml:space="preserve">
+    <value>Appliquer la règle de paiement aux exports et à la suppression</value>
+  </data>
+  <data name="ui.company_data.payment_rule_help" xml:space="preserve">
+    <value>Tant qu’une entreprise doit de l’argent, ses données ne sont ni exportées ni supprimées. Une entreprise ouverte n’exporte que sans facture en retard ; une entreprise fermée seulement une fois toutes ses factures payées.</value>
+  </data>
+  <data name="ui.company_data.terms_first" xml:space="preserve">
+    <value>N’activez cette règle qu’une fois en vigueur les conditions qui la prévoient.</value>
+  </data>
+  <data name="ui.company_data.export" xml:space="preserve">
+    <value>Export après la fin du compte</value>
+  </data>
+  <data name="ui.company_data.export_window" xml:space="preserve">
+    <value>Jours pour demander l’export</value>
+  </data>
+  <data name="ui.company_data.export_window_help" xml:space="preserve">
+    <value>Comptés à partir de la fin du compte. Avec la règle de paiement, à partir du jour où le compte a été réglé s’il a payé plus tard.</value>
+  </data>
+  <data name="ui.company_data.save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ui.company_data.saved" xml:space="preserve">
+    <value>Enregistré.</value>
+  </data>
+  <data name="platform.company_data.export_window_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours.</value>
+  </data>
+  <data name="platform.tenants.export_balance_owed" xml:space="preserve">
+    <value>Cette entreprise doit {amount}. Ses données pourront être exportées une fois toutes ses factures payées.</value>
+  </data>
+  <data name="ui.permission.platform.tenants.delete" xml:space="preserve">
+    <value>Données des entreprises : réglages, suspensions et suppression</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.settings_updated" xml:space="preserve">
+    <value>Réglages des données des entreprises modifiés</value>
+  </data>
+  <data name="ui.company_data.deletion" xml:space="preserve">
+    <value>Fermeture et suppression automatiques</value>
+  </data>
+  <data name="ui.company_data.deletion_on" xml:space="preserve">
+    <value>Fermer et supprimer les entreprises automatiquement</value>
+  </data>
+  <data name="ui.company_data.deletion_help" xml:space="preserve">
+    <value>Ferme une entreprise ouverte dont l’abonnement a pris fin sans être renouvelé, planifie la suppression des données de chaque entreprise fermée, et écrit à son propriétaire à la fin du compte et avant la suppression.</value>
+  </data>
+  <data name="ui.company_data.close_after" xml:space="preserve">
+    <value>Fermer une entreprise ce nombre de jours après la fin de son abonnement</value>
+  </data>
+  <data name="ui.company_data.delete_after" xml:space="preserve">
+    <value>Supprimer les données ce nombre de jours après la fin du compte</value>
+  </data>
+  <data name="ui.company_data.reminder" xml:space="preserve">
+    <value>Rappeler au propriétaire ce nombre de jours avant la suppression</value>
+  </data>
+  <data name="ui.company_data.unpaid_keep" xml:space="preserve">
+    <value>Avec la règle de paiement : garder les données d’une entreprise impayée au plus ce nombre de jours après la fin du compte</value>
+  </data>
+  <data name="ui.company_data.unpaid_keep_help" xml:space="preserve">
+    <value>Ensuite, les données sont supprimées même si des factures restent impayées ; les factures et les paiements restent dans Control.</value>
+  </data>
+  <data name="ui.company_data.deletion_warning" xml:space="preserve">
+    <value>Une fois activée, les entreprises fermées avant aujourd’hui sont aussi planifiées : le propriétaire de chacune reçoit un e-mail et un rappel avant toute suppression.</value>
+  </data>
+  <data name="platform.company_data.delete_after_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours.</value>
+  </data>
+  <data name="platform.company_data.unpaid_keep_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours.</value>
+  </data>
+  <data name="platform.company_data.close_after_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours.</value>
+  </data>
+  <data name="platform.company_data.reminder_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours, moins que les jours avant la suppression.</value>
+  </data>
+  <data name="platform.company_data.hold_reason_required" xml:space="preserve">
+    <value>Indiquez une raison.</value>
+  </data>
+  <data name="platform.company_data.cannot_hold" xml:space="preserve">
+    <value>Cette suppression ne peut plus être suspendue.</value>
+  </data>
+  <data name="platform.company_data.not_held" xml:space="preserve">
+    <value>Cette suppression n’est pas suspendue.</value>
+  </data>
+  <data name="platform.company_data.deletion_not_found" xml:space="preserve">
+    <value>Cette suppression n’existe plus.</value>
+  </data>
+  <data name="ui.tenants.deletion_title" xml:space="preserve">
+    <value>Suppression des données</value>
+  </data>
+  <data name="ui.tenants.deletion_off" xml:space="preserve">
+    <value>La fermeture et la suppression automatiques sont désactivées dans Données des entreprises : rien n’est supprimé tant qu’elles le sont.</value>
+  </data>
+  <data name="ui.tenants.deletion_status.scheduled" xml:space="preserve">
+    <value>Planifiée</value>
+  </data>
+  <data name="ui.tenants.deletion_status.waitingforpayment" xml:space="preserve">
+    <value>En attente de paiement</value>
+  </data>
+  <data name="ui.tenants.deletion_status.onhold" xml:space="preserve">
+    <value>Suspendue</value>
+  </data>
+  <data name="ui.tenants.deletion_status.readytodelete" xml:space="preserve">
+    <value>Prête à supprimer</value>
+  </data>
+  <data name="ui.tenants.deletion_status.deleting" xml:space="preserve">
+    <value>Suppression en cours</value>
+  </data>
+  <data name="ui.tenants.deletion_status.deleted" xml:space="preserve">
+    <value>Supprimées</value>
+  </data>
+  <data name="ui.tenants.deletion_status.cancelled" xml:space="preserve">
+    <value>Annulée (entreprise rouverte)</value>
+  </data>
+  <data name="ui.tenants.deletion_closed" xml:space="preserve">
+    <value>Fin du compte</value>
+  </data>
+  <data name="ui.tenants.deletion_due" xml:space="preserve">
+    <value>Suppression le</value>
+  </data>
+  <data name="ui.tenants.deletion_limit" xml:space="preserve">
+    <value>Supprimées dans tous les cas le</value>
+  </data>
+  <data name="ui.tenants.deletion_owed" xml:space="preserve">
+    <value>Dû</value>
+  </data>
+  <data name="ui.tenants.deletion_notice" xml:space="preserve">
+    <value>E-mail envoyé à la fermeture</value>
+  </data>
+  <data name="ui.tenants.deletion_reminder" xml:space="preserve">
+    <value>Rappel envoyé</value>
+  </data>
+  <data name="ui.tenants.deletion_hold_reason" xml:space="preserve">
+    <value>Raison de la suspension</value>
+  </data>
+  <data name="ui.tenants.deletion_hold" xml:space="preserve">
+    <value>Suspendre</value>
+  </data>
+  <data name="ui.tenants.deletion_release" xml:space="preserve">
+    <value>Lever la suspension</value>
+  </data>
+  <data name="ui.tenants.deletion_held" xml:space="preserve">
+    <value>Suspendue.</value>
+  </data>
+  <data name="ui.tenants.deletion_released" xml:space="preserve">
+    <value>Suspension levée.</value>
+  </data>
+  <data name="ui.jobs.job.company_data" xml:space="preserve">
+    <value>Données des entreprises (fermeture et suppression)</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_scheduled" xml:space="preserve">
+    <value>Suppression des données planifiée</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_cancelled" xml:space="preserve">
+    <value>Suppression des données annulée (entreprise rouverte)</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_waiting" xml:space="preserve">
+    <value>Suppression des données en attente de paiement</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_ready" xml:space="preserve">
+    <value>Données prêtes à supprimer</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_rescheduled" xml:space="preserve">
+    <value>Suppression des données replanifiée</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_held" xml:space="preserve">
+    <value>Suppression des données suspendue</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_released" xml:space="preserve">
+    <value>Suspension de la suppression levée</value>
+  </data>
+  <data name="ui.audit.action.platform.tenants.closed_subscription_ended" xml:space="preserve">
+    <value>Entreprise fermée : abonnement terminé</value>
+  </data>
+  <data name="email.company_data.closed.subject" xml:space="preserve">
+    <value>{company} : votre compte Vixly a pris fin</value>
+  </data>
+  <data name="email.company_data.closed.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Le compte Vixly de {company} a pris fin le {closed}. Ses données seront supprimées le {deleteOn}.</value>
+  </data>
+  <data name="email.company_data.export" xml:space="preserve">
+    <value>Jusqu’au {exportUntil}, vous pouvez nous demander un export de vos données : répondez à cet e-mail.</value>
+  </data>
+  <data name="email.company_data.owed" xml:space="preserve">
+    <value>Montants encore dus : {amount}. Vos données ne pourront être exportées qu’une fois ces montants payés ; elles sont conservées jusqu’au paiement, au plus tard jusqu’au {limit}.</value>
+  </data>
+  <data name="email.company_data.reminder.subject" xml:space="preserve">
+    <value>{company} : vos données seront supprimées le {deleteOn}</value>
+  </data>
+  <data name="email.company_data.reminder.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Comme annoncé, les données de {company} seront supprimées le {deleteOn}. Après cette date, elles ne pourront pas être récupérées. Si vous souhaitez continuer à utiliser Vixly, contactez-nous avant.</value>
+  </data>
+  <data name="email.company_data.closing" xml:space="preserve">
+    <value>Des questions ? Écrivez-nous à {support}.
+
+Vixly</value>
+  </data>
+  <data name="ui.tenants.deletion_deleted" xml:space="preserve">
+    <value>Supprimées le</value>
+  </data>
+  <data name="ui.tenants.deletion_rows" xml:space="preserve">
+    <value>Enregistrements supprimés</value>
+  </data>
+  <data name="ui.tenants.deletion_files" xml:space="preserve">
+    <value>Fichiers supprimés</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deletion_started" xml:space="preserve">
+    <value>Suppression des données lancée</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.deleted" xml:space="preserve">
+    <value>Données supprimées</value>
+  </data>
+  <data name="platform.tenants.data_deleted" xml:space="preserve">
+    <value>Les données de cette entreprise ont été supprimées. Elle ne peut plus être rouverte ni modifiée.</value>
+  </data>
+  <data name="platform.tenants.data_deletion_open" xml:space="preserve">
+    <value>Seules les informations d'une entreprise fermée peuvent être effacées.</value>
+  </data>
+  <data name="ui.tenants.data_deleted" xml:space="preserve">
+    <value>Données supprimées</value>
+  </data>
+  <data name="ui.tenants.data_deleted_note" xml:space="preserve">
+    <value>Données supprimées le {time}. Control ne garde que la fiche courte dont les factures, les paiements et les impôts ont besoin. L'entreprise ne peut pas être rouverte.</value>
+  </data>
+  <data name="ui.tenants.deletion_cleared" xml:space="preserve">
+    <value>Fiches de Control effacées</value>
+  </data>
+  <data name="ui.audit.action.platform.company_data.cleared" xml:space="preserve">
+    <value>Fiches de l'entreprise effacées dans Control</value>
+  </data>
+  <data name="ui.audit.action.platform.billing.invoice_due_changed" xml:space="preserve">
+    <value>Échéance de la facture déplacée</value>
+  </data>
+  <data name="ui.subscription_history.paid_ahead" xml:space="preserve">
+    <value>Facture {invoice} payée pendant l'essai ; la période payée commence à la fin de l'essai ({trialEnds})</value>
+  </data>
+  <data name="ui.subscription_history.trial_converted" xml:space="preserve">
+    <value>Essai terminé, déjà payé ; la période court jusqu'au {periodEnd}</value>
+  </data>
+  <data name="ui.invoice_history.due_changed" xml:space="preserve">
+    <value>Échéance déplacée du {from} au {to} avec l'essai</value>
+  </data>
+  <data name="ui.billing_document.trial_cancelled" xml:space="preserve">
+    <value>Essai annulé avant sa fin</value>
+  </data>
+  <data name="ui.billing_document.trial_replaced" xml:space="preserve">
+    <value>Remplacée par une nouvelle facture après un changement pendant l'essai</value>
+  </data>
+  <data name="ui.invoice_line.already_paid" xml:space="preserve">
+    <value>Déjà payé pour la formule de l'essai</value>
+  </data>
+  <data name="email.invoice.trial_note" xml:space="preserve">
+    <value>Cette facture règle votre première période, qui commence à la fin de votre essai. Rien n'est prélevé avant le {due}.</value>
+  </data>
+  <data name="email.invoice.trial_reminder_subject" xml:space="preserve">
+    <value>Rappel : la facture {number} est due le {due}</value>
   </data>
 </root>

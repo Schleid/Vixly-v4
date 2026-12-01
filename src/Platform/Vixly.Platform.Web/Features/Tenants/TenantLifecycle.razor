@@ -60,7 +60,8 @@ IMPORTANT NOTES:
     }
     else
     {
-        IReadOnlyList<TenantMove> moves = TenantMoves.Offered(Tenant.Status, Abilities);
+        // Owner, 2026-11-27: a company whose data was deleted can never be reopened.
+        IReadOnlyList<TenantMove> moves = Tenant.DataDeletedUtc is null ? TenantMoves.Offered(Tenant.Status, Abilities) : [];
 
         if (moves.Count == 0)
         {

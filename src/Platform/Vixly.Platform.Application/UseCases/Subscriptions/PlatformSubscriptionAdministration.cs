@@ -375,7 +375,7 @@ public sealed class PlatformSubscriptionAdministration
             : 0m;
         bool detailed = change.EventCode is PlatformSubscriptionEventCodes.ChargeAdded or PlatformSubscriptionEventCodes.ChargeCancelled
             or PlatformSubscriptionEventCodes.SetupFeeChanged or PlatformSubscriptionEventCodes.DiscountApplied
-            or PlatformSubscriptionEventCodes.DiscountApproved or PlatformSubscriptionEventCodes.DiscountEnded;
+            or PlatformSubscriptionEventCodes.DiscountApproved or PlatformSubscriptionEventCodes.DiscountEnded or PlatformSubscriptionEventCodes.Ended;
 
         return new PlatformSubscriptionMessage(
             subscription.Id,

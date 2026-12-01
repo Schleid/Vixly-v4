@@ -115,6 +115,27 @@ public static class PlatformInternalTenantEndpoints
             return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
         });
 
+        // Owner, 2026-11-27: Operations reports that a closed company's data is deleted.
+        tenant.MapPost("/data-deletions/{deletionId:guid}/result", async (Guid deletionId, PlatformDataDeletionResultBody body,
+            Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantDataDeletion.ReportTenantDataDeletionUseCase useCase, HttpContext http, PlatformApiErrors errors,
+            CancellationToken cancellationToken) =>
+        {
+            var response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http),
+                new Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantDataDeletion.ReportTenantDataDeletionRequest { DeletionId = deletionId, Rows = body.Rows, Files = body.Files },
+                cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
+        });
+
+        // Owner, 2026-11-27: whether the Owner may export the company's data now (the payment rule).
+        tenant.MapGet("/data-export/allowance", async (Vixly.Platform.Application.UseCases.TenantAccount.GetTenantDataExportAllowance.GetTenantDataExportAllowanceUseCase useCase, HttpContext http,
+            CancellationToken cancellationToken) =>
+        {
+            var response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http),
+                new Vixly.Platform.Application.UseCases.TenantAccount.GetTenantDataExportAllowance.GetTenantDataExportAllowanceRequest(), cancellationToken);
+            return Results.Ok(new PlatformDataExportAllowanceInfo(response.Allowed,
+                response.Overdue.Select(item => new Vixly.Contracts.Platform.Internal.Entitlements.PlatformMoneyInfo(item.CurrencyCode, item.Amount)).ToList()));
+        });
+
         tenant.MapGet("/subscription", async (string? language, GetTenantSubscriptionUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
         {
             GetTenantSubscriptionResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new GetTenantSubscriptionRequest { Language = Language(language) }, cancellationToken);

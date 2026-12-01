@@ -85,6 +85,7 @@ public static class PlatformSystemRoles
                 PlatformPermissions.TenantsReactivate,
                 PlatformPermissions.TenantsDeactivate,
                 PlatformPermissions.TenantsBan,
+                PlatformPermissions.TenantsDelete,
                 PlatformPermissions.TenantsReviewChanges,
                 PlatformPermissions.PlansView,
                 PlatformPermissions.PlansManage,

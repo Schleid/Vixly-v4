@@ -94,6 +94,11 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
     // Owner, 2026-11-26: the data exports Control asks for, for companies whose account ended.
     public DbSet<PlatformTenantDataExport> TenantDataExports => Set<PlatformTenantDataExport>();
 
+    // Owner, 2026-11-27: the payment rule and the export window.
+    public DbSet<Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings> CompanyDataSettings => Set<Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings>();
+
+    public DbSet<Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion> TenantDeletions => Set<Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion>();
+
     public DbSet<PlatformPortalSlug> PortalSlugs => Set<PlatformPortalSlug>();
 
     public DbSet<PlatformTenantRegistration> TenantRegistrations => Set<PlatformTenantRegistration>();

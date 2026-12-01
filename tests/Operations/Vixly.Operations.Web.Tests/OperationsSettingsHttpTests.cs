@@ -315,8 +315,13 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/billing");
         Assert.Contains("VX-2026-0042", page, StringComparison.Ordinal);
         Assert.Contains("Payment late", page, StringComparison.Ordinal);
-        (HttpResponseMessage pay, string _) = await owner.PostAsync($"/staff/billing/invoices/{FakeCompanyClient.InvoiceId}/pay", page);
-        Assert.StartsWith("https://pay.example/link/", pay.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        // Owner, 2026-12-01: no redirect from the form (the browser refuses one to another site); the page opens the payment page itself.
+        (HttpResponseMessage pay, string opening) = await owner.PostAsync($"/staff/billing/invoices/{FakeCompanyClient.InvoiceId}/pay", page);
+        Assert.Equal(HttpStatusCode.OK, pay.StatusCode);
+        string link = "https://pay.example/link/" + FakeCompanyClient.InvoiceId.ToString("N");
+        Assert.Contains("<meta http-equiv=\"refresh\" content=\"0;url=" + link + "\"", opening, StringComparison.Ordinal);
+        Assert.Contains("href=\"" + link + "\"", opening, StringComparison.Ordinal);
+        Assert.Contains("Continue to payment", opening, StringComparison.Ordinal);
         (HttpResponseMessage pdf, string _) = await owner.GetAsync($"/staff/billing/documents/invoice/{FakeCompanyClient.DocumentId}");
         Assert.Equal("application/pdf", pdf.Content.Headers.ContentType?.MediaType);
 
@@ -386,8 +391,9 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         (HttpResponseMessage billing, string page) = await owner.GetAsync("/staff/billing");
         Assert.Equal(HttpStatusCode.OK, billing.StatusCode);
         Assert.Contains("Open billing", page, StringComparison.Ordinal);
-        (HttpResponseMessage pay, string _) = await owner.PostAsync($"/staff/billing/invoices/{FakeCompanyClient.InvoiceId}/pay", page);
-        Assert.StartsWith("https://pay.example/", pay.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        (HttpResponseMessage pay, string opening) = await owner.PostAsync($"/staff/billing/invoices/{FakeCompanyClient.InvoiceId}/pay", page);
+        Assert.Equal(HttpStatusCode.OK, pay.StatusCode);
+        Assert.Contains("content=\"0;url=https://pay.example/", opening, StringComparison.Ordinal);
 
         (HttpResponseMessage limited, string _) = await ada.GetAsync("/staff/site");
         Assert.Equal("/staff/limited", limited.Headers.Location?.OriginalString);

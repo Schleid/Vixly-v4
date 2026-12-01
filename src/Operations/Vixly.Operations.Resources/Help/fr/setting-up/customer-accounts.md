@@ -6,12 +6,13 @@ section: setting-up
 order: 109
 permissions: [ops.customers.manage, ops.customer_terms.manage]
 conditions: []
-routes: [/staff/settings/terms]
+routes: [/staff/settings/terms, /staff/settings/terms/acceptances]
 related: [plan-modules]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Customers/CustomerStatusPanel.razor
   - src/Operations/Vixly.Operations.Domain/Customers/OperationsCustomer.cs
   - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsPage.razor
+  - src/Operations/Vixly.Operations.Web/Components/Settings/CustomerTermsAcceptancesPage.razor
   - src/Operations/Vixly.Operations.Domain/CustomerTerms/OperationsCustomerTermsDocument.cs
 updated: 2026-11-25
 review: needs-review
@@ -28,7 +29,7 @@ Ouvrez le client depuis **Clients**. En bas de la page, choisissez le changement
 Seuls le propriétaire et les administrateurs peuvent bannir un client ou rouvrir un compte fermé. Ceux qui gèrent les clients peuvent suspendre, réactiver et fermer.
 
 ## Vos conditions et votre avis de confidentialité
-Rédigez-les sous **Conditions et confidentialité**. Choisissez **Nouvelle version**, un nom de version et **Partir de** : **Le texte de départ** est un modèle simple rempli avec les informations de votre entreprise. C’est un point de départ, pas un conseil juridique : faites-le relire par votre avocat. Remplacez chaque point marqué [[ … ]], rédigez au moins l’anglais, puis choisissez **Publier**. Décochez **Les clients doivent accepter cette version** pour un petit changement. Les clients acceptent à l’inscription, et les nouvelles conditions passent en premier à leur prochaine connexion ; **Prévenir mes clients actifs par e-mail à sa prise d’effet** les prévient aussi par e-mail. Au comptoir, la page du client indique s’il a accepté : choisissez **Enregistrer l’acceptation** après sa signature à l’écran, ou **Enregistrer le papier signé** avec une numérisation. Une fois publiée, une version ne change plus, et votre site l’affiche avec un lien en bas de page. Seul le personnel autorisé à rédiger les conditions voit cette page : par défaut, le propriétaire et les administrateurs.
+Rédigez-les sous **Conditions et confidentialité**. Choisissez **Nouvelle version**, un nom de version et **Partir de** : **Le texte de départ** est un modèle simple rempli avec les informations de votre entreprise. C’est un point de départ, pas un conseil juridique : faites-le relire par votre avocat. Remplacez chaque point marqué [[ … ]], rédigez au moins l’anglais, puis choisissez **Publier**. Décochez **Les clients doivent accepter cette version** pour un petit changement. Les clients acceptent à l’inscription, et les nouvelles conditions passent en premier à leur prochaine connexion ; **Prévenir mes clients actifs par e-mail à sa prise d’effet** les prévient aussi par e-mail. L’onglet **Acceptations** liste chaque client qui a accepté : quand, comment, l’adresse IP et le navigateur. Filtrez par **Version** (ou **Toutes les versions**), cherchez un client, et choisissez **Exporter en CSV** pour télécharger ce qui est affiché ; chaque export est noté dans l’historique d’activité. Cliquez sur une version dans la liste pour lire le texte exact que le client a accepté. Les clients acceptent sur le portail uniquement ; leur profil montre la version acceptée, avec un lien pour la lire. Une fois publiée, une version ne change plus, et votre site l’affiche avec un lien en bas de page. Seul le personnel autorisé à rédiger les conditions voit cette page : par défaut, le propriétaire et les administrateurs. Elle va avec le portail client : un forfait sans portail n’a pas **Conditions et confidentialité**.
 
 ## Ce qui arrive au travail en cours
 Les colis déjà reçus et les envois déjà payés continuent et peuvent toujours être retirés. Un client qui n'est pas actif ne peut pas être facturé sur compte : il paie avant que ses marchandises soient remises.

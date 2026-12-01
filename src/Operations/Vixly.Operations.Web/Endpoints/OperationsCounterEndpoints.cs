@@ -322,18 +322,9 @@ public static class OperationsCounterEndpoints
             Orders = response.Orders,
             SuppliesOn = (await http.RequestServices.GetRequiredService<Vixly.Operations.Web.Security.OperationsAllowed>().GetAsync())
                 .Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.Supplies),
-            // Owner, 2026-11-25: whether the customer accepted the company's terms; the counter can record it.
-            Terms = await TermsAsync(http, customerId),
             Error = errors.Describe(error)
         });
     }
-
-    internal static async Task<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsView?> TermsAsync(HttpContext http, Guid customerId) =>
-        (await http.RequestServices.GetRequiredService<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusUseCase>()
-            .ExecuteAsync(OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusRequest
-            {
-                CustomerId = customerId
-            }, http.RequestAborted)).Status;
 
     // Owner, 2026-11-01: more items typed for the box; a row without words is left out, without a quantity it counts one.
     private static IReadOnlyList<Vixly.Operations.Application.Items.OperationsItemDraft> MoreItems(IFormCollection form)

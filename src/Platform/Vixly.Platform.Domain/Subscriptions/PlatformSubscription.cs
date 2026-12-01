@@ -95,6 +95,18 @@ public sealed class PlatformSubscription : AuditableEntity
 
     public decimal? SetupFeeOverride { get; private set; }
 
+    // Owner, 2026-11-27: the first invoice is issued when the trial starts and is due when it ends. Until this date
+    // a subscription waiting for payment keeps full access; the read-only days count from it.
+    public DateTimeOffset? PaymentDueUtc { get; private set; }
+
+    // Owner, 2026-11-27: the first invoice was paid during the trial.
+    public DateTimeOffset? PaidAheadUtc { get; private set; }
+
+    // Owner, 2026-11-27: the reminder sent a few days before the trial's invoice is due (once per trial).
+    public DateTimeOffset? TrialReminderUtc { get; private set; }
+
+    public const int TrialReminderDays = 3;
+
     // The period end the renewal reminder was sent for (once per renewal, 2026-11-02).
     public DateTimeOffset? RenewalRemindedForUtc { get; private set; }
 
@@ -215,7 +227,8 @@ public sealed class PlatformSubscription : AuditableEntity
         return Status switch
         {
             PlatformSubscriptionStatus.Trialing or PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue => PlatformSubscriptionAccess.Full,
-            PlatformSubscriptionStatus.PendingPayment => utcNow < StatusChangedUtc.Add(rules.UnpaidReadOnly)
+            PlatformSubscriptionStatus.PendingPayment when utcNow < UnpaidFromUtc => PlatformSubscriptionAccess.Full,
+            PlatformSubscriptionStatus.PendingPayment => utcNow < UnpaidFromUtc.Add(rules.UnpaidReadOnly)
                 ? PlatformSubscriptionAccess.ReadOnly
                 : PlatformSubscriptionAccess.PaymentRequired,
             PlatformSubscriptionStatus.BlockedForNonPayment => rules.BlockedReadOnly is not { } period || utcNow < (BlockedUtc ?? StatusChangedUtc).Add(period)
@@ -229,10 +242,13 @@ public sealed class PlatformSubscription : AuditableEntity
     // The same dates AccessAt uses, so the tenant's banner and the access always agree (owner, 2026-11-08).
     public DateTimeOffset? UnpaidSinceUtc => Status switch
     {
-        PlatformSubscriptionStatus.PendingPayment => StatusChangedUtc,
+        PlatformSubscriptionStatus.PendingPayment => UnpaidFromUtc,
         PlatformSubscriptionStatus.BlockedForNonPayment => BlockedUtc ?? StatusChangedUtc,
         _ => null
     };
+
+    // Owner, 2026-11-27: waiting for payment counts from the later of the day it started and the day the invoice is due.
+    private DateTimeOffset UnpaidFromUtc => PaymentDueUtc is { } due && due > StatusChangedUtc ? due : StatusChangedUtc;
 
     public DateTimeOffset? PaymentRequiredFromUtc(PlatformSubscriptionAccessRules rules)
     {
@@ -240,7 +256,7 @@ public sealed class PlatformSubscription : AuditableEntity
 
         return Status switch
         {
-            PlatformSubscriptionStatus.PendingPayment => StatusChangedUtc.Add(rules.UnpaidReadOnly),
+            PlatformSubscriptionStatus.PendingPayment => UnpaidFromUtc.Add(rules.UnpaidReadOnly),
             PlatformSubscriptionStatus.BlockedForNonPayment when rules.BlockedReadOnly is { } period => (BlockedUtc ?? StatusChangedUtc).Add(period),
             _ => null
         };
@@ -301,8 +317,23 @@ public sealed class PlatformSubscription : AuditableEntity
 
     // Billing (Slice 4): the invoice this subscription waits for is paid. Activates a
     // subscription awaiting payment, or clears Past due once nothing else is overdue (D-B8).
-    public PlatformSubscriptionEvent? InvoicePaid(string invoiceNumber, bool otherInvoicesOverdue, DateTimeOffset utcNow)
+    public PlatformSubscriptionEvent? InvoicePaid(string invoiceNumber, bool otherInvoicesOverdue, DateTimeOffset utcNow, bool firstPeriod = false)
     {
+        // Owner, 2026-11-27: paying the first invoice during the trial does not shorten it; the paid period starts when it ends.
+        if (Status == PlatformSubscriptionStatus.Trialing)
+        {
+            if (!firstPeriod || PaidAheadUtc is not null)
+            {
+                return null;
+            }
+
+            PaidAheadUtc = utcNow;
+            MarkAsModified(utcNow);
+
+            return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.PaidAhead, Status, null, utcNow,
+                arguments: new Dictionary<string, string>(StringComparer.Ordinal) { ["invoice"] = invoiceNumber, ["trialEnds"] = Stamp(TrialEndsUtc!.Value) });
+        }
+
         if (Status == PlatformSubscriptionStatus.PendingPayment
             || (Status is PlatformSubscriptionStatus.PastDue or PlatformSubscriptionStatus.BlockedForNonPayment && !otherInvoicesOverdue))
         {
@@ -346,7 +377,11 @@ public sealed class PlatformSubscription : AuditableEntity
         MarkAsModified(utcNow);
     }
 
-    public PlatformSubscriptionEvent Activate(string eventCode, Guid? actorUserId, string? reason, DateTimeOffset utcNow, string? invoiceNumber = null)
+    public PlatformSubscriptionEvent Activate(string eventCode, Guid? actorUserId, string? reason, DateTimeOffset utcNow, string? invoiceNumber = null) =>
+        Activate(eventCode, actorUserId, reason, utcNow, utcNow, invoiceNumber);
+
+    // The paid period starts at periodStartUtc: the trial's end when the first invoice was paid during the trial.
+    private PlatformSubscriptionEvent Activate(string eventCode, Guid? actorUserId, string? reason, DateTimeOffset periodStartUtc, DateTimeOffset utcNow, string? invoiceNumber)
     {
         PlatformSubscriptionStatus from = Status;
 
@@ -373,13 +408,14 @@ public sealed class PlatformSubscription : AuditableEntity
         {
             arguments["setupFee"] = SetupFeeCharged ? "false" : "true";
             SetupFeeCharged = true;
-            PeriodStartUtc = utcNow;
-            PeriodEndUtc = PlatformPricing.PeriodEnd(utcNow, Term);
+            PeriodStartUtc = periodStartUtc;
+            PeriodEndUtc = PlatformPricing.PeriodEnd(periodStartUtc, Term);
+            PaymentDueUtc = null;
             arguments["periodEnd"] = Stamp(PeriodEndUtc.Value);
 
-            if (ActiveDiscount is { } discount && discount.AppliesToPeriodStarting(utcNow))
+            if (ActiveDiscount is { } discount && discount.AppliesToPeriodStarting(periodStartUtc))
             {
-                discount.UsePeriod(utcNow, utcNow);
+                discount.UsePeriod(periodStartUtc, utcNow);
             }
         }
 
@@ -409,6 +445,12 @@ public sealed class PlatformSubscription : AuditableEntity
         };
 
         TrialEndsUtc = newEndUtc;
+
+        if (PaymentDueUtc is not null)
+        {
+            PaymentDueUtc = newEndUtc;
+        }
+
         MarkAsModified(utcNow);
 
         return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.TrialExtended, Status, actor, utcNow, why, arguments);
@@ -421,9 +463,54 @@ public sealed class PlatformSubscription : AuditableEntity
         RequireTrialing();
 
         TrialEndsUtc = utcNow;
+
+        if (PaidAheadUtc is not null)
+        {
+            return Convert(actor, why, utcNow);
+        }
+
+        if (PaymentDueUtc is not null)
+        {
+            PaymentDueUtc = utcNow;
+        }
+
         MoveTo(PlatformSubscriptionStatus.PendingPayment, utcNow);
 
         return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.TrialEnded, PlatformSubscriptionStatus.Trialing, actor, utcNow, why);
+    }
+
+    // Owner, 2026-11-27: the trial ends with its invoice already paid: the paid period starts when the trial ends.
+    private PlatformSubscriptionEvent Convert(Guid? actorUserId, string? reason, DateTimeOffset utcNow)
+    {
+        DateTimeOffset start = TrialEndsUtc ?? utcNow;
+        Status = PlatformSubscriptionStatus.PendingPayment;
+        return Activate(PlatformSubscriptionEventCodes.TrialConverted, actorUserId, reason, start, utcNow, null);
+    }
+
+    // Owner, 2026-11-27: the trial's invoice was issued; it is due when the trial ends.
+    public void FirstPeriodBilled(DateTimeOffset dueUtc, DateTimeOffset utcNow)
+    {
+        if (Status is not (PlatformSubscriptionStatus.Trialing or PlatformSubscriptionStatus.PendingPayment) || PaymentDueUtc == dueUtc)
+        {
+            return;
+        }
+
+        PaymentDueUtc = dueUtc;
+        MarkAsModified(utcNow);
+    }
+
+    // Owner, 2026-11-27: a reminder a few days before the trial's invoice is due, once, when it is not paid.
+    public bool MarkTrialReminderDue(DateTimeOffset utcNow)
+    {
+        if (Status != PlatformSubscriptionStatus.Trialing || PaidAheadUtc is not null || TrialReminderUtc is not null
+            || PaymentDueUtc is not { } due || utcNow < due.AddDays(-TrialReminderDays) || utcNow >= due)
+        {
+            return false;
+        }
+
+        TrialReminderUtc = utcNow;
+        MarkAsModified(utcNow);
+        return true;
     }
 
     public PlatformSubscriptionEvent? ExpireTrialIfDue(DateTimeOffset utcNow)
@@ -431,6 +518,11 @@ public sealed class PlatformSubscription : AuditableEntity
         if (Status != PlatformSubscriptionStatus.Trialing || TrialEndsUtc > utcNow)
         {
             return null;
+        }
+
+        if (PaidAheadUtc is not null)
+        {
+            return Convert(null, null, utcNow);
         }
 
         MoveTo(PlatformSubscriptionStatus.PendingPayment, utcNow);
@@ -448,7 +540,8 @@ public sealed class PlatformSubscription : AuditableEntity
         int licences,
         int maxLicences,
         int activeLicences,
-        DateTimeOffset utcNow)
+        DateTimeOffset utcNow,
+        bool byCompany = false)
     {
         ArgumentNullException.ThrowIfNull(currentPlan);
         ArgumentNullException.ThrowIfNull(targetPlan);
@@ -510,6 +603,15 @@ public sealed class PlatformSubscription : AuditableEntity
 
             decimal next = PlatformPricing.PeriodAmount(immediateVersion, term, licences);
 
+            // Owner, 2026-11-27: a company that buys more during its trial pays now; the trial ends when it has paid.
+            // A decrease, or a change made by Control staff, keeps the trial; its invoice is issued again.
+            bool buysNow = byCompany && Status == PlatformSubscriptionStatus.Trialing && next > PlatformPricing.PeriodAmount(currentVersion, Term, Licences);
+
+            if (buysNow)
+            {
+                charge = next - NextPeriodOff(next, utcNow) - (PaidAheadUtc is null ? 0m : PlatformPricing.PeriodAmount(currentVersion, Term, Licences));
+            }
+
             return new PlatformSubscriptionQuote(
                 PlatformSubscriptionChangeTiming.Now,
                 targetPlan.Id,
@@ -522,7 +624,7 @@ public sealed class PlatformSubscription : AuditableEntity
                 next,
                 immediateVersion.CurrencyCode,
                 utcNow,
-                Status == PlatformSubscriptionStatus.Trialing,
+                buysNow,
                 next - NextPeriodOff(next, utcNow));
         }
 
@@ -574,7 +676,7 @@ public sealed class PlatformSubscription : AuditableEntity
             return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.ChangeScheduled, from, actorUserId, utcNow, arguments: arguments);
         }
 
-        if (payFirst && quote.ChargeNow > 0m && Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue)
+        if (payFirst && quote.ChargeNow > 0m && (Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue || quote.EndsTrial))
         {
             PendingChange = new PlatformSubscriptionScheduledChange(quote.TargetPlanId, quote.TargetVersionId, quote.TargetTerm, quote.TargetLicences, utcNow, actorUserId, utcNow);
             arguments["charge"] = quote.ChargeNow.ToString(CultureInfo.InvariantCulture);
@@ -588,17 +690,8 @@ public sealed class PlatformSubscription : AuditableEntity
         Term = quote.TargetTerm;
         Licences = quote.TargetLicences;
         ScheduledChange = null;
-        arguments["charge"] = quote.ChargeNow.ToString(CultureInfo.InvariantCulture);
-
-        if (quote.EndsTrial)
-        {
-            TrialEndsUtc = utcNow;
-            MoveTo(PlatformSubscriptionStatus.PendingPayment, utcNow);
-        }
-        else
-        {
-            MarkAsModified(utcNow);
-        }
+        arguments["charge"] = (Status == PlatformSubscriptionStatus.Trialing ? 0m : quote.ChargeNow).ToString(CultureInfo.InvariantCulture);
+        MarkAsModified(utcNow);
 
         return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.Changed, from, actorUserId, utcNow, arguments: arguments);
     }
@@ -606,9 +699,24 @@ public sealed class PlatformSubscription : AuditableEntity
     // Billing (owner, 2026-11-19): the change invoice is paid; the change applies now (its charge is already billed).
     public PlatformSubscriptionEvent? ApplyPendingChange(string invoiceNumber, string currentPlanCode, string planCode, int versionNumber, DateTimeOffset utcNow)
     {
-        if (PendingChange is not { } pending || Status is not (PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue))
+        if (PendingChange is not { } pending || Status is not (PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue or PlatformSubscriptionStatus.Trialing))
         {
             return null;
+        }
+
+        // Owner, 2026-11-27: bought during the trial: the change applies, the trial ends and the paid period starts now.
+        if (Status == PlatformSubscriptionStatus.Trialing)
+        {
+            PlatformPlanId = pending.TargetPlanId;
+            PlanVersionId = pending.TargetVersionId;
+            Term = pending.TargetTerm;
+            Licences = pending.TargetLicences;
+            PendingChange = null;
+            ScheduledChange = null;
+            TrialEndsUtc = utcNow;
+            PaidAheadUtc = null;
+            Status = PlatformSubscriptionStatus.PendingPayment;
+            return Activate(PlatformSubscriptionEventCodes.TrialConverted, null, null, utcNow, utcNow, invoiceNumber);
         }
 
         PlatformSubscriptionStatus from = Status;
@@ -660,10 +768,13 @@ public sealed class PlatformSubscription : AuditableEntity
     // =====================================================
     // METHOD: RENEWAL (owner, D-S2)
     // =====================================================
+    // Owner, 2026-11-26: a subscription cancelled at the period end ends on that day whatever its payment state (blocked or waiting for payment too);
+    // what it owes stays owed. Unpaid and not cancelled, it is on hold: no new period starts until it is paid.
     public bool IsRenewalDue(DateTimeOffset utcNow)
     {
-        return Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue
-            && PeriodEndUtc <= utcNow;
+        return PeriodEndUtc <= utcNow
+            && (Status is PlatformSubscriptionStatus.Active or PlatformSubscriptionStatus.PastDue
+                || (CancelAtPeriodEnd && Status is PlatformSubscriptionStatus.BlockedForNonPayment or PlatformSubscriptionStatus.PendingPayment));
     }
 
     // Owner, 2026-11-19 (P-5, P-11): seatsInUse, the devices holding a licence; licenceLimit, the company's limit on the plan it renews on.
@@ -1209,7 +1320,7 @@ public sealed class PlatformSubscription : AuditableEntity
             actorUserId,
             utcNow,
             reason,
-            new Dictionary<string, string>(StringComparer.Ordinal) { ["endReason"] = endReason.ToString() });
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["endReason"] = endReason.ToString(), ["duringTrial"] = (from == PlatformSubscriptionStatus.Trialing).ToString() });
     }
 
     private void MoveTo(PlatformSubscriptionStatus status, DateTimeOffset utcNow)

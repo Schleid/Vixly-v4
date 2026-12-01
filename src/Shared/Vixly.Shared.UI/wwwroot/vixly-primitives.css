@@ -471,3 +471,11 @@ div.vx-message {
     font-weight: 600;
 }
 .vx-help-link:focus-visible { outline: 2px solid var(--vx-color-primary); outline-offset: 2px; }
+
+/* Shared table truncation utility across Control and Operations */
+.vx-truncate {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

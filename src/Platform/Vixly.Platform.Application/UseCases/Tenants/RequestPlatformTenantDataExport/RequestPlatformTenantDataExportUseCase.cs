@@ -21,6 +21,7 @@ namespace Vixly.Platform.Application.UseCases.Tenants.RequestPlatformTenantDataE
 // IMPORTANT NOTES:
 // - Operations builds the ZIP and emails the Owner on file a 7-day link; Control never sees the data
 // - The terms with companies (§5.4): an export may be asked within 30 days after the account ends
+// - Owner, 2026-11-27: the window and the payment rule come from the company data settings (PlatformCompanyDataRules)
 // =========================================================
 public sealed class RequestPlatformTenantDataExportUseCase
 {
@@ -38,9 +39,12 @@ public sealed class RequestPlatformTenantDataExportUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules _rules;
+
     public RequestPlatformTenantDataExportUseCase(IPlatformAuthorizationGate gate, IPlatformTenantRepository tenants, IPlatformTenantDataExportRepository exports, PlatformOutboxWriter outbox,
-        PlatformAuditTrail audit, IPlatformUnitOfWork unitOfWork, TimeProvider timeProvider)
+        PlatformAuditTrail audit, IPlatformUnitOfWork unitOfWork, TimeProvider timeProvider, Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules rules)
     {
+        _rules = rules ?? throw new ArgumentNullException(nameof(rules));
         _gate = gate ?? throw new ArgumentNullException(nameof(gate));
         _tenants = tenants ?? throw new ArgumentNullException(nameof(tenants));
         _exports = exports ?? throw new ArgumentNullException(nameof(exports));
@@ -64,7 +68,7 @@ public sealed class RequestPlatformTenantDataExportUseCase
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
 
-        if (Refusal(tenant, await _exports.ListAsync(tenant.Id, 1, cancellationToken), utcNow) is { } refused)
+        if (await _rules.ClosedExportRefusalAsync(tenant, await _exports.ListAsync(tenant.Id, 1, cancellationToken), utcNow, cancellationToken) is { } refused)
         {
             return RequestPlatformTenantDataExportResponse.Failure(refused);
         }
@@ -90,22 +94,4 @@ public sealed class RequestPlatformTenantDataExportUseCase
             : RequestPlatformTenantDataExportResponse.Failure(PlatformCommonErrors.ConcurrencyConflict);
     }
 
-    // Why a new export cannot be asked now, or null; the console uses it to offer the button or say why not.
-    public static Vixly.Shared.Kernel.Errors.Error? Refusal(PlatformTenant tenant, IReadOnlyList<PlatformTenantDataExport> newest, DateTimeOffset utcNow)
-    {
-        ArgumentNullException.ThrowIfNull(tenant);
-        ArgumentNullException.ThrowIfNull(newest);
-
-        if (tenant.Status is not (PlatformTenantStatus.Deactivated or PlatformTenantStatus.Banned))
-        {
-            return PlatformTenantDataExportErrors.NotClosed;
-        }
-
-        if (tenant.StatusChangedUtc.AddDays(PlatformTenantDataExport.WindowDays) < utcNow)
-        {
-            return PlatformTenantDataExportErrors.WindowOver;
-        }
-
-        return newest.Any(item => item.IsOpen(utcNow)) ? PlatformTenantDataExportErrors.AlreadyOpen : null;
-    }
 }

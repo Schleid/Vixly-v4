@@ -11,6 +11,7 @@ RESPONSIBILITIES:
 IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText (L-10); values come from the endpoint
 - Static forms with antiforgery and the form guard (ADR-0019)
+- After "Pay online" the page opens the payment site itself (meta refresh and a button): the browser refuses a redirect from a form to another site
 - Placeholder look: Frontend/UI designs the final experience
 =========================================================
 *@
@@ -20,6 +21,16 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<OperationsWorkbenchText> L
 
 <EditorShell Title="@T["ui.billing.title"]" Company="@Company" Section="company" Error="@Error" Info="@Info">
+    @if (PayUrl is { } pay)
+    {
+        @* Opens the payment site; a redirect from the pay form would be refused by the browser (form-action 'self'). *@
+        <meta http-equiv="refresh" content="@("0;url=" + pay.AbsoluteUri)" />
+        <section class="ops-editor__panel" data-pay-opening>
+            <p>@T["ui.billing.pay_opening"]</p>
+            <p class="ops-editor__hint">@T["ui.billing.pay_fallback"]</p>
+            <a class="vx-button vx-button--primary" href="@pay.AbsoluteUri" rel="noopener">@T["ui.billing.pay_continue"]</a>
+        </section>
+    }
     <CompanyTabs Current="billing" />
     <PlanPanel View="@View" />
     <PlanChangeForms View="@View" Preview="@Preview" />
@@ -87,6 +98,9 @@ IMPORTANT NOTES:
 
     // A previewed plan or licence change, waiting for its confirmation.
     [Parameter] public Vixly.Operations.Web.Endpoints.OperationsPlanPreview? Preview { get; set; }
+
+    // The payment page to open after "Pay online" (https only, from Control).
+    [Parameter] public Uri? PayUrl { get; set; }
 
     private static string Date(DateTimeOffset value) => value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
 

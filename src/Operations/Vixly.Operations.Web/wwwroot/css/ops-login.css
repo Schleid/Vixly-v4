@@ -866,3 +866,33 @@ html[data-theme="dark"] .ops-login__icon-moon { display: block; }
     color: var(--ops-login-text);
     text-decoration: underline;
 }
+
+/* Badge / PIN quick sign-in shortcut on licensed devices (Slice 12A) */
+.ops-login__quick {
+    margin: 0.85rem 0 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--ops-login-card-border);
+    text-align: center;
+}
+
+.ops-login__quick a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--ops-login-input-border);
+    background: var(--ops-login-input-bg);
+    color: var(--ops-login-primary);
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.ops-login__quick a:hover {
+    border-color: var(--ops-login-primary);
+    background: color-mix(in srgb, var(--ops-login-primary) 8%, var(--ops-login-input-bg));
+}

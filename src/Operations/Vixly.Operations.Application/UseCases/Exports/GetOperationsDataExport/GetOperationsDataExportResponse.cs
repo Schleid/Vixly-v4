@@ -26,7 +26,11 @@ public sealed class GetOperationsDataExportResponse
 
     public Vixly.Operations.Domain.Exports.OperationsDataExport? Export { get; private init; }
 
-    public static GetOperationsDataExportResponse Success(Vixly.Operations.Domain.Exports.OperationsDataExport? export) => new() { Succeeded = true, Export = export };
+    // Owner, 2026-11-27: Control's answer on the payment rule.
+    public Vixly.Operations.Application.Ports.OperationsDataExportAllowance Allowance { get; private init; } = Vixly.Operations.Application.Ports.OperationsDataExportAllowance.Yes;
+
+    public static GetOperationsDataExportResponse Success(Vixly.Operations.Domain.Exports.OperationsDataExport? export, Vixly.Operations.Application.Ports.OperationsDataExportAllowance allowance) =>
+        new() { Succeeded = true, Export = export, Allowance = allowance };
 
     public static GetOperationsDataExportResponse Failure(Error error)
     {

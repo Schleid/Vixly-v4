@@ -22,7 +22,7 @@ La facturación de suscripción corresponde a la cuenta de servicio de {brandNam
 2. Revise plan, período, renovación o fin y uso de licencias.
 3. Busque el número en **Facturas**. Compare emisión, vencimiento, total y saldo.
 4. Abra el documento ofrecido y compruebe el período facturado.
-5. Utilice **Pagar en línea** solo para un pago previsto y ofrecido. Revise los detalles externos antes de pagar.
+5. Utilice **Pagar en línea** solo para un pago previsto y ofrecido. Revise los detalles externos antes de pagar. La página de pago se abre sola; si no, seleccione **Continuar al pago**.
 6. Vuelva para comprobar el estado registrado; abrir la página de pago no liquida la factura.
 
 ## Qué sucede después

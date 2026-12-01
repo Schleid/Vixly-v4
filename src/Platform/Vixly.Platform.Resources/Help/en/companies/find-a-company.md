@@ -10,7 +10,7 @@ routes: [/tenants]
 related: [company-page, registrations]
 sources:
   - src/Platform/Vixly.Platform.Web/Features/Tenants/TenantList.razor
-updated: 2026-10-23
+updated: 2026-11-26
 review: ok
 ---
 
@@ -23,6 +23,8 @@ The search in the top bar also leads to this directory. A registration that has 
 2. Enter the company name or code in **Search name, code, address, email or phone**. Use a distinctive part of the name when the full spelling is uncertain.
 3. Narrow the list with **Status** or **Tag** when those details are known. Choose **Apply** to apply your filters.
 4. Open the matching company name. Confirm its identity on the company page before continuing with a support or billing task.
+
+The status shows where the company stands: its account first (**Suspended**, **Deactivated**, **Banned**), then its subscription (**Trial**, **Pending payment**, **Past due**, **Blocked for non-payment**, **Subscription ended**). **Active** means the account is open and the subscription is in good standing. Filter on **Blocked for non-payment** to find the companies that must pay before they can work again.
 
 ## What happens next
 The company page brings together its profile and the sections available to your account. Searching or opening the record changes nothing. If no result matches, check the filters and the registration list before starting another sign-up.

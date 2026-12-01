@@ -94,6 +94,7 @@ public static class OperationsDataExportEndpoints
             Company = await OperationsStaffResults.CompanyAsync(http, brand),
             response.Succeeded,
             response.Export,
+            response.Allowance,
             Error = errors.Describe(error ?? response.Error),
             Info = info
         });

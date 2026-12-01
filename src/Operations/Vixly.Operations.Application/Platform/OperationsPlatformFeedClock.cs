@@ -109,6 +109,13 @@ public sealed class OperationsPlatformFeedClock
                             new Vixly.Operations.Application.Exports.OperationsDataExportControlRequest(exportTenant, exportRequest));
                     }
 
+                    // Owner, 2026-11-27: Control asks to delete a closed company's data; queued in the company's scope, so a failure retries.
+                    if (item.TenantId is { } deleteTenant && item.RequestId is { } deleteRequest && item.Type == OperationsPlatformEventTypes.TenantDataDeleteRequested)
+                    {
+                        _outbox.Write(Vixly.Operations.Application.Deletions.OperationsDataDeletionMessages.ControlRequested, deleteTenant, deleteRequest,
+                            new Vixly.Operations.Application.Deletions.OperationsDataDeletionRequest(deleteTenant, deleteRequest));
+                    }
+
                     handled++;
                 }
 

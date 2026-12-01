@@ -56,9 +56,15 @@ public sealed class AddPlatformTenantNoteUseCase
 
         await _gate.AuthorizeAsync(context, PlatformPermissions.TenantsAddNotes, cancellationToken);
 
-        if (await _tenants.GetAsync(request.PlatformTenantId, cancellationToken) is null)
+        if (await _tenants.GetAsync(request.PlatformTenantId, cancellationToken) is not { } tenant)
         {
             return AddPlatformTenantNoteResponse.Failure(PlatformCommonErrors.NotFound);
+        }
+
+        // Owner, 2026-11-27: the notes went with the company's data; none are added afterwards.
+        if (tenant.DataDeleted)
+        {
+            return AddPlatformTenantNoteResponse.Failure(PlatformTenantErrors.DataDeleted);
         }
 
         PlatformTenantNote note;

@@ -34,7 +34,8 @@ internal sealed class SmtpPlatformBillingMailer : IPlatformBillingMailer
         PlatformBillingDocument document,
         string? payLink,
         string? statementWording,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        PlatformBillingMailNote note = PlatformBillingMailNote.None)
     {
         ArgumentNullException.ThrowIfNull(tenant);
         ArgumentNullException.ThrowIfNull(recipient);
@@ -54,7 +55,13 @@ internal sealed class SmtpPlatformBillingMailer : IPlatformBillingMailer
             recipient.Name,
             document.Language,
             text => (
-                VixlyText.Format(text, $"email.{kind}.subject", "number", document.Number),
+                note == PlatformBillingMailNote.TrialReminder
+                    ? VixlyText.Format(text, "email.invoice.trial_reminder_subject", new Dictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["number"] = document.Number,
+                        ["due"] = invoice.DueUtc.UtcDateTime.ToString("D", culture)
+                    })
+                    : VixlyText.Format(text, $"email.{kind}.subject", "number", document.Number),
                 VixlyText.Format(
                     text,
                     $"email.{kind}.body",
@@ -69,6 +76,7 @@ internal sealed class SmtpPlatformBillingMailer : IPlatformBillingMailer
                         ["due"] = invoice.DueUtc.UtcDateTime.ToString("D", culture),
                         ["support"] = _sender.SupportAddress
                     })
+                    + (note == PlatformBillingMailNote.None ? string.Empty : "\n\n" + VixlyText.Format(text, "email.invoice.trial_note", "due", invoice.DueUtc.UtcDateTime.ToString("D", culture)))
                     + (payLink is null ? string.Empty : "\n\n" + VixlyText.Format(text, "email.invoice.pay_online", "link", payLink))
                     + (statementWording is null || document.Kind != PlatformBillingDocumentKind.Receipt ? string.Empty : "\n\n" + VixlyText.Format(text, "email.receipt.statement", "wording", statementWording))),
             (document.FileName, document.Content),

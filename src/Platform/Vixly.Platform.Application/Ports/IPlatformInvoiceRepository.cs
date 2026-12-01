@@ -24,6 +24,9 @@ public interface IPlatformInvoiceRepository
     // Slice 5: the newest open first-period invoice of a tenant (the registration invoice).
     Task<Guid?> FindOpenFirstPeriodAsync(Guid platformTenantId, CancellationToken cancellationToken);
 
+    // Owner, 2026-11-27: the first-period invoices of one subscription, any status, oldest first (tracked).
+    Task<IReadOnlyList<PlatformInvoice>> ListFirstPeriodAsync(Guid platformSubscriptionId, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Guid>> ListOverdueUnmarkedAsync(DateTimeOffset utcNow, int take, CancellationToken cancellationToken);
 
     // Collections (Slice 6): the tenant's Issued invoices with a balance after their due date, credits loaded.

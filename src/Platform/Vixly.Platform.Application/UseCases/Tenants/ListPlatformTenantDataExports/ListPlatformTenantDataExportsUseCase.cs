@@ -28,8 +28,12 @@ public sealed class ListPlatformTenantDataExportsUseCase
 
     private readonly TimeProvider _timeProvider;
 
-    public ListPlatformTenantDataExportsUseCase(IPlatformAuthorizationGate gate, IPlatformTenantRepository tenants, IPlatformTenantDataExportRepository exports, TimeProvider timeProvider)
+    private readonly Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules _rules;
+
+    public ListPlatformTenantDataExportsUseCase(IPlatformAuthorizationGate gate, IPlatformTenantRepository tenants, IPlatformTenantDataExportRepository exports, TimeProvider timeProvider,
+        Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules rules)
     {
+        _rules = rules ?? throw new ArgumentNullException(nameof(rules));
         _gate = gate ?? throw new ArgumentNullException(nameof(gate));
         _tenants = tenants ?? throw new ArgumentNullException(nameof(tenants));
         _exports = exports ?? throw new ArgumentNullException(nameof(exports));
@@ -49,7 +53,8 @@ public sealed class ListPlatformTenantDataExportsUseCase
         }
 
         IReadOnlyList<PlatformTenantDataExport> items = await _exports.ListAsync(tenant.Id, 10, cancellationToken);
-        return ListPlatformTenantDataExportsResponse.Success(items, RequestPlatformTenantDataExportUseCase.Refusal(tenant, items, _timeProvider.GetUtcNow()),
+        DateTimeOffset utcNow = _timeProvider.GetUtcNow();
+        return ListPlatformTenantDataExportsResponse.Success(items, await _rules.ClosedExportRefusalAsync(tenant, items, utcNow, cancellationToken),
             tenant.Status is PlatformTenantStatus.Deactivated or PlatformTenantStatus.Banned);
     }
 }

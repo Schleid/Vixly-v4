@@ -39,3 +39,84 @@
   .ops-delivery__record .vx-button { width:100%; min-height:44px; }
   .ops-drive-card { padding:1rem; }
 }
+
+/* Live Route Map (Slice 12C, RouteMapPanel.razor) */
+.ops-route-map {
+  width: 100%;
+  min-height: 320px;
+  border: 1px solid var(--vx-color-border, #e2e8f0);
+  border-radius: 0.65rem;
+  overflow: hidden;
+  background: var(--vx-color-surface-sunken, #f1f5f9);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+[data-route-map-status] {
+  margin: 0.65rem 0 0;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vx-color-text-muted, #475569);
+}
+
+[data-route-map-status]:empty {
+  display: none;
+}
+
+/* Driver Offline Stop Queue (Slice 12B, DriveQueueText.razor & ops-drive.js) */
+.ops-drive-queue {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--vx-color-status-warning-border, #fcd34d);
+  border-inline-start: 4px solid var(--vx-color-warning, #d97706);
+  background: var(--vx-color-warning-bg, #fffbeb);
+  color: var(--vx-color-status-staged, #92400e);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.45;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.ops-drive-queue[hidden],
+.ops-drive-note[hidden] {
+  display: none !important;
+}
+
+.ops-drive-note {
+  margin: 0.35rem 0 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border-radius: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.ops-delivery__stop[data-local="waiting"] {
+  border-inline-start: 4px solid var(--vx-color-warning, #d97706);
+}
+
+.ops-delivery__stop[data-local="waiting"] .ops-drive-note {
+  background: var(--vx-color-warning-bg, #fffbeb);
+  border: 1px solid var(--vx-color-status-warning-border, #fde68a);
+  color: var(--vx-color-status-staged, #92400e);
+}
+
+.ops-delivery__stop[data-local="sent"] {
+  border-inline-start: 4px solid var(--vx-color-success, #16a34a);
+}
+
+.ops-delivery__stop[data-local="sent"] .ops-drive-note {
+  background: var(--vx-color-success-bg, #ecfdf5);
+  border: 1px solid var(--vx-color-status-success-border, #a7f3d0);
+  color: var(--vx-color-success, #047857);
+}
+
+.ops-delivery__stop[data-local="refused"] {
+  border-inline-start: 4px solid var(--vx-color-danger, #dc2626);
+}
+
+.ops-delivery__stop[data-local="refused"] .ops-drive-note {
+  background: var(--vx-color-danger-bg, #fef2f2);
+  border: 1px solid var(--vx-color-status-danger-border, #fecaca);
+  color: var(--vx-color-danger, #b91c1c);
+}

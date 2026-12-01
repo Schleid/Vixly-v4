@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Vixly.Platform.Application.Queries;
 using Vixly.Platform.Domain.Identity;
+using Vixly.Platform.Domain.Subscriptions;
 using Vixly.Platform.Domain.Tenants;
 using Vixly.Shared.Kernel.Paging;
 
@@ -70,26 +71,66 @@ internal sealed class PlatformTenantQueries : IPlatformTenantQueries
                 || EF.Functions.Like((string)(object)tenant.Company.Phone, phonePattern));
         }
 
+        // Owner, 2026-11-26: the standing, worked out in the database so the filter and the count agree.
+        if (filter.Standing is PlatformTenantStanding standing)
+        {
+            tenants = Standing(tenants, standing);
+        }
+
         int total = await tenants.CountAsync(cancellationToken);
-        List<PlatformTenantListItem> items = await tenants
+        var rows = await tenants
             .OrderBy(tenant => tenant.Company.TradingName ?? tenant.Company.LegalName)
             .ThenBy(tenant => tenant.Id)
             .Skip(page.Skip)
             .Take(page.PageSize)
-            .Select(tenant => new PlatformTenantListItem(
-                tenant.Id,
-                tenant.TenantCode,
-                tenant.Company.TradingName ?? tenant.Company.LegalName,
-                tenant.CurrentSlug,
-                tenant.Status,
-                tenant.Company.Address.CountryCode,
-                _context.Users.Where(user => user.Id == tenant.AccountManagerUserId).Select(user => user.FirstName + " " + user.LastName).FirstOrDefault(),
-                _context.Users.Any(user => user.Id == tenant.AccountManagerUserId && user.Account.Status == PlatformUserAccountStatus.Active),
-                tenant.Tags.OrderBy(item => item.Value).Select(item => item.Value).ToList(),
-                tenant.CreatedUtc))
+            .Select(tenant => new
+            {
+                Item = new PlatformTenantListItem(
+                    tenant.Id,
+                    tenant.TenantCode,
+                    tenant.Company.TradingName ?? tenant.Company.LegalName,
+                    tenant.CurrentSlug,
+                    tenant.Status,
+                    tenant.Company.Address.CountryCode,
+                    _context.Users.Where(user => user.Id == tenant.AccountManagerUserId).Select(user => user.FirstName + " " + user.LastName).FirstOrDefault(),
+                    _context.Users.Any(user => user.Id == tenant.AccountManagerUserId && user.Account.Status == PlatformUserAccountStatus.Active),
+                    tenant.Tags.OrderBy(item => item.Value).Select(item => item.Value).ToList(),
+                    tenant.CreatedUtc,
+                    PlatformTenantStanding.Active),
+                Current = _context.Subscriptions.Where(subscription => subscription.PlatformTenantId == tenant.Id && subscription.Status != PlatformSubscriptionStatus.Ended)
+                    .Select(subscription => (PlatformSubscriptionStatus?)subscription.Status).FirstOrDefault(),
+                Had = _context.Subscriptions.Any(subscription => subscription.PlatformTenantId == tenant.Id)
+            })
             .ToListAsync(cancellationToken);
+        List<PlatformTenantListItem> items = rows.Select(row => row.Item with { Standing = PlatformTenantStandings.Of(row.Item.Status, row.Current, row.Had) }).ToList();
 
         return new PagedResult<PlatformTenantListItem>(items, page, total);
+    }
+
+    // The same rule as PlatformTenantStandings.Of, in SQL.
+    private IQueryable<PlatformTenant> Standing(IQueryable<PlatformTenant> tenants, PlatformTenantStanding standing)
+    {
+        IQueryable<PlatformSubscription> subscriptions = _context.Subscriptions;
+        IQueryable<PlatformTenant> open = tenants.Where(tenant => tenant.Status == PlatformTenantStatus.Active);
+
+        return standing switch
+        {
+            PlatformTenantStanding.Draft => tenants.Where(tenant => tenant.Status == PlatformTenantStatus.Draft),
+            PlatformTenantStanding.PendingActivation => tenants.Where(tenant => tenant.Status == PlatformTenantStatus.PendingActivation),
+            PlatformTenantStanding.Deactivated => tenants.Where(tenant => tenant.Status == PlatformTenantStatus.Deactivated),
+            PlatformTenantStanding.Banned => tenants.Where(tenant => tenant.Status == PlatformTenantStatus.Banned),
+            PlatformTenantStanding.Suspended => tenants.Where(tenant => tenant.Status == PlatformTenantStatus.Suspended
+                || (tenant.Status == PlatformTenantStatus.Active && subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.Suspended))),
+            PlatformTenantStanding.Trialing => open.Where(tenant => subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.Trialing)),
+            PlatformTenantStanding.PendingPayment => open.Where(tenant => subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.PendingPayment)),
+            PlatformTenantStanding.PastDue => open.Where(tenant => subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.PastDue)),
+            PlatformTenantStanding.BlockedForNonPayment => open.Where(tenant =>
+                subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.BlockedForNonPayment)),
+            PlatformTenantStanding.SubscriptionEnded => open.Where(tenant => subscriptions.Any(item => item.PlatformTenantId == tenant.Id)
+                && !subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status != PlatformSubscriptionStatus.Ended)),
+            _ => open.Where(tenant => subscriptions.Any(item => item.PlatformTenantId == tenant.Id && item.Status == PlatformSubscriptionStatus.Active)
+                || !subscriptions.Any(item => item.PlatformTenantId == tenant.Id))
+        };
     }
 
     public async Task<PlatformTenantDetail?> GetAsync(Guid platformTenantId, CancellationToken cancellationToken)
@@ -106,6 +147,24 @@ internal sealed class PlatformTenantQueries : IPlatformTenantQueries
         Guid?[] people = new[] { tenant.AccountManagerUserId, tenant.OpenSuspension?.SuspendedByUserId };
         Dictionary<Guid, (string Name, bool Active)> names = await NamesAsync(people, cancellationToken);
         PlatformTenantSuspension? open = tenant.OpenSuspension;
+        // Owner, 2026-11-26: the company's standing, and since when.
+        var current = await _context.Subscriptions.AsNoTracking()
+            .Where(subscription => subscription.PlatformTenantId == platformTenantId && subscription.Status != PlatformSubscriptionStatus.Ended)
+            .Select(subscription => new { subscription.Status, subscription.StatusChangedUtc, subscription.BlockedUtc })
+            .FirstOrDefaultAsync(cancellationToken);
+        DateTimeOffset? endedUtc = current is null
+            ? await _context.Subscriptions.AsNoTracking().Where(subscription => subscription.PlatformTenantId == platformTenantId && subscription.Status == PlatformSubscriptionStatus.Ended)
+                .OrderByDescending(subscription => subscription.EndedUtc).Select(subscription => subscription.EndedUtc).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        PlatformTenantStanding standing = PlatformTenantStandings.Of(tenant.Status, current?.Status, endedUtc is not null);
+        DateTimeOffset? since = standing switch
+        {
+            PlatformTenantStanding.Active => null,
+            PlatformTenantStanding.SubscriptionEnded => endedUtc,
+            PlatformTenantStanding.BlockedForNonPayment => current!.BlockedUtc ?? current.StatusChangedUtc,
+            PlatformTenantStanding.Trialing or PlatformTenantStanding.PendingPayment or PlatformTenantStanding.PastDue => current!.StatusChangedUtc,
+            _ => tenant.StatusChangedUtc
+        };
 
         return new PlatformTenantDetail(
             tenant.Id,
@@ -136,7 +195,10 @@ internal sealed class PlatformTenantQueries : IPlatformTenantQueries
                 .Select(contact => new PlatformTenantContactItem(contact.Role, contact.Name, contact.Email.Value, contact.Phone?.Value))
                 .ToList(),
             open is null ? null : new PlatformTenantSuspensionItem(open.Category, open.Reason, Name(names, open.SuspendedByUserId), open.CreatedUtc),
-            tenant.CreatedUtc);
+            tenant.CreatedUtc,
+            standing,
+            since,
+            tenant.DataDeletedUtc);
     }
 
     public async Task<PagedResult<PlatformTenantEventItem>> ListEventsAsync(

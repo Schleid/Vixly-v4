@@ -101,7 +101,7 @@ GO
 -- =========================================================
 -- 2. PLATFORM PLANE (schema [platform])
 -- Generated from the EF migrations of
--- Vixly.Platform.Infrastructure: InitialIdentity, SecondFactorsSessionsAudit, DataProtectionKeys, SignInChallenges, SessionStepUpFailures, PasskeyCeremonies, Tenants, Subscriptions, CommercialFlexibility, Billing, Payments, Collections, Licensing, Zelle, Legal, Contracts, Leads, TenantChanges, OwnerSupport, DeviceOriginAndSignInCountry, SecuritySettings, JobRuns, MaintenanceWindows, EmployeeNumbers, IdleSettings, ShipmentCap, PlanModules, SalesFeedAndCheckout, PlanAndLicences, TenantDataExports
+-- Vixly.Platform.Infrastructure: InitialIdentity, SecondFactorsSessionsAudit, DataProtectionKeys, SignInChallenges, SessionStepUpFailures, PasskeyCeremonies, Tenants, Subscriptions, CommercialFlexibility, Billing, Payments, Collections, Licensing, Zelle, Legal, Contracts, Leads, TenantChanges, OwnerSupport, DeviceOriginAndSignInCountry, SecuritySettings, JobRuns, MaintenanceWindows, EmployeeNumbers, IdleSettings, ShipmentCap, PlanModules, SalesFeedAndCheckout, PlanAndLicences, TenantDataExports, CompanyDataSettings, TenantDeletions, TenantDeletionResults, TenantDataDeleted, TrialInvoices
 -- =========================================================
 IF OBJECT_ID(N'[platform].[__EFMigrationsHistory]') IS NULL
 BEGIN
@@ -4790,10 +4790,277 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127060032_CompanyDataSettings'
+)
+BEGIN
+    CREATE TABLE [platform].[CompanyDataSettings] (
+        [Id] uniqueidentifier NOT NULL,
+        [Key] varchar(20) NOT NULL,
+        [PaymentRuleOn] bit NOT NULL,
+        [ExportWindowDays] int NOT NULL,
+        [UpdatedByUserId] uniqueidentifier NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        CONSTRAINT [PK_CompanyDataSettings] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_CompanyDataSettings_Users_UpdatedByUserId] FOREIGN KEY ([UpdatedByUserId]) REFERENCES [platform].[Users] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127060032_CompanyDataSettings'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CompanyDataSettings_Key] ON [platform].[CompanyDataSettings] ([Key]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127060032_CompanyDataSettings'
+)
+BEGIN
+    CREATE INDEX [IX_CompanyDataSettings_UpdatedByUserId] ON [platform].[CompanyDataSettings] ([UpdatedByUserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127060032_CompanyDataSettings'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127060032_CompanyDataSettings', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    ALTER TABLE [platform].[CompanyDataSettings] ADD [CloseAfterSubscriptionEndedDays] int NOT NULL DEFAULT 30;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    ALTER TABLE [platform].[CompanyDataSettings] ADD [DeleteAfterDays] int NOT NULL DEFAULT 90;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    ALTER TABLE [platform].[CompanyDataSettings] ADD [DeletionOn] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    ALTER TABLE [platform].[CompanyDataSettings] ADD [ReminderDays] int NOT NULL DEFAULT 7;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    ALTER TABLE [platform].[CompanyDataSettings] ADD [UnpaidKeepDays] int NOT NULL DEFAULT 365;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    CREATE TABLE [platform].[TenantDeletions] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlatformTenantId] uniqueidentifier NOT NULL,
+        [ClosedUtc] datetimeoffset NOT NULL,
+        [DueUtc] datetimeoffset NOT NULL,
+        [LimitUtc] datetimeoffset NOT NULL,
+        [Status] int NOT NULL,
+        [StatusChangedUtc] datetimeoffset NOT NULL,
+        [HoldReason] nvarchar(500) NULL,
+        [HeldByUserId] uniqueidentifier NULL,
+        [NoticeSentUtc] datetimeoffset NULL,
+        [ReminderSentUtc] datetimeoffset NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        CONSTRAINT [PK_TenantDeletions] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_TenantDeletions_Tenants_PlatformTenantId] FOREIGN KEY ([PlatformTenantId]) REFERENCES [platform].[Tenants] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_TenantDeletions_Users_HeldByUserId] FOREIGN KEY ([HeldByUserId]) REFERENCES [platform].[Users] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    CREATE INDEX [IX_TenantDeletions_HeldByUserId] ON [platform].[TenantDeletions] ([HeldByUserId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    CREATE INDEX [IX_TenantDeletions_PlatformTenantId_Status] ON [platform].[TenantDeletions] ([PlatformTenantId], [Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    CREATE INDEX [IX_TenantDeletions_Status_DueUtc] ON [platform].[TenantDeletions] ([Status], [DueUtc]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127063043_TenantDeletions'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127063043_TenantDeletions', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071439_TenantDeletionResults'
+)
+BEGIN
+    ALTER TABLE [platform].[TenantDeletions] ADD [CleanedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071439_TenantDeletionResults'
+)
+BEGIN
+    ALTER TABLE [platform].[TenantDeletions] ADD [DeletedFiles] int NOT NULL DEFAULT 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071439_TenantDeletionResults'
+)
+BEGIN
+    ALTER TABLE [platform].[TenantDeletions] ADD [DeletedRows] bigint NOT NULL DEFAULT CAST(0 AS bigint);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071439_TenantDeletionResults'
+)
+BEGIN
+    ALTER TABLE [platform].[TenantDeletions] ADD [DeletedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071439_TenantDeletionResults'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127071439_TenantDeletionResults', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127075151_TenantDataDeleted'
+)
+BEGIN
+    ALTER TABLE [platform].[Tenants] ADD [DataDeletedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127075151_TenantDataDeleted'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127075151_TenantDataDeleted', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127161106_TrialInvoices'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PaidAheadUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127161106_TrialInvoices'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [PaymentDueUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127161106_TrialInvoices'
+)
+BEGIN
+    ALTER TABLE [platform].[Subscriptions] ADD [TrialReminderUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127161106_TrialInvoices'
+)
+BEGIN
+
+    EXEC(N'UPDATE s SET s.PaymentDueUtc = i.DueUtc
+    FROM platform.Subscriptions s
+    JOIN platform.Invoices i ON i.PlatformSubscriptionId = s.Id AND i.Kind = 1 AND i.Status = 1
+        AND (i.SourceKey LIKE ''%:trial_expired:%'' OR i.SourceKey LIKE ''%:trial_ended:%'')
+    WHERE s.Status = 1 AND s.PaymentDueUtc IS NULL;');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [platform].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127161106_TrialInvoices'
+)
+BEGIN
+    INSERT INTO [platform].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127161106_TrialInvoices', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
 -- =========================================================
 -- 3. OPERATIONS PLANE (schema [ops])
 -- Generated from the EF migrations of
--- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews, HubBundles, CompanyShipments, EmployeeDiscounts, Claims, ClaimsOnPortal, InsuranceDeclarations, CreditAccountPayments, AccountCardPayments, CreditContracts, CreditInterest, SiteContact, CountryContactPhonesOnly, SiteContactHours, CustomerTerms, CustomerTermsEmails, CompanyDataExport
+-- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews, HubBundles, CompanyShipments, EmployeeDiscounts, Claims, ClaimsOnPortal, InsuranceDeclarations, CreditAccountPayments, AccountCardPayments, CreditContracts, CreditInterest, SiteContact, CountryContactPhonesOnly, SiteContactHours, CustomerTerms, CustomerTermsEmails, CompanyDataExport, DataDeletions
 -- =========================================================
 IF OBJECT_ID(N'[ops].[__EFMigrationsHistory]') IS NULL
 BEGIN
@@ -17348,6 +17615,65 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071433_DataDeletions'
+)
+BEGIN
+    CREATE TABLE [ops].[DataDeletions] (
+        [Id] uniqueidentifier NOT NULL,
+        [PlatformRequestId] uniqueidentifier NOT NULL,
+        [Status] tinyint NOT NULL,
+        [StartedUtc] datetimeoffset NULL,
+        [DoneUtc] datetimeoffset NULL,
+        [Rows] bigint NOT NULL,
+        [Files] int NOT NULL,
+        [Rounds] int NOT NULL,
+        [LastError] nvarchar(200) NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_DataDeletions] PRIMARY KEY ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071433_DataDeletions'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_DataDeletions_PlatformRequestId] ON [ops].[DataDeletions] ([PlatformRequestId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071433_DataDeletions'
+)
+BEGIN
+    CREATE INDEX [IX_DataDeletions_TenantId] ON [ops].[DataDeletions] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071433_DataDeletions'
+)
+BEGIN
+    CREATE INDEX [IX_DataDeletions_TenantId_Status] ON [ops].[DataDeletions] ([TenantId], [Status]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261127071433_DataDeletions'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261127071433_DataDeletions', N'10.0.13');
+END;
+
+COMMIT;
+GO
+
 -- =========================================================
 -- 4. CUSTOMER PLANE (schema [customer])
 -- Generated from the EF migrations of
@@ -17549,7 +17875,7 @@ GO
 SELECT @@SERVERNAME AS [server], DB_NAME() AS [database], v.[schema], v.[file_newest],
        h.[db_newest],
        CASE WHEN h.[db_newest] = v.[file_newest] THEN N'UP TO DATE' ELSE N'NOT UPDATED: wrong database, or an error in the Messages tab' END AS [status]
-FROM (VALUES (N'platform', N'20261126173242_TenantDataExports'), (N'ops', N'20261126162600_CompanyDataExport'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
+FROM (VALUES (N'platform', N'20261127161106_TrialInvoices'), (N'ops', N'20261127071433_DataDeletions'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
 CROSS APPLY (SELECT MAX(MigrationId) AS [db_newest] FROM (
     SELECT N'platform' AS [schema], MigrationId FROM [platform].[__EFMigrationsHistory]
     UNION ALL SELECT N'ops', MigrationId FROM [ops].[__EFMigrationsHistory]

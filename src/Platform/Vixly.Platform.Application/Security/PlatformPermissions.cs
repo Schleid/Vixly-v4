@@ -92,6 +92,9 @@ public static class PlatformPermissions
 
     public const string TenantsBan = "platform.tenants.ban";
 
+    // Owner, 2026-11-27: company data after the account ends: its settings, holds and deletion.
+    public const string TenantsDelete = "platform.tenants.delete";
+
     public const string TenantsReviewChanges = "platform.tenants.review_changes";
 
     public const string PlansView = "platform.plans.view";
@@ -207,6 +210,7 @@ public static class PlatformPermissions
         TenantsReactivate,
         TenantsDeactivate,
         TenantsBan,
+        TenantsDelete,
         TenantsReviewChanges,
         PlansView,
         PlansManage,

@@ -29,6 +29,8 @@ public sealed class PlatformTenantDataExportTests
 
     private readonly FakeTenantDataExportStore _exports = new();
 
+    private readonly Vixly.Platform.Application.Tests.Fakes.FakeCompanyData _data = new();
+
     [Fact]
     public async Task Request_IsForThoseWhoCloseCompanies_AndOnlyForAClosedCompany()
     {
@@ -65,7 +67,7 @@ public sealed class PlatformTenantDataExportTests
         RequestPlatformTenantDataExportResponse twice = await Request().ExecuteAsync(staff, request, CancellationToken.None);
         Assert.Equal(PlatformTenantDataExportErrors.AlreadyOpen.Code, twice.Error?.Code);
 
-        ListPlatformTenantDataExportsResponse list = await new ListPlatformTenantDataExportsUseCase(_kit.Gate(), _kit.Tenants, _exports, _kit.Clock)
+        ListPlatformTenantDataExportsResponse list = await new ListPlatformTenantDataExportsUseCase(_kit.Gate(), _kit.Tenants, _exports, _kit.Clock, Rules())
             .ExecuteAsync(staff, new ListPlatformTenantDataExportsRequest { PlatformTenantId = tenant.Id }, CancellationToken.None);
         Assert.True(list.IsClosed);
         Assert.Equal(PlatformTenantDataExportErrors.AlreadyOpen.Code, list.Refusal?.Code);
@@ -74,7 +76,36 @@ public sealed class PlatformTenantDataExportTests
         Assert.True(export.Report(true, "grace@example.test", _kit.Clock.UtcNow.AddDays(7), null, _kit.Clock.UtcNow));
         _kit.Clock.Advance(TimeSpan.FromDays(31));
         RequestPlatformTenantDataExportResponse late = await Request().ExecuteAsync(staff, request, CancellationToken.None);
-        Assert.Equal(PlatformTenantDataExportErrors.WindowOver.Code, late.Error?.Code);
+        Assert.Equal(PlatformTenantDataExportErrors.WindowOverAfter(30).Code, late.Error?.Code);
+    }
+
+    // Owner, 2026-11-27: with the payment rule on, a closed company that owes money gets no export; once settled, the days to ask count from that day.
+    [Fact]
+    public async Task PaymentRule_RefusesWhileAnythingIsOwed_AndTheWindowRunsFromTheSettlement()
+    {
+        PlatformTenant tenant = Closed();
+        PlatformAuthorizationContext staff = _kit.Staff(PlatformPermissions.TenantsDeactivate);
+        RequestPlatformTenantDataExportRequest request = new() { PlatformTenantId = tenant.Id };
+        _data.Debts[tenant.Id] = new Vixly.Platform.Application.Queries.PlatformTenantDebt([new("USD", 84m)], [], null);
+
+        // The rule is off until the terms say so: the export goes ahead.
+        Assert.True((await Request().ExecuteAsync(staff, request, CancellationToken.None)).Succeeded);
+        _exports.Exports.Clear();
+
+        Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings settings = Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.Create(_kit.Clock.UtcNow);
+        settings.Update(true, 30, false, 90, 365, 30, 7, Guid.NewGuid(), _kit.Clock.UtcNow);
+        _data.Add(settings);
+        RequestPlatformTenantDataExportResponse owed = await Request().ExecuteAsync(staff, request, CancellationToken.None);
+        Assert.Equal(PlatformTenantDataExportErrors.BalanceOwed("84.00 USD"), owed.Error);
+        Assert.Empty(_exports.Exports);
+
+        // Paid on day 45: the export can be asked until day 75.
+        _kit.Clock.Advance(TimeSpan.FromDays(45));
+        _data.Debts[tenant.Id] = new Vixly.Platform.Application.Queries.PlatformTenantDebt([], [], _kit.Clock.UtcNow);
+        Assert.True((await Request().ExecuteAsync(staff, request, CancellationToken.None)).Succeeded);
+        _exports.Exports.Clear();
+        _kit.Clock.Advance(TimeSpan.FromDays(31));
+        Assert.Equal(PlatformTenantDataExportErrors.WindowOverAfter(30).Code, (await Request().ExecuteAsync(staff, request, CancellationToken.None)).Error?.Code);
     }
 
     [Fact]
@@ -106,7 +137,9 @@ public sealed class PlatformTenantDataExportTests
         Assert.Equal(PlatformTenantDataExportStatus.Ready, export.Status);
     }
 
-    private RequestPlatformTenantDataExportUseCase Request() => new(_kit.Gate(), _kit.Tenants, _exports, _kit.Outbox(), _kit.Audit(), _kit.Store, _kit.Clock);
+    private RequestPlatformTenantDataExportUseCase Request() => new(_kit.Gate(), _kit.Tenants, _exports, _kit.Outbox(), _kit.Audit(), _kit.Store, _kit.Clock, Rules());
+
+    private Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules Rules() => new(_data, _data);
 
     private PlatformTenant Closed()
     {

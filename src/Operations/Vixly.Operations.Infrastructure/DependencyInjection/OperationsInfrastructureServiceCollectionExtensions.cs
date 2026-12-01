@@ -212,6 +212,8 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.TryAddSingleton<Vixly.Operations.Application.Training.IOperationsTrainingGate, Vixly.Operations.Infrastructure.Training.OperationsTrainingClosed>();
         services.AddSingleton<IOperationsUsageReporter, OperationsUsageReporter>();
         services.AddSingleton<IOperationsDataExportReporter, OperationsDataExportReporter>();
+        services.AddSingleton<IOperationsDataExportAllowance, OperationsDataExportAllowanceClient>();
+        services.AddSingleton<IOperationsDataDeletionReporter, OperationsDataDeletionReporter>();
         services.AddScoped<CompleteOperationsSecondFactorResetUseCase>();
         services.AddScoped<GetOperationsLegalStatusUseCase>();
         services.AddScoped<AcceptOperationsLegalTermsUseCase>();
@@ -318,6 +320,9 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsNotices>();
         // Owner, 2026-11-26: the company data export.
         services.AddScoped<IOperationsDataExportRepository, OperationsDataExportRepository>();
+        services.AddScoped<IOperationsDataDeletionRepository, OperationsDataDeletionRepository>();
+        services.AddScoped<IOperationsTenantDataEraser, Vixly.Operations.Infrastructure.Deletions.OperationsTenantDataEraser>();
+        services.AddScoped<Vixly.Operations.Application.Deletions.OperationsDataDeletions>();
         services.AddScoped<IOperationsDataExportWriter, Vixly.Operations.Infrastructure.Exports.OperationsDataExportWriter>();
         services.AddScoped<Vixly.Operations.Application.Exports.OperationsDataExports>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Exports.GetOperationsDataExport.GetOperationsDataExportUseCase>();
@@ -326,6 +331,8 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Exports.DownloadOperationsDataExportLink.DownloadOperationsDataExportLinkUseCase>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Exports.OperationsDataExportControlHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Exports.OperationsDataExportReportHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Deletions.OperationsDataDeletionControlHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Deletions.OperationsDataDeletionReportHandler>();
         services.AddScoped<Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting>();
         services.AddScoped<Vixly.Operations.Application.Holds.OperationsUnclaimedReminders>();
         // Owner, 2026-10-28: company brands for the Cloudflare Worker's maintenance page.
@@ -649,9 +656,11 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTerms.GetMyOperationsCustomerTermsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsCustomerTerms.AcceptMyOperationsCustomerTermsUseCase>();
-        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsStatus.GetOperationsCustomerTermsStatusUseCase>();
-        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsEvidence.GetOperationsCustomerTermsEvidenceUseCase>();
-        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.RecordOperationsCustomerTermsAcceptance.RecordOperationsCustomerTermsAcceptanceUseCase>();
+        // Owner, 2026-11-26: the Acceptances tab, its CSV and the proofs; the customer reads the version they accepted. Nothing is recorded at the counter any more.
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.ListOperationsCustomerTermsAcceptances.ListOperationsCustomerTermsAcceptancesUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.ExportOperationsCustomerTermsAcceptances.ExportOperationsCustomerTermsAcceptancesUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsCustomerTermsProof.GetOperationsCustomerTermsProofUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsCustomerTermsAccepted.GetMyOperationsCustomerTermsAcceptedUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.DecideOperationsCredit.DecideOperationsCreditUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.ListOperationsCreditRequests.ListOperationsCreditRequestsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Billing.GetOperationsInvoiceSettings.GetOperationsInvoiceSettingsUseCase>();

@@ -220,6 +220,12 @@ internal sealed class FakeSubscriptionStore :
             .ToArray());
     }
 
+    public Task<IReadOnlyList<PlatformSubscription>> ListTrialReminderCandidatesAsync(DateTimeOffset utcNow, int max, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<PlatformSubscription>>(Subscriptions
+            .Where(item => item.Status == PlatformSubscriptionStatus.Trialing && item.PaidAheadUtc == null && item.TrialReminderUtc == null
+                && item.PaymentDueUtc is { } due && due <= utcNow.AddDays(PlatformSubscription.TrialReminderDays) && due > utcNow)
+            .Take(max).ToArray());
+
     public Task<IReadOnlyList<PlatformSubscription>> ListLicenceNoticeCandidatesAsync(int max, CancellationToken cancellationToken)
     {
         return Task.FromResult<IReadOnlyList<PlatformSubscription>>(Subscriptions

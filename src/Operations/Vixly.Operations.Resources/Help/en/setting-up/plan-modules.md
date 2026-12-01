@@ -18,7 +18,7 @@ review: ok
 The {brandName} plan decides which parts of the workspace you use. When a part is not in your plan, its pages are not in the menu, and the counter does not offer it.
 
 ## Parts a plan may leave out
-- *Customer portal:* customers cannot create an account, sign in or request shipments online. Your website shows no sign-in or account buttons; it keeps the tracking page.
+- *Customer portal:* customers cannot create an account, sign in or request shipments online. Your website shows no sign-in or account buttons; it keeps the tracking page. Without it there is also no **Terms and privacy**.
 - **Insurance**: no insurance products at the counter, and no insured shipments.
 - **Credit accounts**: no bill-my-account at the cashier.
 - **Supplies**: no supplies sold at the counter.

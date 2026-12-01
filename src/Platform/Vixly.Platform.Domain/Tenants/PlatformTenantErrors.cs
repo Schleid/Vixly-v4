@@ -122,6 +122,14 @@ public static class PlatformTenantErrors
             ("to", to.ToString()));
     }
 
+    // Owner, 2026-11-27: the company's data was deleted; it can no longer be reopened or changed.
+    public static Error DataDeleted { get; } =
+        Error.Create("platform.tenants.data_deleted");
+
+    // Only a closed company's details are cleared after its data is deleted.
+    public static Error DataDeletionOpen { get; } =
+        Error.Create("platform.tenants.data_deletion_open");
+
     public static Error AccountManagerInvalid { get; } =
         Error.Create("platform.tenants.account_manager_invalid");
 }

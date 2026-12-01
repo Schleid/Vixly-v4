@@ -69,6 +69,18 @@ internal sealed class OperationsFileStore : IOperationsFileStore
         }
     }
 
+    public async Task<int> DeleteAllAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        int files = 0;
+
+        foreach (IOperationsFileProvider provider in _providers.Values.Distinct())
+        {
+            files += await provider.DeleteAllAsync(tenantId, cancellationToken);
+        }
+
+        return files;
+    }
+
     // The tenant's own storage will be looked up here once tenants can connect one (D-R7).
     private IOperationsFileProvider ProviderFor(Guid tenantId) =>
         _providers.TryGetValue("folder", out IOperationsFileProvider? folder) ? folder : throw new InvalidOperationException("No file store is configured.");

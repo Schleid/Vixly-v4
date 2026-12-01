@@ -21,7 +21,7 @@ public static partial class OperationsDataExportRules
     // Sessions, sign-in secrets, queues and the system's own tables: nothing of the company's records.
     public static IReadOnlySet<string> SkippedTables { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        "DataProtectionKeys", "JobRuns", "PlatformFeedPositions", "OutboxMessages", "DataExports",
+        "DataProtectionKeys", "JobRuns", "PlatformFeedPositions", "OutboxMessages", "DataExports", "DataDeletions",
         "CustomerSessions", "CustomerTokens", "AccountTokens", "SignInChallenges", "UserSessions", "UserRecoveryCodes", "UserAuthenticatorApps",
         "StaffPins", "PrintPairings"
     };

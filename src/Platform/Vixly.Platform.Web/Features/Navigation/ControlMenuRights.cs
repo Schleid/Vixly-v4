@@ -47,6 +47,7 @@ public static class ControlMenuRights
         ["/payments/settings"] = [PlatformPermissions.BillingView],
         ["/sales-feed"] = [PlatformPermissions.BillingView],
         ["/collections/settings"] = [PlatformPermissions.CollectionsView],
+        ["/company-data/settings"] = [PlatformPermissions.TenantsDelete],
         ["/legal"] = [PlatformPermissions.LegalView]
     };
 }

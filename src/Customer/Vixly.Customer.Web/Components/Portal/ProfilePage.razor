@@ -7,6 +7,7 @@ The signed-in customer's profile and password.
 
 RESPONSIBILITIES:
 - Render the signed-in customer's profile and password
+- Show the last version of the company's terms they accepted, with a link to read it (owner, 2026-11-26)
 
 IMPORTANT NOTES:
 - Markup only. Text comes from CustomerText (L-10); values come from the endpoint
@@ -14,6 +15,7 @@ IMPORTANT NOTES:
 - Placeholder look: Frontend/UI designs the final experience; never says "Vixly"
 =========================================================
 *@
+@using System.Globalization
 @using Vixly.Contracts.Operations.Customers
 @inject IStringLocalizer<CustomerText> T
 
@@ -65,6 +67,14 @@ IMPORTANT NOTES:
             <button type="submit" class="vx-button vx-button--secondary">@T["ui.save"]</button>
         </form>
     }
+    @if (Terms is { } terms)
+    {
+        <section class="customer-portal__form" id="terms" aria-labelledby="profile-terms">
+            <h2 id="profile-terms">@T["ui.profile.terms"]</h2>
+            <p>@VixlyText.Format(T, "ui.profile.terms_line", new Dictionary<string, object>(StringComparer.Ordinal) { ["version"] = terms.Version, ["date"] = terms.AcceptedUtc.ToString("d", CultureInfo.CurrentCulture) })</p>
+            <p><a href="/customer/terms/accepted">@T["ui.profile.terms_read"]</a></p>
+        </section>
+    }
     <form method="post" action="/customer/profile/password" class="customer-portal__form">
         <AntiforgeryToken />
         <h2>@T["ui.profile.password"]</h2>
@@ -83,6 +93,8 @@ IMPORTANT NOTES:
     [Parameter, EditorRequired] public CustomerProfileDto Customer { get; set; } = null!;
 
     [Parameter] public CustomerNoticesDto? Notices { get; set; }
+
+    [Parameter] public CustomerTermsAcceptedDto? Terms { get; set; }
 
     [Parameter] public string? Error { get; set; }
 

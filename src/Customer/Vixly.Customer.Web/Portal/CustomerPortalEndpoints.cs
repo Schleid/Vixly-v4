@@ -397,7 +397,9 @@ public static class CustomerPortalEndpoints
         // Harmonization H-6: the profile and the notices side by side; Operations checks the session on each.
         Task<CustomerCall<CustomerProfileDto>> me = api.GetMeAsync(tenant, session, http, http.RequestAborted);
         Task<CustomerCall<CustomerNoticesDto>> noticesCall = api.GetNoticesAsync(tenant, session, http, http.RequestAborted);
-        await Task.WhenAll(me, noticesCall);
+        // Owner, 2026-11-26: the last version of the terms the customer accepted, if any.
+        Task<CustomerCall<CustomerTermsAcceptedDto>> termsCall = api.GetMyAcceptedTermsAsync(tenant, session, false, http, http.RequestAborted);
+        await Task.WhenAll(me, noticesCall, termsCall);
 
         if (me.Result.Unavailable)
         {
@@ -411,7 +413,7 @@ public static class CustomerPortalEndpoints
         }
 
         CustomerNoticesDto? notices = noticesCall.Result.Value;
-        return Page<ProfilePage>(new { Brand = await api.GetBrandAsync(tenant, http.RequestAborted), Customer = customer, Notices = notices, Error = error, Info = info });
+        return Page<ProfilePage>(new { Brand = await api.GetBrandAsync(tenant, http.RequestAborted), Customer = customer, Notices = notices, Terms = termsCall.Result.Value, Error = error, Info = info });
     }
 
     private static async Task<IResult> MessageAsync(HttpContext http, CustomerOperationsApi api, string title, string? body, string link, string linkText) =>

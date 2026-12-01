@@ -4,6 +4,7 @@ using Vixly.Platform.Application.UseCases.Payments;
 using Vixly.Platform.Domain.Billing;
 using Vixly.Platform.Domain.Messaging;
 using Vixly.Platform.Domain.Payments;
+using Vixly.Platform.Domain.Subscriptions;
 using Vixly.Platform.Domain.Tenants;
 
 namespace Vixly.Platform.Application.Messaging;
@@ -37,14 +38,18 @@ public sealed class PlatformBillingDocumentMailHandler : IPlatformOutboxHandler
 
     private readonly PlatformZelleAdministration _zelle;
 
+    private readonly IPlatformSubscriptionRepository _subscriptions;
+
     public PlatformBillingDocumentMailHandler(
         PlatformBillingAdministration billing,
         IPlatformTenantRepository tenants,
         IPlatformBillingMailer mailer,
         IPlatformUnitOfWork unitOfWork,
         PlatformPaymentsAdministration payments,
-        PlatformZelleAdministration zelle)
+        PlatformZelleAdministration zelle,
+        IPlatformSubscriptionRepository subscriptions)
     {
+        _subscriptions = subscriptions ?? throw new ArgumentNullException(nameof(subscriptions));
         _zelle = zelle ?? throw new ArgumentNullException(nameof(zelle));
         _payments = payments ?? throw new ArgumentNullException(nameof(payments));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
@@ -66,6 +71,18 @@ public sealed class PlatformBillingDocumentMailHandler : IPlatformOutboxHandler
         {
             return;
         }
+
+        // Owner, 2026-11-27: the trial's invoice says nothing is charged before it is due; the reminder goes only while it is unpaid.
+        bool trial = document.Kind == PlatformBillingDocumentKind.Invoice && invoice.Kind == PlatformInvoiceKind.FirstPeriod
+            && invoice.PlatformSubscriptionId is Guid subscriptionId
+            && await _subscriptions.GetAsync(subscriptionId, cancellationToken) is { Status: PlatformSubscriptionStatus.Trialing };
+
+        if (issued.Reminder && (!trial || invoice.Status != PlatformInvoiceStatus.Issued))
+        {
+            return;
+        }
+
+        PlatformBillingMailNote note = !trial ? PlatformBillingMailNote.None : issued.Reminder ? PlatformBillingMailNote.TrialReminder : PlatformBillingMailNote.Trial;
 
         string? payLink = null;
 
@@ -90,7 +107,7 @@ public sealed class PlatformBillingDocumentMailHandler : IPlatformOutboxHandler
             ? (await _payments.Store.GetMerchantAsync(cancellationToken))?.StatementWording
             : null;
 
-        await _mailer.SendDocumentAsync(tenant, tenant.ContactFor(PlatformTenantContactRole.Billing), invoice, document, payLink, statement, cancellationToken);
+        await _mailer.SendDocumentAsync(tenant, tenant.ContactFor(PlatformTenantContactRole.Billing), invoice, document, payLink, statement, cancellationToken, note);
         _billing.Invoices.AddEvents(new[]
         {
             PlatformInvoiceEvent.Record(

@@ -38,6 +38,8 @@ public static class OperationsPlanModules
 
     private static readonly Dictionary<string, string[]> Permissions = new(StringComparer.Ordinal)
     {
+        // Owner, 2026-11-26: customers accept the company's terms on the portal only, so the terms go with it.
+        [CustomerPortal] = new[] { OperationsPermissions.CustomerTermsManage },
         [Insurance] = new[] { OperationsPermissions.InsuranceView, OperationsPermissions.InsuranceManage, OperationsPermissions.ClaimsHandle, OperationsPermissions.ClaimsApprove },
         [CreditAccounts] = new[] { OperationsPermissions.CustomersCredit },
         [Supplies] = new[] { OperationsPermissions.SuppliesStock },
@@ -49,6 +51,7 @@ public static class OperationsPlanModules
     // Staff pages of each module, also those shared with other permissions (settings, configuration).
     private static readonly Dictionary<string, string[]> Pages = new(StringComparer.Ordinal)
     {
+        [CustomerPortal] = new[] { "/staff/settings/terms" },
         [Insurance] = new[] { "/staff/insurance", "/staff/claims" },
         [CreditAccounts] = new[] { "/staff/credit", "/staff/settings/credit" },
         [Supplies] = new[] { "/staff/supplies" },

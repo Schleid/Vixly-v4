@@ -3060,6 +3060,57 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("CustomerTokens", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Deletions.OperationsDataDeletion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("DoneUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Files")
+                        .HasColumnType("int");
+
+                    b.Property<string>("LastError")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PlatformRequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Rounds")
+                        .HasColumnType("int");
+
+                    b.Property<long>("Rows")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("StartedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte>("Status")
+                        .HasColumnType("tinyint");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformRequestId")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("DataDeletions", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.Delivery.OperationsDeliveryRoute", b =>
                 {
                     b.Property<Guid>("Id")

@@ -53,7 +53,7 @@ public sealed class ListPlatformTenantsUseCase
 
         await _gate.AuthorizeAsync(context, PlatformPermissions.TenantsView, cancellationToken);
 
-        if (request.Status is { } status && !Enum.IsDefined(status))
+        if ((request.Status is { } status && !Enum.IsDefined(status)) || (request.Standing is { } standing && !Enum.IsDefined(standing)))
         {
             return ListPlatformTenantsResponse.Failure(PlatformCommonErrors.RequestInvalid);
         }
@@ -62,7 +62,7 @@ public sealed class ListPlatformTenantsUseCase
         string? tag = Trim(request.Tag, PlatformTenantLimits.TagMaxLength)?.ToLowerInvariant();
 
         PagedResult<PlatformTenantListItem> tenants = await _queries.ListAsync(
-            new PlatformTenantListFilter(search, request.Status, tag, request.AccountManagerUserId),
+            new PlatformTenantListFilter(search, request.Status, tag, request.AccountManagerUserId, request.Standing),
             PagedRequest.Create(request.Page, request.PageSize),
             cancellationToken);
         PlatformPermissionSnapshot? actor = await _permissions.ReadAsync(context.PlatformUserId, _timeProvider.GetUtcNow(), cancellationToken);

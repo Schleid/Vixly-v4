@@ -1,0 +1,108 @@
+﻿@*
+=========================================================
+FILE: TenantDataDeletion.razor
+
+PURPOSE:
+When a closed company's data is deleted (owner, 2026-11-27).
+
+RESPONSIBILITIES:
+- Show the state, the account's end, the deletion day, the latest day while unpaid, the emails sent and any hold
+- Once deleted: when, how many records and files Operations removed, and when Control cleared its own
+- Put the deletion on hold with a reason, or lift the hold
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; markup and UI glue only
+- Shown only to staff who manage company data; the use cases check again
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+=========================================================
+*@
+@using Vixly.Platform.Domain.CompanyData
+@inherits PlatformPresenterComponent<TenantDataDeletionPresenter>
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+@if (Presenter.State.Loaded && Presenter.State.Items.Count > 0)
+{
+    <div id="tenant-data-deletion"><VxCard Title="@T["ui.tenants.deletion_title"]">
+        @if (!Presenter.State.DeletionOn)
+        {
+            <VxMessage Type="VxMessageType.Info">@T["ui.tenants.deletion_off"]</VxMessage>
+        }
+        @if (Presenter.State.DoneKey is { } done)
+        {
+            <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+        }
+        @if (Presenter.State.Error is not null)
+        {
+            <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+        }
+        <ul class="vx-list">
+            @foreach (PlatformTenantDeletion item in Presenter.State.Items)
+            {
+                <li>
+                    <p><strong>@T["ui.tenants.deletion_status." + item.Status.ToString().ToLowerInvariant()]</strong></p>
+                    <dl class="vx-facts">
+                        <dt>@T["ui.tenants.deletion_closed"]</dt><dd>@PlatformDisplay.Utc(T, item.ClosedUtc)</dd>
+                        <dt>@T["ui.tenants.deletion_due"]</dt><dd>@PlatformDisplay.Utc(T, item.DueUtc)</dd>
+                        @if (item.Status == PlatformTenantDeletionStatus.WaitingForPayment)
+                        {
+                            <dt>@T["ui.tenants.deletion_limit"]</dt><dd>@PlatformDisplay.Utc(T, item.LimitUtc)</dd>
+                            @if (Presenter.State.Owed is { } owed)
+                            {
+                                <dt>@T["ui.tenants.deletion_owed"]</dt><dd>@owed</dd>
+                            }
+                        }
+                        <dt>@T["ui.tenants.deletion_notice"]</dt><dd>@(item.NoticeSentUtc is { } notice ? PlatformDisplay.Utc(T, notice) : T["ui.common.none"].Value)</dd>
+                        <dt>@T["ui.tenants.deletion_reminder"]</dt><dd>@(item.ReminderSentUtc is { } reminder ? PlatformDisplay.Utc(T, reminder) : T["ui.common.none"].Value)</dd>
+                        @if (item.DeletedUtc is { } deleted)
+                        {
+                            <dt>@T["ui.tenants.deletion_deleted"]</dt><dd>@PlatformDisplay.Utc(T, deleted)</dd>
+                            <dt>@T["ui.tenants.deletion_rows"]</dt><dd>@item.DeletedRows.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</dd>
+                            <dt>@T["ui.tenants.deletion_files"]</dt><dd>@item.DeletedFiles.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)</dd>
+                            <dt>@T["ui.tenants.deletion_cleared"]</dt><dd>@(item.CleanedUtc is { } cleared ? PlatformDisplay.Utc(T, cleared) : T["ui.common.none"].Value)</dd>
+                        }
+                        @if (item.HoldReason is { } why)
+                        {
+                            <dt>@T["ui.tenants.deletion_hold_reason"]</dt><dd>@why</dd>
+                        }
+                    </dl>
+                    @if (item.Status == PlatformTenantDeletionStatus.OnHold)
+                    {
+                        <div class="vx-actions">
+                            <VxButton Variant="VxButtonVariant.Secondary" IsBusy="@Presenter.IsBusy" OnClick="() => Presenter.ReleaseAsync(TenantId, item.Id)">@T["ui.tenants.deletion_release"]</VxButton>
+                        </div>
+                    }
+                    else if (item.Status is PlatformTenantDeletionStatus.Scheduled or PlatformTenantDeletionStatus.WaitingForPayment or PlatformTenantDeletionStatus.ReadyToDelete)
+                    {
+                        <form class="vx-form" @onsubmit="() => Presenter.HoldAsync(TenantId, item.Id, _reason)">
+                            <label for="deletion-hold-reason">@T["ui.tenants.deletion_hold_reason"]</label>
+                            <input id="deletion-hold-reason" @bind="_reason" maxlength="@PlatformTenantDeletion.ReasonMaxLength" />
+                            <div class="vx-actions">
+                                <VxButton Variant="VxButtonVariant.Secondary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.tenants.deletion_hold"]</VxButton>
+                            </div>
+                        </form>
+                    }
+                </li>
+            }
+        </ul>
+        @if (Presenter.State.StepUpPending)
+        {
+            <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+        }
+    </VxCard></div>
+}
+
+@code {
+    private string? _reason;
+
+    [Parameter, EditorRequired]
+    public Guid TenantId { get; set; }
+
+    [Parameter]
+    public int Version { get; set; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        return Presenter.LoadAsync(TenantId);
+    }
+}

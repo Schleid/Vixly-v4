@@ -38,6 +38,7 @@ public sealed class OperationsPlanModulesTests
         Assert.Contains(OperationsPermissions.InsuranceManage, withheld);
         Assert.Contains(OperationsPermissions.CustomersCredit, withheld);
         Assert.Contains(OperationsPermissions.BillsApprove, withheld);
+        Assert.Contains(OperationsPermissions.CustomerTermsManage, withheld);
         Assert.DoesNotContain(OperationsPermissions.CustomersManage, withheld);
         Assert.Empty(OperationsPlanModules.WithheldPermissions(OperationsPlanFeatures.All));
         Assert.Empty(OperationsPlanModules.WithheldPermissions(OperationsPlanFeatures.Unknown));
@@ -46,6 +47,7 @@ public sealed class OperationsPlanModulesTests
         Assert.True(OperationsPlanModules.Hides(hidden, "/staff/insurance"));
         Assert.True(OperationsPlanModules.Hides(hidden, "/staff/credit/customers/1"));
         Assert.True(OperationsPlanModules.Hides(hidden, "/staff/settings/delivery"));
+        Assert.True(OperationsPlanModules.Hides(hidden, "/staff/settings/terms/acceptances"));
         Assert.False(OperationsPlanModules.Hides(hidden, "/staff/credits"));
         Assert.False(OperationsPlanModules.Hides(hidden, "/staff/customers"));
         Assert.False(OperationsPlanModules.Hides(OperationsPlanModules.HiddenPages(OperationsPlanFeatures.All), "/staff/insurance"));

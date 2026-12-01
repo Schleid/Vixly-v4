@@ -19,4 +19,5 @@ public sealed record PlatformBillingDocumentIssued(
     Guid PlatformInvoiceId,
     Guid OwnerId,
     Guid PlatformTenantId,
-    DateTimeOffset OccurredUtc);
+    DateTimeOffset OccurredUtc,
+    bool Reminder = false);

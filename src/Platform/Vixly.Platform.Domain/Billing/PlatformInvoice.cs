@@ -143,11 +143,18 @@ public sealed class PlatformInvoice : AuditableEntity
         DateTimeOffset? periodStartUtc,
         DateTimeOffset? periodEndUtc,
         IReadOnlyList<PlatformInvoiceLineInput> lines,
-        DateTimeOffset utcNow)
+        DateTimeOffset utcNow,
+        DateTimeOffset? dueUtc = null)
     {
         ArgumentNullException.ThrowIfNull(language);
         ArgumentNullException.ThrowIfNull(customer);
         ArgumentNullException.ThrowIfNull(lines);
+
+        // Owner, 2026-11-27: a trial's invoice is due when the trial ends; a purchase during the trial, at once.
+        if (dueUtc is { } fixedDue && (fixedDue < utcNow.AddMinutes(-1) || fixedDue > utcNow.AddDays(PlatformBillingLimits.MaxPaymentTermsDays)))
+        {
+            throw new DomainException(PlatformBillingErrors.LineInvalid);
+        }
 
         if (platformTenantId == Guid.Empty || !Enum.IsDefined(kind)
             || string.IsNullOrWhiteSpace(number) || number.Length > PlatformBillingLimits.NumberMaxLength
@@ -178,7 +185,7 @@ public sealed class PlatformInvoice : AuditableEntity
             currency,
             language,
             customer,
-            utcNow.AddDays(paymentTermsDays),
+            dueUtc ?? utcNow.AddDays(paymentTermsDays),
             periodStartUtc,
             periodEndUtc,
             utcNow);
@@ -368,21 +375,54 @@ public sealed class PlatformInvoice : AuditableEntity
 
     // Owner, 2026-11-19: a change the company asked for and did not pay by its due date lapses; the system voids its invoice
     // with a credit note (no person decides: nothing was paid and nothing changed).
-    public PlatformInvoiceCreditResult? VoidUnpaidChange(string creditNumber, DateTimeOffset utcNow)
+    public PlatformInvoiceCreditResult? VoidUnpaidChange(string creditNumber, DateTimeOffset utcNow) =>
+        Kind == PlatformInvoiceKind.Change ? VoidUnpaid(creditNumber, ChangeNotPaid, utcNow) : null;
+
+    // Owner, 2026-11-27: the trial's invoice is voided by the system when the trial is cancelled, changed or bought (replaced).
+    public PlatformInvoiceCreditResult? VoidUnpaidFirstPeriod(string creditNumber, string reasonKey, DateTimeOffset utcNow) =>
+        Kind == PlatformInvoiceKind.FirstPeriod && reasonKey is TrialCancelled or TrialReplaced ? VoidUnpaid(creditNumber, reasonKey, utcNow) : null;
+
+    public const string TrialCancelled = "ui.billing_document.trial_cancelled";
+
+    public const string TrialReplaced = "ui.billing_document.trial_replaced";
+
+    // Owner, 2026-11-27: the trial's invoice follows the trial's end while it is unpaid.
+    public PlatformInvoiceEvent? MoveDue(DateTimeOffset dueUtc, DateTimeOffset utcNow)
     {
-        if (Kind != PlatformInvoiceKind.Change || Status != PlatformInvoiceStatus.Issued || PaidTotal > 0m || PendingCredit is not null
+        if (Kind != PlatformInvoiceKind.FirstPeriod || Status != PlatformInvoiceStatus.Issued || DueUtc == dueUtc
+            || dueUtc > utcNow.AddDays(PlatformBillingLimits.MaxPaymentTermsDays))
+        {
+            return null;
+        }
+
+        string from = DueUtc.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        DueUtc = dueUtc;
+        PastDueUtc = null;
+        MarkAsModified(utcNow);
+
+        return PlatformInvoiceEvent.Record(Id, PlatformInvoiceEventCodes.DueChanged, null, utcNow,
+            arguments: new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["from"] = from,
+                ["to"] = dueUtc.UtcDateTime.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            });
+    }
+
+    private PlatformInvoiceCreditResult? VoidUnpaid(string creditNumber, string reasonKey, DateTimeOffset utcNow)
+    {
+        if (Status != PlatformInvoiceStatus.Issued || PaidTotal > 0m || PendingCredit is not null
             || string.IsNullOrWhiteSpace(creditNumber) || creditNumber.Length > PlatformBillingLimits.NumberMaxLength)
         {
             return null;
         }
 
         decimal remaining = Total - CreditedTotal;
-        PlatformCreditNote credit = new(Id, remaining, TaxTotal - _credits.Where(item => item.IsIssued).Sum(item => item.TaxPart), true, ChangeNotPaid, Guid.Empty, utcNow);
+        PlatformCreditNote credit = new(Id, remaining, TaxTotal - _credits.Where(item => item.IsIssued).Sum(item => item.TaxPart), true, reasonKey, Guid.Empty, utcNow);
         _credits.Add(credit);
         credit.IssueBySystem(creditNumber, utcNow);
         Settle(utcNow);
 
-        return new PlatformInvoiceCreditResult(credit, PlatformInvoiceEvent.Record(Id, PlatformInvoiceEventCodes.Voided, null, utcNow, ChangeNotPaid,
+        return new PlatformInvoiceCreditResult(credit, PlatformInvoiceEvent.Record(Id, PlatformInvoiceEventCodes.Voided, null, utcNow, reasonKey,
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
                 ["amount"] = PlatformInvoiceEvent.Amount(remaining),
@@ -393,6 +433,9 @@ public sealed class PlatformInvoice : AuditableEntity
 
     // The reason is a text key, shown in the reader's language (credit list, PDF).
     public const string ChangeNotPaid = "ui.billing_document.change_not_paid";
+
+    // A reason the system wrote (a text key), shown in the reader's language; a person's reason is shown as typed.
+    public static bool IsSystemReason(string? reason) => reason is ChangeNotPaid or TrialCancelled or TrialReplaced;
 
     public PlatformInvoiceCreditResult DecideCredit(Guid creditId, bool approve, string? number, string? reason, Guid actorUserId, DateTimeOffset utcNow)
     {

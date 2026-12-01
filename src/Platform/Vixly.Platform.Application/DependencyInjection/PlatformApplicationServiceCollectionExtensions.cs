@@ -78,6 +78,8 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<PlatformBillingClock>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionStartedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionStatusBillingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionEndedBillingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionTrialExtendedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionChangedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionRenewedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformBillingDocumentMailHandler>();
@@ -89,6 +91,9 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<IPlatformOutboxHandler, PlatformRegistrationPaidHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformCardProblemMailHandler>();
         services.AddScoped<PlatformCollectionsAdministration>();
+        services.AddScoped<Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules>();
+        services.AddScoped<Vixly.Platform.Application.CompanyData.PlatformCompanyDataClock>();
+        services.AddScoped<IPlatformOutboxHandler, Vixly.Platform.Application.CompanyData.PlatformCompanyDataNoticeHandler>();
         services.AddScoped<PlatformCollectionsClock>();
         services.AddScoped<IPlatformOutboxHandler, PlatformCollectionsNoticeHandler>();
         services.AddScoped<PlatformLicensingAdministration>();

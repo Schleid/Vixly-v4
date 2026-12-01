@@ -63,6 +63,12 @@ public sealed class PlatformMailSender
         ArgumentNullException.ThrowIfNull(language);
         ArgumentNullException.ThrowIfNull(compose);
 
+        // Owner, 2026-11-27: a company whose data was deleted has no address left; nothing is sent to the placeholder.
+        if (string.Equals(toAddress, Vixly.Platform.Domain.Tenants.PlatformTenantErasure.Email.Value, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         CultureInfo previous = CultureInfo.CurrentUICulture;
         (string Subject, string Body, string? Button) content;
         VixlyEmailWords words;

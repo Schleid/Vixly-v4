@@ -114,6 +114,10 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformLimitOverrideRepository, PlatformLimitOverrideRepository>();
         services.AddScoped<IPlatformShipmentUsageRepository, PlatformShipmentUsageRepository>();
         services.AddScoped<IPlatformTenantDataExportRepository, PlatformTenantDataExportRepository>();
+        services.AddScoped<IPlatformCompanyDataSettingsRepository, PlatformCompanyDataSettingsRepository>();
+        services.AddScoped<IPlatformTenantDebtQueries, PlatformTenantDebtQueries>();
+        services.AddScoped<IPlatformTenantDeletionRepository, PlatformTenantDeletionRepository>();
+        services.AddScoped<IPlatformTenantDataCleaner, Vixly.Platform.Infrastructure.CompanyData.PlatformTenantDataCleaner>();
         services.AddScoped<IPlatformSalesSettingsRepository, PlatformSalesSettingsRepository>();
         services.AddScoped<IPlatformPromotionRepository, PlatformPromotionRepository>();
         services.AddScoped<IPlatformOfferRepository, PlatformOfferRepository>();
@@ -192,6 +196,7 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformCollectionsRepository, PlatformCollectionsRepository>();
         services.AddScoped<IPlatformCollectionsQueries, PlatformCollectionsQueries>();
         services.AddScoped<IPlatformCollectionsMailer, SmtpPlatformCollectionsMailer>();
+        services.AddScoped<IPlatformCompanyDataMailer, SmtpPlatformCompanyDataMailer>();
 
         // The simulated provider posts its events to the local API; it trusts the local development certificate only.
         services.AddHttpClient(Vixly.Platform.Infrastructure.Payments.SimulatedCardGateway.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))

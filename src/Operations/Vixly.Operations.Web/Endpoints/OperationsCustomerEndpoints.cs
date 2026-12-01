@@ -206,8 +206,6 @@ public static class OperationsCustomerEndpoints
             Shipments = response.Shipments,
             CanSeeShipments = response.CanSeeShipments,
             CanBan = response.CanBan,
-            // Owner, 2026-11-25: whether the customer accepted the company's terms (recorded at the counter, never here).
-            Terms = await OperationsCounterEndpoints.TermsAsync(http, customerId),
             Error = errors.Describe(error),
             Info = info
         });
