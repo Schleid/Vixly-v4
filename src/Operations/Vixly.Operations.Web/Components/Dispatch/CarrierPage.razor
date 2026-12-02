@@ -65,10 +65,10 @@ IMPORTANT NOTES:
         }
         @if (Destinations.Count > 0)
         {
-            <form method="post" action="/staff/carriers/@Carrier.Id/rates" class="ops-editor__form" aria-labelledby="rate-title">
+            <form method="post" action="/staff/carriers/@Carrier.Id/rates" class="ops-editor__form ops-carrier-rate-form" aria-labelledby="rate-title">
                 <AntiforgeryToken />
                 <h3 id="rate-title">@T["ui.carriers.add_rate"]</h3>
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.85rem; margin-bottom: 0.85rem;">
+                <div class="ops-carrier-rate-fields">
                     <label>@T["ui.dispatch.destination"]
                         <select name="destination">
                             @foreach (OperationsWarehouse destination in Destinations)
@@ -100,9 +100,9 @@ IMPORTANT NOTES:
                     }
                     <label>@T["ui.carriers.starts"] <input type="date" name="starts" value="@Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" min="@Today.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" required /></label>
                 </div>
-                <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <div class="ops-carrier-rate-actions">
                     <button type="submit" class="vx-button vx-button--primary">@T["ui.carriers.add_rate"]</button>
-                    <p class="ops-editor__hint" style="margin: 0;">@T[Air ? "ui.carriers.air_hint" : "ui.carriers.ocean_hint"]</p>
+                    <p class="ops-editor__hint">@T[Air ? "ui.carriers.air_hint" : "ui.carriers.ocean_hint"]</p>
                 </div>
             </form>
         }
