@@ -164,6 +164,9 @@ public static class OperationsPermissions
 
     public const string DeliveryDrive = "ops.delivery.drive";
 
+    // Door pickup (owner, 2026-12-01): the pickup desk; book, move and cancel door pickups for customers. A plan feature.
+    public const string DoorPickupsManage = "ops.door_pickups.manage";
+
     // Slice 8: see the costs and the profit per shipment; enter bills (and vendors); approve bills and record what was paid. Company-wide.
     public const string CostsView = "ops.costs.view";
 
@@ -207,6 +210,7 @@ public static class OperationsPermissions
         ArrivalsReceive, CustomsRecord,
         PickupRelease,
         DeliveryPlan, DeliveryDrive,
+        DoorPickupsManage,
         CostsView, BillsEnter, BillsApprove,
         ReportsOperations, ReportsFinance
     };

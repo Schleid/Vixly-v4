@@ -12425,4 +12425,7 @@ Vixly</value>
   <data name="email.invoice.trial_reminder_subject" xml:space="preserve">
     <value>Rappel : la facture {number} est due le {due}</value>
   </data>
+  <data name="ui.plans.feature.door_pickup" xml:space="preserve">
+    <value>Ramassage à domicile : zones, calendrier et demandes</value>
+  </data>
 </root>

@@ -33,13 +33,17 @@ public sealed class GetOperationsPublicSiteUseCase
 
     private readonly IOperationsSettingsRepository _settings;
 
+    private readonly IOperationsCollectionAreaRepository _collectionAreas;
+
     public GetOperationsPublicSiteUseCase(
         IOperationsSiteRepository site,
         IOperationsLocationRepository locations,
         OperationsOwnerCheck owner,
         IOperationsPlanFeatures features,
-        IOperationsSettingsRepository settings)
+        IOperationsSettingsRepository settings,
+        IOperationsCollectionAreaRepository collectionAreas)
     {
+        _collectionAreas = collectionAreas ?? throw new ArgumentNullException(nameof(collectionAreas));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _features = features ?? throw new ArgumentNullException(nameof(features));
         _site = site ?? throw new ArgumentNullException(nameof(site));
@@ -92,6 +96,7 @@ public sealed class GetOperationsPublicSiteUseCase
         }
 
         // Landing page marketing: real figures and real customers only, each switched on by the company.
+        Vixly.Operations.Domain.Settings.OperationsTenantSettings? companySettings = await _settings.FindAsync(cancellationToken);
         int? delivered = request.Home && settings.ShowDelivered ? OperationsPublicFigures.Delivered(await _site.CountDeliveredPackagesAsync(cancellationToken)) : null;
         IReadOnlyList<OperationsSiteTestimonial> testimonials = request.Home && settings.ShowTestimonials
             ? await _site.ListTestimonialsAsync(Vixly.Operations.Application.Site.OperationsTestimonialView.Published, OperationsSiteTestimonial.ShownOnSite, cancellationToken)
@@ -108,7 +113,9 @@ public sealed class GetOperationsPublicSiteUseCase
             PortalShown = features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.CustomerPortal),
             DeliveredPackages = delivered,
             Testimonials = testimonials,
-            TimeZone = (await _settings.FindAsync(cancellationToken))?.TimeZone
+            TimeZone = companySettings?.TimeZone,
+            PickupShown = features.Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.DoorPickup) && companySettings?.DoorPickupOffered == true
+                && await _collectionAreas.AnyActiveAsync(cancellationToken)
         });
     }
 

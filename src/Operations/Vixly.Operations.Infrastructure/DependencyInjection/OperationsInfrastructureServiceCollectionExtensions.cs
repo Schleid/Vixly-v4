@@ -301,6 +301,10 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsShipmentCounter, OperationsShipmentCounter>();
         services.AddScoped<IOperationsInsuranceRepository, OperationsInsuranceRepository>();
         services.AddScoped<IOperationsChargeRepository, OperationsChargeRepository>();
+        services.AddScoped<IOperationsCollectionAreaRepository, OperationsCollectionAreaRepository>();
+        services.AddScoped<IOperationsCollectionRequestRepository, OperationsCollectionRequestRepository>();
+        services.AddScoped<Vixly.Operations.Application.Collections.OperationsCollectionBooking>();
+        services.AddScoped<Vixly.Operations.Application.Collections.OperationsDoorPickupWithdrawals>();
         services.AddScoped<IOperationsSupplyRepository, OperationsSupplyRepository>();
         services.AddScoped<IOperationsBillingRepository, OperationsBillingRepository>();
         services.AddScoped<IOperationsPaymentRepository, OperationsPaymentRepository>();
@@ -474,6 +478,23 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.ReturnOperationsDeliveryParcel.ReturnOperationsDeliveryParcelUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.GetOperationsDeliverySettings.GetOperationsDeliverySettingsUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.SaveOperationsDeliverySettings.SaveOperationsDeliverySettingsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.GetOperationsDoorPickupSettings.GetOperationsDoorPickupSettingsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.SaveOperationsDoorPickupSettings.SaveOperationsDoorPickupSettingsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.GetOperationsCollectionArea.GetOperationsCollectionAreaUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.SaveOperationsCollectionArea.SaveOperationsCollectionAreaUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.ChangeOperationsCollectionAreaDate.ChangeOperationsCollectionAreaDateUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.GetMyOperationsPickupOptions.GetMyOperationsPickupOptionsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.BookMyOperationsPickup.BookMyOperationsPickupUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.ListMyOperationsPickups.ListMyOperationsPickupsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.CancelMyOperationsPickup.CancelMyOperationsPickupUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.ListOperationsDoorPickups.ListOperationsDoorPickupsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.GetOperationsDoorPickupForm.GetOperationsDoorPickupFormUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.BookOperationsDoorPickup.BookOperationsDoorPickupUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.ReceiveOperationsDoorPickup.ReceiveOperationsDoorPickupUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.MoveOperationsDoorPickup.MoveOperationsDoorPickupUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Collections.CancelOperationsDoorPickup.CancelOperationsDoorPickupUseCase>();
         // Slice 7 step 1: destination receiving.
         services.AddScoped<Vixly.Operations.Application.Arrivals.OperationsArrivalDesk>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Arrivals.GetOperationsArrivals.GetOperationsArrivalsUseCase>();
@@ -741,6 +762,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Arrivals.OperationsPickupNoticeHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Pickup.OperationsPickupReminderHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Delivery.OperationsOutForDeliveryNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Collections.OperationsCollectionNoticeHandler>();
         // Operations.Web writes the files and Operations.Api reads them for the portal: both must name the same folder.
         services.AddOptions<Vixly.Operations.Infrastructure.Files.OperationsFileOptions>()
             .Bind(configuration.GetSection(Vixly.Operations.Infrastructure.Files.OperationsFileOptions.SectionName))

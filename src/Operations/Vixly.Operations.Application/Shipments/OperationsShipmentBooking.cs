@@ -47,10 +47,13 @@ public sealed class OperationsShipmentBooking
 
     private readonly IOperationsInsuranceRepository _insurance;
 
+    private readonly IOperationsCollectionRequestRepository _collections;
+
     public OperationsShipmentBooking(IOperationsReceivingRepository receiving, OperationsRater rater, OperationsTracker tracker,
         Vixly.Operations.Application.Supplies.OperationsSupplySales supplies, IOperationsSupplyRepository supplyRepository, Vixly.Operations.Application.Billing.OperationsInvoicing invoicing,
-        Vixly.Operations.Application.Settings.OperationsNumbering numbering, IOperationsInsuranceRepository insurance)
+        Vixly.Operations.Application.Settings.OperationsNumbering numbering, IOperationsInsuranceRepository insurance, IOperationsCollectionRequestRepository collections)
     {
+        _collections = collections ?? throw new ArgumentNullException(nameof(collections));
         _numbering = numbering ?? throw new ArgumentNullException(nameof(numbering));
         _insurance = insurance ?? throw new ArgumentNullException(nameof(insurance));
         _supplyRepository = supplyRepository ?? throw new ArgumentNullException(nameof(supplyRepository));
@@ -140,6 +143,12 @@ public sealed class OperationsShipmentBooking
 
         // A package the customer announced in it and not yet arrived: the shipment waits for it, whatever the count says.
         if ((await _receiving.ListShipmentPreAlertsForUpdateAsync(shipment.Id, cancellationToken)).Any(preAlert => preAlert.Status == Vixly.Operations.Domain.Receiving.OperationsPreAlertStatus.Open))
+        {
+            return false;
+        }
+
+        // Door pickup step 3: goods still to be picked up or received belong to it; it waits for them.
+        if ((await _collections.ListForShipmentForUpdateAsync(shipment.Id, cancellationToken)).Any(request => request.Pending))
         {
             return false;
         }

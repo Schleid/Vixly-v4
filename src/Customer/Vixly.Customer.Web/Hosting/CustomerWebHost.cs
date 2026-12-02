@@ -153,6 +153,7 @@ public static class CustomerWebHost
         Vixly.Customer.Web.Portal.CustomerRateEndpoints.MapCustomerRateEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerTicketEndpoints.MapCustomerTicketEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerClaimEndpoints.MapCustomerClaimEndpoints(app);
+        Vixly.Customer.Web.Portal.CustomerPickupEndpoints.MapCustomerPickupEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerReviewEndpoints.MapCustomerReviewEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerInvoiceEndpoints.MapCustomerInvoiceEndpoints(app);
         Vixly.Customer.Web.Portal.CustomerAccountEndpoints.MapCustomerAccountEndpoints(app);

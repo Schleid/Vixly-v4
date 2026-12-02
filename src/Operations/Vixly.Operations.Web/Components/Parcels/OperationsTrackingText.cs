@@ -77,6 +77,7 @@ public static class OperationsTrackingText
             "why" => "ui.inspection.reason." + value,
             "mode" => "ui.dispatch.mode." + value,
             "failure" => "ui.delivery.failure." + value,
+            "miss" => "ui.door_pickups.miss." + value,
             _ => null
         };
 

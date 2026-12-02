@@ -42,7 +42,7 @@ public static partial class OperationsDataExportRules
     {
         "ApiKeys.KeyId", "CardProviders.PublishableKey", "CardProviders.KeyHint", "TextProviders.TokenHint", "WebhookEndpoints.SecretHint",
         "ReportSchedules.ReportKey", "Roles.TemplateKey", "SiteTexts.Key", "TrackingEvents.IdempotencyKey", "AccountPayments.RequestKey", "Bundles.RequestKey",
-        "Claims.LastCommandKey", "CreditNotes.RequestKey", "DeliveryRoutes.RequestKey", "Dispatches.RequestKey", "InboundDeliveries.OpenKey", "Refunds.RequestKey",
+        "Claims.LastCommandKey", "CollectionRequests.RequestKey", "CreditNotes.RequestKey", "DeliveryRoutes.RequestKey", "Dispatches.RequestKey", "InboundDeliveries.OpenKey", "Refunds.RequestKey",
         "Parcels.OriginKey", "Payments.RequestKey", "PickupReleases.RequestKey", "Quotes.RequestKey", "RepackBoxes.RequestKey", "Shipments.RequestKey", "SupplySales.LastKey",
         "Tickets.LastCommandKey"
     };

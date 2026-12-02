@@ -5,6 +5,7 @@ using Vixly.Operations.Application.Security;
 using Vixly.Operations.Domain.Access;
 using Vixly.Operations.Domain.Billing;
 using Vixly.Operations.Domain.Bundles;
+using Vixly.Operations.Domain.Collections;
 using Vixly.Operations.Domain.Delivery;
 using Vixly.Operations.Domain.Locations;
 using Vixly.Operations.Domain.Settings;
@@ -44,9 +45,16 @@ public sealed class OperationsDeliveryDesk
 
     private readonly OperationsAccess _access;
 
+    private readonly IOperationsCollectionRequestRepository _collections;
+
+    private readonly IOperationsCollectionAreaRepository _areas;
+
     public OperationsDeliveryDesk(OperationsBundleDesk bundles, IOperationsDeliveryRepository routes, IOperationsPickupRepository pickups, IOperationsTrackingRepository tracking,
-        IOperationsLocationRepository locations, IOperationsUserRepository users, IOperationsRoleRepository roles, OperationsAccess access)
+        IOperationsLocationRepository locations, IOperationsUserRepository users, IOperationsRoleRepository roles, OperationsAccess access,
+        IOperationsCollectionRequestRepository collections, IOperationsCollectionAreaRepository areas)
     {
+        _collections = collections ?? throw new ArgumentNullException(nameof(collections));
+        _areas = areas ?? throw new ArgumentNullException(nameof(areas));
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _bundles = bundles ?? throw new ArgumentNullException(nameof(bundles));
         _routes = routes ?? throw new ArgumentNullException(nameof(routes));
@@ -188,8 +196,14 @@ public sealed class OperationsDeliveryDesk
         }
 
         IReadOnlyList<OperationsDeliveryStop> stops = await _routes.ListStopsAsync(route.Id, cancellationToken);
-        IReadOnlyList<OperationsShipment> shipments = await _routes.ListShipmentsAsync(stops.Select(stop => stop.ShipmentId).Distinct().ToList(), cancellationToken);
-        return new OperationsDeliveryRouteView(route, here, stops, shipments.ToDictionary(shipment => shipment.Id), await _routes.ListRouteParcelsAsync(route.Id, cancellationToken));
+        IReadOnlyList<OperationsShipment> shipments = await _routes.ListShipmentsAsync(stops.Where(stop => !stop.IsPickup).Select(stop => stop.ShipmentId).Distinct().ToList(),
+            cancellationToken);
+        IReadOnlyList<OperationsCollectionRequest> pickups = await _collections.ListByIdsForUpdateAsync(stops.Where(stop => stop.CollectionRequestId is not null)
+            .Select(stop => stop.CollectionRequestId!.Value).ToList(), cancellationToken);
+        return new OperationsDeliveryRouteView(route, here, stops, shipments.ToDictionary(shipment => shipment.Id), await _routes.ListRouteParcelsAsync(route.Id, cancellationToken))
+        {
+            Pickups = pickups.ToDictionary(request => request.Id)
+        };
     }
 
     // The route's stops as a page shows them, with what is owed for each.
@@ -199,8 +213,34 @@ public sealed class OperationsDeliveryDesk
         ArgumentNullException.ThrowIfNull(settings);
         ILookup<Guid, OperationsInvoice> invoices = (await _pickups.ListInvoicesAsync(view.Shipments.Keys.ToList(), cancellationToken)).ToLookup(invoice => invoice.ShipmentId!.Value);
         IReadOnlySet<Guid> collected = await _routes.CollectedAsync(view.Shipments.Keys.ToList(), cancellationToken);
+        Dictionary<Guid, OperationsCollectionArea> areas = view.Pickups.Count == 0
+            ? new Dictionary<Guid, OperationsCollectionArea>()
+            : (await _areas.ListAsync(cancellationToken)).ToDictionary(area => area.Id);
+        IReadOnlyDictionary<Guid, OperationsShipment> pickupShipments = view.Pickups.Count == 0
+            ? new Dictionary<Guid, OperationsShipment>()
+            : (await _routes.ListShipmentsAsync(view.Pickups.Values.Select(request => request.ShipmentId).Distinct().ToList(), cancellationToken)).ToDictionary(shipment => shipment.Id);
         return view.Stops.Select(stop =>
         {
+            // Door pickup step 3: the sender's address and phone, the pieces asked for and taken; nothing collected at the door.
+            if (stop.IsPickup)
+            {
+                OperationsCollectionRequest? request = view.PickupOf(stop);
+                OperationsCollectionArea? area = request is null ? null : areas.GetValueOrDefault(request.AreaId);
+                return new OperationsDeliveryStopRow(stop.Id, stop.Sequence, stop.ShipmentId, request?.Number ?? string.Empty, null, request?.Phone,
+                    request is null ? string.Empty : Vixly.Operations.Application.Collections.OperationsCollectionBooking.AddressLine(request.Address), stop.ParcelCount,
+                    // Owner, 2026-12-02: with the cash policy, what to collect for the pieces asked (worked out again for the pieces taken); once done, what was collected.
+                    stop.IsDone ? stop.CashCollected : settings.DoorPickupCashAtDoor && request is not null ? request.FeeFor(request.Pieces) : 0m, settings.CurrencyCode, stop.Status)
+                {
+                    ReceiverName = stop.ReceiverName, Signed = stop.SignatureKey is not null, Photographed = stop.PhotoKey is not null, FromSheet = stop.FromSheet,
+                    FailureReason = stop.FailureReason, Note = stop.Note, DoneUtc = stop.DoneUtc, Pickup = true, PiecesTaken = stop.PiecesTaken,
+                    Window = request is null ? null : request.ReadyFrom.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " – "
+                        + (area?.WindowTo ?? request.ReadyFrom).ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture),
+                    Contents = request?.KindsLine is { } kinds ? kinds + " · " + request.Contents : request?.Contents, PickupNote = request?.Note,
+                    CollectAtDoor = settings.DoorPickupCashAtDoor,
+                    ShipmentNumber = pickupShipments.GetValueOrDefault(stop.ShipmentId)?.Number
+                };
+            }
+
             OperationsShipment? shipment = view.Shipments.GetValueOrDefault(stop.ShipmentId);
             (decimal due, bool waiting, string? currency) = Owed(invoices[stop.ShipmentId], stop.IsDone ? null : collected);
             return new OperationsDeliveryStopRow(stop.Id, stop.Sequence, stop.ShipmentId, shipment?.Number ?? string.Empty, shipment?.RecipientName, shipment?.RecipientPhone,
@@ -231,4 +271,40 @@ public sealed class OperationsDeliveryDesk
         _pickups.ListInvoicesAsync(new[] { shipmentId }, cancellationToken);
 
     public async Task<OperationsWarehouse?> WarehouseAsync(Guid warehouseId, CancellationToken cancellationToken) => await _locations.GetWarehouseAsync(warehouseId, cancellationToken);
+
+    // Door pickup step 3: the pickups asked for (tracked) when each is requested, on no route, at the route's warehouse and for its date; none when one is not.
+    public async Task<IReadOnlyList<OperationsCollectionRequest>?> PickupsForRouteAsync(Guid warehouseId, DateOnly serviceDate, IReadOnlyCollection<Guid> requestIds,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(requestIds);
+        List<Guid> ids = requestIds.Distinct().ToList();
+        IReadOnlyList<OperationsCollectionRequest> found = await _collections.ListByIdsForUpdateAsync(ids, cancellationToken);
+        return found.Count == ids.Count && found.All(request => request.Status == OperationsCollectionStatus.Requested && request.RouteId is null
+            && request.WarehouseId == warehouseId && request.PickupDate == serviceDate)
+            ? ids.Select(id => found.First(request => request.Id == id)).ToList()
+            : null;
+    }
+
+    // The cash the driver brought back is paid into its invoices: the deliveries' invoices, and the door pickup invoices of the pickups paid at the door (owner, 2026-12-02).
+    public async Task<bool> CashPaidInAsync(OperationsDeliveryRouteView view, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+
+        if (OperationsBundling.Unpaid(await _pickups.ListInvoicesAsync(view.DeliveryStops.Where(stop => stop.CashCollected > 0m).Select(stop => stop.ShipmentId).ToList(), cancellationToken)))
+        {
+            return false;
+        }
+
+        List<OperationsDeliveryStop> paid = view.Stops.Where(stop => stop.IsPickup && stop.CashCollected > 0m).ToList();
+        HashSet<Guid> invoiceIds = paid.Select(stop => view.PickupOf(stop)?.InvoiceId).OfType<Guid>().ToHashSet();
+        return paid.Count == 0 || !OperationsBundling.Unpaid((await _pickups.ListInvoicesAsync(paid.Select(stop => stop.ShipmentId).Distinct().ToList(), cancellationToken))
+            .Where(invoice => invoiceIds.Contains(invoice.Id)).ToList());
+    }
+
+    // Door pickup step 3: pickups requested at this warehouse and on no route, from a date on (one date only when given an end).
+    public async Task<IReadOnlyList<OperationsPickupWaitingRow>> PickupsWaitingAsync(OperationsWarehouse here, DateOnly from, CancellationToken cancellationToken, DateOnly? only = null) =>
+        (await _collections.ListWaitingAsync((here ?? throw new ArgumentNullException(nameof(here))).Id, from, cancellationToken))
+            .Where(request => only is null || request.PickupDate == only)
+            .Select(request => new OperationsPickupWaitingRow(request.Id, request.Number, request.PickupDate, request.Address.PostalCode, request.Address.City, request.Pieces, request.Contents))
+            .ToList();
 }

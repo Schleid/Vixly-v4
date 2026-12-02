@@ -48,7 +48,8 @@ public static class CustomerPortalEndpoints
             return context.HttpContext.Features.Get<IAntiforgeryValidationFeature>() is { IsValid: false } ? Results.BadRequest() : await next(context);
         });
 
-        portal.MapGet("/", async (HttpContext http, string? done, int? tour, bool? tourError, CustomerOperationsApi api, IStringLocalizer<CustomerText> text) =>
+        portal.MapGet("/", async (HttpContext http, string? done, int? tour, bool? tourError, [FromQuery(Name = "return")] string? back, CustomerOperationsApi api,
+            IStringLocalizer<CustomerText> text) =>
         {
             if (Tenant(http) is not { } tenant)
             {
@@ -83,6 +84,12 @@ public static class CustomerPortalEndpoints
                     return Results.Redirect("/customer/address");
                 }
 
+                // Owner, 2026-12-02: signed in on the way to a page of the portal (a pickup asked on the website): go on there.
+                if (me.Value is not null && ReturnTo(back) is { } next)
+                {
+                    return Results.Redirect(next);
+                }
+
                 if (me.Value is { } customer)
                 {
                     // Customer reviews (owner, 2026-11-03): the invitation shows only when the company asks; one more call, only then.
@@ -94,13 +101,14 @@ public static class CustomerPortalEndpoints
                 CustomerSessionCookie.Delete(http.Response);
             }
 
-            return Page<SignInPage>(new { Brand = brand });
+            return Page<SignInPage>(new { Brand = brand, Return = ReturnTo(back) });
         });
 
         // done=idle: signed out after the company's inactivity time (owner, 2026-10-27).
-        portal.MapGet("/sign-in", async (HttpContext http, string? done, CustomerOperationsApi api, IStringLocalizer<CustomerText> text) =>
+        // return: the portal page to open after signing in (owner, 2026-12-02), when it is one.
+        portal.MapGet("/sign-in", async (HttpContext http, string? done, [FromQuery(Name = "return")] string? back, CustomerOperationsApi api, IStringLocalizer<CustomerText> text) =>
             Tenant(http) is { } tenant
-                ? Page<SignInPage>(new { Brand = await api.GetBrandAsync(tenant, http.RequestAborted), Info = done == "idle" ? text["ui.sign_in.idle"].Value : null })
+                ? Page<SignInPage>(new { Brand = await api.GetBrandAsync(tenant, http.RequestAborted), Info = done == "idle" ? text["ui.sign_in.idle"].Value : null, Return = ReturnTo(back) })
                 : Results.NotFound());
 
         // "Stay signed in" in the inactivity warning: a call that counts as activity; 401 once the session is gone.
@@ -118,20 +126,23 @@ public static class CustomerPortalEndpoints
                 : Results.NoContent();
         });
 
-        portal.MapPost("/sign-in", async (HttpContext http, [FromForm] string? email, [FromForm] string? password, CustomerOperationsApi api, IStringLocalizer<CustomerText> text) =>
+        portal.MapPost("/sign-in", async (HttpContext http, [FromForm] string? email, [FromForm] string? password, [FromForm(Name = "return")] string? back, CustomerOperationsApi api,
+            IStringLocalizer<CustomerText> text) =>
         {
             Guid tenant = Tenant(http) ?? throw new InvalidOperationException("No tenant.");
             CustomerCall<CustomerSessionDto> call = await api.SignInAsync(tenant, new CustomerSignInBody(email ?? string.Empty, password ?? string.Empty), http, http.RequestAborted);
 
+            // The home page still asks for new terms and the home address first; then it goes on to the page asked.
             if (call.Value is { } session)
             {
                 await StartSessionAsync(http, api, tenant, session.SessionToken);
-                return Results.Redirect("/customer/");
+                return Results.Redirect(ReturnTo(back) is { } next ? "/customer/?return=" + Uri.EscapeDataString(next) : "/customer/");
             }
 
             return Page<SignInPage>(new
             {
                 Brand = await api.GetBrandAsync(tenant, http.RequestAborted),
+                Return = ReturnTo(back),
                 Email = email,
                 ShowResend = call.ErrorCode == "ops.customers.not_verified",
                 Error = Describe(text, call)
@@ -450,4 +461,16 @@ public static class CustomerPortalEndpoints
 
     private static IResult Page<TComponent>(object parameters)
         where TComponent : Microsoft.AspNetCore.Components.IComponent => new RazorComponentResult<TComponent>(parameters);
+
+    // Owner, 2026-12-02: a page of this portal to open after signing in; anything else (another site, the sign-in pages) is ignored.
+    public static string? ReturnTo(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path) || path.Length > 300 || !path.StartsWith("/customer/", StringComparison.Ordinal) || path.StartsWith("/customer/sign-", StringComparison.Ordinal)
+            || path.Contains("//", StringComparison.Ordinal) || path.Contains('\\') || path.Any(char.IsControl))
+        {
+            return null;
+        }
+
+        return path;
+    }
 }

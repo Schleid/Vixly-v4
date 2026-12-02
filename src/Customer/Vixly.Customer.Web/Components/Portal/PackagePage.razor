@@ -64,6 +64,7 @@
             "result" when !T["ui.inspection." + pair.Value].ResourceNotFound => T["ui.inspection." + pair.Value].Value,
             "mode" when !T["ui.tracking.mode." + pair.Value].ResourceNotFound => T["ui.tracking.mode." + pair.Value].Value,
             "failure" when !T["ui.delivery.failure." + pair.Value].ResourceNotFound => T["ui.delivery.failure." + pair.Value].Value,
+            "miss" when !T["ui.pickups.miss." + pair.Value].ResourceNotFound => T["ui.pickups.miss." + pair.Value].Value,
             "country" => Country(pair.Value),
             _ => pair.Value
         }), StringComparer.Ordinal);

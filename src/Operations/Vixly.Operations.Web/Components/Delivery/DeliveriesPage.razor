@@ -39,12 +39,12 @@ IMPORTANT NOTES:
         <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
         <div class="ops-editor__header">
             <h2 id="plan-title" class="ops-section-title">@T["ui.delivery.plan"]</h2>
-            @if (Waiting.Count > 0)
+            @if (Waiting.Count > 0 || Pickups.Count > 0)
             {
                 <button type="submit" class="vx-button vx-button--primary">@T["ui.delivery.plan_button"]</button>
             }
         </div>
-        @if (Waiting.Count == 0)
+        @if (Waiting.Count == 0 && Pickups.Count == 0)
         {
             <div class="ops-editor__empty"><p>@T["ui.delivery.none_waiting"]</p></div>
         }
@@ -81,6 +81,8 @@ IMPORTANT NOTES:
             {
                 <p class="ops-editor__hint">@T["ui.delivery.no_drivers"]</p>
             }
+            @if (Waiting.Count > 0)
+            {
             <OperationsTableViewport Label="@T["ui.delivery.waiting"]">
                 <table class="ops-editor__table ops-table--compact">
                     <thead>
@@ -115,6 +117,9 @@ IMPORTANT NOTES:
                 </table>
             </OperationsTableViewport>
             <p class="ops-editor__hint">@T[CashOnDelivery ? "ui.delivery.cod_on_hint" : "ui.delivery.cod_off_hint"]</p>
+            }
+            @* Door pickup step 3: the pickups waiting for a route; a route takes those of its date. *@
+            <DeliveryPickupsWaiting Pickups="@Pickups" />
         }
     </form>
     @if (DestinationCharges && Waiting.Count > 0)
@@ -204,6 +209,8 @@ IMPORTANT NOTES:
     [Parameter] public Guid WarehouseId { get; set; }
 
     [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsPickupWaitingRow> Pickups { get; set; } = Array.Empty<OperationsPickupWaitingRow>();
 
     [Parameter] public IReadOnlyList<OperationsDeliveryWaitingRow> Waiting { get; set; } = Array.Empty<OperationsDeliveryWaitingRow>();
 

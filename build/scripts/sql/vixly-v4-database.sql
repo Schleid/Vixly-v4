@@ -5060,7 +5060,7 @@ GO
 -- =========================================================
 -- 3. OPERATIONS PLANE (schema [ops])
 -- Generated from the EF migrations of
--- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews, HubBundles, CompanyShipments, EmployeeDiscounts, Claims, ClaimsOnPortal, InsuranceDeclarations, CreditAccountPayments, AccountCardPayments, CreditContracts, CreditInterest, SiteContact, CountryContactPhonesOnly, SiteContactHours, CustomerTerms, CustomerTermsEmails, CompanyDataExport, DataDeletions
+-- Vixly.Operations.Infrastructure: OperationsFoundation, StaffSignIn, TenantSite, ContactPhones, StaffAndRoles, TenantSettings, ShippingServices, Customers, CustomersSelfService, TrackingCore, Receiving, ReceivingStations, CustomerShipments, InspectionAndHolds, HoldAnswersAndUnclaimed, ChargesEngine, ZonesAndPriceVersions, RoutesAndModes, OriginIntake, ShippingLabels, UndeclaredParcels, Tickets, ShipmentsDesk, InsuranceModule, FrontDeskCounter, InsuranceProducts, CounterSignature, SuppliesCatalogue, SuppliesStock, SuppliesAtCounter, InvoicesAndCreditNotes, CashierAndPayments, BundlesAndRepackBoxes, CreditAccounts, Dispatches, DispatchPapers, OperationalEvents, DestinationReceiving, PickupCounter, HomeDelivery, FreightCollect, BundleListsAndPricing, SignInPlaces, PartnerAgents, CustomersMailbox, CardPayments, CustomerScreens, Payables, TextMessages, CompanyApi, Reporting, DeviceBlocks, RequireMfa, QuickSignIn, DriverApps, HandheldsAndPrintHelper, CustomerHomeAddress, SplitCardPayments, IdleSettings, PortalPayments, CustomerWelcomeTour, TrackingAndDocumentLogo, BranchesAsCountries, CustomerLookup, SupportAgents, TicketDesk, WebsiteThemes, ShipmentCap, LandingMarketing, CustomerBans, ShippingLabelCodes, ParcelItems, CustomerReviews, HubBundles, CompanyShipments, EmployeeDiscounts, Claims, ClaimsOnPortal, InsuranceDeclarations, CreditAccountPayments, AccountCardPayments, CreditContracts, CreditInterest, SiteContact, CountryContactPhonesOnly, SiteContactHours, CustomerTerms, CustomerTermsEmails, CompanyDataExport, DataDeletions, DoorPickupAreas, DoorPickupRequests, DoorPickupRoutes, DoorPickupPolicy
 -- =========================================================
 IF OBJECT_ID(N'[ops].[__EFMigrationsHistory]') IS NULL
 BEGIN
@@ -5189,7 +5189,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018024152_OperationsFoundation', N'10.0.13');
+    VALUES (N'20261018024152_OperationsFoundation', N'10.0.15');
 END;
 
 COMMIT;
@@ -5573,7 +5573,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018035749_StaffSignIn', N'10.0.13');
+    VALUES (N'20261018035749_StaffSignIn', N'10.0.15');
 END;
 
 COMMIT;
@@ -6076,7 +6076,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018044825_TenantSite', N'10.0.13');
+    VALUES (N'20261018044825_TenantSite', N'10.0.15');
 END;
 
 COMMIT;
@@ -6119,7 +6119,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018061716_ContactPhones', N'10.0.13');
+    VALUES (N'20261018061716_ContactPhones', N'10.0.15');
 END;
 
 COMMIT;
@@ -6238,7 +6238,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018073015_StaffAndRoles', N'10.0.13');
+    VALUES (N'20261018073015_StaffAndRoles', N'10.0.15');
 END;
 
 COMMIT;
@@ -6318,7 +6318,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018081207_TenantSettings', N'10.0.13');
+    VALUES (N'20261018081207_TenantSettings', N'10.0.15');
 END;
 
 COMMIT;
@@ -6368,7 +6368,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018131846_ShippingServices', N'10.0.13');
+    VALUES (N'20261018131846_ShippingServices', N'10.0.15');
 END;
 
 COMMIT;
@@ -6570,7 +6570,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018132848_Customers', N'10.0.13');
+    VALUES (N'20261018132848_Customers', N'10.0.15');
 END;
 
 COMMIT;
@@ -6597,7 +6597,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018191409_CustomersSelfService', N'10.0.13');
+    VALUES (N'20261018191409_CustomersSelfService', N'10.0.15');
 END;
 
 COMMIT;
@@ -6724,7 +6724,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018205702_TrackingCore', N'10.0.13');
+    VALUES (N'20261018205702_TrackingCore', N'10.0.15');
 END;
 
 COMMIT;
@@ -7195,7 +7195,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018220715_Receiving', N'10.0.13');
+    VALUES (N'20261018220715_Receiving', N'10.0.15');
 END;
 
 COMMIT;
@@ -7550,7 +7550,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261018231727_ReceivingStations', N'10.0.13');
+    VALUES (N'20261018231727_ReceivingStations', N'10.0.15');
 END;
 
 COMMIT;
@@ -7731,7 +7731,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019015148_CustomerShipments', N'10.0.13');
+    VALUES (N'20261019015148_CustomerShipments', N'10.0.15');
 END;
 
 COMMIT;
@@ -7908,7 +7908,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019043645_InspectionAndHolds', N'10.0.13');
+    VALUES (N'20261019043645_InspectionAndHolds', N'10.0.15');
 END;
 
 COMMIT;
@@ -8012,7 +8012,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019054858_HoldAnswersAndUnclaimed', N'10.0.13');
+    VALUES (N'20261019054858_HoldAnswersAndUnclaimed', N'10.0.15');
 END;
 
 COMMIT;
@@ -8228,7 +8228,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019124552_ChargesEngine', N'10.0.13');
+    VALUES (N'20261019124552_ChargesEngine', N'10.0.15');
 END;
 
 COMMIT;
@@ -8892,7 +8892,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019144549_ZonesAndPriceVersions', N'10.0.13');
+    VALUES (N'20261019144549_ZonesAndPriceVersions', N'10.0.15');
 END;
 
 COMMIT;
@@ -9463,7 +9463,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019184840_RoutesAndModes', N'10.0.13');
+    VALUES (N'20261019184840_RoutesAndModes', N'10.0.15');
 END;
 
 COMMIT;
@@ -9544,7 +9544,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019222905_OriginIntake', N'10.0.13');
+    VALUES (N'20261019222905_OriginIntake', N'10.0.15');
 END;
 
 COMMIT;
@@ -9597,7 +9597,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019224620_ShippingLabels', N'10.0.13');
+    VALUES (N'20261019224620_ShippingLabels', N'10.0.15');
 END;
 
 COMMIT;
@@ -9720,7 +9720,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261019233034_UndeclaredParcels', N'10.0.13');
+    VALUES (N'20261019233034_UndeclaredParcels', N'10.0.15');
 END;
 
 COMMIT;
@@ -9814,7 +9814,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020001102_Tickets', N'10.0.13');
+    VALUES (N'20261020001102_Tickets', N'10.0.15');
 END;
 
 COMMIT;
@@ -9835,7 +9835,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020010151_ShipmentsDesk', N'10.0.13');
+    VALUES (N'20261020010151_ShipmentsDesk', N'10.0.15');
 END;
 
 COMMIT;
@@ -10057,7 +10057,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020031306_InsuranceModule', N'10.0.13');
+    VALUES (N'20261020031306_InsuranceModule', N'10.0.15');
 END;
 
 COMMIT;
@@ -10110,7 +10110,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020094001_FrontDeskCounter', N'10.0.13');
+    VALUES (N'20261020094001_FrontDeskCounter', N'10.0.15');
 END;
 
 COMMIT;
@@ -10239,7 +10239,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020190419_InsuranceProducts', N'10.0.13');
+    VALUES (N'20261020190419_InsuranceProducts', N'10.0.15');
 END;
 
 COMMIT;
@@ -10276,7 +10276,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020194145_CounterSignature', N'10.0.13');
+    VALUES (N'20261020194145_CounterSignature', N'10.0.15');
 END;
 
 COMMIT;
@@ -10370,7 +10370,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020211635_SuppliesCatalogue', N'10.0.13');
+    VALUES (N'20261020211635_SuppliesCatalogue', N'10.0.15');
 END;
 
 COMMIT;
@@ -10629,7 +10629,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020213345_SuppliesStock', N'10.0.13');
+    VALUES (N'20261020213345_SuppliesStock', N'10.0.15');
 END;
 
 COMMIT;
@@ -10775,7 +10775,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261020222530_SuppliesAtCounter', N'10.0.13');
+    VALUES (N'20261020222530_SuppliesAtCounter', N'10.0.15');
 END;
 
 COMMIT;
@@ -11106,7 +11106,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021020121_InvoicesAndCreditNotes', N'10.0.13');
+    VALUES (N'20261021020121_InvoicesAndCreditNotes', N'10.0.15');
 END;
 
 COMMIT;
@@ -11484,7 +11484,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021052018_CashierAndPayments', N'10.0.13');
+    VALUES (N'20261021052018_CashierAndPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -11815,7 +11815,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021061949_BundlesAndRepackBoxes', N'10.0.13');
+    VALUES (N'20261021061949_BundlesAndRepackBoxes', N'10.0.15');
 END;
 
 COMMIT;
@@ -11948,7 +11948,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021073618_CreditAccounts', N'10.0.13');
+    VALUES (N'20261021073618_CreditAccounts', N'10.0.15');
 END;
 
 COMMIT;
@@ -12183,7 +12183,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021092342_Dispatches', N'10.0.13');
+    VALUES (N'20261021092342_Dispatches', N'10.0.15');
 END;
 
 COMMIT;
@@ -12333,7 +12333,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021100205_DispatchPapers', N'10.0.13');
+    VALUES (N'20261021100205_DispatchPapers', N'10.0.15');
 END;
 
 COMMIT;
@@ -12414,7 +12414,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021110141_OperationalEvents', N'10.0.13');
+    VALUES (N'20261021110141_OperationalEvents', N'10.0.15');
 END;
 
 COMMIT;
@@ -12715,7 +12715,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021151459_DestinationReceiving', N'10.0.13');
+    VALUES (N'20261021151459_DestinationReceiving', N'10.0.15');
 END;
 
 COMMIT;
@@ -12948,7 +12948,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021171827_PickupCounter', N'10.0.13');
+    VALUES (N'20261021171827_PickupCounter', N'10.0.15');
 END;
 
 COMMIT;
@@ -13213,7 +13213,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021185956_HomeDelivery', N'10.0.13');
+    VALUES (N'20261021185956_HomeDelivery', N'10.0.15');
 END;
 
 COMMIT;
@@ -13242,7 +13242,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021193610_FreightCollect', N'10.0.13');
+    VALUES (N'20261021193610_FreightCollect', N'10.0.15');
 END;
 
 COMMIT;
@@ -13385,7 +13385,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021214248_BundleListsAndPricing', N'10.0.13');
+    VALUES (N'20261021214248_BundleListsAndPricing', N'10.0.15');
 END;
 
 COMMIT;
@@ -13486,7 +13486,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021220116_SignInPlaces', N'10.0.13');
+    VALUES (N'20261021220116_SignInPlaces', N'10.0.15');
 END;
 
 COMMIT;
@@ -13531,7 +13531,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261021235832_PartnerAgents', N'10.0.13');
+    VALUES (N'20261021235832_PartnerAgents', N'10.0.15');
 END;
 
 COMMIT;
@@ -13574,7 +13574,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022031104_CustomersMailbox', N'10.0.13');
+    VALUES (N'20261022031104_CustomersMailbox', N'10.0.15');
 END;
 
 COMMIT;
@@ -13755,7 +13755,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022040032_CardPayments', N'10.0.13');
+    VALUES (N'20261022040032_CardPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -13876,7 +13876,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022052032_CustomerScreens', N'10.0.13');
+    VALUES (N'20261022052032_CustomerScreens', N'10.0.15');
 END;
 
 COMMIT;
@@ -14049,7 +14049,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022074430_Payables', N'10.0.13');
+    VALUES (N'20261022074430_Payables', N'10.0.15');
 END;
 
 COMMIT;
@@ -14163,7 +14163,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022085934_TextMessages', N'10.0.13');
+    VALUES (N'20261022085934_TextMessages', N'10.0.15');
 END;
 
 COMMIT;
@@ -14408,7 +14408,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022101218_CompanyApi', N'10.0.13');
+    VALUES (N'20261022101218_CompanyApi', N'10.0.15');
 END;
 
 COMMIT;
@@ -14520,7 +14520,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022115412_Reporting', N'10.0.13');
+    VALUES (N'20261022115412_Reporting', N'10.0.15');
 END;
 
 COMMIT;
@@ -14579,7 +14579,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022154037_DeviceBlocks', N'10.0.13');
+    VALUES (N'20261022154037_DeviceBlocks', N'10.0.15');
 END;
 
 COMMIT;
@@ -14600,7 +14600,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261022205325_RequireMfa', N'10.0.13');
+    VALUES (N'20261022205325_RequireMfa', N'10.0.15');
 END;
 
 COMMIT;
@@ -14766,7 +14766,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261023063259_QuickSignIn', N'10.0.13');
+    VALUES (N'20261023063259_QuickSignIn', N'10.0.15');
 END;
 
 COMMIT;
@@ -14856,7 +14856,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261023065848_DriverApps', N'10.0.13');
+    VALUES (N'20261023065848_DriverApps', N'10.0.15');
 END;
 
 COMMIT;
@@ -14991,7 +14991,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261023072347_HandheldsAndPrintHelper', N'10.0.13');
+    VALUES (N'20261023072347_HandheldsAndPrintHelper', N'10.0.15');
 END;
 
 COMMIT;
@@ -15060,7 +15060,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261026162448_CustomerHomeAddress', N'10.0.13');
+    VALUES (N'20261026162448_CustomerHomeAddress', N'10.0.15');
 END;
 
 COMMIT;
@@ -15089,7 +15089,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261027000740_SplitCardPayments', N'10.0.13');
+    VALUES (N'20261027000740_SplitCardPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -15126,7 +15126,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261027063419_IdleSettings', N'10.0.13');
+    VALUES (N'20261027063419_IdleSettings', N'10.0.15');
 END;
 
 COMMIT;
@@ -15195,7 +15195,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261027074148_PortalPayments', N'10.0.13');
+    VALUES (N'20261027074148_PortalPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -15224,7 +15224,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261027153627_CustomerWelcomeTour', N'10.0.13');
+    VALUES (N'20261027153627_CustomerWelcomeTour', N'10.0.15');
 END;
 
 COMMIT;
@@ -15301,7 +15301,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261029010912_TrackingAndDocumentLogo', N'10.0.13');
+    VALUES (N'20261029010912_TrackingAndDocumentLogo', N'10.0.15');
 END;
 
 COMMIT;
@@ -15418,7 +15418,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261029133425_BranchesAsCountries', N'10.0.13');
+    VALUES (N'20261029133425_BranchesAsCountries', N'10.0.15');
 END;
 
 COMMIT;
@@ -15443,7 +15443,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261029143748_CustomerLookup', N'10.0.13');
+    VALUES (N'20261029143748_CustomerLookup', N'10.0.15');
 END;
 
 COMMIT;
@@ -15555,7 +15555,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261029185152_SupportAgents', N'10.0.13');
+    VALUES (N'20261029185152_SupportAgents', N'10.0.15');
 END;
 
 COMMIT;
@@ -15695,7 +15695,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261029221707_TicketDesk', N'10.0.13');
+    VALUES (N'20261029221707_TicketDesk', N'10.0.15');
 END;
 
 COMMIT;
@@ -15772,7 +15772,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261030002317_WebsiteThemes', N'10.0.13');
+    VALUES (N'20261030002317_WebsiteThemes', N'10.0.15');
 END;
 
 COMMIT;
@@ -15809,7 +15809,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261030041401_ShipmentCap', N'10.0.13');
+    VALUES (N'20261030041401_ShipmentCap', N'10.0.15');
 END;
 
 COMMIT;
@@ -15909,7 +15909,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261030145548_LandingMarketing', N'10.0.13');
+    VALUES (N'20261030145548_LandingMarketing', N'10.0.15');
 END;
 
 COMMIT;
@@ -15930,7 +15930,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261031235123_CustomerBans', N'10.0.13');
+    VALUES (N'20261031235123_CustomerBans', N'10.0.15');
 END;
 
 COMMIT;
@@ -15959,7 +15959,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261101021051_ShippingLabelCodes', N'10.0.13');
+    VALUES (N'20261101021051_ShippingLabelCodes', N'10.0.15');
 END;
 
 COMMIT;
@@ -16078,7 +16078,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261101053129_ParcelItems', N'10.0.13');
+    VALUES (N'20261101053129_ParcelItems', N'10.0.15');
 END;
 
 COMMIT;
@@ -16199,7 +16199,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261104005706_CustomerReviews', N'10.0.13');
+    VALUES (N'20261104005706_CustomerReviews', N'10.0.15');
 END;
 
 COMMIT;
@@ -16300,7 +16300,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261106000918_HubBundles', N'10.0.13');
+    VALUES (N'20261106000918_HubBundles', N'10.0.15');
 END;
 
 COMMIT;
@@ -16345,7 +16345,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261106010758_CompanyShipments', N'10.0.13');
+    VALUES (N'20261106010758_CompanyShipments', N'10.0.15');
 END;
 
 COMMIT;
@@ -16512,7 +16512,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261106014202_EmployeeDiscounts', N'10.0.13');
+    VALUES (N'20261106014202_EmployeeDiscounts', N'10.0.15');
 END;
 
 COMMIT;
@@ -16688,7 +16688,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261106110547_Claims', N'10.0.13');
+    VALUES (N'20261106110547_Claims', N'10.0.15');
 END;
 
 COMMIT;
@@ -16709,7 +16709,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261108215953_ClaimsOnPortal', N'10.0.13');
+    VALUES (N'20261108215953_ClaimsOnPortal', N'10.0.15');
 END;
 
 COMMIT;
@@ -16801,7 +16801,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261108222141_InsuranceDeclarations', N'10.0.13');
+    VALUES (N'20261108222141_InsuranceDeclarations', N'10.0.15');
 END;
 
 COMMIT;
@@ -16951,7 +16951,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261111070324_CreditAccountPayments', N'10.0.13');
+    VALUES (N'20261111070324_CreditAccountPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -17002,7 +17002,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261111072921_AccountCardPayments', N'10.0.13');
+    VALUES (N'20261111072921_AccountCardPayments', N'10.0.15');
 END;
 
 COMMIT;
@@ -17188,7 +17188,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261111080327_CreditContracts', N'10.0.13');
+    VALUES (N'20261111080327_CreditContracts', N'10.0.15');
 END;
 
 COMMIT;
@@ -17233,7 +17233,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261111083448_CreditInterest', N'10.0.13');
+    VALUES (N'20261111083448_CreditInterest', N'10.0.15');
 END;
 
 COMMIT;
@@ -17278,7 +17278,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119182734_SiteContact', N'10.0.13');
+    VALUES (N'20261119182734_SiteContact', N'10.0.15');
 END;
 
 COMMIT;
@@ -17333,7 +17333,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119190609_CountryContactPhonesOnly', N'10.0.13');
+    VALUES (N'20261119190609_CountryContactPhonesOnly', N'10.0.15');
 END;
 
 COMMIT;
@@ -17374,7 +17374,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261119232350_SiteContactHours', N'10.0.13');
+    VALUES (N'20261119232350_SiteContactHours', N'10.0.15');
 END;
 
 COMMIT;
@@ -17506,7 +17506,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261126042713_CustomerTerms', N'10.0.13');
+    VALUES (N'20261126042713_CustomerTerms', N'10.0.15');
 END;
 
 COMMIT;
@@ -17543,7 +17543,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261126162525_CustomerTermsEmails', N'10.0.13');
+    VALUES (N'20261126162525_CustomerTermsEmails', N'10.0.15');
 END;
 
 COMMIT;
@@ -17609,7 +17609,7 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261126162600_CompanyDataExport', N'10.0.13');
+    VALUES (N'20261126162600_CompanyDataExport', N'10.0.15');
 END;
 
 COMMIT;
@@ -17668,7 +17668,439 @@ IF NOT EXISTS (
 )
 BEGIN
     INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
-    VALUES (N'20261127071433_DataDeletions', N'10.0.13');
+    VALUES (N'20261127071433_DataDeletions', N'10.0.15');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [DoorPickupOffered] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    CREATE TABLE [ops].[CollectionAreas] (
+        [Id] uniqueidentifier NOT NULL,
+        [Name] nvarchar(80) NOT NULL,
+        [WarehouseId] uniqueidentifier NOT NULL,
+        [PostalCodes] varchar(4000) NOT NULL,
+        [Cities] nvarchar(4000) NOT NULL,
+        [Weekdays] int NOT NULL,
+        [WindowFrom] time NOT NULL,
+        [WindowTo] time NOT NULL,
+        [CutoffDays] int NOT NULL,
+        [CutoffTime] time NOT NULL,
+        [Capacity] int NULL,
+        [Fee] int NOT NULL,
+        [FeeAmount] decimal(12,2) NOT NULL,
+        [FreeFromPieces] int NULL,
+        [MissedFee] decimal(12,2) NULL,
+        [IsActive] bit NOT NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        [Dates] nvarchar(max) NULL,
+        CONSTRAINT [PK_CollectionAreas] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_CollectionAreas_Warehouses_WarehouseId] FOREIGN KEY ([WarehouseId]) REFERENCES [ops].[Warehouses] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionAreas_TenantId] ON [ops].[CollectionAreas] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CollectionAreas_TenantId_Name] ON [ops].[CollectionAreas] ([TenantId], [Name]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionAreas_WarehouseId] ON [ops].[CollectionAreas] ([WarehouseId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202053741_DoorPickupAreas'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202053741_DoorPickupAreas', N'10.0.15');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE TABLE [ops].[CollectionRequests] (
+        [Id] uniqueidentifier NOT NULL,
+        [Number] varchar(40) NOT NULL,
+        [CustomerId] uniqueidentifier NOT NULL,
+        [ShipmentId] uniqueidentifier NOT NULL,
+        [AreaId] uniqueidentifier NOT NULL,
+        [WarehouseId] uniqueidentifier NOT NULL,
+        [PickupDate] date NOT NULL,
+        [ReadyFrom] time NOT NULL,
+        [Address_Line1] nvarchar(200) NOT NULL,
+        [Address_Line2] nvarchar(200) NULL,
+        [Address_City] nvarchar(100) NOT NULL,
+        [Address_Region] nvarchar(100) NULL,
+        [Address_PostalCode] nvarchar(20) NULL,
+        [Address_CountryCode] char(2) NOT NULL,
+        [Phone] nvarchar(30) NOT NULL,
+        [Pieces] int NOT NULL,
+        [Weight] decimal(12,3) NULL,
+        [Contents] nvarchar(300) NOT NULL,
+        [Note] nvarchar(300) NULL,
+        [Fee] int NOT NULL,
+        [FeeAmount] decimal(12,2) NOT NULL,
+        [FreeFromPieces] int NULL,
+        [MissedFee] decimal(12,2) NULL,
+        [Status] int NOT NULL,
+        [CancelReason] nvarchar(300) NULL,
+        [CancelledByCustomer] bit NULL,
+        [BookedByUserId] uniqueidentifier NULL,
+        [RequestKey] uniqueidentifier NULL,
+        [RowVersion] rowversion NULL,
+        [CreatedUtc] datetimeoffset NOT NULL,
+        [LastModifiedUtc] datetimeoffset NULL,
+        [TenantId] uniqueidentifier NOT NULL,
+        CONSTRAINT [PK_CollectionRequests] PRIMARY KEY ([Id]),
+        CONSTRAINT [FK_CollectionRequests_CollectionAreas_AreaId] FOREIGN KEY ([AreaId]) REFERENCES [ops].[CollectionAreas] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CollectionRequests_Customers_CustomerId] FOREIGN KEY ([CustomerId]) REFERENCES [ops].[Customers] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CollectionRequests_Shipments_ShipmentId] FOREIGN KEY ([ShipmentId]) REFERENCES [ops].[Shipments] ([Id]) ON DELETE NO ACTION,
+        CONSTRAINT [FK_CollectionRequests_Warehouses_WarehouseId] FOREIGN KEY ([WarehouseId]) REFERENCES [ops].[Warehouses] ([Id]) ON DELETE NO ACTION
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_AreaId] ON [ops].[CollectionRequests] ([AreaId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_CustomerId] ON [ops].[CollectionRequests] ([CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_ShipmentId] ON [ops].[CollectionRequests] ([ShipmentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_TenantId] ON [ops].[CollectionRequests] ([TenantId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_TenantId_AreaId_PickupDate] ON [ops].[CollectionRequests] ([TenantId], [AreaId], [PickupDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_TenantId_CustomerId] ON [ops].[CollectionRequests] ([TenantId], [CustomerId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE UNIQUE INDEX [IX_CollectionRequests_TenantId_Number] ON [ops].[CollectionRequests] ([TenantId], [Number]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_CollectionRequests_TenantId_RequestKey] ON [ops].[CollectionRequests] ([TenantId], [RequestKey]) WHERE [RequestKey] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_WarehouseId] ON [ops].[CollectionRequests] ([WarehouseId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202062257_DoorPickupRequests'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202062257_DoorPickupRequests', N'10.0.15');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    DROP INDEX [IX_DeliveryStops_TenantId_RouteId_ShipmentId] ON [ops].[DeliveryStops];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [DoorPickupEmails] bit NOT NULL DEFAULT CAST(1 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[DeliveryStops] ADD [CollectionRequestId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[DeliveryStops] ADD [Kind] int NOT NULL DEFAULT 1;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[DeliveryStops] ADD [PiecesTaken] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [InvoiceId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [MissNote] nvarchar(300) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [MissReason] varchar(40) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [PickedUpUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [PiecesTaken] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [ReceivedByUserId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [ReceivedUtc] datetimeoffset NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [RouteId] uniqueidentifier NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [Withdrawn] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_DeliveryStops_TenantId_RouteId_CollectionRequestId] ON [ops].[DeliveryStops] ([TenantId], [RouteId], [CollectionRequestId]) WHERE [CollectionRequestId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [IX_DeliveryStops_TenantId_RouteId_ShipmentId] ON [ops].[DeliveryStops] ([TenantId], [RouteId], [ShipmentId]) WHERE [Kind] = 1');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_TenantId_ShipmentId] ON [ops].[CollectionRequests] ([TenantId], [ShipmentId]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    CREATE INDEX [IX_CollectionRequests_TenantId_WarehouseId_Status_PickupDate] ON [ops].[CollectionRequests] ([TenantId], [WarehouseId], [Status], [PickupDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202074217_DoorPickupRoutes'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202074217_DoorPickupRoutes', N'10.0.15');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [DoorPickupNotices] int NOT NULL DEFAULT 15;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    EXEC(N'UPDATE [ops].[TenantSettings] SET [DoorPickupNotices] = 0 WHERE [DoorPickupEmails] = 0');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    DECLARE @var37 nvarchar(max);
+    SELECT @var37 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[ops].[TenantSettings]') AND [c].[name] = N'DoorPickupEmails');
+    IF @var37 IS NOT NULL EXEC(N'ALTER TABLE [ops].[TenantSettings] DROP CONSTRAINT ' + @var37 + ';');
+    ALTER TABLE [ops].[TenantSettings] DROP COLUMN [DoorPickupEmails];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    ALTER TABLE [ops].[TenantSettings] ADD [DoorPickupCashAtDoor] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [Kinds] nvarchar(max) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    ALTER TABLE [ops].[CollectionRequests] ADD [PaidAtDoor] bit NOT NULL DEFAULT CAST(0 AS bit);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [ops].[__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261202170237_DoorPickupPolicy'
+)
+BEGIN
+    INSERT INTO [ops].[__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261202170237_DoorPickupPolicy', N'10.0.15');
 END;
 
 COMMIT;
@@ -17875,7 +18307,7 @@ GO
 SELECT @@SERVERNAME AS [server], DB_NAME() AS [database], v.[schema], v.[file_newest],
        h.[db_newest],
        CASE WHEN h.[db_newest] = v.[file_newest] THEN N'UP TO DATE' ELSE N'NOT UPDATED: wrong database, or an error in the Messages tab' END AS [status]
-FROM (VALUES (N'platform', N'20261127161106_TrialInvoices'), (N'ops', N'20261127071433_DataDeletions'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
+FROM (VALUES (N'platform', N'20261127161106_TrialInvoices'), (N'ops', N'20261202170237_DoorPickupPolicy'), (N'customer', N'20261018024801_CustomerFoundation')) AS v([schema], [file_newest])
 CROSS APPLY (SELECT MAX(MigrationId) AS [db_newest] FROM (
     SELECT N'platform' AS [schema], MigrationId FROM [platform].[__EFMigrationsHistory]
     UNION ALL SELECT N'ops', MigrationId FROM [ops].[__EFMigrationsHistory]

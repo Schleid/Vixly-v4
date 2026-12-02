@@ -1,0 +1,105 @@
+﻿@*
+=========================================================
+FILE: DoorPickupSettingsPage.razor
+
+PURPOSE:
+Settings → Door pickup (door pickup design 2026-12-01, section 4.1): whether the company offers it, and its pickup areas.
+
+RESPONSIBILITIES:
+- Show the choice and the areas; save the choice with ops.settings.edit
+- Link to each area and to a new one
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Hidden (404) while the plan leaves door pickup out
+=========================================================
+*@
+@using Vixly.Operations.Application.Collections
+@using Vixly.Operations.Domain.Collections
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.door_pickup.title"]" Company="@Company" Section="door_pickup" Error="@Error" Info="@Info">
+    <form method="post" action="/staff/settings/door-pickup" class="ops-settings-form" data-door-pickup-offered>
+        <AntiforgeryToken />
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="door-pickup-offered-title">
+            <h3 id="door-pickup-offered-title">@T["ui.door_pickup.offered_title"]</h3>
+            <p class="ops-editor__hint">@T["ui.door_pickup.offered_hint"]</p>
+            <div class="ops-checkbox-group">
+                <label class="ops-checkbox-label">
+                    <input type="checkbox" name="offered" value="true" checked="@Offered" disabled="@(!CanEdit)" />
+                    <span>@T["ui.door_pickup.offered"]</span>
+                </label>
+                <label class="ops-checkbox-label">
+                    <input type="checkbox" name="cashAtDoor" value="true" checked="@CashAtDoor" disabled="@(!CanEdit)" />
+                    <span>@T["ui.door_pickup.cash_at_door"]</span>
+                </label>
+            </div>
+            <p class="ops-editor__hint">@T["ui.door_pickup.cash_at_door_hint"]</p>
+            @if (CanEdit)
+            {
+                <div class="ops-editor__actions">
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button>
+                </div>
+            }
+        </section>
+    </form>
+
+    <section class="ops-editor__panel" aria-labelledby="door-pickup-areas-title" data-door-pickup-areas>
+        <h3 id="door-pickup-areas-title">@T["ui.door_pickup.areas"]</h3>
+        <p class="ops-editor__hint">@T["ui.door_pickup.areas_hint"]</p>
+        @if (Areas.Count == 0)
+        {
+            <p>@T["ui.door_pickup.no_areas"]</p>
+        }
+        else
+        {
+            <table class="ops-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@T["ui.door_pickup.area.name"]</th>
+                        <th scope="col">@T["ui.door_pickup.area.warehouse"]</th>
+                        <th scope="col">@T["ui.door_pickup.area.days"]</th>
+                        <th scope="col">@T["ui.door_pickup.area.fee"]</th>
+                        <th scope="col">@T["ui.door_pickup.area.status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (OperationsCollectionAreaView area in Areas)
+                    {
+                        <tr>
+                            <td><a href="/staff/settings/door-pickup/areas/@area.Id">@area.Name</a></td>
+                            <td>@area.WarehouseName</td>
+                            <td>@DoorPickupWords.Days(T, area.Weekdays)</td>
+                            <td>@DoorPickupWords.Fee(T, area.Fee, area.FeeAmount, area.FreeFromPieces, CurrencyCode)</td>
+                            <td><span class="ops-status-pill" data-status="@(area.IsActive ? "active" : "inactive")">@T[area.IsActive ? "ui.door_pickup.area.active" : "ui.door_pickup.area.inactive"]</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        @if (CanEdit)
+        {
+            <div class="ops-editor__actions">
+                <a class="vx-button vx-button--primary" href="/staff/settings/door-pickup/areas/new">@T["ui.door_pickup.new_area"]</a>
+            </div>
+        }
+    </section>
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Offered { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCollectionAreaView> Areas { get; set; } = Array.Empty<OperationsCollectionAreaView>();
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public bool CashAtDoor { get; set; }
+
+    [Parameter] public string CurrencyCode { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

@@ -19618,4 +19618,827 @@ Comme demandé, voici un export de toutes les données de votre entreprise, en f
   <data name="ops.deletions.failed" xml:space="preserve">
     <value>Les données de l'entreprise n'ont pas pu être supprimées. Une nouvelle tentative aura lieu.</value>
   </data>
+  <data name="ui.editor.nav.door_pickup" xml:space="preserve">
+    <value>Ramassage à domicile</value>
+  </data>
+  <data name="ui.door_pickup.title" xml:space="preserve">
+    <value>Ramassage à domicile</value>
+  </data>
+  <data name="ui.door_pickup.offered_title" xml:space="preserve">
+    <value>Ramassage chez l’expéditeur</value>
+  </data>
+  <data name="ui.door_pickup.offered_hint" xml:space="preserve">
+    <value>Activé, votre site affiche un calendrier de ramassage avec vos zones, leurs jours et le prix d’un ramassage.</value>
+  </data>
+  <data name="ui.door_pickup.offered" xml:space="preserve">
+    <value>Proposer le ramassage à domicile</value>
+  </data>
+  <data name="ui.door_pickup.areas" xml:space="preserve">
+    <value>Zones de ramassage</value>
+  </data>
+  <data name="ui.door_pickup.areas_hint" xml:space="preserve">
+    <value>Chaque zone couvre des codes postaux ou des villes, a ses jours et son prix, et apporte les marchandises à un entrepôt. Une adresse n’appartient qu’à une zone.</value>
+  </data>
+  <data name="ui.door_pickup.no_areas" xml:space="preserve">
+    <value>Aucune zone de ramassage pour l’instant.</value>
+  </data>
+  <data name="ui.door_pickup.new_area" xml:space="preserve">
+    <value>Nouvelle zone de ramassage</value>
+  </data>
+  <data name="ui.door_pickup.back" xml:space="preserve">
+    <value>Retour au ramassage à domicile</value>
+  </data>
+  <data name="ui.door_pickup.area.name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="ui.door_pickup.area.warehouse" xml:space="preserve">
+    <value>Entrepôt de destination des marchandises</value>
+  </data>
+  <data name="ui.door_pickup.area.days" xml:space="preserve">
+    <value>Jours</value>
+  </data>
+  <data name="ui.door_pickup.area.fee" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="ui.door_pickup.area.status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="ui.door_pickup.area.active" xml:space="preserve">
+    <value>En service</value>
+  </data>
+  <data name="ui.door_pickup.area.inactive" xml:space="preserve">
+    <value>Hors service</value>
+  </data>
+  <data name="ui.door_pickup.area.in_use" xml:space="preserve">
+    <value>Cette zone est en service</value>
+  </data>
+  <data name="ui.door_pickup.area.where" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="ui.door_pickup.area.postal_codes" xml:space="preserve">
+    <value>Codes postaux</value>
+  </data>
+  <data name="ui.door_pickup.area.postal_codes_hint" xml:space="preserve">
+    <value>Séparez-les par des virgules ou un par ligne. Terminez par * pour couvrir tous les codes qui commencent pareil, par exemple 331*.</value>
+  </data>
+  <data name="ui.door_pickup.area.cities" xml:space="preserve">
+    <value>Villes</value>
+  </data>
+  <data name="ui.door_pickup.area.cities_hint" xml:space="preserve">
+    <value>Une par ligne ; utilisé quand les adresses n’ont pas de code postal.</value>
+  </data>
+  <data name="ui.door_pickup.area.when" xml:space="preserve">
+    <value>Quand</value>
+  </data>
+  <data name="ui.door_pickup.area.weekdays" xml:space="preserve">
+    <value>Jours de ramassage</value>
+  </data>
+  <data name="ui.door_pickup.area.window_from" xml:space="preserve">
+    <value>De</value>
+  </data>
+  <data name="ui.door_pickup.area.window_to" xml:space="preserve">
+    <value>Jusqu’à</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_days" xml:space="preserve">
+    <value>Réserver ce nombre de jours avant</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_time" xml:space="preserve">
+    <value>Réserver avant</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_hint" xml:space="preserve">
+    <value>Les clients réservent, modifient et annulent jusqu’à l’heure limite, dans le fuseau horaire de votre entreprise. 0 jour signifie le jour même.</value>
+  </data>
+  <data name="ui.door_pickup.area.capacity" xml:space="preserve">
+    <value>Ramassages par jour</value>
+  </data>
+  <data name="ui.door_pickup.area.capacity_hint" xml:space="preserve">
+    <value>Laissez vide pour aucune limite.</value>
+  </data>
+  <data name="ui.door_pickup.area.amount" xml:space="preserve">
+    <value>Montant</value>
+  </data>
+  <data name="ui.door_pickup.area.free_from" xml:space="preserve">
+    <value>Gratuit à partir de ce nombre de colis</value>
+  </data>
+  <data name="ui.door_pickup.area.missed_fee" xml:space="preserve">
+    <value>Frais de ramassage manqué</value>
+  </data>
+  <data name="ui.door_pickup.area.fee_hint" xml:space="preserve">
+    <value>Le prix est fixé à la réservation : un changement ne modifie jamais un ramassage réservé. Les frais de ramassage manqué s’appliquent quand les marchandises n’étaient pas prêtes ou que personne n’était là ; laissez vide pour aucun.</value>
+  </data>
+  <data name="ui.door_pickup.fee.Free" xml:space="preserve">
+    <value>Gratuit</value>
+  </data>
+  <data name="ui.door_pickup.fee.PerPickup" xml:space="preserve">
+    <value>Par ramassage</value>
+  </data>
+  <data name="ui.door_pickup.fee.PerPiece" xml:space="preserve">
+    <value>Par colis</value>
+  </data>
+  <data name="ui.door_pickup.fee_free" xml:space="preserve">
+    <value>Gratuit</value>
+  </data>
+  <data name="ui.door_pickup.fee_per_pickup" xml:space="preserve">
+    <value>{amount} par ramassage</value>
+  </data>
+  <data name="ui.door_pickup.fee_per_piece" xml:space="preserve">
+    <value>{amount} par colis</value>
+  </data>
+  <data name="ui.door_pickup.fee_free_from" xml:space="preserve">
+    <value>gratuit à partir de {pieces} colis</value>
+  </data>
+  <data name="ui.door_pickup.days_none" xml:space="preserve">
+    <value>Dates ajoutées seulement</value>
+  </data>
+  <data name="ui.door_pickup.day.Monday" xml:space="preserve">
+    <value>Lundi</value>
+  </data>
+  <data name="ui.door_pickup.day.Tuesday" xml:space="preserve">
+    <value>Mardi</value>
+  </data>
+  <data name="ui.door_pickup.day.Wednesday" xml:space="preserve">
+    <value>Mercredi</value>
+  </data>
+  <data name="ui.door_pickup.day.Thursday" xml:space="preserve">
+    <value>Jeudi</value>
+  </data>
+  <data name="ui.door_pickup.day.Friday" xml:space="preserve">
+    <value>Vendredi</value>
+  </data>
+  <data name="ui.door_pickup.day.Saturday" xml:space="preserve">
+    <value>Samedi</value>
+  </data>
+  <data name="ui.door_pickup.day.Sunday" xml:space="preserve">
+    <value>Dimanche</value>
+  </data>
+  <data name="ui.door_pickup.dates" xml:space="preserve">
+    <value>Dates ajoutées et bloquées</value>
+  </data>
+  <data name="ui.door_pickup.dates_hint" xml:space="preserve">
+    <value>Ajoutez une date hors des jours habituels, ou bloquez-en une (un jour férié).</value>
+  </data>
+  <data name="ui.door_pickup.date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ui.door_pickup.date_kind" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ui.door_pickup.date_extra" xml:space="preserve">
+    <value>Date ajoutée</value>
+  </data>
+  <data name="ui.door_pickup.date_blocked" xml:space="preserve">
+    <value>Bloquée</value>
+  </data>
+  <data name="ui.door_pickup.date_add" xml:space="preserve">
+    <value>Ajouter la date</value>
+  </data>
+  <data name="ui.door_pickup.date_remove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="site.nav.pickup" xml:space="preserve">
+    <value>Ramassage</value>
+  </data>
+  <data name="site.pickup.title" xml:space="preserve">
+    <value>Calendrier de ramassage</value>
+  </data>
+  <data name="site.pickup.intro" xml:space="preserve">
+    <value>Nous ramassons chez vous. Saisissez votre code postal pour voir les prochaines dates.</value>
+  </data>
+  <data name="site.pickup.postal_code" xml:space="preserve">
+    <value>Code postal</value>
+  </data>
+  <data name="site.pickup.find" xml:space="preserve">
+    <value>Voir les dates</value>
+  </data>
+  <data name="site.pickup.not_covered" xml:space="preserve">
+    <value>Nous ne ramassons pas encore à ce code postal. Contactez-nous, ou déposez à l’une de nos adresses.</value>
+  </data>
+  <data name="site.pickup.window" xml:space="preserve">
+    <value>Heures de ramassage</value>
+  </data>
+  <data name="site.pickup.book_by" xml:space="preserve">
+    <value>Réserver avant</value>
+  </data>
+  <data name="site.pickup.cutoff_same_day" xml:space="preserve">
+    <value>{time} le jour du ramassage</value>
+  </data>
+  <data name="site.pickup.cutoff_days_before" xml:space="preserve">
+    <value>{time}, {days} jour(s) avant</value>
+  </data>
+  <data name="site.pickup.fee" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="site.pickup.next_dates" xml:space="preserve">
+    <value>Prochaines dates de ramassage</value>
+  </data>
+  <data name="site.pickup.no_dates" xml:space="preserve">
+    <value>Aucune date de ramassage n’est ouverte dans les semaines à venir. Contactez-nous.</value>
+  </data>
+  <data name="site.pickup.areas" xml:space="preserve">
+    <value>Où nous ramassons</value>
+  </data>
+  <data name="site.pickup.how_to_book" xml:space="preserve">
+    <value>Pour réserver un ramassage, contactez-nous.</value>
+  </data>
+  <data name="ops.collections.not_found" xml:space="preserve">
+    <value>Cette zone de ramassage n’existe pas.</value>
+  </data>
+  <data name="ops.collections.name_required" xml:space="preserve">
+    <value>Donnez un nom à la zone (80 caractères au plus, sans &lt; ni &gt;).</value>
+  </data>
+  <data name="ops.collections.warehouse_required" xml:space="preserve">
+    <value>Choisissez un entrepôt en service pour les marchandises.</value>
+  </data>
+  <data name="ops.collections.postal_codes_invalid" xml:space="preserve">
+    <value>Un code postal n’est pas valide : lettres, chiffres et - seulement, 12 caractères au plus, 300 codes au plus.</value>
+  </data>
+  <data name="ops.collections.cities_invalid" xml:space="preserve">
+    <value>Une ville n’est pas valide : 80 caractères au plus, 40 villes au plus.</value>
+  </data>
+  <data name="ops.collections.coverage_required" xml:space="preserve">
+    <value>Saisissez au moins un code postal ou une ville.</value>
+  </data>
+  <data name="ops.collections.window_invalid" xml:space="preserve">
+    <value>Saisissez les heures de ramassage et l’heure limite ; le début doit précéder la fin.</value>
+  </data>
+  <data name="ops.collections.cutoff_invalid" xml:space="preserve">
+    <value>Réserver de 0 à 14 jours avant.</value>
+  </data>
+  <data name="ops.collections.capacity_invalid" xml:space="preserve">
+    <value>Ramassages par jour : de 1 à 500, ou vide.</value>
+  </data>
+  <data name="ops.collections.fee_invalid" xml:space="preserve">
+    <value>Vérifiez le prix : un montant supérieur à 0 avec deux décimales au plus pour un ramassage payant, aucun pour un gratuit ; gratuit de 2 à 1000 colis.</value>
+  </data>
+  <data name="ops.collections.date_invalid" xml:space="preserve">
+    <value>Choisissez une date entre aujourd’hui et dans deux ans.</value>
+  </data>
+  <data name="ops.collections.too_many_dates" xml:space="preserve">
+    <value>Une zone garde 200 dates ajoutées ou bloquées au plus.</value>
+  </data>
+  <data name="ops.collections.too_many_areas" xml:space="preserve">
+    <value>Votre entreprise a 100 zones de ramassage au plus.</value>
+  </data>
+  <data name="ops.collections.overlap" xml:space="preserve">
+    <value>Un code postal ou une ville de cette zone est déjà servi par une autre zone en service.</value>
+  </data>
+  <data name="ui.editor.nav.door_pickups" xml:space="preserve">
+    <value>Ramassages à domicile</value>
+  </data>
+  <data name="ui.permissions.ops.door_pickups.manage" xml:space="preserve">
+    <value>Réserver, déplacer et annuler les ramassages à domicile</value>
+  </data>
+  <data name="ui.door_pickups.title" xml:space="preserve">
+    <value>Ramassages à domicile</value>
+  </data>
+  <data name="ui.door_pickups.from" xml:space="preserve">
+    <value>Du</value>
+  </data>
+  <data name="ui.door_pickups.to" xml:space="preserve">
+    <value>Au</value>
+  </data>
+  <data name="ui.door_pickups.area" xml:space="preserve">
+    <value>Zone de ramassage</value>
+  </data>
+  <data name="ui.door_pickups.all_areas" xml:space="preserve">
+    <value>Toutes les zones</value>
+  </data>
+  <data name="ui.door_pickups.show" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="ui.door_pickups.book_for" xml:space="preserve">
+    <value>Réserver un ramassage pour un client</value>
+  </data>
+  <data name="ui.door_pickups.none" xml:space="preserve">
+    <value>Aucun ramassage à ces dates.</value>
+  </data>
+  <data name="ui.door_pickups.number" xml:space="preserve">
+    <value>Numéro</value>
+  </data>
+  <data name="ui.door_pickups.date" xml:space="preserve">
+    <value>Date de ramassage</value>
+  </data>
+  <data name="ui.door_pickups.customer" xml:space="preserve">
+    <value>Client</value>
+  </data>
+  <data name="ui.door_pickups.address" xml:space="preserve">
+    <value>Adresse</value>
+  </data>
+  <data name="ui.door_pickups.goods" xml:space="preserve">
+    <value>Marchandises</value>
+  </data>
+  <data name="ui.door_pickups.price" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="ui.door_pickups.status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="ui.door_pickups.actions" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="ui.door_pickups.new_date" xml:space="preserve">
+    <value>Nouvelle date</value>
+  </data>
+  <data name="ui.door_pickups.move" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="ui.door_pickups.reason" xml:space="preserve">
+    <value>Motif</value>
+  </data>
+  <data name="ui.door_pickups.cancel" xml:space="preserve">
+    <value>Annuler le ramassage</value>
+  </data>
+  <data name="ui.door_pickups.hint" xml:space="preserve">
+    <value>Le client reçoit un courriel quand un ramassage est réservé, déplacé ou annulé. Le personnel peut déplacer ou annuler un ramassage après la date limite de réservation ; le client ne le peut pas.</value>
+  </data>
+  <data name="ui.door_pickups.status.Requested" xml:space="preserve">
+    <value>Demandé</value>
+  </data>
+  <data name="ui.door_pickups.status.Scheduled" xml:space="preserve">
+    <value>Planifié</value>
+  </data>
+  <data name="ui.door_pickups.status.PickedUp" xml:space="preserve">
+    <value>Ramassé</value>
+  </data>
+  <data name="ui.door_pickups.status.Missed" xml:space="preserve">
+    <value>Manqué</value>
+  </data>
+  <data name="ui.door_pickups.status.Received" xml:space="preserve">
+    <value>Reçu</value>
+  </data>
+  <data name="ui.door_pickups.status.Cancelled" xml:space="preserve">
+    <value>Annulé</value>
+  </data>
+  <data name="ui.door_pickups.done.booked" xml:space="preserve">
+    <value>Le ramassage est réservé. Le client reçoit un courriel.</value>
+  </data>
+  <data name="ui.door_pickups.done.moved" xml:space="preserve">
+    <value>Le ramassage est déplacé. Le client reçoit un courriel.</value>
+  </data>
+  <data name="ui.door_pickups.done.cancelled" xml:space="preserve">
+    <value>Le ramassage est annulé. Le client reçoit un courriel.</value>
+  </data>
+  <data name="ui.door_pickups.back" xml:space="preserve">
+    <value>Retour aux ramassages à domicile</value>
+  </data>
+  <data name="ui.door_pickups.find_customer" xml:space="preserve">
+    <value>Numéro ou courriel du client</value>
+  </data>
+  <data name="ui.door_pickups.postal_code" xml:space="preserve">
+    <value>Code postal du ramassage</value>
+  </data>
+  <data name="ui.door_pickups.find" xml:space="preserve">
+    <value>Rechercher</value>
+  </data>
+  <data name="ui.door_pickups.not_covered" xml:space="preserve">
+    <value>Aucune zone de ramassage ne couvre cette adresse.</value>
+  </data>
+  <data name="ui.door_pickups.no_shipment" xml:space="preserve">
+    <value>Ce client n’a aucun envoi partant de l’entrepôt de cette zone. Créez d’abord l’envoi.</value>
+  </data>
+  <data name="ui.door_pickups.no_dates" xml:space="preserve">
+    <value>Aucune date de ramassage n’est ouverte dans les semaines à venir.</value>
+  </data>
+  <data name="ui.door_pickups.full" xml:space="preserve">
+    <value>Complet</value>
+  </data>
+  <data name="ui.door_pickups.ready" xml:space="preserve">
+    <value>Marchandises prêtes à partir de</value>
+  </data>
+  <data name="ui.door_pickups.shipment" xml:space="preserve">
+    <value>Envoi</value>
+  </data>
+  <data name="ui.door_pickups.line1" xml:space="preserve">
+    <value>Adresse, ligne 1</value>
+  </data>
+  <data name="ui.door_pickups.line2" xml:space="preserve">
+    <value>Adresse, ligne 2</value>
+  </data>
+  <data name="ui.door_pickups.city" xml:space="preserve">
+    <value>Ville</value>
+  </data>
+  <data name="ui.door_pickups.region" xml:space="preserve">
+    <value>Région</value>
+  </data>
+  <data name="ui.door_pickups.phone" xml:space="preserve">
+    <value>Téléphone le jour du ramassage</value>
+  </data>
+  <data name="ui.door_pickups.pieces" xml:space="preserve">
+    <value>Colis</value>
+  </data>
+  <data name="ui.door_pickups.weight" xml:space="preserve">
+    <value>Poids total (facultatif)</value>
+  </data>
+  <data name="ui.door_pickups.contents" xml:space="preserve">
+    <value>Ce que nous ramassons</value>
+  </data>
+  <data name="ui.door_pickups.note" xml:space="preserve">
+    <value>Note pour le chauffeur (facultatif)</value>
+  </data>
+  <data name="ui.door_pickups.book" xml:space="preserve">
+    <value>Réserver le ramassage</value>
+  </data>
+  <data name="site.pickup.request" xml:space="preserve">
+    <value>Demander un ramassage</value>
+  </data>
+  <data name="site.pickup.how_to_book_online" xml:space="preserve">
+    <value>Réservez un ramassage depuis votre compte, ou contactez-nous.</value>
+  </data>
+  <data name="ops.collections.not_offered" xml:space="preserve">
+    <value>Le ramassage à domicile n’est pas proposé. Activez-le dans Paramètres → Ramassage à domicile.</value>
+  </data>
+  <data name="ops.collections.not_covered" xml:space="preserve">
+    <value>Aucune zone de ramassage ne couvre cette adresse.</value>
+  </data>
+  <data name="ops.collections.date_closed" xml:space="preserve">
+    <value>Pas de ramassage à cette date dans cette zone, ou la date limite de réservation est passée.</value>
+  </data>
+  <data name="ops.collections.date_full" xml:space="preserve">
+    <value>Cette date est complète dans cette zone.</value>
+  </data>
+  <data name="ops.collections.shipment_invalid" xml:space="preserve">
+    <value>Choisissez un envoi du client partant de l’entrepôt de cette zone.</value>
+  </data>
+  <data name="ops.collections.pieces_invalid" xml:space="preserve">
+    <value>Indiquez entre 1 et 200 colis.</value>
+  </data>
+  <data name="ops.collections.weight_invalid" xml:space="preserve">
+    <value>Indiquez un poids supérieur à zéro, ou laissez vide.</value>
+  </data>
+  <data name="ops.collections.ready_invalid" xml:space="preserve">
+    <value>Choisissez une heure dans les heures de ramassage.</value>
+  </data>
+  <data name="ops.collections.phone_required" xml:space="preserve">
+    <value>Indiquez un numéro de téléphone pour le jour du ramassage.</value>
+  </data>
+  <data name="ops.collections.contents_required" xml:space="preserve">
+    <value>Indiquez ce qui est ramassé (300 caractères au plus).</value>
+  </data>
+  <data name="ops.collections.note_invalid" xml:space="preserve">
+    <value>La note est trop longue (300 caractères au plus).</value>
+  </data>
+  <data name="ops.collections.reason_required" xml:space="preserve">
+    <value>Indiquez un motif (300 caractères au plus).</value>
+  </data>
+  <data name="ops.collections.not_requested" xml:space="preserve">
+    <value>Ce ramassage ne peut plus être modifié.</value>
+  </data>
+  <data name="ops.collections.too_late" xml:space="preserve">
+    <value>La date limite de réservation de ce ramassage est passée.</value>
+  </data>
+  <data name="ops.collections.request_not_found" xml:space="preserve">
+    <value>Ce ramassage est introuvable.</value>
+  </data>
+  <data name="ops.collections.customer_not_found" xml:space="preserve">
+    <value>Aucun client actif n’a ce numéro ou ce courriel.</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} réservé pour le {date}</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Votre ramassage {number} est réservé.
+
+Date : {date}
+Heures : {hours}
+Adresse : {address}
+Colis : {pieces}
+
+Merci d’avoir les marchandises prêtes et quelqu’un à l’adresse. Vous pouvez voir ou annuler vos ramassages ici jusqu’à la date limite de réservation :
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} déplacé au {date}</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Votre ramassage {number} a une nouvelle date.
+
+Date : {date}
+Heures : {hours}
+Adresse : {address}
+
+Si cette date ne vous convient pas, contactez-nous.
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} annulé</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Votre ramassage {number} du {date} est annulé.
+{reason}
+
+Vous pouvez réserver un autre ramassage ici :
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.button" xml:space="preserve">
+    <value>Réserver un autre ramassage</value>
+  </data>
+  <data name="ui.permissions.area.door_pickups" xml:space="preserve">
+    <value>Ramassages à domicile</value>
+  </data>
+  <data name="ui.door_pickups.show_label" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="ui.door_pickups.show.all" xml:space="preserve">
+    <value>Tous</value>
+  </data>
+  <data name="ui.door_pickups.show.waiting" xml:space="preserve">
+    <value>Sans tournée</value>
+  </data>
+  <data name="ui.door_pickups.show.on_route" xml:space="preserve">
+    <value>En tournée</value>
+  </data>
+  <data name="ui.door_pickups.show.missed" xml:space="preserve">
+    <value>Manqués</value>
+  </data>
+  <data name="ui.door_pickups.show.to_receive" xml:space="preserve">
+    <value>À recevoir</value>
+  </data>
+  <data name="ui.door_pickups.show.received" xml:space="preserve">
+    <value>Reçus</value>
+  </data>
+  <data name="ui.door_pickups.pieces_taken" xml:space="preserve">
+    <value>{taken} sur {asked}</value>
+  </data>
+  <data name="ui.door_pickups.withdrawn" xml:space="preserve">
+    <value>Annulé : le ramassage à domicile n’est plus proposé</value>
+  </data>
+  <data name="ui.door_pickups.billed" xml:space="preserve">
+    <value>Sur la facture de l’envoi</value>
+  </data>
+  <data name="ui.door_pickups.receive" xml:space="preserve">
+    <value>Recevoir</value>
+  </data>
+  <data name="ui.door_pickups.add_pieces" xml:space="preserve">
+    <value>Ajouter les colis au comptoir</value>
+  </data>
+  <data name="ui.door_pickups.routes_hint" xml:space="preserve">
+    <value>Les ramassages se placent sur une tournée de chauffeur dans Livraison à domicile, avec les livraisons du même jour. Au retour du chauffeur, recevez les marchandises ici, puis ajoutez les colis à l’envoi au comptoir.</value>
+  </data>
+  <data name="ui.door_pickups.done.received" xml:space="preserve">
+    <value>Reçu. Ajoutez les colis à l’envoi au comptoir.</value>
+  </data>
+  <data name="ui.delivery.pickups_waiting" xml:space="preserve">
+    <value>Ramassages à domicile sans tournée</value>
+  </data>
+  <data name="ui.delivery.pickups_hint" xml:space="preserve">
+    <value>Une tournée ne prend que les ramassages de sa date. Rien n’est encaissé à la porte : le prix du ramassage va sur la facture de l’envoi.</value>
+  </data>
+  <data name="ui.delivery.pickup_badge" xml:space="preserve">
+    <value>Ramassage</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Pending" xml:space="preserve">
+    <value>À ramasser</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Delivered" xml:space="preserve">
+    <value>Ramassé</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Failed" xml:space="preserve">
+    <value>Manqué</value>
+  </data>
+  <data name="ui.delivery.pieces_line" xml:space="preserve">
+    <value>{count} colis</value>
+  </data>
+  <data name="ui.delivery.picked_up_line" xml:space="preserve">
+    <value>Ramassé chez {name} : {count} colis, {date}</value>
+  </data>
+  <data name="ui.delivery.missed_line" xml:space="preserve">
+    <value>Manqué : {reason}, {date}</value>
+  </data>
+  <data name="ui.delivery.record_picked_up" xml:space="preserve">
+    <value>Ramassé</value>
+  </data>
+  <data name="ui.delivery.sender" xml:space="preserve">
+    <value>Remis par</value>
+  </data>
+  <data name="ui.delivery.pieces_taken" xml:space="preserve">
+    <value>Colis pris</value>
+  </data>
+  <data name="ui.delivery.picked_up_hint" xml:space="preserve">
+    <value>Comptez les colis que vous prenez. Le prix du ramassage est facturé sur la facture de l’envoi ; n’encaissez rien à la porte.</value>
+  </data>
+  <data name="ui.delivery.picked_up_button" xml:space="preserve">
+    <value>Enregistrer comme ramassé</value>
+  </data>
+  <data name="ui.delivery.record_missed" xml:space="preserve">
+    <value>Non ramassé</value>
+  </data>
+  <data name="ui.delivery.miss" xml:space="preserve">
+    <value>Pourquoi</value>
+  </data>
+  <data name="ui.delivery.missed_hint" xml:space="preserve">
+    <value>Le client est prévenu et peut réserver un autre ramassage. Marchandises pas prêtes ou personne sur place peuvent entraîner les frais de ramassage manqué.</value>
+  </data>
+  <data name="ui.delivery.missed_button" xml:space="preserve">
+    <value>Enregistrer comme manqué</value>
+  </data>
+  <data name="ui.run_sheet.pickup" xml:space="preserve">
+    <value>Ramassage</value>
+  </data>
+  <data name="ui.run_sheet.pickup_reasons" xml:space="preserve">
+    <value>Ramassage non fait</value>
+  </data>
+  <data name="ui.charges.line.DoorPickup" xml:space="preserve">
+    <value>Ramassage à domicile</value>
+  </data>
+  <data name="ops.delivery.stop_kind_wrong" xml:space="preserve">
+    <value>Cet arrêt ne s’enregistre pas ainsi.</value>
+  </data>
+  <data name="ops.collections.not_scheduled" xml:space="preserve">
+    <value>Ce ramassage n’est pas sur une tournée.</value>
+  </data>
+  <data name="ops.collections.not_picked_up" xml:space="preserve">
+    <value>Seules des marchandises ramassées peuvent être reçues.</value>
+  </data>
+  <data name="ops.collections.not_for_this_route" xml:space="preserve">
+    <value>Une tournée prend les ramassages de sa date et de son entrepôt qui ne sont pas sur une autre tournée.</value>
+  </data>
+  <data name="ops.collections.pickup_pending" xml:space="preserve">
+    <value>L’envoi attend des marchandises encore à ramasser.</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.subject" xml:space="preserve">
+    <value>{company} : votre ramassage {number} est aujourd’hui</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Notre chauffeur est en route aujourd’hui pour votre ramassage {number}.
+
+Heures : {hours}
+Adresse : {address}
+Colis : {pieces}
+
+Merci d’avoir les marchandises prêtes et quelqu’un à l’adresse.
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} effectué</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Nous avons ramassé {pieces} colis à {address} pour votre ramassage {number}. Ils sont en route vers notre entrepôt.
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} manqué</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Notre chauffeur n’a pas pu ramasser vos marchandises pour le ramassage {number} du {date} : {miss}.
+{reason}
+
+Vous pouvez réserver un autre ramassage ici :
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.button" xml:space="preserve">
+    <value>Réserver un autre ramassage</value>
+  </data>
+  <data name="email.customer.door_pickup_received.subject" xml:space="preserve">
+    <value>{company} : vos marchandises du ramassage {number} sont arrivées</value>
+  </data>
+  <data name="email.customer.door_pickup_received.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Les marchandises ramassées pour le ramassage {number} sont maintenant à notre entrepôt. Nous allons les ajouter à votre envoi.
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_received.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.subject" xml:space="preserve">
+    <value>{company} : ramassage {number} annulé</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Nous ne proposons plus le ramassage à domicile : votre ramassage {number} du {date} est donc annulé. Merci de déposer vos marchandises dans l’un de nos entrepôts, ou de nous contacter.
+{link}
+
+Merci,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.button" xml:space="preserve">
+    <value>Voir mes ramassages</value>
+  </data>
+  <data name="ui.door_pickups.miss.not_ready" xml:space="preserve">
+    <value>Marchandises pas prêtes</value>
+  </data>
+  <data name="ui.door_pickups.miss.no_one_there" xml:space="preserve">
+    <value>Personne sur place</value>
+  </data>
+  <data name="ui.door_pickups.miss.refused" xml:space="preserve">
+    <value>Refusé</value>
+  </data>
+  <data name="ui.door_pickups.miss.address_wrong" xml:space="preserve">
+    <value>Mauvaise adresse</value>
+  </data>
+  <data name="ui.door_pickups.miss.other" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="ui.tracking.door_pickup_booked" xml:space="preserve">
+    <value>Ramassage à domicile {number} réservé pour le {date}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_collected" xml:space="preserve">
+    <value>Ramassé chez l’expéditeur : {pieces} colis ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_missed" xml:space="preserve">
+    <value>Ramassage à domicile {number} manqué : {miss}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_received" xml:space="preserve">
+    <value>Marchandises ramassées reçues à {warehouse} ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_cancelled" xml:space="preserve">
+    <value>Ramassage à domicile {number} annulé</value>
+  </data>
+  <data name="ui.door_pickup.cash_at_door" xml:space="preserve">
+    <value>Le chauffeur encaisse le prix du ramassage à la porte</value>
+  </data>
+  <data name="ui.door_pickup.cash_at_door_hint" xml:space="preserve">
+    <value>Activé, le chauffeur encaisse en espèces le prix des colis pris. Il est facturé sur sa propre facture et versé avec l’argent de la tournée. Si le client ne peut pas payer, le chauffeur coche Non payé à la porte et le prix va sur la facture de l’envoi. Les frais de ramassage manqué vont toujours sur la facture de l’envoi.</value>
+  </data>
+  <data name="ui.event_settings.door_pickup" xml:space="preserve">
+    <value>Courriels du ramassage à domicile</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.OnTheWay" xml:space="preserve">
+    <value>Informer le client quand le chauffeur est en route</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.PickedUp" xml:space="preserve">
+    <value>Informer le client quand les marchandises sont ramassées</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.Missed" xml:space="preserve">
+    <value>Informer le client quand un ramassage est manqué</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.Received" xml:space="preserve">
+    <value>Informer le client quand les marchandises sont reçues à l’entrepôt</value>
+  </data>
+  <data name="ui.invoices.door_pickup" xml:space="preserve">
+    <value>Ramassage à domicile</value>
+  </data>
+  <data name="ui.invoice.pdf.door_pickup" xml:space="preserve">
+    <value>Ramassage à domicile</value>
+  </data>
+  <data name="ui.door_pickups.kinds" xml:space="preserve">
+    <value>Colis par type (facultatif)</value>
+  </data>
+  <data name="ui.door_pickups.kinds_hint" xml:space="preserve">
+    <value>Indiquez combien de chaque type, ou laissez vide. Si vous les indiquez, le nombre de colis est leur total.</value>
+  </data>
+  <data name="ui.door_pickups.paid_at_door" xml:space="preserve">
+    <value>Payé à la porte</value>
+  </data>
+  <data name="ui.delivery.paid_at_door_line" xml:space="preserve">
+    <value>Payé à la porte : {amount}</value>
+  </data>
+  <data name="ui.delivery.collect_pickup_fee" xml:space="preserve">
+    <value>Encaissez {amount} pour {count} colis. Si vous prenez un autre nombre de colis, le montant suit le prix de la zone.</value>
+  </data>
+  <data name="ui.delivery.not_paid_at_door" xml:space="preserve">
+    <value>Non payé à la porte</value>
+  </data>
+  <data name="ui.delivery.collect_hint" xml:space="preserve">
+    <value>L’argent est versé avec la tournée. S’il n’est pas payé, le prix va sur la facture de l’envoi.</value>
+  </data>
+  <data name="ops.collections.kinds_invalid" xml:space="preserve">
+    <value>Les colis par type doivent totaliser le nombre de colis, dix types au plus, chacun une fois.</value>
+  </data>
 </root>

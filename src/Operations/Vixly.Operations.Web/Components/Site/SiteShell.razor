@@ -84,6 +84,7 @@ IMPORTANT NOTES:
             <a href="@(Page.Home)#track">@T["site.nav.track"]</a>
             <a href="@(Page.Home)/locations">@T["site.nav.locations"]</a>
             @if (Page.Site.PricingShown) { <a href="@(Page.Home)/pricing">@T["site.nav.pricing"]</a> }
+            @if (Page.Site.PickupShown) { <a href="@(Page.Home)/pickup" aria-current="@(Page.Path == "/pickup" ? "page" : null)">@T["site.nav.pickup"]</a> }
             <a href="@(Page.Home)/contact" aria-current="@(Page.Path == "/contact" ? "page" : null)">@T["site.nav.contact"]</a>
             @* Vixly Lite (owner, 2026-10-30): no customer portal in the plan, no sign-in links. *@
             @if (Page.Site.PortalShown)

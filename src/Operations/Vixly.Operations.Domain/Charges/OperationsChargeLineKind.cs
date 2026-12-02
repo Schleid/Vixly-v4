@@ -36,5 +36,8 @@ public enum OperationsChargeLineKind
     Storage = 14,
 
     // Credit accounts (owner, 2026-11-11, A-8): interest on overdue amounts; the line's code is the month ("2026-10").
-    Interest = 15
+    Interest = 15,
+
+    // Door pickup (2026-12-02): the pickup's fee, or its missed-pickup fee; the line's code is the pickup's number.
+    DoorPickup = 16
 }

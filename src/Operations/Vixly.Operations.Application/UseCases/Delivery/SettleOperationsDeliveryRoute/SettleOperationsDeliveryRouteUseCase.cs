@@ -88,7 +88,7 @@ public sealed class SettleOperationsDeliveryRouteUseCase
             return SettleOperationsDeliveryRouteResponse.Success();
         }
 
-        if (OperationsBundling.Unpaid(await _pickups.ListInvoicesAsync(view.Stops.Where(stop => stop.CashCollected > 0m).Select(stop => stop.ShipmentId).ToList(), cancellationToken)))
+        if (!await _desk.CashPaidInAsync(view, cancellationToken))
         {
             return SettleOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.CashNotPaidIn);
         }

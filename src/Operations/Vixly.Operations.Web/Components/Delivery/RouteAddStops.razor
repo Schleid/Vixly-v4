@@ -1,0 +1,57 @@
+﻿@*
+=========================================================
+FILE: RouteAddStops.razor
+
+PURPOSE:
+Adds stops to a planned route (Slice 7 step 3; door pickup design 2026-12-01, section 4.6): deliveries waiting at its warehouse, and the door pickups of its date.
+
+RESPONSIBILITIES:
+- One checkbox per delivery (shipments) and per pickup (pickups); one button adds the chosen ones
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown to the route's planner while the route is planned
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<form method="post" action="/staff/delivery/routes/@RouteId/stops" class="ops-editor__panel ops-editor__form" aria-labelledby="add-title">
+    <AntiforgeryToken />
+    <input type="hidden" name="action" value="add" />
+    <div class="ops-editor__header">
+        <h2 id="add-title" class="ops-section-title">@T["ui.delivery.add"]</h2>
+        <button type="submit" class="vx-button vx-button--secondary">@T["ui.delivery.add_button"]</button>
+    </div>
+    <fieldset class="ops-delivery-waiting-grid">
+        <legend class="vx-visually-hidden">@T["ui.delivery.waiting"]</legend>
+        @foreach (OperationsDeliveryWaitingRow row in Waiting.Where(row => !row.Blocked))
+        {
+            <label class="ops-choice-card">
+                <input type="checkbox" name="shipments" value="@row.ShipmentId" />
+                <div>
+                    <span class="ops-editor__code">@row.Number</span> · @row.RecipientName
+                    <div class="ops-editor__hint">@row.PostalCode @row.City</div>
+                </div>
+            </label>
+        }
+        @* Door pickup step 3: the pickups of the route's date at its warehouse. *@
+        @foreach (OperationsPickupWaitingRow pickup in Pickups)
+        {
+            <label class="ops-choice-card" data-kind="pickup">
+                <input type="checkbox" name="pickups" value="@pickup.Id" />
+                <div>
+                    <span class="ops-editor__code">@pickup.Number</span> · @T["ui.delivery.pickup_badge"] · @pickup.Pieces · @pickup.Contents
+                    <div class="ops-editor__hint">@pickup.PostalCode @pickup.City</div>
+                </div>
+            </label>
+        }
+    </fieldset>
+</form>
+
+@code {
+    [Parameter] public Guid RouteId { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsDeliveryWaitingRow> Waiting { get; set; } = Array.Empty<OperationsDeliveryWaitingRow>();
+
+    [Parameter] public IReadOnlyList<OperationsPickupWaitingRow> Pickups { get; set; } = Array.Empty<OperationsPickupWaitingRow>();
+}

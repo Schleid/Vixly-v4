@@ -42,7 +42,8 @@ public static class OperationsStandardRoles
         {
             OperationsPermissions.CustomersView, OperationsPermissions.CustomersManage, OperationsPermissions.QuotesCreate,
             OperationsPermissions.ShipmentsView, OperationsPermissions.ShipmentsManage, OperationsPermissions.InsuranceView, OperationsPermissions.InsuranceManage,
-            OperationsPermissions.EventsView, OperationsPermissions.EventsAdd, OperationsPermissions.HoldsManage, OperationsPermissions.ClaimsHandle
+            OperationsPermissions.EventsView, OperationsPermissions.EventsAdd, OperationsPermissions.HoldsManage, OperationsPermissions.ClaimsHandle,
+            OperationsPermissions.DoorPickupsManage
         }),
         ("branch_manager", Manager(withDiscounts: true)),
         ("warehouse_manager", Manager(withDiscounts: false)),
@@ -77,7 +78,7 @@ public static class OperationsStandardRoles
             OperationsPermissions.EventsView, OperationsPermissions.EventsAdd, OperationsPermissions.QuotesCreate, OperationsPermissions.CounterServe,
             OperationsPermissions.SuppliesStock, OperationsPermissions.CreditsRequest, OperationsPermissions.InvoicesView, OperationsPermissions.PaymentsTake,
             OperationsPermissions.ReportsOperations, OperationsPermissions.CustomersLookup, OperationsPermissions.BranchesView, OperationsPermissions.WarehousesView,
-            OperationsPermissions.PrintersManage
+            OperationsPermissions.PrintersManage, OperationsPermissions.DoorPickupsManage
         };
 
         if (withDiscounts)

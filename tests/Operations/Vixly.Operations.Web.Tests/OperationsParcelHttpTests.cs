@@ -5900,6 +5900,484 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.DoesNotContain(origin.ToString(), (await owner.GetAsync("/staff/pickup?warehouse=" + origin)).Html, StringComparison.Ordinal);
     }
 
+    // Door pickup (owner, 2026-12-01/02): a plan feature; the company offers it, sets its pickup areas, and the website shows the Pickup calendar.
+    [SqlServerFact]
+    public async Task DoorPickup_AreasAndCalendar_FollowTheSettingAndThePlan()
+    {
+        Guid tenant = NewTenant("pickupco", "Pickup Co");
+        Guid warehouse = await WarehouseAsync(tenant);
+        using CookieClient owner = await OwnerAsync("pickupco");
+
+        (HttpResponseMessage first, string settings) = await owner.GetAsync("/staff/settings/door-pickup");
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Contains("Offer door pickup", settings, StringComparison.Ordinal);
+        Assert.Contains("href=\"/staff/settings/door-pickup\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+
+        // Not offered yet: no calendar on the website.
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/en/pickup")).Response.StatusCode);
+        Assert.Equal("/staff/settings/door-pickup?done=1", (await owner.PostAsync("/staff/settings/door-pickup", settings, ("offered", "true"))).Response.Headers.Location?.OriginalString);
+
+        // Offered but no area: still nothing.
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/en/pickup")).Response.StatusCode);
+
+        (HttpResponseMessage _, string blank) = await owner.GetAsync("/staff/settings/door-pickup/areas/new");
+        (string, string)[] area =
+        [
+            ("name", "Broward"), ("warehouse", warehouse.ToString()), ("postal", "330*, 33301\n33312"), ("cities", ""),
+            ("weekdays", "Monday"), ("weekdays", "Tuesday"), ("weekdays", "Wednesday"), ("weekdays", "Thursday"), ("weekdays", "Friday"), ("weekdays", "Saturday"), ("weekdays", "Sunday"),
+            ("from", "09:00"), ("to", "17:00"), ("cutoffDays", "1"), ("cutoffTime", "17:00"), ("capacity", ""), ("fee", "PerPickup"), ("amount", "15.00"), ("freeFrom", "3"), ("missed", "")
+        ];
+        Assert.Contains("Check the fee", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/door-pickup/areas", blank,
+            area.Select(field => field.Item1 == "amount" ? ("amount", "0") : field).ToArray())).Html), StringComparison.Ordinal);
+        string? saved = (await owner.PostAsync("/staff/settings/door-pickup/areas", blank, area)).Response.Headers.Location?.OriginalString;
+        Assert.Matches("^/staff/settings/door-pickup/areas/[0-9a-f-]{36}\\?done=1$", saved);
+        Assert.NotNull(saved);
+        string areaPath = saved[..saved.IndexOf('?', StringComparison.Ordinal)];
+
+        // An address belongs to one area only.
+        Assert.Contains("already served by another area", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/door-pickup/areas", blank,
+            area.Select(field => field.Item1 switch { "name" => ("name", "Fort Lauderdale"), "postal" => ("postal", "33312"), _ => field }).ToArray())).Html), StringComparison.Ordinal);
+
+        // A blocked date leaves the calendar.
+        DateOnly blocked = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(10);
+        (HttpResponseMessage _, string areaPage) = await owner.GetAsync(areaPath);
+        Assert.Equal(areaPath + "?done=1", (await owner.PostAsync(areaPath + "/dates", areaPage, ("date", blocked.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)), ("kind", "blocked")))
+            .Response.Headers.Location?.OriginalString);
+
+        string home = (await owner.GetAsync("/en")).Html;
+        Assert.Contains("href=\"/en/pickup\"", home, StringComparison.Ordinal);
+        string calendar = WebUtility.HtmlDecode((await owner.GetAsync("/en/pickup?postal=33012")).Html);
+        Assert.Contains("Broward", calendar, StringComparison.Ordinal);
+        Assert.Contains("15.00 USD per pickup · free from 3 pieces", calendar, StringComparison.Ordinal);
+        Assert.Contains("datetime=\"" + DateOnly.FromDateTime(DateTime.UtcNow).AddDays(11).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + "\"", calendar, StringComparison.Ordinal);
+        Assert.DoesNotContain("datetime=\"" + blocked.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) + "\"", calendar, StringComparison.Ordinal);
+        Assert.Contains("We do not pick up at this postal code yet", WebUtility.HtmlDecode((await owner.GetAsync("/en/pickup?postal=99999")).Html), StringComparison.Ordinal);
+
+        // The plan without door pickup: the settings, the area and the calendar are gone, and the menu link too.
+        _host.Features.Tenants[tenant] = OperationsPlanFeatures.All with { ModulesOff = new HashSet<string>(StringComparer.Ordinal) { Vixly.Operations.Application.Plans.OperationsPlanModules.DoorPickup } };
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/settings/door-pickup")).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(areaPath)).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/en/pickup")).Response.StatusCode);
+        Assert.DoesNotContain("href=\"/en/pickup\"", (await owner.GetAsync("/en")).Html, StringComparison.Ordinal);
+        Assert.DoesNotContain("href=\"/staff/settings/door-pickup\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+    }
+
+    // Door pickup step 2 (2026-12-02): staff book a pickup for a customer, move it and cancel it; the customer is told each time.
+    [SqlServerFact]
+    public async Task DoorPickup_StaffBookMoveAndCancel_AndTheCustomerIsTold()
+    {
+        Guid tenant = NewTenant("pickupdesk", "Pickup Desk");
+        Guid warehouse = await WarehouseAsync(tenant);
+        using CookieClient owner = await OwnerAsync("pickupdesk");
+        (HttpResponseMessage _, string settings) = await owner.GetAsync("/staff/settings/door-pickup");
+        await owner.PostAsync("/staff/settings/door-pickup", settings, ("offered", "true"));
+        (HttpResponseMessage _, string blank) = await owner.GetAsync("/staff/settings/door-pickup/areas/new");
+        await owner.PostAsync("/staff/settings/door-pickup/areas", blank,
+            ("name", "Broward"), ("warehouse", warehouse.ToString()), ("postal", "330*"), ("cities", ""),
+            ("weekdays", "Monday"), ("weekdays", "Tuesday"), ("weekdays", "Wednesday"), ("weekdays", "Thursday"), ("weekdays", "Friday"), ("weekdays", "Saturday"), ("weekdays", "Sunday"),
+            ("from", "09:00"), ("to", "17:00"), ("cutoffDays", "1"), ("cutoffTime", "17:00"), ("capacity", ""), ("fee", "PerPickup"), ("amount", "15.00"), ("freeFrom", "3"), ("missed", ""));
+        (Guid customer, string code) = await CustomerAsync(tenant, "ana.pickup@example.com");
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            scope.ServiceProvider.GetRequiredService<IOperationsReceivingRepository>().Add(OperationsShipment.Request(tenant, customer, warehouse,
+                OperationsShipmentInstructions.HomeDelivery(OperationsPostalAddress.Create("12 Rue Capois", null, "Port-au-Prince", null, null, "HT"), "Ana Pierre", "+50937123456",
+                    OperationsShipmentOptions.None), DateTimeOffset.UtcNow));
+            await scope.ServiceProvider.GetRequiredService<IOperationsUnitOfWork>().SaveChangesAsync(CancellationToken.None);
+        }
+
+        string desk = (await owner.GetAsync("/staff/pickups")).Html;
+        Assert.Contains("Book a pickup for a customer", desk, StringComparison.Ordinal);
+        Assert.Contains("href=\"/staff/pickups\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+        Assert.Contains("No active customer has this number or email", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups/new?customer=nobody@example.com")).Html),
+            StringComparison.Ordinal);
+        Assert.Contains("No pickup area covers this address", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=99999")).Html),
+            StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=33012");
+        Assert.Contains("Broward", form, StringComparison.Ordinal);
+        string date = Regex.Match(form, "<option value=\"(?<date>\\d{4}-\\d{2}-\\d{2})\"").Groups["date"].Value;
+        Assert.NotEqual(string.Empty, date);
+        string shipment = Regex.Match(form, "name=\"shipment\"[^>]*>\\s*<option value=\"(?<id>[0-9a-f-]{36})\"").Groups["id"].Value;
+        (string, string)[] booking =
+        [
+            ("key", Guid.NewGuid().ToString("N")), ("customerId", customer.ToString()), ("customer", code), ("postalCode", "33012"), ("date", date), ("ready", "10:00"),
+            ("shipment", shipment), ("line1", "12 Palm Street"), ("line2", ""), ("city", "Hollywood"), ("region", "FL"), ("phone", "+1 954 555 0100"), ("pieces", "2"), ("weight", ""),
+            ("contents", "Household goods"), ("note", "")
+        ];
+        Assert.Contains("Enter between 1 and 200 pieces", WebUtility.HtmlDecode((await owner.PostAsync("/staff/pickups/new", form,
+            booking.Select(field => field.Item1 == "pieces" ? ("pieces", "0") : field).ToArray())).Html), StringComparison.Ordinal);
+        Assert.Equal("/staff/pickups?done=booked&from=" + date, (await owner.PostAsync("/staff/pickups/new", form, booking)).Response.Headers.Location?.OriginalString);
+
+        string booked = WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups?from=" + date)).Html);
+        Assert.Matches("PU[0-9]{8}", booked);
+        Assert.Contains("Ana Pierre", booked, StringComparison.Ordinal);
+        Assert.Contains("15.00 USD", booked, StringComparison.Ordinal);
+        Assert.Contains("12 Palm Street", booked, StringComparison.Ordinal);
+
+        Guid request;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            request = (await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CollectionRequests.AsNoTracking().SingleAsync()).Id;
+        }
+
+        string later = DateOnly.ParseExact(date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        (HttpResponseMessage _, string list) = await owner.GetAsync("/staff/pickups?from=" + date);
+        Assert.Equal("/staff/pickups?done=moved&from=" + later, (await owner.PostAsync("/staff/pickups/" + request + "/move", list, ("date", later), ("from", date), ("to", ""))).Response.Headers
+            .Location?.OriginalString);
+        (HttpResponseMessage _, string moved) = await owner.GetAsync("/staff/pickups?from=" + later);
+        Assert.Contains("Give a reason", WebUtility.HtmlDecode((await owner.PostAsync("/staff/pickups/" + request + "/cancel", moved, ("reason", " "), ("from", later), ("to", ""))).Html),
+            StringComparison.Ordinal);
+        Assert.Equal("/staff/pickups?done=cancelled&from=" + later, (await owner.PostAsync("/staff/pickups/" + request + "/cancel", moved, ("reason", "Customer travelling"),
+            ("from", later), ("to", ""))).Response.Headers.Location?.OriginalString);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Collections.OperationsCollectionRequest saved = await context.CollectionRequests.AsNoTracking().SingleAsync();
+            Assert.Equal((Vixly.Operations.Domain.Collections.OperationsCollectionStatus.Cancelled, "Customer travelling", false), (saved.Status, saved.CancelReason, saved.CancelledByCustomer));
+            Assert.Equal(15m, saved.FeeFor(saved.Pieces));
+            Assert.Equal(3, await context.OutboxMessages.CountAsync(item => item.TenantId == tenant && item.Type == Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType));
+        }
+
+        // The plan without door pickup: the desk and its menu item are gone.
+        _host.Features.Tenants[tenant] = OperationsPlanFeatures.All with { ModulesOff = new HashSet<string>(StringComparer.Ordinal) { Vixly.Operations.Application.Plans.OperationsPlanModules.DoorPickup } };
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/pickups")).Response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync("/staff/pickups/new?customer=" + code)).Response.StatusCode);
+        Assert.DoesNotContain("href=\"/staff/pickups\"", (await owner.GetAsync("/staff")).Html, StringComparison.Ordinal);
+    }
+
+    // Door pickup step 3 (2026-12-02): pickups go on a route, are picked up or missed, received at the warehouse, and their fees go on the shipment's invoice.
+    [SqlServerFact]
+    public async Task DoorPickup_OnARoute_PickedUpOrMissed_ReceivedAndBilled()
+    {
+        Guid tenant = NewTenant("pickuproute", "Pickup Route");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("pickuproute");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid destination, Guid _) = await DestinationsAsync(tenant, clearsCustoms: false, withHub: false);
+        (Guid customer, string code) = await CustomerAsync(tenant, "ana.route@example.com");
+
+        (HttpResponseMessage _, string settings) = await owner.GetAsync("/staff/settings/door-pickup");
+        await owner.PostAsync("/staff/settings/door-pickup", settings, ("offered", "true"));
+        (HttpResponseMessage _, string blank) = await owner.GetAsync("/staff/settings/door-pickup/areas/new");
+        await owner.PostAsync("/staff/settings/door-pickup/areas", blank,
+            ("name", "Broward"), ("warehouse", origin.ToString()), ("postal", "330*"), ("cities", ""),
+            ("weekdays", "Monday"), ("weekdays", "Tuesday"), ("weekdays", "Wednesday"), ("weekdays", "Thursday"), ("weekdays", "Friday"), ("weekdays", "Saturday"), ("weekdays", "Sunday"),
+            ("from", "09:00"), ("to", "17:00"), ("cutoffDays", "1"), ("cutoffTime", "17:00"), ("capacity", ""), ("fee", "PerPickup"), ("amount", "15.00"), ("freeFrom", "3"), ("missed", "10.00"));
+        (HttpResponseMessage _, string deliverySettings) = await owner.GetAsync("/staff/settings/delivery");
+        await owner.PostAsync("/staff/settings/delivery", deliverySettings, ("recording", "Sheet"), ("tries", "1"), ("afterFailed", "ReturnToOrigin"), ("proofs", "Signature"));
+
+        // An open shipment at the counter, two parcels expected, none in yet.
+        string customerPath = "/staff/counter/customers/" + customer;
+        (HttpResponseMessage _, string customerPage) = await owner.GetAsync(customerPath);
+        (HttpResponseMessage created, string _) = await owner.PostAsync(customerPath + "/shipments", customerPage, ("key", FormKey(customerPage, customerPath + "/shipments")),
+            ("origin", origin.ToString()), ("destination", destination.ToString()), ("delivery", "pickup"), ("service", "air_standard"), ("parcelCount", "2"), ("recipient", "Jean Baptiste"),
+            ("recipientPhone", "+50937000000"));
+        string shipmentPath = Regex.Match(created.Headers.Location?.OriginalString ?? string.Empty, "^(?<path>/staff/counter/shipments/[0-9a-f-]{36})").Groups["path"].Value;
+        Assert.NotEmpty(shipmentPath);
+        Guid shipment = Guid.Parse(shipmentPath[^36..]);
+
+        // Two pickups booked by staff for the same date.
+        (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=33012");
+        string date = Regex.Match(form, "<option value=\"(?<date>\\d{4}-\\d{2}-\\d{2})\"").Groups["date"].Value;
+        Assert.Contains(shipment.ToString(), form, StringComparison.Ordinal);
+        foreach (string contents in new[] { "Household goods", "Barrel" })
+        {
+            Assert.StartsWith("/staff/pickups?done=booked", (await owner.PostAsync("/staff/pickups/new", form, ("key", Guid.NewGuid().ToString("N")), ("customerId", customer.ToString()),
+                ("customer", code), ("postalCode", "33012"), ("date", date), ("ready", "10:00"), ("shipment", shipment.ToString()), ("line1", "12 Palm Street"), ("line2", ""),
+                ("city", "Hollywood"), ("region", "FL"), ("phone", "+1 954 555 0100"), ("pieces", "2"), ("weight", ""), ("contents", contents), ("note", ""))).Response.Headers.Location?.OriginalString,
+                StringComparison.Ordinal);
+        }
+
+        List<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> requests;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            requests = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CollectionRequests.AsNoTracking().OrderBy(item => item.Contents).ToListAsync();
+        }
+
+        Guid barrel = requests[0].Id;
+        Guid household = requests[1].Id;
+
+        // The delivery desk offers them; a route of their date takes both (pickups only).
+        string desk = "/staff/delivery?warehouse=" + origin;
+        (HttpResponseMessage _, string deskPage) = await owner.GetAsync(desk);
+        Assert.Contains(requests[0].Number, deskPage, StringComparison.Ordinal);
+        Assert.Contains("not on a route", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups?show=waiting&from=" + date)).Html).ToLowerInvariant(), StringComparison.Ordinal);
+        string tomorrowWrong = DateOnly.ParseExact(date, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture).AddDays(1).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Contains("A route takes pickups of its own date", WebUtility.HtmlDecode((await owner.PostAsync("/staff/delivery", deskPage, ("warehouse", origin.ToString()), ("key", Key()),
+            ("date", tomorrowWrong), ("driverName", "Paul"), ("pickups", barrel.ToString()))).Html), StringComparison.Ordinal);
+        string route = Regex.Match((await owner.PostAsync("/staff/delivery", deskPage, ("warehouse", origin.ToString()), ("key", Key()), ("date", date), ("driverName", "Paul"),
+            ("pickups", barrel.ToString()), ("pickups", household.ToString()))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/delivery/routes/[0-9a-f-]{36}").Value;
+        Assert.NotEmpty(route);
+        Assert.DoesNotContain(requests[0].Number, (await owner.GetAsync(desk)).Html, StringComparison.Ordinal);
+        (HttpResponseMessage sheet, string _) = await owner.GetAsync(route + "/sheet");
+        Assert.Equal("application/pdf", sheet.Content.Headers.ContentType?.MediaType);
+
+        // Taken off and put back: requested again in between.
+        (HttpResponseMessage _, string planned) = await owner.GetAsync(route);
+        Assert.Contains("data-kind=\"pickup\"", planned, StringComparison.Ordinal);
+        Guid barrelStop;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            barrelStop = (await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().DeliveryStops.AsNoTracking().SingleAsync(item => item.CollectionRequestId == barrel)).Id;
+        }
+
+        await owner.PostAsync(route + "/stops", planned, ("stop", barrelStop.ToString()), ("action", "remove"));
+        Assert.Equal(Vixly.Operations.Domain.Collections.OperationsCollectionStatus.Requested, (await PickupRowAsync(tenant, barrel)).Status);
+        (HttpResponseMessage _, string again) = await owner.GetAsync(route);
+        Assert.Equal(route + "?done=changed", (await owner.PostAsync(route + "/stops", again, ("action", "add"), ("pickups", barrel.ToString()))).Response.Headers.Location?.OriginalString);
+        Assert.Equal(Vixly.Operations.Domain.Collections.OperationsCollectionStatus.Scheduled, (await PickupRowAsync(tenant, barrel)).Status);
+
+        // Out: one picked up (two pieces), one missed because the goods were not ready.
+        (HttpResponseMessage _, string toStart) = await owner.GetAsync(route);
+        Assert.Equal(route + "?done=started", (await owner.PostAsync(route + "/start", toStart)).Response.Headers.Location?.OriginalString);
+        Dictionary<Guid, Guid> stops;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            stops = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().DeliveryStops.AsNoTracking().Where(item => item.CollectionRequestId != null)
+                .ToDictionaryAsync(item => item.CollectionRequestId!.Value, item => item.Id);
+        }
+
+        (HttpResponseMessage _, string outPage) = await owner.GetAsync(route);
+        Assert.Contains("Save as picked up", WebUtility.HtmlDecode(outPage), StringComparison.Ordinal);
+        Assert.StartsWith(route + "?done=recorded", (await owner.PostAsync(route + "/stops/" + stops[household], outPage, ("outcome", "picked_up"), ("sender", "Ana Pierre"), ("pieces", "2")))
+            .Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.StartsWith(route + "?done=recorded", (await owner.PostAsync(route + "/stops/" + stops[barrel], outPage, ("outcome", "missed"), ("miss", "not_ready"), ("note", "")))
+            .Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(Vixly.Operations.Domain.Delivery.OperationsRouteStatus.Returned, (await RouteRowAsync(tenant, Guid.Parse(route[^36..]))).Status);
+
+        // Back at the warehouse: the pickup to receive is listed and received; the missed one shows why.
+        string toReceive = WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups?show=to_receive")).Html);
+        Assert.Contains(requests[1].Number, toReceive, StringComparison.Ordinal);
+        Assert.DoesNotContain(requests[0].Number, toReceive, StringComparison.Ordinal);
+        Assert.Contains("Goods not ready", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups?show=missed")).Html), StringComparison.Ordinal);
+        (HttpResponseMessage _, string receivePage) = await owner.GetAsync("/staff/pickups?show=to_receive");
+        Assert.Equal("/staff/pickups?show=received&done=received", (await owner.PostAsync("/staff/pickups/" + household + "/receive", receivePage)).Response.Headers.Location?.OriginalString);
+        Assert.Contains("href=\"" + shipmentPath + "\"", (await owner.GetAsync("/staff/pickups?show=received")).Html, StringComparison.Ordinal);
+
+        // The pieces added at the counter: the shipment is booked and its invoice carries both pickup fees (15.00 for two pieces, 10.00 for the miss).
+        for (int index = 0; index < 2; index++)
+        {
+            (HttpResponseMessage _, string shipmentPage) = await owner.GetAsync(shipmentPath);
+            await owner.PostAsync(shipmentPath + "/parcels", shipmentPage, ("key", FormKey(shipmentPage, shipmentPath + "/parcels")), ("weight", "4"), ("length", "30"), ("width", "20"),
+                ("height", "10"), ("contents", "Clothes"), ("value", "60"));
+        }
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Billing.OperationsInvoice invoice = await context.Invoices.AsNoTracking()
+                .SingleAsync(item => item.ShipmentId == shipment && item.Kind == Vixly.Operations.Domain.Billing.OperationsInvoiceKind.Shipment);
+            Assert.Equal(new[] { 10m, 15m }, invoice.Lines.Where(line => line.ChargeKind == Vixly.Operations.Domain.Charges.OperationsChargeLineKind.DoorPickup)
+                .Select(line => line.Gross).OrderBy(amount => amount).ToArray());
+            Assert.All(await context.CollectionRequests.AsNoTracking().ToListAsync(), item => Assert.Equal(invoice.Id, item.InvoiceId));
+            List<string> codes = await context.TrackingEvents.AsNoTracking().Where(item => item.SubjectId == shipment).Select(item => item.Code).ToListAsync();
+            Assert.Equal(2, codes.Count(item => item == Vixly.Operations.Domain.Tracking.OperationsTrackingCodes.DoorPickupBooked));
+            Assert.Contains(Vixly.Operations.Domain.Tracking.OperationsTrackingCodes.DoorPickupCollected, codes);
+            Assert.Contains(Vixly.Operations.Domain.Tracking.OperationsTrackingCodes.DoorPickupMissed, codes);
+            Assert.Contains(Vixly.Operations.Domain.Tracking.OperationsTrackingCodes.DoorPickupReceived, codes);
+
+            // Booked twice, on the way twice, picked up, missed, received.
+            Assert.Equal(7, await context.OutboxMessages.CountAsync(item => item.TenantId == tenant
+                && item.Type == Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType));
+        }
+
+        // The plan loses door pickup: a pickup still requested is withdrawn and its customer told; the routes stay for what is on them.
+        (HttpResponseMessage _, string newForm) = await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=33012");
+        (HttpResponseMessage _, string openShipment) = await owner.GetAsync(customerPath);
+        (HttpResponseMessage another, string _) = await owner.PostAsync(customerPath + "/shipments", openShipment, ("key", FormKey(openShipment, customerPath + "/shipments")),
+            ("origin", origin.ToString()), ("destination", destination.ToString()), ("delivery", "pickup"), ("service", "air_standard"), ("parcelCount", "1"), ("recipient", "Jean Baptiste"),
+            ("recipientPhone", "+50937000000"));
+        Guid second = Guid.Parse(Regex.Match(another.Headers.Location?.OriginalString ?? string.Empty, "[0-9a-f-]{36}").Value);
+        (HttpResponseMessage _, string secondForm) = await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=33012");
+        await owner.PostAsync("/staff/pickups/new", secondForm, ("key", Guid.NewGuid().ToString("N")), ("customerId", customer.ToString()), ("customer", code), ("postalCode", "33012"),
+            ("date", date), ("ready", "10:00"), ("shipment", second.ToString()), ("line1", "12 Palm Street"), ("line2", ""), ("city", "Hollywood"), ("region", "FL"),
+            ("phone", "+1 954 555 0100"), ("pieces", "1"), ("weight", ""), ("contents", "Box"), ("note", ""));
+        _host.Features.Tenants[tenant] = OperationsPlanFeatures.All with { ModulesOff = new HashSet<string>(StringComparer.Ordinal) { Vixly.Operations.Application.Plans.OperationsPlanModules.DoorPickup } };
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Collections.OperationsDoorPickupWithdrawals>()
+                .RunAsync(tenant, "pickuproute", DateTimeOffset.UtcNow, CancellationToken.None));
+        }
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.Collections.OperationsCollectionRequest withdrawn = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CollectionRequests.AsNoTracking()
+                .SingleAsync(item => item.ShipmentId == second);
+            Assert.Equal((Vixly.Operations.Domain.Collections.OperationsCollectionStatus.Cancelled, true), (withdrawn.Status, withdrawn.Withdrawn));
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(route)).Response.StatusCode);
+        _ = newForm;
+    }
+
+    // Owner, 2026-12-02 (4.0.310): the driver collects the fee at the door when the company says so; four email switches; pieces by kind.
+    [SqlServerFact]
+    public async Task DoorPickup_CashAtTheDoor_EmailSwitches_AndPiecesByKind()
+    {
+        Guid tenant = NewTenant("pickupcash", "Pickup Cash");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("pickupcash");
+        using CookieClient _owner = owner;
+        Guid origin = await WarehouseAsync(tenant);
+        (Guid destination, Guid _) = await DestinationsAsync(tenant, clearsCustoms: false, withHub: false);
+        (Guid customer, string code) = await CustomerAsync(tenant, "ana.cash@example.com");
+        Guid barrelKind;
+        Guid boxKind;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Charges.OperationsItemType barrelType = Vixly.Operations.Domain.Charges.OperationsItemType.Create(tenant, "Barrel", null, DateTimeOffset.UtcNow);
+            Vixly.Operations.Domain.Charges.OperationsItemType boxType = Vixly.Operations.Domain.Charges.OperationsItemType.Create(tenant, "Box", null, DateTimeOffset.UtcNow);
+            context.AddRange(barrelType, boxType);
+            await context.SaveChangesAsync();
+            (barrelKind, boxKind) = (barrelType.Id, boxType.Id);
+        }
+
+        // The cash policy (off until ticked) and two of the four emails.
+        (HttpResponseMessage _, string settings) = await owner.GetAsync("/staff/settings/door-pickup");
+        Assert.Contains("name=\"cashAtDoor\"", settings, StringComparison.Ordinal);
+        Assert.DoesNotContain("name=\"cashAtDoor\" value=\"true\" checked", settings, StringComparison.Ordinal);
+        await owner.PostAsync("/staff/settings/door-pickup", settings, ("offered", "true"), ("cashAtDoor", "true"));
+        Assert.Contains("checked", Regex.Match((await owner.GetAsync("/staff/settings/door-pickup")).Html, "<input[^>]*name=\"cashAtDoor\"[^>]*>").Value, StringComparison.Ordinal);
+        (HttpResponseMessage _, string events) = await owner.GetAsync("/staff/settings/events");
+        Assert.Contains("data-door-pickup-emails", events, StringComparison.Ordinal);
+        Assert.Equal("/staff/settings/events?done=1", (await owner.PostAsync("/staff/settings/events", events, ("emails", "true"), ("doorPickupShown", "true"),
+            ("doorPickup", "OnTheWay"), ("doorPickup", "Received"))).Response.Headers.Location?.OriginalString);
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings saved = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().TenantSettings.AsNoTracking().SingleAsync();
+            Assert.Equal((Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.OnTheWay | Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.Received, true),
+                (saved.DoorPickupNotices, saved.DoorPickupCashAtDoor));
+        }
+
+        (HttpResponseMessage _, string blank) = await owner.GetAsync("/staff/settings/door-pickup/areas/new");
+        await owner.PostAsync("/staff/settings/door-pickup/areas", blank,
+            ("name", "Broward"), ("warehouse", origin.ToString()), ("postal", "330*"), ("cities", ""),
+            ("weekdays", "Monday"), ("weekdays", "Tuesday"), ("weekdays", "Wednesday"), ("weekdays", "Thursday"), ("weekdays", "Friday"), ("weekdays", "Saturday"), ("weekdays", "Sunday"),
+            ("from", "09:00"), ("to", "17:00"), ("cutoffDays", "1"), ("cutoffTime", "17:00"), ("capacity", ""), ("fee", "PerPickup"), ("amount", "15.00"), ("freeFrom", "3"), ("missed", "10.00"));
+        (HttpResponseMessage _, string deliverySettings) = await owner.GetAsync("/staff/settings/delivery");
+        await owner.PostAsync("/staff/settings/delivery", deliverySettings, ("recording", "Sheet"), ("tries", "1"), ("afterFailed", "ReturnToOrigin"), ("proofs", "Signature"));
+
+        string customerPath = "/staff/counter/customers/" + customer;
+        (HttpResponseMessage _, string customerPage) = await owner.GetAsync(customerPath);
+        (HttpResponseMessage created, string _) = await owner.PostAsync(customerPath + "/shipments", customerPage, ("key", FormKey(customerPage, customerPath + "/shipments")),
+            ("origin", origin.ToString()), ("destination", destination.ToString()), ("delivery", "pickup"), ("service", "air_standard"), ("parcelCount", "3"), ("recipient", "Jean Baptiste"),
+            ("recipientPhone", "+50937000000"));
+        Guid shipment = Guid.Parse(Regex.Match(created.Headers.Location?.OriginalString ?? string.Empty, "[0-9a-f-]{36}").Value);
+
+        // Pieces by kind: offered, the total is their sum; a kind the company does not have is refused.
+        (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/pickups/new?customer=" + code + "&postal=33012");
+        Assert.Contains("data-door-pickup-kinds", form, StringComparison.Ordinal);
+        Assert.Contains("name=\"kind." + barrelKind + "\"", form, StringComparison.Ordinal);
+        string date = Regex.Match(form, "<option value=\"(?<date>\\d{4}-\\d{2}-\\d{2})\"").Groups["date"].Value;
+        (string, string)[] Booking(string contents, string pieces, params (string, string)[] kinds) => new[] { ("key", Guid.NewGuid().ToString("N")), ("customerId", customer.ToString()),
+            ("customer", code), ("postalCode", "33012"), ("date", date), ("ready", "10:00"), ("shipment", shipment.ToString()), ("line1", "12 Palm Street"), ("line2", ""),
+            ("city", "Hollywood"), ("region", "FL"), ("phone", "+1 954 555 0100"), ("pieces", pieces), ("weight", ""), ("contents", contents), ("note", "") }.Concat(kinds).ToArray();
+        Assert.Contains("must add up to the number of pieces", WebUtility.HtmlDecode((await owner.PostAsync("/staff/pickups/new", form,
+            Booking("Unknown kind", "1", ("kind." + Guid.NewGuid(), "1")))).Html), StringComparison.Ordinal);
+        Assert.StartsWith("/staff/pickups?done=booked", (await owner.PostAsync("/staff/pickups/new", form,
+            Booking("Household goods", "9", ("kind." + barrelKind, "1"), ("kind." + boxKind, "1")))).Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.StartsWith("/staff/pickups?done=booked", (await owner.PostAsync("/staff/pickups/new", form, Booking("Tools", "1"))).Response.Headers.Location?.OriginalString,
+            StringComparison.Ordinal);
+
+        List<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> requests;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            requests = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CollectionRequests.AsNoTracking().OrderBy(item => item.Contents).ToListAsync();
+        }
+
+        Assert.Equal(2, requests.Count);
+        Guid household = requests[0].Id;
+        Guid tools = requests[1].Id;
+        Assert.Equal((2, "1 Barrel, 1 Box"), (requests[0].Pieces, requests[0].KindsLine));
+        Assert.Contains("1 Barrel, 1 Box", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups")).Html), StringComparison.Ordinal);
+
+        // On a route: the driver is told what to collect; one pays at the door, the other cannot.
+        string desk = "/staff/delivery?warehouse=" + origin;
+        (HttpResponseMessage _, string deskPage) = await owner.GetAsync(desk);
+        string route = Regex.Match((await owner.PostAsync("/staff/delivery", deskPage, ("warehouse", origin.ToString()), ("key", Key()), ("date", date), ("driverName", "Paul"),
+            ("pickups", household.ToString()), ("pickups", tools.ToString()))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/delivery/routes/[0-9a-f-]{36}").Value;
+        Assert.NotEmpty(route);
+        (HttpResponseMessage _, string toStart) = await owner.GetAsync(route);
+        Assert.Equal(route + "?done=started", (await owner.PostAsync(route + "/start", toStart)).Response.Headers.Location?.OriginalString);
+        Dictionary<Guid, Guid> stops;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            stops = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().DeliveryStops.AsNoTracking().Where(item => item.CollectionRequestId != null)
+                .ToDictionaryAsync(item => item.CollectionRequestId!.Value, item => item.Id);
+        }
+
+        (HttpResponseMessage _, string outPage) = await owner.GetAsync(route);
+        Assert.Contains("data-pickup-collect", outPage, StringComparison.Ordinal);
+        Assert.Contains("Collect 15.00", WebUtility.HtmlDecode(outPage), StringComparison.Ordinal);
+        Assert.Contains("name=\"notPaid\"", outPage, StringComparison.Ordinal);
+        Assert.StartsWith(route + "?done=recorded", (await owner.PostAsync(route + "/stops/" + stops[household], outPage, ("outcome", "picked_up"), ("sender", "Ana Pierre"), ("pieces", "2")))
+            .Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.StartsWith(route + "?done=recorded", (await owner.PostAsync(route + "/stops/" + stops[tools], outPage, ("outcome", "picked_up"), ("sender", "Ana Pierre"), ("pieces", "1"),
+            ("notPaid", "true"))).Response.Headers.Location?.OriginalString, StringComparison.Ordinal);
+
+        Vixly.Operations.Domain.Billing.OperationsInvoice atDoor;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            atDoor = await context.Invoices.AsNoTracking().SingleAsync(item => item.Kind == Vixly.Operations.Domain.Billing.OperationsInvoiceKind.DoorPickup);
+            Assert.Equal(shipment, atDoor.ShipmentId);
+            Assert.Equal(new[] { 15m }, atDoor.Lines.Select(line => line.Gross).ToArray());
+            Vixly.Operations.Domain.Collections.OperationsCollectionRequest paid = await context.CollectionRequests.AsNoTracking().SingleAsync(item => item.Id == household);
+            Vixly.Operations.Domain.Collections.OperationsCollectionRequest unpaid = await context.CollectionRequests.AsNoTracking().SingleAsync(item => item.Id == tools);
+            Assert.Equal((true, (Guid?)atDoor.Id), (paid.PaidAtDoor, paid.InvoiceId));
+            Assert.Equal((false, (Guid?)null), (unpaid.PaidAtDoor, unpaid.InvoiceId));
+            Assert.Equal(15m, (await context.DeliveryStops.AsNoTracking().SingleAsync(item => item.Id == stops[household])).CashCollected);
+            Assert.Equal(0m, (await context.DeliveryStops.AsNoTracking().SingleAsync(item => item.Id == stops[tools])).CashCollected);
+
+            // Booked twice and on the way twice; "picked up" is switched off.
+            Assert.Equal(4, await context.OutboxMessages.CountAsync(item => item.TenantId == tenant
+                && item.Type == Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType));
+        }
+
+        Assert.Contains("Paid at the door", WebUtility.HtmlDecode((await owner.GetAsync("/staff/pickups?show=to_receive")).Html), StringComparison.Ordinal);
+
+        // Settled once the cash is paid in at the cashier.
+        (HttpResponseMessage _, string backPage) = await owner.GetAsync(route);
+        Assert.Contains("still unpaid", WebUtility.HtmlDecode((await owner.PostAsync(route + "/settle", backPage, ("handedIn", "15.00"))).Html), StringComparison.Ordinal);
+        (HttpResponseMessage _, string drawers) = await owner.GetAsync("/staff/cashier/drawers");
+        await owner.PostAsync("/staff/cashier/drawers/open", drawers, ("warehouse", origin.ToString()), ("float", "20"));
+        (HttpResponseMessage _, string payPage) = await owner.GetAsync("/staff/cashier/invoices/" + atDoor.Id);
+        await owner.PostAsync("/staff/cashier/invoices/" + atDoor.Id + "/pay", payPage, ("key", Key()), ("method_1", "Cash"), ("amount_1", "15.00"));
+        (HttpResponseMessage _, string paidIn) = await owner.GetAsync(route);
+        Assert.Equal(route + "?done=settled", (await owner.PostAsync(route + "/settle", paidIn, ("handedIn", "15.00"))).Response.Headers.Location?.OriginalString);
+    }
+
+    private async Task<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> PickupRowAsync(Guid tenant, Guid requestId)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        return await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().CollectionRequests.AsNoTracking().SingleAsync(item => item.Id == requestId);
+    }
+
+    private async Task<Vixly.Operations.Domain.Delivery.OperationsDeliveryRoute> RouteRowAsync(Guid tenant, Guid routeId)
+    {
+        await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
+        scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+        return await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().DeliveryRoutes.AsNoTracking().SingleAsync(item => item.Id == routeId);
+    }
+
     // Owner, 2026-11-07: the release version on the staff menu and the health check, never on the company's website; every stylesheet and script
     // address carries a fingerprint of its content, never a date typed by hand.
     [SqlServerFact]

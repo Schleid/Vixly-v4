@@ -14,6 +14,7 @@ IMPORTANT NOTES:
 - Events keep the words they were written with
 =========================================================
 *@
+@using Vixly.Operations.Domain.Collections
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@T["ui.event_settings.title"]" Company="@Company" Section="event_settings" Error="@Error" Info="@Info">
@@ -30,6 +31,23 @@ IMPORTANT NOTES:
                     <span>@T["ui.event_settings.pickup_emails"]</span>
                 </label>
             </div>
+            @* Owner, 2026-12-02: the door pickup progress emails, one switch each; shown while the plan includes door pickup. *@
+            @if (DoorPickup)
+            {
+                <fieldset class="ops-event-settings-group-card" data-door-pickup-emails>
+                    <legend class="ops-event-settings-legend">@T["ui.event_settings.door_pickup"]</legend>
+                    <input type="hidden" name="doorPickupShown" value="true" />
+                    <div class="ops-event-checkbox-grid">
+                        @foreach (OperationsDoorPickupNotices notice in new[] { OperationsDoorPickupNotices.OnTheWay, OperationsDoorPickupNotices.PickedUp, OperationsDoorPickupNotices.Missed, OperationsDoorPickupNotices.Received })
+                        {
+                            <label class="ops-checkbox-label ops-event-checkbox-card">
+                                <input type="checkbox" name="doorPickup" value="@notice" checked="@DoorPickupNotices.HasFlag(notice)" />
+                                <span>@T["ui.event_settings.door_pickup." + notice]</span>
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
             @foreach (OperationsEventKind kind in new[] { OperationsEventKind.Delay, OperationsEventKind.Exception })
             {
                 <fieldset class="ops-event-settings-group-card">
@@ -103,6 +121,10 @@ IMPORTANT NOTES:
     [Parameter] public string? Company { get; set; }
 
     [Parameter] public bool EventEmails { get; set; }
+
+    [Parameter] public OperationsDoorPickupNotices DoorPickupNotices { get; set; } = OperationsDoorPickupNotices.All;
+
+    [Parameter] public bool DoorPickup { get; set; }
 
     [Parameter] public bool PickupEmails { get; set; } = true;
 

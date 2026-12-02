@@ -64,11 +64,9 @@ IMPORTANT NOTES:
             ("counter", "/staff/counter", "counter", new[] { OperationsPermissions.CounterServe }),
             ("quotes", "/staff/quotes", "quotes", new[] { OperationsPermissions.QuotesCreate }),
             ("customers", "/staff/customers", "customers", new[] { OperationsPermissions.CustomersView, OperationsPermissions.CustomersLookup }),
-            ("credit", "/staff/credit", "credit", new[] { OperationsPermissions.CustomersCredit }),
             ("cashier", "/staff/cashier", "cashier", new[] { OperationsPermissions.PaymentsTake }),
             ("verify", "/staff/cashier/verify", "verify", new[] { OperationsPermissions.PaymentsConfirm }),
             ("invoices", "/staff/invoices", "invoices", new[] { OperationsPermissions.InvoicesView }),
-            ("credit_requests", "/staff/invoices/credits", "credit_requests", new[] { OperationsPermissions.CreditsApprove, OperationsPermissions.CompanyShipmentsApprove }),
             ("pickup", "/staff/pickup", "pickup", new[] { OperationsPermissions.PickupRelease }),
             ("shipments", "/staff/shipments", "shipments", new[] { OperationsPermissions.ShipmentsView })
         }),
@@ -87,11 +85,16 @@ IMPORTANT NOTES:
             ("dispatches", "/staff/dispatches", "dispatches", new[] { OperationsPermissions.DispatchesManage }),
             ("arrivals", "/staff/arrivals", "arrivals", new[] { OperationsPermissions.ArrivalsReceive, OperationsPermissions.CustomsRecord }),
             ("events", "/staff/events", "events", new[] { OperationsPermissions.EventsView, OperationsPermissions.EventsAdd }),
+            // Owner, 2026-12-01: door pickups booked by customers or by staff (a plan feature; hidden while the plan leaves it out).
+            ("door_pickups", "/staff/pickups", "door_pickups", new[] { OperationsPermissions.DoorPickupsManage }),
             ("delivery", "/staff/delivery", "delivery", new[] { OperationsPermissions.DeliveryPlan }),
             ("drive", "/staff/drive", "drive", new[] { OperationsPermissions.DeliveryDrive })
         }),
         ("back_office", new[]
         {
+            // Owner, 2026-12-02: credit accounts and credits to approve are back-office work (money owed and given back), not the front desk.
+            ("credit", "/staff/credit", "credit", new[] { OperationsPermissions.CustomersCredit }),
+            ("credit_requests", "/staff/invoices/credits", "credit_requests", new[] { OperationsPermissions.CreditsApprove, OperationsPermissions.CompanyShipmentsApprove }),
             ("bills", "/staff/bills", "bills", new[] { OperationsPermissions.BillsEnter, OperationsPermissions.BillsApprove, OperationsPermissions.CostsView }),
             ("profit", "/staff/profit", "profit", new[] { OperationsPermissions.CostsView }),
             ("reports", "/staff/reports", "reports", new[] { OperationsPermissions.ReportsOperations, OperationsPermissions.ReportsFinance }),
@@ -131,6 +134,8 @@ IMPORTANT NOTES:
             ("credit_settings", "/staff/settings/credit", "credit_settings", new[] { OperationsPermissions.SettingsView }),
             ("pickup_settings", "/staff/settings/pickup", "pickup_settings", new[] { OperationsPermissions.SettingsView }),
             ("delivery_settings", "/staff/settings/delivery", "delivery_settings", new[] { OperationsPermissions.SettingsView }),
+            // Owner, 2026-12-01: door pickup areas and calendar (a plan feature; hidden while the plan leaves it out).
+            ("door_pickup", "/staff/settings/door-pickup", "door_pickup", new[] { OperationsPermissions.SettingsView }),
             ("bundle_settings", "/staff/settings/bundles", "bundle_settings", new[] { OperationsPermissions.SettingsView }),
             ("event_settings", "/staff/settings/events", "event_settings", new[] { OperationsPermissions.SettingsView }),
             ("inspection_setup", "/staff/inspection/setup", "inspection_setup", new[] { OperationsPermissions.InspectionConfigure }),
@@ -185,6 +190,8 @@ IMPORTANT NOTES:
         "delivery" => "M1 4h13v12H1zM14 8h4l3 4v4h-7M5.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M17.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3",
         "drive" => "M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
         "delivery_settings" => "M1 4h13v12H1zM14 8h4l3 4v4h-7M7.5 7v6M4.5 10h6",
+        "door_pickup" => "M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5M16 3v4",
+        "door_pickups" => "M3 11 12 4l9 7M5 10v10h14V10M3 21h18M9 14h6",
         "arrivals" => "M22 8H9V19h13zM9 12H5l-3 4v3h7M18 22a2 2 0 1 0 0-4M12 3v6M9 6l3 3 3-3",
         "event_settings" => "M12 8v4l3 2M3 12h2M19 12h2M12 3v2M12 19v2",
         "carriers" => "M2 12h20M12 2l3 10-3 10-3-10 3-10ZM5 7l14 10M19 7 5 17",

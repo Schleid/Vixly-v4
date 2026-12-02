@@ -84,7 +84,7 @@ IMPORTANT NOTES:
     }
     @if (Card.CanEdit && Card.Warehouses.Count > 0)
     {
-        <form method="post" action="/staff/settings/payments/card/readers" class="ops-editor__inline">
+        <form method="post" action="/staff/settings/payments/card/readers" class="ops-editor__inline ops-card-reader-form">
             <AntiforgeryToken />
             <label>@T["ui.cards.reader_warehouse"]
                 <select name="warehouse">

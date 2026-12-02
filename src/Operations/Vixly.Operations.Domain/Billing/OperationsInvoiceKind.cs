@@ -24,5 +24,8 @@ public enum OperationsInvoiceKind
     Destination = 3,
 
     // Credit accounts (owner, 2026-11-11): the month's interest on a credit account's overdue charges, charged to the account.
-    Interest = 4
+    Interest = 4,
+
+    // Door pickup (owner, 2026-12-02): the pickup fee the driver collected at the door, when the company's policy says so.
+    DoorPickup = 5
 }

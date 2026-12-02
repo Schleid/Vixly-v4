@@ -65,7 +65,7 @@ public sealed class HelpRulesTests
             foreach (string suffix in prefixes) routes.Add(prefix.TrimEnd('/') + suffix);
         HashSet<string> conditions = plane switch
         {
-            "Customer" => new() { "card_payments", "text_notices", "credit_account", "insurance" },
+            "Customer" => new() { "card_payments", "text_notices", "credit_account", "insurance", "door_pickup" },
             "Operations" => new() { "partner_agents", "text_messages", "tenant_api", "website_theme", "website_content", "training_data", "owner_or_admin" },
             _ => []
         };

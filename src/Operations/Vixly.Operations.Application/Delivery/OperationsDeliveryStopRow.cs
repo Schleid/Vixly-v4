@@ -43,4 +43,20 @@ public sealed record OperationsDeliveryStopRow(Guid Id, int Sequence, Guid Shipm
 
     // Unpaid and nothing to collect for it: it cannot be delivered (cash on delivery off, or a payment awaiting confirmation).
     public bool Blocked { get; init; }
+
+    // Door pickup step 3: a pickup at the sender's address (Number is the pickup's; Parcels the pieces asked for).
+    public bool Pickup { get; init; }
+
+    public string? Window { get; init; }
+
+    public string? Contents { get; init; }
+
+    public string? PickupNote { get; init; }
+
+    public int? PiecesTaken { get; init; }
+
+    public string? ShipmentNumber { get; init; }
+
+    // Owner, 2026-12-02: the company's policy; the driver collects the pickup fee at the door.
+    public bool CollectAtDoor { get; init; }
 }

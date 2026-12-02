@@ -40,5 +40,8 @@ public enum PlatformPlanFeature
     Supplies = 15,
     HomeDelivery = 16,
     SupportDesk = 17,
-    Payables = 18
+    Payables = 18,
+
+    // Owner, 2026-12-01/02: door pickup (pickup areas, calendar, requests, pickup stops) is sold as a plan feature; no plan has it until an administrator adds it.
+    DoorPickup = 19
 }

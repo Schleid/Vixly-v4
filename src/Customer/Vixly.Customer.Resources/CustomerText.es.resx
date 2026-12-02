@@ -2499,4 +2499,217 @@
   <data name="ui.profile.terms_accepted_on" xml:space="preserve">
     <value>Aceptadas el {date}.</value>
   </data>
+  <data name="ui.nav.pickups" xml:space="preserve">
+    <value>Recogidas</value>
+  </data>
+  <data name="ui.pickups.title" xml:space="preserve">
+    <value>Recogidas a domicilio</value>
+  </data>
+  <data name="ui.pickups.new" xml:space="preserve">
+    <value>Solicitar una recogida</value>
+  </data>
+  <data name="ui.pickups.back" xml:space="preserve">
+    <value>Volver a mis recogidas</value>
+  </data>
+  <data name="ui.pickups.none" xml:space="preserve">
+    <value>Todavía no tiene recogidas.</value>
+  </data>
+  <data name="ui.pickups.number" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="ui.pickups.date" xml:space="preserve">
+    <value>Fecha de recogida</value>
+  </data>
+  <data name="ui.pickups.address" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="ui.pickups.pieces" xml:space="preserve">
+    <value>Bultos</value>
+  </data>
+  <data name="ui.pickups.price" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="ui.pickups.status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="ui.pickups.cancel" xml:space="preserve">
+    <value>Cancelar la recogida</value>
+  </data>
+  <data name="ui.pickups.free" xml:space="preserve">
+    <value>Gratis</value>
+  </data>
+  <data name="ui.pickups.full" xml:space="preserve">
+    <value>Completo</value>
+  </data>
+  <data name="ui.pickups.cutoff_hint" xml:space="preserve">
+    <value>Puede cancelar una recogida hasta su plazo de reserva.</value>
+  </data>
+  <data name="ui.pickups.status.Requested" xml:space="preserve">
+    <value>Solicitada</value>
+  </data>
+  <data name="ui.pickups.status.Scheduled" xml:space="preserve">
+    <value>Programada</value>
+  </data>
+  <data name="ui.pickups.status.PickedUp" xml:space="preserve">
+    <value>Recogida</value>
+  </data>
+  <data name="ui.pickups.status.Missed" xml:space="preserve">
+    <value>Fallida</value>
+  </data>
+  <data name="ui.pickups.status.Received" xml:space="preserve">
+    <value>Recibida en el almacén</value>
+  </data>
+  <data name="ui.pickups.status.Cancelled" xml:space="preserve">
+    <value>Cancelada</value>
+  </data>
+  <data name="ui.pickups.done.booked" xml:space="preserve">
+    <value>Su recogida está reservada. Le enviamos un correo con los detalles.</value>
+  </data>
+  <data name="ui.pickups.done.cancelled" xml:space="preserve">
+    <value>Su recogida está cancelada.</value>
+  </data>
+  <data name="ui.pickups.find" xml:space="preserve">
+    <value>Ver las fechas de recogida</value>
+  </data>
+  <data name="ui.pickups.not_covered" xml:space="preserve">
+    <value>Todavía no recogemos en este código postal. Puede llevar su mercancía a uno de nuestros almacenes.</value>
+  </data>
+  <data name="ui.pickups.hours" xml:space="preserve">
+    <value>Horario de recogida</value>
+  </data>
+  <data name="ui.pickups.per_pickup" xml:space="preserve">
+    <value>{amount} por recogida</value>
+  </data>
+  <data name="ui.pickups.per_piece" xml:space="preserve">
+    <value>{amount} por bulto</value>
+  </data>
+  <data name="ui.pickups.free_from" xml:space="preserve">
+    <value>gratis a partir de {pieces} bultos</value>
+  </data>
+  <data name="ui.pickups.cutoff_same_day" xml:space="preserve">
+    <value>Reserve antes de las {time} del día de la recogida.</value>
+  </data>
+  <data name="ui.pickups.cutoff_days_before" xml:space="preserve">
+    <value>Reserve antes de las {time}, {days} día(s) antes de la recogida.</value>
+  </data>
+  <data name="ui.pickups.no_shipment" xml:space="preserve">
+    <value>Una recogida es para uno de sus envíos que sale del almacén de esta zona. Cree primero el envío.</value>
+  </data>
+  <data name="ui.pickups.new_shipment" xml:space="preserve">
+    <value>Nuevo envío</value>
+  </data>
+  <data name="ui.pickups.no_dates" xml:space="preserve">
+    <value>No hay fechas de recogida abiertas en las próximas semanas. Inténtelo más tarde.</value>
+  </data>
+  <data name="ui.pickups.ready" xml:space="preserve">
+    <value>Mercancía lista desde</value>
+  </data>
+  <data name="ui.pickups.shipment" xml:space="preserve">
+    <value>Envío</value>
+  </data>
+  <data name="ui.pickups.phone" xml:space="preserve">
+    <value>Teléfono el día de la recogida</value>
+  </data>
+  <data name="ui.pickups.weight" xml:space="preserve">
+    <value>Peso total (opcional)</value>
+  </data>
+  <data name="ui.pickups.contents" xml:space="preserve">
+    <value>Qué recogemos</value>
+  </data>
+  <data name="ui.pickups.note" xml:space="preserve">
+    <value>Nota para el conductor (opcional)</value>
+  </data>
+  <data name="ui.pickups.book" xml:space="preserve">
+    <value>Reservar la recogida</value>
+  </data>
+  <data name="ops.collections.not_offered" xml:space="preserve">
+    <value>La recogida a domicilio no está disponible.</value>
+  </data>
+  <data name="ops.collections.not_covered" xml:space="preserve">
+    <value>No recogemos en esta dirección.</value>
+  </data>
+  <data name="ops.collections.date_closed" xml:space="preserve">
+    <value>Esta fecha ya no se puede reservar. Elija otra fecha.</value>
+  </data>
+  <data name="ops.collections.date_full" xml:space="preserve">
+    <value>Esta fecha está completa. Elija otra fecha.</value>
+  </data>
+  <data name="ops.collections.shipment_invalid" xml:space="preserve">
+    <value>Elija uno de sus envíos que sale del almacén de esta zona.</value>
+  </data>
+  <data name="ops.collections.pieces_invalid" xml:space="preserve">
+    <value>Indique entre 1 y 200 bultos.</value>
+  </data>
+  <data name="ops.collections.weight_invalid" xml:space="preserve">
+    <value>Indique un peso mayor que cero o déjelo vacío.</value>
+  </data>
+  <data name="ops.collections.ready_invalid" xml:space="preserve">
+    <value>Elija una hora dentro del horario de recogida.</value>
+  </data>
+  <data name="ops.collections.phone_required" xml:space="preserve">
+    <value>Indique un teléfono para el día de la recogida.</value>
+  </data>
+  <data name="ops.collections.contents_required" xml:space="preserve">
+    <value>Indique qué recogemos (300 caracteres como máximo).</value>
+  </data>
+  <data name="ops.collections.note_invalid" xml:space="preserve">
+    <value>La nota es demasiado larga (300 caracteres como máximo).</value>
+  </data>
+  <data name="ops.collections.not_requested" xml:space="preserve">
+    <value>Esta recogida ya no se puede cambiar.</value>
+  </data>
+  <data name="ops.collections.too_late" xml:space="preserve">
+    <value>El plazo para cambiar esta recogida ha pasado. Contáctenos.</value>
+  </data>
+  <data name="ops.collections.request_not_found" xml:space="preserve">
+    <value>No se encontró esta recogida.</value>
+  </data>
+  <data name="ui.pickups.withdrawn" xml:space="preserve">
+    <value>Cancelada: la recogida a domicilio ya no se ofrece</value>
+  </data>
+  <data name="ui.pickups.miss.not_ready" xml:space="preserve">
+    <value>Mercancía no lista</value>
+  </data>
+  <data name="ui.pickups.miss.no_one_there" xml:space="preserve">
+    <value>No había nadie</value>
+  </data>
+  <data name="ui.pickups.miss.refused" xml:space="preserve">
+    <value>Rechazado</value>
+  </data>
+  <data name="ui.pickups.miss.address_wrong" xml:space="preserve">
+    <value>Dirección incorrecta</value>
+  </data>
+  <data name="ui.pickups.miss.other" xml:space="preserve">
+    <value>Otro</value>
+  </data>
+  <data name="ui.tracking.door_pickup_booked" xml:space="preserve">
+    <value>Recogida a domicilio {number} reservada para el {date}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_collected" xml:space="preserve">
+    <value>Recogido en la dirección del remitente: {pieces} bulto(s) ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_missed" xml:space="preserve">
+    <value>Recogida a domicilio {number} fallida: {miss}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_received" xml:space="preserve">
+    <value>Mercancía recogida recibida en {warehouse} ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_cancelled" xml:space="preserve">
+    <value>Recogida a domicilio {number} cancelada</value>
+  </data>
+  <data name="ui.invoices.kind.door_pickup" xml:space="preserve">
+    <value>Recogida a domicilio</value>
+  </data>
+  <data name="ui.pickups.kinds" xml:space="preserve">
+    <value>Bultos por tipo (opcional)</value>
+  </data>
+  <data name="ui.pickups.kinds_hint" xml:space="preserve">
+    <value>Indique cuántos de cada tipo, o déjelo vacío. Si los indica, el número de bultos es su total.</value>
+  </data>
+  <data name="ui.pickups.paid_at_door" xml:space="preserve">
+    <value>Pagado en la puerta</value>
+  </data>
+  <data name="ops.collections.kinds_invalid" xml:space="preserve">
+    <value>Los bultos por tipo deben sumar el número de bultos, como máximo diez tipos, cada uno una vez.</value>
+  </data>
 </root>

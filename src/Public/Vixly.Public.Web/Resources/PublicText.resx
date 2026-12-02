@@ -929,4 +929,7 @@
   <data name="public.contact.call" xml:space="preserve">
     <value>Prefer to talk? Call us:</value>
   </data>
+  <data name="public.plans.feature.door_pickup" xml:space="preserve">
+    <value>Door pickup: pickup areas, calendar and requests</value>
+  </data>
 </root>

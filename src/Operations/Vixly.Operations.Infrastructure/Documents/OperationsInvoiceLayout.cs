@@ -84,7 +84,7 @@ internal static class OperationsInvoiceLayout
                     });
                     row.RelativeItem().Column(about =>
                     {
-                        about.Item().Text(Word(invoice.Kind switch { OperationsInvoiceKind.Shipment => "shipment", OperationsInvoiceKind.Destination => "destination", _ => "order" })).FontSize(9).SemiBold();
+                        about.Item().Text(Word(invoice.Kind switch { OperationsInvoiceKind.Shipment => "shipment", OperationsInvoiceKind.Destination => "destination", OperationsInvoiceKind.DoorPickup => "door_pickup", _ => "order" })).FontSize(9).SemiBold();
                         about.Item().Text(invoice.Reference);
 
                         // Owner, 2026-10-28: the shipment's tracking number, once it is paid, on account or collect.

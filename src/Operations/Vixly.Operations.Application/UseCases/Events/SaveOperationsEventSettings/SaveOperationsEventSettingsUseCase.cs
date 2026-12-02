@@ -71,19 +71,25 @@ public sealed class SaveOperationsEventSettingsUseCase
             _settings.Add(settings);
         }
 
-        object before = new { emails = settings.EventEmails, disabled = settings.DisabledEventCauses, pickup = settings.PickupEmails };
+        object before = new { emails = settings.EventEmails, disabled = settings.DisabledEventCauses, pickup = settings.PickupEmails, doorPickup = settings.DoorPickupNotices.ToString() };
 
         try
         {
             settings.ChangeEvents(request.EventEmails, request.DisabledCauses, utcNow);
             settings.ChangePickupEmails(request.PickupEmails, utcNow);
+
+            if (request.DoorPickupNotices is { } notices)
+            {
+                settings.ChangeDoorPickupNotices(notices, utcNow);
+            }
         }
         catch (DomainException exception)
         {
             return SaveOperationsEventSettingsResponse.Failure(exception.Error);
         }
 
-        _audit.Record(access!.User.Id, "ops.events.settings_saved", nameof(OperationsTenantSettings), settings.Id, before: before, after: new { emails = settings.EventEmails, disabled = settings.DisabledEventCauses, pickup = settings.PickupEmails });
+        _audit.Record(access!.User.Id, "ops.events.settings_saved", nameof(OperationsTenantSettings), settings.Id, before: before, after: new { emails = settings.EventEmails, disabled = settings.DisabledEventCauses, pickup = settings.PickupEmails,
+            doorPickup = settings.DoorPickupNotices.ToString() });
         return await _unitOfWork.SaveChangesAsync(cancellationToken)
             ? SaveOperationsEventSettingsResponse.Success()
             : SaveOperationsEventSettingsResponse.Failure(OperationsCommonErrors.ConcurrencyConflict);

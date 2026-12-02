@@ -24,6 +24,10 @@ public sealed class GetOperationsDeliveryRouteResponse
 
     public bool Succeeded { get; private init; }
 
+    // Door pickup step 3: pickups waiting for a route at this warehouse.
+    public IReadOnlyList<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow> Pickups { get; private init; } =
+        Array.Empty<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>();
+
     public Error? Error { get; private init; }
 
     public Guid RouteId { get; private init; }
@@ -66,9 +70,9 @@ public sealed class GetOperationsDeliveryRouteResponse
 
     public string CurrencyCode { get; private init; } = string.Empty;
 
-    public static GetOperationsDeliveryRouteResponse Success(Guid routeId, string number, OperationsRouteStatus status, DateOnly serviceDate, string driverName, string warehouseName, string? timeZone, bool planner, bool canRecord, IReadOnlyList<OperationsDeliveryStopRow> stops, IReadOnlyList<OperationsDeliveryWaitingRow> waiting, decimal cashCollected, decimal? cashHandedIn, string? settleNote, string? cancelReason, bool cashPaidIn, OperationsDeliveryProofs proofs, OperationsDeliveryRecording recording, bool cashOnDelivery, string currencyCode)
+    public static GetOperationsDeliveryRouteResponse Success(Guid routeId, string number, OperationsRouteStatus status, DateOnly serviceDate, string driverName, string warehouseName, string? timeZone, bool planner, bool canRecord, IReadOnlyList<OperationsDeliveryStopRow> stops, IReadOnlyList<OperationsDeliveryWaitingRow> waiting, decimal cashCollected, decimal? cashHandedIn, string? settleNote, string? cancelReason, bool cashPaidIn, OperationsDeliveryProofs proofs, OperationsDeliveryRecording recording, bool cashOnDelivery, string currencyCode, IReadOnlyList<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>? pickups = null)
     {
-        return new GetOperationsDeliveryRouteResponse { Succeeded = true, RouteId = routeId, Number = number, Status = status, ServiceDate = serviceDate, DriverName = driverName, WarehouseName = warehouseName, TimeZone = timeZone, Planner = planner, CanRecord = canRecord, Stops = stops, Waiting = waiting, CashCollected = cashCollected, CashHandedIn = cashHandedIn, SettleNote = settleNote, CancelReason = cancelReason, CashPaidIn = cashPaidIn, Proofs = proofs, Recording = recording, CashOnDelivery = cashOnDelivery, CurrencyCode = currencyCode };
+        return new GetOperationsDeliveryRouteResponse { Succeeded = true, RouteId = routeId, Number = number, Status = status, ServiceDate = serviceDate, DriverName = driverName, WarehouseName = warehouseName, TimeZone = timeZone, Planner = planner, CanRecord = canRecord, Stops = stops, Waiting = waiting, CashCollected = cashCollected, CashHandedIn = cashHandedIn, SettleNote = settleNote, CancelReason = cancelReason, CashPaidIn = cashPaidIn, Proofs = proofs, Recording = recording, CashOnDelivery = cashOnDelivery, CurrencyCode = currencyCode, Pickups = pickups ?? Array.Empty<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>() };
     }
 
     public static GetOperationsDeliveryRouteResponse Failure(Error error)

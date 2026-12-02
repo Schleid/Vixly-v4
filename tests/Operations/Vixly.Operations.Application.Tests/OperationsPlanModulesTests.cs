@@ -53,6 +53,25 @@ public sealed class OperationsPlanModulesTests
         Assert.False(OperationsPlanModules.Hides(OperationsPlanModules.HiddenPages(OperationsPlanFeatures.All), "/staff/insurance"));
     }
 
+    // Door pickup step 3 (design section 4.9): door pickup without home delivery keeps the routes, for pickup stops; the delivery settings stay hidden.
+    [Fact]
+    public void DoorPickupWithoutHomeDelivery_KeepsTheRoutes()
+    {
+        OperationsPlanFeatures pickupOnly = OperationsPlanFeatures.All with { ModulesOff = new HashSet<string>(StringComparer.Ordinal) { OperationsPlanModules.HomeDelivery } };
+        IReadOnlySet<string> withheld = OperationsPlanModules.WithheldPermissions(pickupOnly);
+        IReadOnlyList<string> hidden = OperationsPlanModules.HiddenPages(pickupOnly);
+
+        Assert.DoesNotContain(OperationsPermissions.DeliveryPlan, withheld);
+        Assert.DoesNotContain(OperationsPermissions.DeliveryDrive, withheld);
+        Assert.False(OperationsPlanModules.Hides(hidden, "/staff/delivery/routes/1"));
+        Assert.False(OperationsPlanModules.Hides(hidden, "/staff/drive"));
+        Assert.True(OperationsPlanModules.Hides(hidden, "/staff/settings/delivery"));
+
+        // Neither: no routes at all.
+        Assert.Contains(OperationsPermissions.DeliveryPlan, OperationsPlanModules.WithheldPermissions(Lite()));
+        Assert.True(OperationsPlanModules.Hides(OperationsPlanModules.HiddenPages(Lite()), "/staff/delivery"));
+    }
+
     [Fact]
     public async Task TheGate_AnswersForTheCompanyInScope()
     {

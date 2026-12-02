@@ -72,6 +72,7 @@ public static class OperationsDeliveryEndpoints
                 DriverUserId = Guid.TryParse(form["driver"].ToString(), out Guid driver) ? driver : null,
                 DriverName = form["driverName"].ToString(),
                 ShipmentIds = Ids(form["shipments"]),
+                PickupIds = Ids(form["pickups"]),
                 RequestKey = Guid.TryParseExact(form["key"].ToString(), "N", out Guid key) ? key : null
             }, http.RequestAborted);
             return response.Succeeded
@@ -132,6 +133,7 @@ public static class OperationsDeliveryEndpoints
             {
                 RouteId = routeId,
                 AddShipmentIds = action == "add" ? Ids(form["shipments"]) : Array.Empty<Guid>(),
+                AddPickupIds = action == "add" ? Ids(form["pickups"]) : Array.Empty<Guid>(),
                 RemoveStopId = action == "remove" ? stop : null,
                 MoveStopId = action is "up" or "down" ? stop : null,
                 Up = action == "up"
@@ -172,6 +174,7 @@ public static class OperationsDeliveryEndpoints
         });
 
         staff.MapPost("/delivery/routes/{routeId:guid}/stops/{stopId:guid}", async (HttpContext http, Guid routeId, Guid stopId, RecordOperationsDeliveryStopUseCase record,
+            Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopUseCase pickup,
             GetOperationsDeliveryRouteUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
             (RecordOperationsDeliveryStopRequest? request, Error? invalid) = await ReadStopAsync(http, routeId, stopId);
@@ -181,10 +184,10 @@ public static class OperationsDeliveryEndpoints
                 return await RouteAsync(http, routeId, invalid, null, get, brand, errors);
             }
 
-            RecordOperationsDeliveryStopResponse response = await record.ExecuteAsync(OperationsCurrentUser.Context(http), request, http.RequestAborted);
-            return response.Succeeded
+            Error? refused = await RecordAnyAsync(http, request, record, pickup);
+            return refused is null
                 ? Results.Redirect("/staff/delivery/routes/" + routeId + "?done=recorded#stop-" + stopId.ToString("N"))
-                : await RouteAsync(http, routeId, response.Error, null, get, brand, errors);
+                : await RouteAsync(http, routeId, refused, null, get, brand, errors);
         }).WithMetadata(new Vixly.Operations.Web.Hosting.OperationsUploadLimit(PhotoMaxBytes + SignatureFieldMax + (64 * 1024)))
             .WithFormOptions(multipartBodyLengthLimit: PhotoMaxBytes + SignatureFieldMax + (64 * 1024));
 
@@ -234,15 +237,15 @@ public static class OperationsDeliveryEndpoints
 
         // Slice 12B (owner H-4): the same stop sent by the phone, now or later; answers in JSON so the phone keeps or drops it.
         staff.MapPost("/delivery/routes/{routeId:guid}/stops/{stopId:guid}/sync", async (HttpContext http, Guid routeId, Guid stopId, RecordOperationsDeliveryStopUseCase record,
-            OperationsErrorText errors) =>
+            Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopUseCase pickup, OperationsErrorText errors) =>
         {
             (RecordOperationsDeliveryStopRequest? request, Error? invalid) = await ReadStopAsync(http, routeId, stopId);
-            RecordOperationsDeliveryStopResponse? response = request is null ? null : await record.ExecuteAsync(OperationsCurrentUser.Context(http), request, http.RequestAborted);
+            Error? refused = request is null ? invalid : await RecordAnyAsync(http, request, record, pickup);
             http.Response.Headers.CacheControl = "no-store";
 
-            return response?.Succeeded == true
+            return refused is null
                 ? Results.Json(new { ok = true })
-                : Results.Json(new { ok = false, error = errors.Describe(response?.Error ?? invalid) });
+                : Results.Json(new { ok = false, error = errors.Describe(refused) });
         }).WithMetadata(new Vixly.Operations.Web.Hosting.OperationsUploadLimit(PhotoMaxBytes + SignatureFieldMax + (64 * 1024)))
             .WithFormOptions(multipartBodyLengthLimit: PhotoMaxBytes + SignatureFieldMax + (64 * 1024));
 
@@ -328,6 +331,7 @@ public static class OperationsDeliveryEndpoints
             response.WarehouseId,
             response.Today,
             response.Waiting,
+            response.Pickups,
             response.Routes,
             response.Returns,
             response.Drivers,
@@ -402,6 +406,34 @@ public static class OperationsDeliveryEndpoints
         }, null);
     }
 
+    // Door pickup step 3: a pickup stop comes to the same address (so the phone keeps it offline like a delivery); its outcome says which it is.
+    private static async Task<Error?> RecordAnyAsync(HttpContext http, RecordOperationsDeliveryStopRequest request, RecordOperationsDeliveryStopUseCase record,
+        Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopUseCase pickup)
+    {
+        IFormCollection form = await http.Request.ReadFormAsync(http.RequestAborted);
+        string outcome = form["outcome"].ToString();
+
+        if (outcome is "picked_up" or "missed")
+        {
+            return (await pickup.ExecuteAsync(OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopRequest
+            {
+                RouteId = request.RouteId,
+                StopId = request.StopId,
+                PickedUp = outcome == "picked_up",
+                SenderName = form["sender"].ToString(),
+                Pieces = int.TryParse(form["pieces"].ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out int pieces) ? pieces : 0,
+                Signature = request.Signature,
+                Photo = request.Photo,
+                Reason = form["miss"].ToString(),
+                Note = request.Note,
+                PortalSlug = request.PortalSlug,
+                NotPaid = form["notPaid"].ToString() == "true"
+            }, http.RequestAborted)).Error;
+        }
+
+        return (await record.ExecuteAsync(OperationsCurrentUser.Context(http), request, http.RequestAborted)).Error;
+    }
+
     private static async Task<IResult> RouteAsync(HttpContext http, Guid routeId, Error? error, string? info, GetOperationsDeliveryRouteUseCase get, GetOperationsSignInBrandUseCase brand,
         OperationsErrorText errors)
     {
@@ -431,6 +463,7 @@ public static class OperationsDeliveryEndpoints
             response.CanRecord,
             response.Stops,
             response.Waiting,
+            response.Pickups,
             response.CashCollected,
             response.CashHandedIn,
             response.SettleNote,

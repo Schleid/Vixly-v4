@@ -32,12 +32,16 @@ public sealed class GetOperationsEventSettingsUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Operations.Application.Ports.IOperationsPlanFeatures _features;
+
     public GetOperationsEventSettingsUseCase(
         OperationsAccess access,
         IOperationsEventRepository events,
         IOperationsSettingsRepository settings,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        Vixly.Operations.Application.Ports.IOperationsPlanFeatures features)
     {
+        _features = features ?? throw new ArgumentNullException(nameof(features));
         _access = access ?? throw new ArgumentNullException(nameof(access));
         _events = events ?? throw new ArgumentNullException(nameof(events));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -61,6 +65,7 @@ public sealed class GetOperationsEventSettingsUseCase
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
         return GetOperationsEventSettingsResponse.Success(settings.EventEmails, settings.DisabledEventCauseList(),
             (await _events.ListReasonsAsync(cancellationToken)).OrderBy(reason => reason.Kind).ThenBy(reason => reason.TextEn, StringComparer.CurrentCultureIgnoreCase).ToList(),
-            access!.Has(OperationsPermissions.SettingsEdit), settings.PickupEmails);
+            access!.Has(OperationsPermissions.SettingsEdit), settings.PickupEmails, settings.DoorPickupNotices,
+            (await _features.GetAsync(context.RequiredTenantId, cancellationToken)).Includes(Vixly.Operations.Application.Plans.OperationsPlanModules.DoorPickup));
     }
 }

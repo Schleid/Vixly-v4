@@ -44,12 +44,15 @@ public sealed class OperationsInvoicing
 
     private readonly OperationsNumbering _numbering;
 
+    private readonly IOperationsCollectionRequestRepository _collections;
+
     private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
 
     public OperationsInvoicing(IOperationsBillingRepository billing, IOperationsSettingsRepository settings, IOperationsCustomerRepository customers, IOperationsLocationRepository locations,
         IOperationsBrandRepository brands, IOperationsSupplyRepository supplies, OperationsNumbering numbering,
-        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees)
+        Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees, IOperationsCollectionRequestRepository collections)
     {
+        _collections = collections ?? throw new ArgumentNullException(nameof(collections));
         _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -64,7 +67,7 @@ public sealed class OperationsInvoicing
     public static OperationsTaxKind TaxKind(OperationsChargeLineKind kind) => kind switch
     {
         OperationsChargeLineKind.Insurance => OperationsTaxKind.Insurance,
-        OperationsChargeLineKind.ServiceFee or OperationsChargeLineKind.Consolidation or OperationsChargeLineKind.Extra => OperationsTaxKind.Charges,
+        OperationsChargeLineKind.ServiceFee or OperationsChargeLineKind.Consolidation or OperationsChargeLineKind.Extra or OperationsChargeLineKind.DoorPickup => OperationsTaxKind.Charges,
         _ => OperationsTaxKind.Freight
     };
 
@@ -95,6 +98,12 @@ public sealed class OperationsInvoicing
             await _employees.ApplyAsync(customer.Id, rating, lines, utcNow, cancellationToken);
         lines = charged.ToList();
         lines.AddRange(await SupplyLinesAsync(supplies, language, cancellationToken));
+
+        // Door pickup (design section 5): each pickup of the shipment not billed yet, for the pieces taken, or its missed-pickup fee.
+        List<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> pickups = (await _collections.ListForShipmentForUpdateAsync(shipment.Id, cancellationToken))
+            .Where(request => request.InvoiceId is null && request.ChargeDue > 0m).ToList();
+        lines.AddRange(pickups.Select(request => new OperationsInvoiceLine(OperationsChargeLineKind.DoorPickup, null, request.Number, null, null, 1m, null, request.ChargeDue,
+            request.ChargeDue, 0m, 0m, OperationsTaxKind.Charges, true)));
         IReadOnlyList<OperationsWarehouse> warehouses = await _locations.ListWarehousesAsync(cancellationToken);
         OperationsWarehouse? origin = warehouses.FirstOrDefault(warehouse => warehouse.Id == shipment.OriginWarehouseId);
         string route = (origin?.Name ?? string.Empty) + " → "
@@ -105,6 +114,14 @@ public sealed class OperationsInvoicing
         if (invoice is not null && given is not null)
         {
             invoice.RecordEmployeeDiscount(given.UserId, given.Level, given.Percent, given.Amount, given.Capped, utcNow);
+        }
+
+        if (invoice is not null)
+        {
+            foreach (Vixly.Operations.Domain.Collections.OperationsCollectionRequest pickup in pickups)
+            {
+                pickup.Billed(invoice.Id, utcNow);
+            }
         }
 
         return invoice;
@@ -128,6 +145,23 @@ public sealed class OperationsInvoicing
         OperationsWarehouse? origin = await _locations.GetWarehouseAsync(shipment.OriginWarehouseId, cancellationToken);
         return await IssueAsync(OperationsInvoiceKind.Destination, customer, warehouse, shipment.Id, null, shipment.Number ?? string.Empty, (origin?.Name ?? string.Empty) + " → " + warehouse.Name,
             shipment.ServiceCode, currency, lines, utcNow, cancellationToken);
+    }
+
+    // Owner, 2026-12-02: the pickup fee the driver collects at the door (the company's policy): its own invoice, at the pickup's warehouse, in the company's currency.
+    public async Task<OperationsInvoice?> IssueForDoorPickupAsync(Vixly.Operations.Domain.Collections.OperationsCollectionRequest request, OperationsWarehouse warehouse, decimal amount,
+        DateTimeOffset utcNow, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(warehouse);
+
+        if (amount <= 0m || await _customers.GetAsync(request.CustomerId, cancellationToken) is not { } customer)
+        {
+            return null;
+        }
+
+        string currency = (await _settings.FindAsync(cancellationToken))?.CurrencyCode ?? OperationsTenantSettings.DefaultCurrency;
+        OperationsInvoiceLine line = new(OperationsChargeLineKind.DoorPickup, null, request.Number, null, null, 1m, null, amount, amount, 0m, 0m, OperationsTaxKind.Charges, true);
+        return await IssueAsync(OperationsInvoiceKind.DoorPickup, customer, warehouse, request.ShipmentId, null, request.Number, null, null, currency, new[] { line }, utcNow, cancellationToken);
     }
 
     // An order of supplies on its own was confirmed: its own invoice (F-1).

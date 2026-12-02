@@ -8685,3 +8685,534 @@ form[action="/staff/legal/accept"] input[type="checkbox"] {
     line-height: 1.45;
     border-radius: 0.4rem;
 }
+
+
+/* =========================================================
+   Control Top Alignment Fixes (Supplies, Invoices, Payments)
+   ========================================================= */
+
+/* Screenshot 1: Top-align multi-column trio/duo controls even when one column has a hint */
+.ops-charges-duo,
+.ops-charges-trio {
+    align-items: start !important;
+}
+
+.ops-charges-duo > div,
+.ops-charges-trio > div {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+}
+
+.ops-charges-duo > div > label,
+.ops-charges-trio > div > label,
+.ops-editor__form .ops-charges-duo > div > label:not(.ops-checkbox-label),
+.ops-editor__form .ops-charges-trio > div > label:not(.ops-checkbox-label) {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    height: auto !important;
+    gap: 0.35rem !important;
+    margin: 0 !important;
+}
+
+.ops-editor__form .ops-charges-duo > div > label > :is(input, select, textarea),
+.ops-editor__form .ops-charges-trio > div > label > :is(input, select, textarea) {
+    margin-top: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.ops-charges-duo .ops-label-text,
+.ops-charges-trio .ops-label-text {
+    display: block !important;
+    min-height: 0 !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+}
+
+/* Screenshot 2: Invoice & Tax Settings (/staff/settings/invoices) */
+.ops-invoice-settings-card {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.85rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.ops-invoice-tax-identity {
+    margin-bottom: 0 !important;
+}
+
+.ops-invoice-tax-rates {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 1rem !important;
+    align-items: end !important;
+    width: 100% !important;
+}
+
+.ops-invoice-tax-rate {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    min-width: 0 !important;
+}
+
+.ops-invoice-tax-rate > label {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: stretch !important;
+    gap: 0.35rem !important;
+    height: 100% !important;
+    margin: 0 !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    color: var(--vx-color-text-muted, #475569) !important;
+}
+
+.ops-invoice-rate-input {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.4rem !important;
+    margin-top: auto !important;
+    width: 100% !important;
+}
+
+.ops-invoice-rate-input input {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    margin: 0 !important;
+    font-family: var(--vx-font-mono, monospace) !important;
+    font-variant-numeric: tabular-nums !important;
+    box-sizing: border-box !important;
+}
+
+.ops-invoice-rate-input span {
+    font-weight: 650;
+    font-size: 0.8125rem;
+    color: var(--vx-color-text-muted, #475569);
+    flex-shrink: 0;
+}
+
+.ops-invoice-notes-trio {
+    width: 100% !important;
+}
+
+.ops-invoice-notes-trio textarea {
+    width: 100% !important;
+    min-height: 5.5rem !important;
+    box-sizing: border-box !important;
+    resize: vertical !important;
+}
+
+@media (max-width: 900px) {
+    .ops-invoice-tax-rates {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 520px) {
+    .ops-invoice-tax-rates {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Screenshot 3: Zelle QR code & Zelle tag top alignment (/staff/settings/payments) */
+.ops-zelle-grid {
+    align-items: start !important;
+}
+
+.ops-zelle-grid > div {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.65rem !important;
+    padding-top: 0 !important;
+    margin-top: 0 !important;
+}
+
+.ops-zelle-grid .ops-zelle-qr-field,
+.ops-zelle-grid .ops-zelle-fields > label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.35rem !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.ops-zelle-grid .ops-label-text {
+    display: block !important;
+    min-height: 0 !important;
+    line-height: 1.3 !important;
+    margin: 0 !important;
+}
+
+.ops-zelle-grid .ops-file-input {
+    max-width: 100% !important;
+}
+
+/* Screenshot 4: Card readers Add the reader button alignment (/staff/settings/payments#cards) */
+.ops-card-reader-form {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: flex-end !important;
+    gap: 0.75rem !important;
+    margin-top: 0.85rem !important;
+    padding-top: 0.85rem !important;
+    border-top: 1px solid var(--vx-color-border-subtle, #f1f5f9) !important;
+}
+
+.ops-card-reader-form > label {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 0.35rem !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    color: var(--vx-color-text-muted, #475569) !important;
+    margin: 0 !important;
+}
+
+.ops-card-reader-form > label > select,
+.ops-card-reader-form > label > input {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+.ops-card-reader-form > label > select[name="warehouse"] {
+    min-width: 11rem !important;
+    width: auto !important;
+}
+
+.ops-card-reader-form > label > input[name="label"] {
+    width: 12rem !important;
+}
+
+.ops-card-reader-form > label > input[name="reader"] {
+    width: 13rem !important;
+    font-family: var(--vx-font-mono, monospace) !important;
+}
+
+.ops-card-reader-form > button.vx-button {
+    height: 32px !important;
+    min-height: 32px !important;
+    max-height: 32px !important;
+    align-self: flex-end !important;
+    margin: 0 !important;
+    padding: 0 1rem !important;
+    font-size: 0.8125rem !important;
+    font-weight: 600 !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+}
+
+/* =========================================================
+   Door Pickup Suite (2026-12-02)
+   DoorPickupsPage, DoorPickupFormPage, DoorPickupSettingsPage,
+   CollectionAreaPage, DeliveriesPage pickups & EventSettingsPage
+   ========================================================= */
+
+/* Door Pickup Desk (/staff/pickups) */
+form.ops-list-bar[data-door-pickups-filter] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
+form.ops-list-bar[data-door-pickups-filter] label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted, #475569);
+    margin: 0;
+    white-space: nowrap;
+}
+
+form.ops-list-bar[data-door-pickups-filter] input[type="date"],
+form.ops-list-bar[data-door-pickups-filter] select {
+    height: 32px;
+    min-height: 32px;
+    box-sizing: border-box;
+}
+
+form.ops-list-bar[data-door-pickups-filter] > a.vx-button {
+    margin-inline-start: auto;
+}
+
+section[data-door-pickups] .ops-editor__table td small {
+    display: inline-block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--vx-color-text-muted, #64748b);
+    line-height: 1.35;
+}
+
+section[data-door-pickups] .ops-editor__table td form.ops-editor__inline {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0.25rem 0;
+}
+
+section[data-door-pickups] .ops-editor__table td form.ops-editor__inline:first-child {
+    margin-top: 0;
+}
+
+section[data-door-pickups] .ops-editor__table td form.ops-editor__inline input[type="date"] {
+    width: 8.5rem !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    font-size: 0.75rem !important;
+}
+
+section[data-door-pickups] .ops-editor__table td form.ops-editor__inline input[name="reason"] {
+    width: 9rem !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    font-size: 0.75rem !important;
+}
+
+section[data-door-pickups] .ops-editor__table td form.ops-editor__inline .vx-button {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 0.65rem !important;
+    font-size: 0.75rem !important;
+    white-space: nowrap;
+}
+
+/* Book a Pickup for a Customer (/staff/pickups/new) */
+form.ops-list-bar[data-door-pickup-find] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.65rem 0.85rem;
+}
+
+form.ops-list-bar[data-door-pickup-find] label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted, #475569);
+    margin: 0;
+}
+
+form.ops-list-bar[data-door-pickup-find] input {
+    height: 32px;
+    min-height: 32px;
+    box-sizing: border-box;
+}
+
+form.ops-list-bar[data-door-pickup-find] button.vx-button {
+    height: 32px;
+    min-height: 32px;
+    align-self: flex-end;
+    margin: 0;
+}
+
+section[data-door-pickup-customer] > h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+section[data-door-pickup-customer] > p:not([role="status"]) {
+    margin: 0 0 1rem;
+    padding: 0.55rem 0.85rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
+    border-radius: 0.4rem;
+    font-size: 0.8125rem;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds] {
+    grid-column: 1 / -1 !important;
+    padding: 0.75rem 1rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.45rem;
+    margin: 0.25rem 0;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds] > summary {
+    cursor: pointer;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    color: var(--vx-color-primary, #2563eb);
+    list-style: disclosure-closed;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds][open] > summary {
+    list-style: disclosure-open;
+    margin-bottom: 0.5rem;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds][open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+    gap: 0.65rem 0.85rem;
+    align-items: end;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds] > summary,
+details.ops-door-pickup-kinds[data-door-pickup-kinds] > .ops-editor__hint {
+    grid-column: 1 / -1;
+    margin: 0;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds] > label {
+    grid-column: auto !important;
+    height: auto !important;
+    justify-content: flex-start !important;
+    gap: 0.3rem !important;
+}
+
+details.ops-door-pickup-kinds[data-door-pickup-kinds] > label input[type="number"] {
+    width: 100% !important;
+    margin-top: 0 !important;
+}
+
+/* Door Pickup Settings & Collection Areas (/staff/settings/door-pickup) */
+form[data-door-pickup-offered] .ops-checkbox-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+}
+
+section[data-door-pickup-areas] .ops-table,
+section[data-collection-dates] .ops-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    margin: 0.75rem 0 1rem;
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.45rem;
+    overflow: hidden;
+}
+
+section[data-door-pickup-areas] .ops-table th,
+section[data-door-pickup-areas] .ops-table td,
+section[data-collection-dates] .ops-table th,
+section[data-collection-dates] .ops-table td {
+    padding: 0.55rem 0.85rem;
+    text-align: left;
+    border-bottom: 1px solid var(--vx-color-border, #e2e8f0);
+    vertical-align: middle;
+}
+
+section[data-door-pickup-areas] .ops-table th,
+section[data-collection-dates] .ops-table th {
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--vx-color-text-muted, #475569);
+}
+
+section[data-door-pickup-areas] .ops-table tbody tr:last-child td,
+section[data-collection-dates] .ops-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+form[data-collection-area] fieldset.ops-setting-options-grid {
+    border: 1px solid var(--vx-color-border, #e2e8f0) !important;
+    border-radius: 0.45rem !important;
+    padding: 0.75rem 1rem !important;
+    margin: 0 0 0.85rem !important;
+    background: var(--vx-color-surface-sunken, #f8fafc) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.5rem 1rem !important;
+    align-items: center !important;
+}
+
+form[data-collection-area] div.ops-setting-options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+}
+
+@media (max-width: 760px) {
+    form[data-collection-area] div.ops-setting-options-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+form[data-collection-area] .ops-toggle-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+    padding: 0.7rem 0.9rem !important;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1) !important;
+    border-radius: 0.45rem !important;
+    background: var(--vx-color-surface, #ffffff) !important;
+    cursor: pointer !important;
+    transition: border-color 140ms ease, background 140ms ease !important;
+}
+
+form[data-collection-area] .ops-toggle-card:has(input:checked) {
+    border-color: var(--vx-color-primary, #2563eb) !important;
+    background: var(--vx-color-primary-soft, #eff6ff) !important;
+}
+
+form[data-collection-area] .ops-toggle-card__title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--vx-color-text, #0f172a);
+}
+
+section[data-collection-dates] .ops-inline-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+}
+
+section[data-collection-dates] .ops-inline-action-bar label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted, #475569);
+    margin: 0;
+}
+
+section[data-collection-dates] .ops-inline-action-bar .vx-button {
+    height: 32px;
+    min-height: 32px;
+    align-self: flex-end;
+    margin: 0;
+}
+
+/* Delivery Desk waiting pickups table & Event Settings door pickup emails */
+table[data-delivery-pickups] {
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+}
+
+fieldset.ops-event-settings-group-card[data-door-pickup-emails] {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 0.65rem 1.25rem !important;
+    align-items: center !important;
+}

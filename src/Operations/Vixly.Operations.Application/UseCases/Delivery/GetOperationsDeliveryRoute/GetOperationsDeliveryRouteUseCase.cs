@@ -78,19 +78,20 @@ public sealed class GetOperationsDeliveryRouteUseCase
         bool money = access!.HandlesMoneyAt(view.Warehouse);
         IReadOnlyList<OperationsDeliveryStopRow> stops = (await _desk.StopRowsAsync(view, settings, cancellationToken)).Select(stop => money ? stop : stop with { Due = 0m }).ToList();
         IReadOnlyList<OperationsDeliveryWaitingRow> waiting = Array.Empty<OperationsDeliveryWaitingRow>();
+        IReadOnlyList<OperationsPickupWaitingRow> pickups = Array.Empty<OperationsPickupWaitingRow>();
 
         if (planner && route.Status == OperationsRouteStatus.Planned)
         {
             waiting = (await _desk.WaitingAsync(view.Warehouse, settings, cancellationToken)).Select(item => new OperationsDeliveryWaitingRow(item.Shipment.Id, item.Shipment.Number ?? string.Empty,
                 item.Shipment.RecipientName, item.Shipment.DeliveryAddress?.City, item.Shipment.DeliveryAddress?.PostalCode, item.Parcels.Count, item.Parcels.Max(parcel => parcel.DeliveryTries),
                 money ? item.Due : 0m, item.CurrencyCode, OperationsDeliveryDesk.Blocked(item.Due, item.Waiting, settings, view.Warehouse))).ToList();
+            pickups = await _desk.PickupsWaitingAsync(view.Warehouse, route.ServiceDate, cancellationToken, route.ServiceDate);
         }
 
         // The cash collected is paid in at the cashier: every invoice of a shipment that brought cash is paid (R-13).
-        bool paidIn = !OperationsBundling.Unpaid(await _pickups.ListInvoicesAsync(view.Stops.Where(stop => stop.CashCollected > 0m).Select(stop => stop.ShipmentId).ToList(),
-            cancellationToken));
+        bool paidIn = await _desk.CashPaidInAsync(view, cancellationToken);
         return GetOperationsDeliveryRouteResponse.Success(route.Id, route.Number, route.Status, route.ServiceDate, route.DriverName, view.Warehouse.Name, view.Warehouse.TimeZone ?? settings.TimeZone,
             planner, planner || settings.DeliveryRecording == OperationsDeliveryRecording.Phone, stops, waiting, route.CashCollected, route.CashHandedIn, route.SettleNote, route.CancelReason,
-            paidIn, settings.DeliveryProofs, settings.DeliveryRecording, settings.CashOnDelivery, settings.CurrencyCode);
+            paidIn, settings.DeliveryProofs, settings.DeliveryRecording, settings.CashOnDelivery, settings.CurrencyCode, pickups);
     }
 }

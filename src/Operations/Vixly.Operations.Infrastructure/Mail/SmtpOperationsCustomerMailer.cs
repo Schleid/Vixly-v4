@@ -60,6 +60,14 @@ public sealed class SmtpOperationsCustomerMailer : IOperationsCustomerMailer
             OperationsCustomerMailKind.CreditSignatureReminder => "credit_sign_reminder",
             OperationsCustomerMailKind.CreditContractSigned => "credit_signed",
             OperationsCustomerMailKind.TermsChanged => "terms_changed",
+            OperationsCustomerMailKind.PickupBooked => "door_pickup_booked",
+            OperationsCustomerMailKind.PickupMoved => "door_pickup_moved",
+            OperationsCustomerMailKind.PickupCancelled => "door_pickup_cancelled",
+            OperationsCustomerMailKind.PickupOnTheWay => "door_pickup_on_the_way",
+            OperationsCustomerMailKind.PickupCollected => "door_pickup_collected",
+            OperationsCustomerMailKind.PickupMissed => "door_pickup_missed",
+            OperationsCustomerMailKind.PickupReceived => "door_pickup_received",
+            OperationsCustomerMailKind.PickupWithdrawn => "door_pickup_withdrawn",
             _ => "password_reset"
         };
         Dictionary<string, object> values = new(StringComparer.Ordinal)

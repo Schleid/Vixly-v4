@@ -7,6 +7,7 @@ using Vixly.Contracts.Operations.Common;
 using Vixly.Contracts.Operations.Customers;
 using Vixly.Contracts.Operations.Internal;
 using Vixly.Contracts.Operations.Packages;
+using Vixly.Contracts.Operations.Pickups;
 
 namespace Vixly.Customer.Web.Operations;
 
@@ -136,6 +137,24 @@ public sealed class CustomerOperationsApi
 
     public Task<CustomerCall<object>> ChangePasswordAsync(Guid tenantId, string session, CustomerPasswordChangeBody body, HttpContext http, CancellationToken cancellationToken) =>
         SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/password", tenantId, session, body, http, cancellationToken);
+
+    // =====================================================
+    // DOOR PICKUPS (door pickup design 2026-12-01, step 2)
+    // =====================================================
+    public Task<CustomerCall<CustomerPickupsDto>> ListPickupsAsync(Guid tenantId, string session, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<CustomerPickupsDto>(HttpMethod.Get, "internal/v1/customers/me/pickups", tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<CustomerPickupOptionsDto>> GetPickupOptionsAsync(Guid tenantId, string session, string? postal, string? city, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<CustomerPickupOptionsDto>(HttpMethod.Get, "internal/v1/customers/me/pickups/options?postal=" + Uri.EscapeDataString(postal ?? string.Empty) + "&city="
+            + Uri.EscapeDataString(city ?? string.Empty), tenantId, session, null, http, cancellationToken);
+
+    public Task<CustomerCall<CustomerPickupBookedDto>> BookPickupAsync(Guid tenantId, string session, CustomerPickupBody body, HttpContext http, CancellationToken cancellationToken) =>
+        SendAsync<CustomerPickupBookedDto>(HttpMethod.Post, "internal/v1/customers/me/pickups", tenantId, session, body, http, cancellationToken);
+
+    public Task<CustomerCall<object>> CancelPickupAsync(Guid tenantId, string session, Guid requestId, CustomerPickupCancelBody body, HttpContext http,
+        CancellationToken cancellationToken) =>
+        SendAsync<object>(HttpMethod.Post, "internal/v1/customers/me/pickups/" + requestId + "/cancel", tenantId, session, body, http, cancellationToken);
 
     // =====================================================
     // PACKAGES (Slice 3B)

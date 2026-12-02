@@ -20,27 +20,27 @@ IMPORTANT NOTES:
     {
     <form method="post" action="/staff/settings/invoices" class="ops-editor__form">
         <AntiforgeryToken />
-        <fieldset class="ops-editor__panel" disabled="@(!CanEdit)">
+        <fieldset class="ops-editor__panel ops-setting-card ops-invoice-settings-card" disabled="@(!CanEdit)">
             <legend>@T["ui.invoice_settings.tax"]</legend>
-            <div class="ops-charges-duo">
+            <div class="ops-charges-duo ops-invoice-tax-identity">
                 <div><label>@T["ui.invoice_settings.tax_name"] <input name="taxName" value="@settings.TaxName" maxlength="40" placeholder="@T["ui.invoices.tax"]" /></label></div>
                 <div><label>@T["ui.invoice_settings.tax_number"] <input name="taxNumber" value="@settings.TaxNumber" maxlength="40" /></label></div>
             </div>
-            <div class="ops-charges-duo" style="margin-top: 0.5rem;">
+            <div class="ops-invoice-tax-rates">
                 @foreach ((string field, OperationsTaxKind kind, decimal rate) in Rates(settings))
                 {
-                    <div>
+                    <div class="ops-invoice-tax-rate">
                         <label>@VixlyText.Format(T, "ui.invoice_settings.rate", "kind", T["ui.invoice.tax_kind." + kind].Value)
-                            <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.25rem;">
-                                <input name="@field" value="@rate.ToString("0.###", CultureInfo.InvariantCulture)" inputmode="decimal" size="7" style="height: 32px;" />
-                                <span style="font-weight: 600; font-size: 0.8125rem;">%</span>
+                            <div class="ops-invoice-rate-input">
+                                <input name="@field" value="@rate.ToString("0.###", CultureInfo.InvariantCulture)" inputmode="decimal" size="7" />
+                                <span>%</span>
                             </div>
                         </label>
                     </div>
                 }
             </div>
             <p class="ops-editor__hint" style="margin: 0.5rem 0;">@T["ui.invoice_settings.rate_hint"]</p>
-            <fieldset style="margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--vx-color-border); border-radius: 0.5rem;">
+            <fieldset class="ops-setting-card" style="margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--vx-color-border); border-radius: 0.5rem;">
                 <legend style="font-size: 0.8125rem; font-weight: 600; padding: 0 0.25rem;">@T["ui.invoice_settings.show"]</legend>
                 <div class="ops-checkbox-group">
                     <label class="ops-checkbox-label"><input type="radio" name="perKind" value="false" checked="@(!settings.TaxPerKind)" /> <span>@T["ui.invoice_settings.single"]</span></label>
@@ -48,10 +48,10 @@ IMPORTANT NOTES:
                 </div>
             </fieldset>
         </fieldset>
-        <fieldset class="ops-editor__panel" disabled="@(!CanEdit)" style="margin-top: 1rem;">
+        <fieldset class="ops-editor__panel ops-setting-card ops-invoice-settings-card" disabled="@(!CanEdit)" style="margin-top: 1rem;">
             <legend>@T["ui.invoice_settings.note"]</legend>
             <p class="ops-editor__hint">@T["ui.invoice_settings.note_hint"]</p>
-            <div class="ops-charges-trio" style="margin-top: 0.5rem;">
+            <div class="ops-charges-trio ops-invoice-notes-trio" style="margin-top: 0.5rem;">
                 <div><label>@T["ui.invoice_settings.note_en"] <textarea name="noteEn" rows="3" maxlength="1000">@settings.InvoiceNoteEn</textarea></label></div>
                 <div><label>@T["ui.invoice_settings.note_fr"] <textarea name="noteFr" rows="3" maxlength="1000">@settings.InvoiceNoteFr</textarea></label></div>
                 <div><label>@T["ui.invoice_settings.note_es"] <textarea name="noteEs" rows="3" maxlength="1000">@settings.InvoiceNoteEs</textarea></label></div>

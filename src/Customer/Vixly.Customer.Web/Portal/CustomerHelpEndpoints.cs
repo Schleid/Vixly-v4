@@ -46,7 +46,7 @@ public static class CustomerHelpEndpoints
         var brand = await api.GetBrandAsync(tenant, http.RequestAborted);
         if (string.IsNullOrWhiteSpace(brand?.DisplayName)) return CustomerUnavailable.Page();
         string language = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        HelpReader reader = new([], [], signedIn);
+        HelpReader reader = new([], CustomerHelpCatalogue.ConditionsOf(brand), signedIn);
         HelpArticle? article = slug is null ? null : help.Catalogue.Find(language, slug, reader);
         string term = (query ?? string.Empty).Trim();
         if (term.Length > 160) term = term[..160];

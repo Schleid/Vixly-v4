@@ -4,6 +4,7 @@ using Vixly.Contracts.Operations.Billing;
 using Vixly.Contracts.Operations.Common;
 using Vixly.Contracts.Operations.Customers;
 using Vixly.Contracts.Operations.Packages;
+using Vixly.Contracts.Operations.Pickups;
 
 namespace Vixly.Customer.Web.Tests;
 
@@ -406,6 +407,114 @@ public sealed partial class CustomerAccountHttpTests : IAsyncLifetime
         string html = await ReadAsync(await PostFormAsync("/customer/sign-in", "/customer/sign-in", new() { ["email"] = "ana@example.com", ["password"] = "Correct horse 42" }));
 
         Assert.Contains("The service is not available right now", html, StringComparison.Ordinal);
+    }
+
+    // Door pickup step 2 (2026-12-02): the customer books a pickup on one of the area's dates, sees it, and cancels it; the menu link follows the company.
+    [Fact]
+    public async Task DoorPickup_CustomerBooksSeesAndCancels()
+    {
+        Guid shipment = Guid.NewGuid();
+        Guid pickup = Guid.NewGuid();
+        DateOnly date = new(2026, 12, 8);
+        bool full = false;
+        _host.Operations.Brand = _host.Operations.Brand with { DoorPickup = true };
+        _host.Operations.Customers = call => (call.Method, call.Path) switch
+        {
+            ("GET", "me/pickups") => (HttpStatusCode.OK, new CustomerPickupsDto(new[]
+            {
+                new CustomerPickupDto(pickup, "PU26000001", date, new TimeOnly(9, 0), new TimeOnly(17, 0), "Broward", "12 Palm Street, Hollywood", 2, "Household goods", "Requested", null,
+                    15m, "USD", "SH26000001", true)
+            }, true)),
+            ("GET", "me/pickups/options") => (HttpStatusCode.OK, new CustomerPickupOptionsDto(
+                new CustomerPickupAreaDto("Broward", new TimeOnly(9, 0), new TimeOnly(17, 0), 1, new TimeOnly(17, 0), "PerPickup", 15m, 3, null, "USD"),
+                new[] { new CustomerPickupDateDto(date, false), new CustomerPickupDateDto(date.AddDays(2), true) },
+                new[] { new CustomerPickupShipmentDto(shipment, "SH26000001 · Port-au-Prince") }, false, "12 Palm Street", null, "Hollywood", "FL", "33012", "US", "+1 954 555 0100")),
+            ("POST", "me/pickups") => full
+                ? (HttpStatusCode.Conflict, Error("ops.collections.date_full"))
+                : (HttpStatusCode.OK, new CustomerPickupBookedDto(pickup, "PU26000001")),
+            ("POST", var path) when path == "me/pickups/" + pickup + "/cancel" => (HttpStatusCode.NoContent, null),
+            ("GET", "me") => (HttpStatusCode.OK, Ana()),
+            _ => (HttpStatusCode.NotFound, null)
+        };
+        _cookies[Vixly.Customer.Web.Hosting.CustomerCookies.Session] = "pickup-session";
+
+        (HttpResponseMessage listed, string list) = await GetAsync("/customer/pickups");
+        Assert.Equal(HttpStatusCode.OK, listed.StatusCode);
+        Assert.Contains("href=\"/customer/pickups\"", list, StringComparison.Ordinal);
+        Assert.Contains("PU26000001", list, StringComparison.Ordinal);
+        Assert.Contains("Request a pickup", list, StringComparison.Ordinal);
+
+        string form = System.Net.WebUtility.HtmlDecode((await GetAsync("/customer/pickups/new?postal=33012")).Html);
+        Assert.Contains("Broward", form, StringComparison.Ordinal);
+        Assert.Contains("Book the pickup", form, StringComparison.Ordinal);
+        Assert.Contains("Full", form, StringComparison.Ordinal);
+
+        Dictionary<string, string> booking = new()
+        {
+            ["key"] = Guid.NewGuid().ToString("N"), ["postalCode"] = "33012", ["date"] = "2026-12-08", ["ready"] = "10:00", ["shipment"] = shipment.ToString(),
+            ["line1"] = "12 Palm Street", ["line2"] = "", ["city"] = "Hollywood", ["region"] = "FL", ["phone"] = "+1 954 555 0100", ["pieces"] = "2", ["weight"] = "",
+            ["contents"] = "Household goods", ["note"] = ""
+        };
+        HttpResponseMessage booked = await PostFormAsync("/customer/pickups/new?postal=33012", "/customer/pickups/new", booking);
+        Assert.Equal("/customer/pickups?done=booked", booked.Headers.Location?.OriginalString);
+        FakeCustomerCall sent = _host.Operations.Requests.Last(call => call.Method == "POST" && call.Path == "me/pickups");
+        Assert.Equal("pickup-session", sent.Session);
+        Assert.Equal(shipment, sent.Body!.Value.GetProperty("shipmentId").GetGuid());
+        Assert.Equal(2, sent.Body.Value.GetProperty("pieces").GetInt32());
+        Assert.Equal("2026-12-08", sent.Body.Value.GetProperty("date").GetString());
+        Assert.Equal("northwind", sent.Body.Value.GetProperty("portalSlug").GetString());
+
+        full = true;
+        Assert.Contains("This date is full", System.Net.WebUtility.HtmlDecode(await ReadAsync(await PostFormAsync("/customer/pickups/new?postal=33012", "/customer/pickups/new", booking))),
+            StringComparison.Ordinal);
+
+        Assert.Equal("/customer/pickups?done=cancelled", (await PostFormAsync("/customer/pickups", "/customer/pickups/" + pickup + "/cancel", new())).Headers.Location?.OriginalString);
+    }
+
+    // Owner, 2026-12-02 (4.0.310): signing in returns the customer to the page they asked for, never outside the portal.
+    [Fact]
+    public async Task SignIn_ReturnsToThePageAsked_AndNeverLeavesThePortal()
+    {
+        _host.Operations.Brand = _host.Operations.Brand with { DoorPickup = true };
+        _host.Operations.Customers = call => call switch
+        {
+            { Method: "POST", Path: "sessions" } when call.Field("password") == "Correct horse 42" => (HttpStatusCode.OK, new CustomerSessionDto("session-r", Ana())),
+            { Method: "GET", Path: "me" } when call.Session == "session-r" => (HttpStatusCode.OK, Ana() with { HomeAddress = new CustomerAddressDto("12 Rue Geffrard", null, "Les Cayes", "Sud", null, "HT") }),
+            _ => (HttpStatusCode.Unauthorized, Error("ops.customers.session_required"))
+        };
+
+        (HttpResponseMessage asked, _) = await GetAsync("/customer/pickups/new?postal=33012");
+        string signIn = asked.Headers.Location?.OriginalString ?? string.Empty;
+        Assert.Equal("/customer/sign-in?return=" + Uri.EscapeDataString("/customer/pickups/new?postal=33012"), signIn);
+        (_, string page) = await GetAsync(signIn);
+        Assert.Contains("name=\"return\" value=\"/customer/pickups/new?postal=33012\"", System.Net.WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+
+        HttpResponseMessage signedIn = await PostFormAsync(signIn, "/customer/sign-in",
+            new() { ["email"] = "ana@example.com", ["password"] = "Correct horse 42", ["return"] = "/customer/pickups/new?postal=33012" });
+        string home = signedIn.Headers.Location?.OriginalString ?? string.Empty;
+        Assert.StartsWith("/customer/?return=", home, StringComparison.Ordinal);
+        (HttpResponseMessage back, _) = await GetAsync(home);
+        Assert.Equal("/customer/pickups/new?postal=33012", back.Headers.Location?.OriginalString);
+
+        foreach (string outside in new[] { "https://example.net/customer/", "//example.net/x", "/customer//example.net", "/customer/sign-in", "/staff", "/customer/\\example.net", "/customer/a\nb" })
+        {
+            Assert.Null(Vixly.Customer.Web.Portal.CustomerPortalEndpoints.ReturnTo(outside));
+        }
+
+        Assert.Equal("/customer/pickups", Vixly.Customer.Web.Portal.CustomerPortalEndpoints.ReturnTo("/customer/pickups"));
+    }
+
+    // A company that does not offer door pickup (or whose plan leaves it out): no menu link, and Operations refuses the page.
+    [Fact]
+    public async Task DoorPickup_NotOffered_NoMenuLink_AndNoPage()
+    {
+        _host.Operations.Customers = call => call.Path.StartsWith("me/pickups", StringComparison.Ordinal)
+            ? (HttpStatusCode.NotFound, Error("ops.collections.not_offered"))
+            : (HttpStatusCode.OK, Ana());
+        _cookies[Vixly.Customer.Web.Hosting.CustomerCookies.Session] = "pickup-session";
+
+        Assert.DoesNotContain("href=\"/customer/pickups\"", (await GetAsync("/customer/profile")).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await GetAsync("/customer/pickups/new")).Response.StatusCode);
     }
 
     private static CustomerProfileDto Ana() => new(Guid.NewGuid(), "C00042", "Ana", "Pierre", null, "ana@example.com", "+50937123456", "en",

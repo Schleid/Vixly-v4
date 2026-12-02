@@ -9564,4 +9564,7 @@ Vixly</value>
   <data name="email.invoice.trial_reminder_subject" xml:space="preserve">
     <value>Reminder: invoice {number} is due on {due}</value>
   </data>
+  <data name="ui.plans.feature.door_pickup" xml:space="preserve">
+    <value>Door pickup: pickup areas, calendar and requests</value>
+  </data>
 </root>

@@ -106,7 +106,7 @@ public sealed class StartOperationsDeliveryRouteUseCase
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
 
         // Paid unless cash is collected at the door, and no payment waiting (R-13): checked again as it leaves.
-        foreach (OperationsDeliveryStop stop in view.Stops)
+        foreach (OperationsDeliveryStop stop in view.DeliveryStops)
         {
             (decimal due, bool waiting, _) = await _desk.DueAsync(stop.ShipmentId, cancellationToken);
 
@@ -153,6 +153,17 @@ public sealed class StartOperationsDeliveryRouteUseCase
             {
                 _outbox.Write(OperationsOutForDeliveryNotice.MessageType, route.TenantId, shipment.Id, new OperationsOutForDeliveryNotice(shipment.CustomerId, request.PortalSlug,
                     shipment.NumberForCustomer, withCode));
+            }
+        }
+
+        // Door pickup step 3: the senders are told the driver is on the way today, when the company sends these emails.
+        if (settings.DoorPickupNotices.HasFlag(Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.OnTheWay) && !string.IsNullOrWhiteSpace(request.PortalSlug))
+        {
+            foreach (Vixly.Operations.Domain.Collections.OperationsCollectionRequest pickup in view.Pickups.Values)
+            {
+                _outbox.Write(Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType, route.TenantId, pickup.Id,
+                    new Vixly.Operations.Application.Collections.OperationsCollectionNotice(pickup.Id, Vixly.Operations.Application.Collections.OperationsCollectionNotice.OnTheWay,
+                        request.PortalSlug));
             }
         }
 

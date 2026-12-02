@@ -88,7 +88,7 @@ public sealed class GetOperationsDeliveriesUseCase
             returns.Select(item => new OperationsDeliveryReturnRow(item.Parcel.Id, item.Parcel.Number ?? string.Empty, item.Shipment.Id, item.Shipment.Number ?? string.Empty, item.Shipment.RecipientName,
                 item.Parcel.DeliveryTries)).ToList(),
             await _desk.DriversAsync(here, cancellationToken), settings.DeliveryRecording, settings.CashOnDelivery,
-            settings.DestinationCharges);
+            settings.DestinationCharges, await _desk.PickupsWaitingAsync(here, today, cancellationToken));
     }
 
     private static OperationsDeliveryRouteRow Row(OperationsDeliveryRoute route, IEnumerable<OperationsDeliveryStop> stops) =>

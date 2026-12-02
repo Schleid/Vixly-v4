@@ -30,7 +30,7 @@ Readers are often first-time users reading in a second language, so keep sentenc
   - `VxHelpLink` goes in the shell header;
   - the sign-in and sign-up pages get a "Help" link to their articles.
 - **Reader rules:**
-  - Conditions are `card_payments`, `text_notices`, `credit_account` and `insurance` (HELP-0 section 6).
+  - Conditions are `card_payments`, `text_notices`, `credit_account`, `insurance` and `door_pickup` (HELP-0 section 6; `door_pickup` added 2026-12-02: the company offers door pickup).
   - Read them from what the portal already loads (brand, notice channels, invoices and credit account, insurance products).
   - If one is not available, add it to `Contracts.Operations` additively and record it.
 
@@ -53,6 +53,7 @@ Sections: `getting-started`, `your-packages`, `shipping`, `paying`, `when-someth
 | shipping | `create-a-shipment` | Create a shipment | | | `/customer/packages/shipments/new` |
 | shipping | `pickup-or-home-delivery` | Pickup or home delivery | | | |
 | shipping | `consolidate-packages` | Send several packages together | | | |
+| shipping | `book-a-door-pickup` | Book a door pickup | | door_pickup | `/customer/pickups` |
 | shipping | `insure-a-shipment` | Insure a shipment | | insurance | |
 | shipping | `manage-a-shipment` | Change, add to or cancel a shipment | | | `/customer/packages/shipments/{id}`, `/customer/packages/shipments/{id}/edit` |
 | shipping | `who-collects` | Name the person who collects | | | |

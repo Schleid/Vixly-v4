@@ -113,13 +113,14 @@ public sealed class PlanOperationsDeliveryRouteUseCase
         }
 
         List<Guid> wanted = request.ShipmentIds.Distinct().ToList();
+        List<Guid> pickupIds = request.PickupIds.Distinct().ToList();
 
-        if (wanted.Count == 0)
+        if (wanted.Count == 0 && pickupIds.Count == 0)
         {
             return PlanOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.Empty);
         }
 
-        if (wanted.Count > OperationsDeliveryRoute.MaxStops)
+        if (wanted.Count + pickupIds.Count > OperationsDeliveryRoute.MaxStops)
         {
             return PlanOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.TooManyStops);
         }
@@ -130,6 +131,19 @@ public sealed class PlanOperationsDeliveryRouteUseCase
         if (wanted.Any(id => !waiting.TryGetValue(id, out var item) || OperationsDeliveryDesk.Blocked(item.Due, item.Waiting, settings, here)))
         {
             return PlanOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.NotDeliverable);
+        }
+
+        // Door pickup step 3: the pickups of the route's date at this warehouse, requested and on no route.
+        IReadOnlyList<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> pickups = Array.Empty<Vixly.Operations.Domain.Collections.OperationsCollectionRequest>();
+
+        if (pickupIds.Count > 0)
+        {
+            if (await _desk.PickupsForRouteAsync(here.Id, request.ServiceDate, pickupIds, cancellationToken) is not { } found)
+            {
+                return PlanOperationsDeliveryRouteResponse.Failure(Vixly.Operations.Domain.Collections.OperationsCollectionErrors.NotForThisRoute);
+            }
+
+            pickups = found;
         }
 
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
@@ -156,6 +170,12 @@ public sealed class PlanOperationsDeliveryRouteUseCase
                 }
             }
 
+            foreach (Vixly.Operations.Domain.Collections.OperationsCollectionRequest pickup in pickups)
+            {
+                _routes.AddStop(OperationsDeliveryStop.CreatePickup(context.RequiredTenantId, route.Id, pickup, ++sequence, utcNow));
+                pickup.Schedule(route.Id, utcNow);
+            }
+
             route.StopsChanged(sequence, utcNow);
         }
         catch (DomainException exception)
@@ -164,7 +184,8 @@ public sealed class PlanOperationsDeliveryRouteUseCase
             return PlanOperationsDeliveryRouteResponse.Failure(exception.Error);
         }
 
-        _audit.Record(access.User.Id, "ops.delivery.route_planned", nameof(OperationsDeliveryRoute), route.Id, after: new { route.Number, route.ServiceDate, route.DriverName, stops = route.StopCount });
+        _audit.Record(access.User.Id, "ops.delivery.route_planned", nameof(OperationsDeliveryRoute), route.Id, after: new { route.Number, route.ServiceDate, route.DriverName, stops = route.StopCount,
+            pickups = pickups.Count });
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))
         {

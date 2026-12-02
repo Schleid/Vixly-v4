@@ -1858,3 +1858,111 @@ Owner, 2026-11-19: "while we're in the tenant page we cannot go back to subscrip
 **Checks:**
 1. Operations → Company → **Billing, plan and licences** → **Pay online** on an open invoice: the payment page opens with the invoice and its amount.
 2. Go back: the billing page is as before.
+
+## 114. One hundred and ninth update (2026-12-02): door pickup, step 1 (pickup areas and the Pickup calendar)
+**Database: yes.** Run the global script in SSMS: it adds `ops.CollectionAreas` and `ops.TenantSettings.DoorPickupOffered` (off for every company). Copy **Control (Platform Web)**, **Platform API**, **Operations Web** and **Operations API**. Version 4.0.307. **Settings:** none.
+
+Design: *Door pickup* (project document `door-pickup-design-2026-12-01.md`), step 1 of 3.
+
+- **A plan feature:** Control's plan editor has a new feature, *Door pickup: pickup areas, calendar and requests*. No plan has it after the update: tick it in the plans that should sell it. The public plans page lists it.
+- **Operations → Settings → Door pickup** (`/staff/settings/door-pickup`), shown only when the company's plan has the feature (otherwise the page and its menu item do not exist):
+  - **Offer door pickup**, off by default;
+  - **Pickup areas**: a name, the warehouse the goods go to, the postal codes (a code ending with * covers every code that starts the same way) or the cities, the pickup days and hours, the cut-off (*Book this many days before*, *Book by*, in the company's time zone), an optional limit of pickups per day, and the fee: free, per pickup or per piece, optionally free from a number of pieces, and an optional missed-pickup fee;
+  - **Extra and blocked dates** on each area (a holiday, an extra Saturday);
+  - an address belongs to one area only: two areas in use cannot share a postal code or a city; an area is never deleted, it is taken out of use.
+- **The company's website** gains a **Pickup calendar** page (`/{language}/pickup`) and a *Pickup* link in its menu, once door pickup is offered and an area is in use. A visitor types a postal code and sees the area, the pickup hours, the cut-off, the price and the dates still open for the next eight weeks; a postal code outside every area is told so, with a link to the contact page. For now it says *To book a pickup, contact us*: booking on the portal comes with step 2.
+- Rights: the settings rights (*see settings* to see, *change settings* to change).
+- Help: new article *Door pickup areas and calendar* in English, French and Spanish. Its screenshots are to be captured with `build/OperationsHelpCapture` (the help screenshot tests fail until then, like the earlier ones).
+
+**Checks:**
+1. Control → Plans: the draft of a plan shows *Door pickup*; tick it on the plan of a test company and publish.
+2. Operations of that company → Settings → **Door pickup**: tick **Offer door pickup**, save; create an area with a postal code, two days and a fee.
+3. The company's website shows *Pickup* in its menu; typing that postal code lists the next dates; a code outside the area says it is not served.
+4. A company whose plan does not have the feature: no *Door pickup* in its settings menu, `/staff/settings/door-pickup` and `/en/pickup` answer *not found*.
+
+## 115. One hundred and tenth update (2026-12-02): door pickup, step 2 (booking on the portal, by staff, and the pickup desk)
+**Database: yes.** Run the global script in SSMS: it adds `ops.CollectionRequests` (the pickups booked). Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.308. **Settings:** none.
+
+Design: *Door pickup* (project document `door-pickup-design-2026-12-01.md`), step 2 of 3.
+
+- **Customer portal → Pickups** (`/customer/pickups`), shown only while the company offers door pickup and its plan includes it:
+  - **Request a pickup**: the customer types the postal code where the goods are and sees the area, its hours, the price and the booking deadline, then picks a date (a date that reached the area's *Pickups per day* shows *Full*), the time the goods are ready, the shipment they belong to (an open shipment leaving from the area's warehouse), the address, a phone for the day, the number of pieces, an optional weight, what is picked up and an optional note;
+  - the price is fixed when the pickup is booked (free, per pickup or per piece, free from a number of pieces); a later change of the area's fee never changes it;
+  - the list of the customer's pickups with their number (`PU` + year + number), date, hours, address, price and status; **Cancel pickup** until the area's booking deadline. After it, the customer contacts the company.
+- **Operations → Door pickups** (`/staff/pickups`, Warehouse operations chapter): the pickups between two dates (the next two weeks unless chosen), for one area or all; **Move** a requested pickup to another date (any date of the area's calendar, even after the deadline) or **Cancel pickup** with a reason.
+- **Book a pickup for a customer** (`/staff/pickups/new`): staff find the customer by number or email, and book on the customer's behalf (for example on the phone), with the same rules.
+- **Emails to the customer**: *pickup booked*, *pickup moved* and *pickup cancelled*, in the customer's language, with a link to the portal's Pickups page. They are sent through the outbox like the other customer emails.
+- **The company's website**: the Pickup calendar gains a **Request a pickup** button when the plan includes the customer portal; it opens the portal's form for the postal code typed (after signing in, the customer opens *Pickups* again: the sign-in does not bring them back to the form).
+- **A new right**: *Book, move and cancel door pickups* (`ops.door_pickups.manage`). New companies get it in the standard roles *Customer service*, *Branch manager* and *Warehouse manager*. **Existing companies:** the owner or an administrator grants it in Roles to the people who handle pickups; until then only the owner and administrators see the desk.
+- Plan without door pickup: the desk, the booking form, the portal pages and their menu items are hidden, and the right is withheld.
+- Not yet (step 3): pickups on driver routes, *picked up* / *missed*, receiving the goods at the warehouse, the fee on the invoice, and tracking events.
+- Help: new articles *Door pickups* (staff) and *Book a door pickup* (customer, shown only to customers of a company that offers it), in English, French and Spanish. Their screenshots are to be captured (`en/fr/es-door-pickups.png` for Operations, `en/fr/es-pickup.png` for the portal).
+
+**Checks:**
+1. Run the global script; check that `ops.CollectionRequests` exists.
+2. On a test company with door pickup offered and an area in use: Roles → give *Book, move and cancel door pickups* to a role of yours if you are not the owner.
+3. Portal (as a customer with an open shipment from the area's warehouse): **Pickups** → **Request a pickup** → type a postal code of the area → book. The customer receives the *pickup booked* email; the pickup shows in the list.
+4. Operations → **Door pickups**: the pickup is listed with its price. **Move** it to another date, then **Cancel pickup** with a reason: the customer receives an email each time.
+5. Operations → **Book a pickup for a customer**: type the customer number, book; the pickup appears in the desk and on the portal.
+6. A company without door pickup in its plan: no *Door pickups* in the menu, `/staff/pickups` and `/customer/pickups` answer *not found*.
+
+## 116. One hundred and eleventh update (2026-12-02): door pickup, step 3 (pickups on routes, received at the warehouse, billed)
+**Database: yes.** Run the global script in SSMS: it adds to `ops.DeliveryStops` the kind of stop (every existing stop becomes a delivery), its pickup and the pieces taken; to `ops.CollectionRequests` the route, the pieces taken, the miss reason and note, picked up and received times, the invoice and *withdrawn*; and `ops.TenantSettings.DoorPickupEmails` (on for every company). Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.309. **Settings:** none.
+
+Design: *Door pickup* (project document `door-pickup-design-2026-12-01.md`), step 3 of 3. Also included: the role page's heading for the door pickup right (top-up of 4.0.308, already applied).
+
+- **Routes (Home delivery):** the desk lists **Door pickups waiting for a route** at the warehouse. A route takes the pickups **of its own date**; it can carry pickups only, or pickups and deliveries. On a planned route, pickups can be added, moved up or down and taken off (a pickup taken off, or on a cancelled route, is requested again). Once on a route, a pickup can no longer be moved or cancelled from the pickup desk or the portal.
+- **At the door:** the driver (phone page) or staff from the run sheet record **Picked up** (who handed the goods over, the pieces taken, the signature and photo as in *Settings → Delivery*) or **Not picked up** with a reason: goods not ready, no one there, refused, wrong address, other. The phone keeps pickup stops without a signal, like deliveries. **Nothing is collected at the door**: the run sheet and the forms say so.
+- **Back at the warehouse:** *Door pickups* → **To receive** → **Receive**. Then **Add the pieces at the counter** opens the shipment at the counter, where the pieces are weighed and labelled as for a drop-off.
+- **Billing:** a shipment is not booked while it has a pickup requested, on a route or picked up and not received. When it is booked, its invoice gets a **Door pickup** line per pickup: the fee for the pieces taken, or the missed-pickup fee when the goods were not ready or no one was there (no fee for the other reasons). Receiving a pickup books the shipment if its pieces are already in.
+- **The shipment's history** shows *Door pickup booked* (again with the new date when moved), *Picked up at the sender's address*, *Door pickup missed*, *Picked-up goods received* and *Door pickup cancelled* (visible to the customer).
+- **Fixed from step 2:** a customer who cancelled a pickup on the portal received no confirmation email; they now get *pickup cancelled*.
+- **Emails:** new switch **Email the customer as the pickup goes** in *Settings → Door pickup* (on): *on the way today* (when the route starts), *picked up*, *missed* (with a link to book again) and *received*. Booking, moving and cancelling are always emailed.
+- **Desk filters:** *All*, *Not on a route*, *On a route*, *Missed*, *To receive*, *Received*. Missed and To receive look back four weeks by default.
+- **Plan without door pickup:** every hour, the pickups still requested and on no route are cancelled with the reason *door pickup is no longer offered*, and their customers are emailed (job `ops.collections.withdrawals`). Pickups already on a route are finished and received normally. **A plan with door pickup but without home delivery** keeps the routes (for pickup stops); the delivery settings stay hidden.
+- Help: *Door pickups* gains *On a route and back at the warehouse*; *Door pickup areas and calendar* mentions the email switch; the customer's *Book a door pickup* says how the fee is billed.
+- Not built, noted in the design: the fee **paid at the door** (cash with the route's settlement), the **next departure** beside the dates on the desk, and the per-event switches under *Settings → Events* (one switch for the four progress emails instead).
+
+**Checks:**
+1. Run the global script; `ops.DeliveryStops` has a `Kind` column at 1 for every existing stop.
+2. Book a pickup for tomorrow. Home delivery → the pickup is under *Door pickups waiting for a route*; plan a route for tomorrow with it. Start the route: the customer gets *on the way*.
+3. Record it **Picked up** with 2 pieces: the customer gets *picked up*. *Door pickups* → **To receive** → **Receive**, then add the pieces at the counter: the shipment's invoice has a *Door pickup* line.
+4. Another pickup recorded **Not picked up** (goods not ready): the customer gets *missed*; the missed fee goes on that shipment's invoice.
+5. Existing delivery routes still plan, start, record and settle as before.
+
+## 117. One hundred and twelfth update (2026-12-02): door pickup policy (cash at the door, four email switches, pieces by kind, sign-in return)
+**Database: yes.** Run the global script in SSMS: it adds `ops.TenantSettings.DoorPickupNotices` (all four emails on, except for companies that had *Email the customer as the pickup goes* off: those get all four off), removes `DoorPickupEmails`, adds `DoorPickupCashAtDoor` (off), and adds `Kinds` and `PaidAtDoor` to `ops.CollectionRequests`. Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.310. **Settings:** none.
+
+Design: *Door pickup* (project document `door-pickup-design-2026-12-01.md`), section 13 *As built 4.0.310*. Owner, 2026-12-02.
+
+- **Cash at the door (company policy):** *Settings → Door pickup* → **The driver collects the pickup fee at the door** (off by default). When on, the *Picked up* form tells the driver what to collect for the pieces taken; saving issues a **Door pickup** invoice (new invoice kind) for that amount, and the route is settled only once that cash is paid in at the cashier, like delivery cash. **Not paid at the door** (checkbox): nothing is collected and the fee goes on the shipment's invoice as before. The missed-pickup fee always goes on the shipment's invoice.
+- **Four email switches:** *Settings → Events* → **Door pickup emails**: *On the way today*, *Picked up*, *Missed*, *Received* (shown when the plan includes door pickup). They replace the single switch in *Settings → Door pickup*. Booking, moving and cancelling are always emailed.
+- **Pieces by kind (optional):** when the company has item types, the staff booking form and the portal form offer **Pieces by kind (optional)**: a count per active item type; the pieces are then their total. Shown on the desk, the portal, the route stop and the run sheet. The price is unchanged.
+- **Portal sign-in:** a customer who opens a portal page while signed out (for example the pickup form with a postal code) goes back to that page after signing in. Only portal pages are accepted.
+- Help: *Door pickup areas and calendar*, *Event settings*, *Door pickups* and the customer's *Book a door pickup* updated.
+
+**Checks:**
+1. Run the global script; `ops.TenantSettings` has `DoorPickupNotices` (15, or 0 where the old switch was off) and no `DoorPickupEmails`.
+2. *Settings → Door pickup*: tick **The driver collects the pickup fee at the door**. Route a pickup and record it **Picked up**: the form shows the amount; a *Door pickup* invoice is created; settling asks for it to be paid in first.
+3. Record another **Picked up** with **Not paid at the door**: no invoice at the door; the fee is on the shipment's invoice when it is booked.
+4. *Settings → Events*: untick *Picked up*; a pickup recorded picked up sends no email.
+5. Add item types; book a pickup with 1 Barrel and 2 Box: pieces show 3 and the kinds on the desk and the route.
+6. Signed out, open `/customer/pickups/new?postal=33012`, sign in: the pickup form opens.
+
+## 118. One hundred and thirteenth update (2026-12-02): Control's menu counts ask one question at a time
+**Database: no.** Copy **Control (Platform Web)** only. Version 4.0.311. **Settings:** none.
+
+- **Fixed:** Control logged *"A second operation was started on this context instance before a previous operation completed"* from the menu counts (`NavCountPresenter`). On a page change, a menu count could be asked twice at once (the menu's new parameters, the page-change event and the 30-second refresh), and both questions ran on the same database context. A count now asks one question at a time: a second call while one runs waits for it. The counts show as before; nothing changes on screen.
+
+**Checks:**
+1. Open Control as an administrator with approvals, leads, company changes and Zelle; move between pages several times quickly. The log shows no *second operation* error and the counts stay right.
+
+## 119. One hundred and fourteenth update (2026-12-02): credit in Back Office
+**Database: no.** Copy **Operations Web** only. Version 4.0.312. **Settings:** none.
+
+- **Changed (owner, 2026-12-02):** **Credit accounts** and **Credits to approve** move from the Front Office chapter of the menu to the top of **Back Office**. Same pages, addresses and rights; only their place in the menu changes.
+
+**Checks:**
+1. Sign in as the owner: Front Office no longer lists *Credit accounts* or *Credits to approve*; Back Office starts with them.
+2. Open *Credits to approve*: the Back Office chapter is open and the item is highlighted.
+

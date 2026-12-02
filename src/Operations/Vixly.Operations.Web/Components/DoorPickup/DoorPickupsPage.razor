@@ -1,0 +1,164 @@
+﻿@*
+=========================================================
+FILE: DoorPickupsPage.razor
+
+PURPOSE:
+The door pickup desk (door pickup design 2026-12-01, step 2).
+
+RESPONSIBILITIES:
+- The pickups between two dates (two weeks from today unless chosen), for one area or all
+- Each pickup: number, date and hours, customer, address and phone, what is picked up, price, status; move or cancel one that is still requested
+- Link to book a pickup for a customer
+- Step 3: what to show (waiting for a route, on a route, missed, to receive, received); receive goods picked up; link to the counter to add their pieces
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsDoorPickupDeskEndpoints loads the data
+- Shown to staff with ops.door_pickups.manage while the plan includes door pickup
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.Collections
+@using Vixly.Operations.Domain.Collections
+@using Vixly.Operations.Application.UseCases.Collections.ListOperationsDoorPickups
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.door_pickups.title"]" Company="@Company" Section="door_pickups" Error="@Error" Info="@Info">
+    @if (!Refused)
+    {
+        <nav class="ops-status-chips" aria-label="@T["ui.door_pickups.show_label"]" data-door-pickups-show>
+            @foreach (string show in ListOperationsDoorPickupsUseCase.Shows)
+            {
+                <a href="@ShowLink(show)" class="ops-status-chip" aria-current="@(Show == show ? "page" : null)">
+                    <span class="ops-status-chip__label">@T["ui.door_pickups.show." + show]</span>
+                    @if (Show == show) { <span class="ops-status-chip__count">@Pickups.Count</span> }
+                </a>
+            }
+        </nav>
+        <form method="get" action="/staff/pickups" class="ops-list-bar" data-door-pickups-filter>
+            <input type="hidden" name="show" value="@Show" />
+            <label>@T["ui.door_pickups.from"] <input type="date" name="from" value="@Iso(From)" /></label>
+            <label>@T["ui.door_pickups.to"] <input type="date" name="to" value="@Iso(To)" /></label>
+            @if (Areas.Count > 1)
+            {
+                <select name="area" aria-label="@T["ui.door_pickups.area"]">
+                    <option value="">@T["ui.door_pickups.all_areas"]</option>
+                    @foreach (OperationsCollectionAreaView area in Areas) { <option value="@area.Id" selected="@(area.Id == Area)">@area.Name</option> }
+                </select>
+            }
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.door_pickups.show"]</button>
+            <a href="/staff/pickups/new" class="vx-button vx-button--secondary">@T["ui.door_pickups.book_for"]</a>
+        </form>
+        <section class="ops-editor__panel" data-door-pickups>
+            @if (Pickups.Count == 0)
+            {
+                <div class="ops-editor__empty"><h2>@T["ui.door_pickups.none"]</h2></div>
+            }
+            else
+            {
+                <OperationsTableViewport Label="@T["ui.door_pickups.title"]">
+                    <table class="ops-editor__table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["ui.door_pickups.number"]</th>
+                                <th scope="col">@T["ui.door_pickups.date"]</th>
+                                <th scope="col">@T["ui.door_pickups.customer"]</th>
+                                <th scope="col">@T["ui.door_pickups.address"]</th>
+                                <th scope="col">@T["ui.door_pickups.goods"]</th>
+                                <th scope="col">@T["ui.door_pickups.price"]</th>
+                                <th scope="col">@T["ui.door_pickups.status"]</th>
+                                <th scope="col">@T["ui.door_pickups.actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (OperationsCollectionRow pickup in Pickups)
+                            {
+                                <tr data-pickup="@pickup.Number">
+                                    <td class="ops-editor__code">@pickup.Number</td>
+                                    <td>@pickup.PickupDate.ToString("ddd d MMM", CultureInfo.CurrentCulture)<br /><small>@DoorPickupWords.Window(pickup.ReadyFrom, pickup.WindowTo) · @pickup.AreaName</small></td>
+                                    <td>@pickup.CustomerName@(pickup.CustomerCode is { } code ? " · " + code : null)@if (pickup.ShipmentNumber is { } shipment) { <br /><small>@shipment</small> }</td>
+                                    <td>@pickup.Address<br /><small>@pickup.Phone</small></td>
+                                    <td>@(pickup.PiecesTaken is { } taken ? VixlyText.Format(T, "ui.door_pickups.pieces_taken", new Dictionary<string, object> { ["taken"] = taken, ["asked"] = pickup.Pieces }) : pickup.Pieces.ToString(CultureInfo.CurrentCulture))@(pickup.Weight is { } weight ? " · " + weight.ToString("0.##", CultureInfo.CurrentCulture) : null) · @pickup.Contents
+                                        @if (pickup.Kinds is { } kinds) { <br /><small>@kinds</small> }
+                                        @if (pickup.Note is { Length: > 0 } note) { <br /><small>@note</small> }</td>
+                                    <td>@(pickup.Fee == 0 ? T["ui.door_pickup.fee_free"].Value : pickup.Fee.ToString("N2", CultureInfo.CurrentCulture) + " " + pickup.CurrencyCode)</td>
+                                    <td><span class="ops-editor__status" data-status="@Tone(pickup.Status)">@T["ui.door_pickups.status." + pickup.Status]</span>
+                                        @if (pickup.Withdrawn) { <br /><small>@T["ui.door_pickups.withdrawn"]</small> }
+                                        else if (pickup.CancelReason is { } reason) { <br /><small>@reason</small> }
+                                        @if (pickup.MissReason is { } miss) { <br /><small>@T["ui.door_pickups.miss." + miss]@(pickup.MissNote is { } missNote ? " — " + missNote : null)</small> }
+                                        @if (pickup.PaidAtDoor) { <br /><small>@T["ui.door_pickups.paid_at_door"]</small> }
+                                        else if (pickup.Billed) { <br /><small>@T["ui.door_pickups.billed"]</small> }</td>
+                                    <td>
+                                        @if (pickup.Status == OperationsCollectionStatus.PickedUp)
+                                        {
+                                            <form method="post" action="/staff/pickups/@pickup.Id/receive" class="ops-editor__inline" data-door-pickup-receive>
+                                                <AntiforgeryToken />
+                                                <button type="submit" class="vx-button vx-button--primary">@T["ui.door_pickups.receive"]</button>
+                                            </form>
+                                        }
+                                        @if (pickup.Status == OperationsCollectionStatus.Received)
+                                        {
+                                            <a href="/staff/counter/shipments/@pickup.ShipmentId" class="vx-button vx-button--secondary">@T["ui.door_pickups.add_pieces"]</a>
+                                        }
+                                        @if (pickup.Changeable && !pickup.OnRoute)
+                                        {
+                                            <form method="post" action="/staff/pickups/@pickup.Id/move" class="ops-editor__inline">
+                                                <AntiforgeryToken />
+                                                <input type="hidden" name="from" value="@Iso(From)" />
+                                                <input type="hidden" name="to" value="@Iso(To)" />
+                                                <input type="date" name="date" required aria-label="@T["ui.door_pickups.new_date"]" value="@Iso(pickup.PickupDate)" />
+                                                <button type="submit" class="vx-button vx-button--secondary">@T["ui.door_pickups.move"]</button>
+                                            </form>
+                                            <form method="post" action="/staff/pickups/@pickup.Id/cancel" class="ops-editor__inline">
+                                                <AntiforgeryToken />
+                                                <input type="hidden" name="from" value="@Iso(From)" />
+                                                <input type="hidden" name="to" value="@Iso(To)" />
+                                                <input name="reason" required maxlength="300" aria-label="@T["ui.door_pickups.reason"]" placeholder="@T["ui.door_pickups.reason"]" />
+                                                <button type="submit" class="vx-button vx-button--secondary">@T["ui.door_pickups.cancel"]</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </OperationsTableViewport>
+            }
+        </section>
+        <p class="ops-editor__hint">@T["ui.door_pickups.hint"]</p>
+        <p class="ops-editor__hint">@T["ui.door_pickups.routes_hint"]</p>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCollectionRow> Pickups { get; set; } = Array.Empty<OperationsCollectionRow>();
+
+    [Parameter] public IReadOnlyList<OperationsCollectionAreaView> Areas { get; set; } = Array.Empty<OperationsCollectionAreaView>();
+
+    [Parameter] public DateOnly From { get; set; }
+
+    [Parameter] public DateOnly To { get; set; }
+
+    [Parameter] public Guid? Area { get; set; }
+
+    [Parameter] public string Show { get; set; } = ListOperationsDoorPickupsUseCase.All;
+
+    // Not allowed: only the reason shows.
+    [Parameter] public bool Refused { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private string ShowLink(string show) => "/staff/pickups?show=" + show + (Area is { } chosen ? "&area=" + chosen : null);
+
+    private static string Iso(DateOnly date) => date == default ? string.Empty : date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+    private static string Tone(OperationsCollectionStatus status) => status switch
+    {
+        OperationsCollectionStatus.Cancelled or OperationsCollectionStatus.Missed => "suspended",
+        OperationsCollectionStatus.PickedUp or OperationsCollectionStatus.Received or OperationsCollectionStatus.Scheduled => "active",
+        _ => "invited"
+    };
+}

@@ -73,6 +73,9 @@ public static class OperationsWebHost
         // Owner, 2026-10-29 (ticket desk): managers told about tickets that wait too long.
         builder.Services.AddSingleton<OperationsTicketEscalationWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsTicketEscalationWorker>());
+        // Door pickup step 3 (design section 4.9): pickups not yet on a route are cancelled when the plan loses door pickup.
+        builder.Services.AddSingleton<OperationsDoorPickupWithdrawalWorker>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsDoorPickupWithdrawalWorker>());
         builder.Services.AddSingleton<OperationsShipmentCapWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsShipmentCapWorker>());
         builder.Services.AddSingleton<OperationsHousekeepingWorker>();
@@ -228,6 +231,8 @@ public static class OperationsWebHost
         app.MapOperationsArrivalEndpoints();
         app.MapOperationsPickupEndpoints();
         app.MapOperationsDeliveryEndpoints();
+        app.MapOperationsDoorPickupEndpoints();
+        app.MapOperationsDoorPickupDeskEndpoints();
         app.MapOperationsCreditEndpoints();
         app.MapOperationsSupplyStockEndpoints();
         app.MapOperationsPrinterEndpoints();

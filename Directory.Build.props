@@ -14,7 +14,7 @@
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- Owner, 2026-11-07: the release version, 4.0.<package>. Raise the last number with every package; the health check and the staff and Control footers show it. -->
-    <Version>4.0.306</Version>
+    <Version>4.0.312</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
   </PropertyGroup>
 

@@ -38,7 +38,10 @@ internal sealed class OperationsDeliveryStopConfiguration : IEntityTypeConfigura
         builder.Property<byte[]>("RowVersion").IsRowVersion();
         builder.HasOne<OperationsDeliveryRoute>().WithMany().HasForeignKey(row => row.RouteId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<OperationsShipment>().WithMany().HasForeignKey(row => row.ShipmentId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasIndex(row => new { row.TenantId, row.RouteId, row.ShipmentId }).IsUnique();
+        // A shipment is delivered once per route; a door pickup is once on a route (door pickup step 3: stops of kind 2 are pickups).
+        builder.HasIndex(row => new { row.TenantId, row.RouteId, row.ShipmentId }).IsUnique().HasFilter("[Kind] = 1");
+        builder.HasIndex(row => new { row.TenantId, row.RouteId, row.CollectionRequestId }).IsUnique().HasFilter("[CollectionRequestId] IS NOT NULL");
+        builder.Ignore(row => row.IsPickup);
         builder.HasIndex(row => new { row.TenantId, row.ShipmentId });
 
         // Slice 12C: the private link of the "out for delivery" notice.

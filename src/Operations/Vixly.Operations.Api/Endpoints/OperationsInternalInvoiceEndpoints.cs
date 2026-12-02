@@ -43,7 +43,7 @@ public static class OperationsInternalInvoiceEndpoints
 
             return response.Succeeded
                 ? Results.Ok(new CustomerInvoicesDto(response.Invoices.Select(invoice => new CustomerInvoiceDto(invoice.Id, invoice.Number,
-                    invoice.Kind switch { OperationsInvoiceKind.Shipment => "shipment", OperationsInvoiceKind.Destination => "destination", _ => "order" }, invoice.Reference, invoice.IssuedOn, invoice.CurrencyCode, invoice.Total, invoice.CreditedTotal,
+                    invoice.Kind switch { OperationsInvoiceKind.Shipment => "shipment", OperationsInvoiceKind.Destination => "destination", OperationsInvoiceKind.DoorPickup => "door_pickup", _ => "order" }, invoice.Reference, invoice.IssuedOn, invoice.CurrencyCode, invoice.Total, invoice.CreditedTotal,
                     invoice.Owed, invoice.Status == OperationsInvoiceStatus.Voided,
                     response.CreditNotes.Where(note => note.InvoiceId == invoice.Id && note.Number is not null)
                         .Select(note => new CustomerCreditNoteDto(note.Id, note.Number!, note.DecidedOn ?? invoice.IssuedOn, note.Total)).ToList(),

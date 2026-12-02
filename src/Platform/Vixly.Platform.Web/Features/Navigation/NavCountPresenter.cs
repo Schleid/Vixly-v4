@@ -16,6 +16,7 @@ namespace Vixly.Platform.Web.Features.Navigation;
 //
 // IMPORTANT NOTES:
 // - No permission, no number; a failure shows no number rather than an error
+// - One question at a time (2026-12-02): a page change, the layout's new parameters and the timer may ask together
 // =========================================================
 public sealed class NavCountPresenter : PlatformPresenter<NavCountState>
 {
@@ -47,8 +48,11 @@ public sealed class NavCountPresenter : PlatformPresenter<NavCountState>
         await RefreshAsync(attention);
     }
 
-    // Asks again whatever the age of the last answer (the 30-second refresh).
-    public async Task RefreshAsync(PlatformAttention attention)
+    // Asks again whatever the age of the last answer (the 30-second refresh). A page change and the timer can ask together:
+    // only one question runs at a time.
+    public Task RefreshAsync(PlatformAttention attention) => AloneAsync(() => AskAsync(attention));
+
+    private async Task AskAsync(PlatformAttention attention)
     {
         DateTimeOffset utcNow = _timeProvider.GetUtcNow();
         GetPlatformAttentionCountResponse? response = null;

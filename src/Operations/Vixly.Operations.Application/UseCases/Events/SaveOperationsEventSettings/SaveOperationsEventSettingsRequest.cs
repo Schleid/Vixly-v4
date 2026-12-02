@@ -20,4 +20,7 @@ public sealed class SaveOperationsEventSettingsRequest
     public bool PickupEmails { get; init; } = true;
 
     public IReadOnlyList<string> DisabledCauses { get; init; } = Array.Empty<string>();
+
+    // Owner, 2026-12-02: the door pickup progress emails; null leaves them as they are (a plan without door pickup does not show them).
+    public Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices? DoorPickupNotices { get; init; }
 }

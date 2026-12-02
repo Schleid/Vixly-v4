@@ -667,6 +667,33 @@ public sealed class OperationsTenantSettings : OperationsEntity
         MarkAsModified(utcNow);
     }
 
+    // Door pickup (owner, 2026-12-01): the company picks up at the sender's address in its pickup areas; off until the company turns it on (and its plan has it).
+    public bool DoorPickupOffered { get; private set; }
+
+    // Owner, 2026-12-02: the door pickup progress emails, one switch each under Settings → Events (all on by default; booking, moving and cancelling are always emailed).
+    public Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices DoorPickupNotices { get; private set; } = Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.All;
+
+    // Owner, 2026-12-02: a company policy; the driver collects the pickup fee at the door (off by default: the fee goes on the shipment's invoice).
+    public bool DoorPickupCashAtDoor { get; private set; }
+
+    public void ChangeDoorPickup(bool offered, DateTimeOffset utcNow)
+    {
+        DoorPickupOffered = offered;
+        MarkAsModified(utcNow);
+    }
+
+    public void ChangeDoorPickup(bool offered, bool cashAtDoor, DateTimeOffset utcNow)
+    {
+        (DoorPickupOffered, DoorPickupCashAtDoor) = (offered, cashAtDoor);
+        MarkAsModified(utcNow);
+    }
+
+    public void ChangeDoorPickupNotices(Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices notices, DateTimeOffset utcNow)
+    {
+        DoorPickupNotices = notices & Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.All;
+        MarkAsModified(utcNow);
+    }
+
     // Prices on the public website (owner, 2026-10-21): the price lists marked to publish, while this is on. The customer portal always shows prices.
     public bool PublicPricing { get; private set; }
 
@@ -756,6 +783,7 @@ public sealed class OperationsTenantSettings : OperationsEntity
         OperationsNumberKind.Route => "RT",
         OperationsNumberKind.Claim => "CL",
         OperationsNumberKind.AccountPayment => "RCP",
+        OperationsNumberKind.Pickup => "PU",
         _ => throw new ArgumentOutOfRangeException(nameof(kind))
     };
 

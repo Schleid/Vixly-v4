@@ -1,0 +1,91 @@
+﻿@*
+=========================================================
+FILE: PickupsPage.razor
+
+PURPOSE:
+The customer’s door pickups (door pickup design 2026-12-01, step 2).
+
+RESPONSIBILITIES:
+- List the pickups with their date, hours, address, pieces, price and status
+- Cancel one before its cut-off; link to book a new one while the company offers it
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText
+- Tenant surface: never says "Vixly"
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Contracts.Operations.Customers
+@using Vixly.Contracts.Operations.Pickups
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.pickups.title"]" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="/customer/pickups">
+    @if (Pickups is { } pickups)
+    {
+        @if (pickups.Offered)
+        {
+            <p><a class="vx-button vx-button--primary" href="/customer/pickups/new">@T["ui.pickups.new"]</a></p>
+        }
+        @if (pickups.Pickups.Count == 0)
+        {
+            <p class="customer-portal__hint">@T["ui.pickups.none"]</p>
+        }
+        else
+        {
+            <CustomerTableViewport Label="@T["ui.pickups.title"]">
+                <table class="customer-portal__table" data-pickups>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["ui.pickups.number"]</th>
+                            <th scope="col">@T["ui.pickups.date"]</th>
+                            <th scope="col">@T["ui.pickups.address"]</th>
+                            <th scope="col">@T["ui.pickups.pieces"]</th>
+                            <th scope="col">@T["ui.pickups.price"]</th>
+                            <th scope="col">@T["ui.pickups.status"]</th>
+                            <th scope="col"><span class="vx-visually-hidden">@T["ui.pickups.cancel"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (CustomerPickupDto pickup in pickups.Pickups)
+                        {
+                            <tr>
+                                <td>@pickup.Number</td>
+                                <td><time datetime="@pickup.PickupDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@pickup.PickupDate.ToString("D", CultureInfo.CurrentCulture)</time>
+                                    <br />@pickup.ReadyFrom.ToString("t", CultureInfo.CurrentCulture) – @pickup.WindowTo.ToString("t", CultureInfo.CurrentCulture)</td>
+                                <td>@pickup.Address</td>
+                                <td>@(pickup.PiecesTaken ?? pickup.Pieces) · @pickup.Contents
+                                    @if (pickup.Kinds is { } kinds) { <br /><small>@kinds</small> }</td>
+                                <td>@(pickup.Fee == 0 ? T["ui.pickups.free"].Value : pickup.Fee.ToString("N2", CultureInfo.CurrentCulture) + " " + pickup.CurrencyCode)
+                                    @if (pickup.PaidAtDoor) { <br /><small>@T["ui.pickups.paid_at_door"]</small> }</td>
+                                <td><span class="customer-pickup-status" data-status="@pickup.Status">@T["ui.pickups.status." + pickup.Status]</span>
+                                    @if (pickup.Withdrawn) { <br /><small>@T["ui.pickups.withdrawn"]</small> }
+                                    else if (pickup.CancelReason is { } reason) { <br /><small>@reason</small> }
+                                    @if (pickup.MissReason is { } miss) { <br /><small>@T["ui.pickups.miss." + miss]</small> }</td>
+                                <td>
+                                    @if (pickup.Changeable)
+                                    {
+                                        <form method="post" action="/customer/pickups/@pickup.Id/cancel" class="customer-portal__inline">
+                                            <AntiforgeryToken />
+                                            <button type="submit" class="vx-button vx-button--secondary">@T["ui.pickups.cancel"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </CustomerTableViewport>
+            <p class="customer-portal__hint">@T["ui.pickups.cutoff_hint"]</p>
+        }
+    }
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter] public CustomerPickupsDto? Pickups { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

@@ -56,5 +56,8 @@ public static class OperationsDeliveryErrors
 
     public static Error CashNotPaidIn { get; } = Error.Create("ops.delivery.cash_not_paid_in");
 
+    // Door pickup step 3: a delivery is recorded as delivered or failed, a pickup as picked up or missed.
+    public static Error StopKindWrong { get; } = Error.Create("ops.delivery.stop_kind_wrong");
+
     public static Error NotYourRoute { get; } = Error.Create("ops.delivery.not_your_route");
 }

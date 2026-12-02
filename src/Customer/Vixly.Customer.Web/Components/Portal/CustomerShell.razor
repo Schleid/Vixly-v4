@@ -73,6 +73,10 @@ IMPORTANT NOTES:
             <nav class="customer-portal__nav" aria-label="@T["ui.nav"]">
                 <a href="/customer/" aria-current="@(ReturnHere == "/customer/" ? "page" : null)">@T["ui.nav.home"]</a>
                 <a href="/customer/packages" aria-current="@(ReturnHere.StartsWith("/customer/packages", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.packages"]</a>
+                @if (Brand?.DoorPickup == true)
+                {
+                    <a href="/customer/pickups" aria-current="@(ReturnHere.StartsWith("/customer/pickups", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.pickups"]</a>
+                }
                 <a href="/customer/tickets" aria-current="@(ReturnHere.StartsWith("/customer/tickets", StringComparison.Ordinal) ? "page" : null)">@T["ui.nav.tickets"]</a>
                 @if (Brand?.ClaimsOnPortal == true)
                 {
@@ -90,7 +94,7 @@ IMPORTANT NOTES:
         }
         <div class="customer-portal__topbar-actions">
             @if (SignedIn) { <a href="/customer/help">@T["ui.help.title"]</a> }
-            <Vixly.Shared.UI.Primitives.VxHelpLink Href="@Help.ContextAddress(Lang, ReturnHere, SignedIn)" Label="@T["ui.help.title"]" />
+            <Vixly.Shared.UI.Primitives.VxHelpLink Href="@Help.ContextAddress(Lang, ReturnHere, SignedIn, Vixly.Customer.Web.Features.Help.CustomerHelpCatalogue.ConditionsOf(Brand))" Label="@T["ui.help.title"]" />
             <nav class="customer-portal__languages" aria-label="@T["ui.language"]">
                 <a href="/customer/culture/en?returnUrl=@ReturnHere" hreflang="en" lang="en" aria-current="@(Lang == "en" ? "true" : null)">EN</a>
                 <a href="/customer/culture/fr?returnUrl=@ReturnHere" hreflang="fr" lang="fr" aria-current="@(Lang == "fr" ? "true" : null)">FR</a>

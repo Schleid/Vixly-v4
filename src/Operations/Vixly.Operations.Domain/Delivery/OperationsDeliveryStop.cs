@@ -34,6 +34,16 @@ public sealed class OperationsDeliveryStop : OperationsEntity
 
     public Guid ShipmentId { get; private set; }
 
+    // Door pickup step 3 (2026-12-02): a delivery, or a door pickup of the shipment's goods at the sender's address.
+    public OperationsStopKind Kind { get; private set; } = OperationsStopKind.Delivery;
+
+    public Guid? CollectionRequestId { get; private set; }
+
+    // The pieces the driver actually took at a pickup (may differ from the request).
+    public int? PiecesTaken { get; private set; }
+
+    public bool IsPickup => Kind == OperationsStopKind.Pickup;
+
     public int Sequence { get; private set; }
 
     public int ParcelCount { get; private set; }
@@ -92,6 +102,78 @@ public sealed class OperationsDeliveryStop : OperationsEntity
     public static OperationsDeliveryStop Create(Guid tenantId, Guid routeId, Guid shipmentId, int sequence, int parcelCount, DateTimeOffset utcNow) =>
         new(tenantId, utcNow) { RouteId = routeId, ShipmentId = shipmentId, Sequence = sequence, ParcelCount = parcelCount, Status = OperationsStopStatus.Pending };
 
+    // A door pickup on the route: the request's shipment, the pieces asked for.
+    public static OperationsDeliveryStop CreatePickup(Guid tenantId, Guid routeId, Vixly.Operations.Domain.Collections.OperationsCollectionRequest request, int sequence, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return new(tenantId, utcNow)
+        {
+            RouteId = routeId, ShipmentId = request.ShipmentId, Sequence = sequence, ParcelCount = request.Pieces, Status = OperationsStopStatus.Pending, Kind = OperationsStopKind.Pickup,
+            CollectionRequestId = request.Id
+        };
+    }
+
+    // Picked up: the sender who handed the goods over, the pieces taken, and the proofs the company asks for. Stored as done (Delivered).
+    public void PickUp(string? senderName, int pieces, string? signatureKey, string? photoKey, bool fromSheet, Guid userId, DateTimeOffset utcNow, decimal cash = 0m)
+    {
+        if (!IsPickup)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopKindWrong);
+        }
+
+        if (IsDone)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopDone);
+        }
+
+        string name = senderName?.Trim() ?? string.Empty;
+
+        if (name.Length is 0 or > OperationsPickupRelease.NameMaxLength || name.Any(char.IsControl) || name.IndexOfAny(['<', '>']) >= 0)
+        {
+            throw new DomainException(OperationsDeliveryErrors.ReceiverRequired);
+        }
+
+        if (pieces < 1 || pieces > Vixly.Operations.Domain.Collections.OperationsCollectionRequest.MaxPieces)
+        {
+            throw new DomainException(Vixly.Operations.Domain.Collections.OperationsCollectionErrors.PiecesInvalid);
+        }
+
+        if (cash < 0m)
+        {
+            throw new DomainException(OperationsDeliveryErrors.CashInvalid);
+        }
+
+        // Owner, 2026-12-02: the pickup fee collected at the door, when the company's policy says so; settled with the route.
+        (Status, ReceiverName, PiecesTaken, SignatureKey, PhotoKey, FromSheet, DoneUtc, DoneByUserId, CashCollected) =
+            (OperationsStopStatus.Delivered, name, pieces, signatureKey, photoKey, fromSheet, utcNow, userId, cash);
+        MarkAsModified(utcNow);
+    }
+
+    // Missed: why (the reasons of a missed pickup) and an optional note. Stored as done (Failed).
+    public void Miss(string? reason, string? note, Guid userId, DateTimeOffset utcNow)
+    {
+        if (!IsPickup)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopKindWrong);
+        }
+
+        if (IsDone)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopDone);
+        }
+
+        string? text = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
+
+        if (reason is null || !Vixly.Operations.Domain.Collections.OperationsCollectionRequest.MissReasons.Contains(reason, StringComparer.Ordinal)
+            || (text is not null && (text.Length > NoteMaxLength || text.Any(char.IsControl) || text.IndexOfAny(['<', '>']) >= 0)) || (reason == "other" && text is null))
+        {
+            throw new DomainException(OperationsDeliveryErrors.ReasonRequired);
+        }
+
+        (Status, FailureReason, Note, DoneUtc, DoneByUserId) = (OperationsStopStatus.Failed, reason, text, utcNow, userId);
+        MarkAsModified(utcNow);
+    }
+
     public void Renumber(int sequence, DateTimeOffset utcNow)
     {
         Sequence = sequence;
@@ -101,6 +183,11 @@ public sealed class OperationsDeliveryStop : OperationsEntity
     public void Deliver(string? receiverName, OperationsPickupIdKind? idKind, string? idLast, string? signatureKey, string? photoKey, bool codeChecked, bool fromSheet, decimal cash,
         Guid userId, DateTimeOffset utcNow, IReadOnlyCollection<Guid>? invoices = null, bool codeUnconfirmed = false)
     {
+        if (IsPickup)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopKindWrong);
+        }
+
         if (IsDone)
         {
             throw new DomainException(OperationsDeliveryErrors.StopDone);
@@ -135,6 +222,11 @@ public sealed class OperationsDeliveryStop : OperationsEntity
 
     public void Fail(string? reason, string? note, Guid userId, DateTimeOffset utcNow)
     {
+        if (IsPickup)
+        {
+            throw new DomainException(OperationsDeliveryErrors.StopKindWrong);
+        }
+
         if (IsDone)
         {
             throw new DomainException(OperationsDeliveryErrors.StopDone);

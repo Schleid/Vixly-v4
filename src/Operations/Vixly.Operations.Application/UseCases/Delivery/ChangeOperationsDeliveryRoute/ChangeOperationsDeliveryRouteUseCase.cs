@@ -106,14 +106,22 @@ public sealed class ChangeOperationsDeliveryRouteUseCase
                     return ChangeOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.NotFound);
                 }
 
-                foreach (OperationsParcel parcel in view.ParcelsOf(removed.ShipmentId))
+                // Door pickup step 3: a pickup taken off the route is requested again.
+                if (removed.IsPickup)
                 {
-                    parcel.OffRoute(false, utcNow);
+                    view.PickupOf(removed)?.Unschedule(utcNow);
+                }
+                else
+                {
+                    foreach (OperationsParcel parcel in view.ParcelsOf(removed.ShipmentId))
+                    {
+                        parcel.OffRoute(false, utcNow);
+                    }
                 }
 
                 _routes.RemoveStop(removed);
                 stops.Remove(removed);
-                change = new { removed = view.Shipments.GetValueOrDefault(removed.ShipmentId)?.Number };
+                change = new { removed = removed.IsPickup ? view.PickupOf(removed)?.Number : view.Shipments.GetValueOrDefault(removed.ShipmentId)?.Number };
             }
             else if (request.MoveStopId is { } moveId)
             {
@@ -132,9 +140,33 @@ public sealed class ChangeOperationsDeliveryRouteUseCase
 
                 change = new { moved = moveId, up = request.Up };
             }
+            else if (request.AddPickupIds.Count > 0)
+            {
+                List<Guid> pickupIds = request.AddPickupIds.Distinct().ToList();
+
+                if (stops.Count + pickupIds.Count > OperationsDeliveryRoute.MaxStops)
+                {
+                    return ChangeOperationsDeliveryRouteResponse.Failure(OperationsDeliveryErrors.TooManyStops);
+                }
+
+                if (await _desk.PickupsForRouteAsync(route.WarehouseId, route.ServiceDate, pickupIds, cancellationToken) is not { } pickups)
+                {
+                    return ChangeOperationsDeliveryRouteResponse.Failure(Vixly.Operations.Domain.Collections.OperationsCollectionErrors.NotForThisRoute);
+                }
+
+                foreach (Vixly.Operations.Domain.Collections.OperationsCollectionRequest pickup in pickups)
+                {
+                    OperationsDeliveryStop stop = OperationsDeliveryStop.CreatePickup(context.RequiredTenantId, route.Id, pickup, stops.Count + 1, utcNow);
+                    _routes.AddStop(stop);
+                    stops.Add(stop);
+                    pickup.Schedule(route.Id, utcNow);
+                }
+
+                change = new { pickups = pickups.Count };
+            }
             else
             {
-                List<Guid> wanted = request.AddShipmentIds.Distinct().Where(id => stops.All(stop => stop.ShipmentId != id)).ToList();
+                List<Guid> wanted = request.AddShipmentIds.Distinct().Where(id => stops.All(stop => stop.IsPickup || stop.ShipmentId != id)).ToList();
                 Dictionary<Guid, (OperationsShipment Shipment, IReadOnlyList<OperationsParcel> Parcels, decimal Due, bool Waiting, string? CurrencyCode)> waiting =
                     (await _desk.WaitingAsync(view.Warehouse, settings, cancellationToken)).ToDictionary(item => item.Shipment.Id);
 

@@ -259,6 +259,11 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     // Slice 7 step 2: releases at the pickup counter.
     public DbSet<Vixly.Operations.Domain.Pickup.OperationsPickupRelease> PickupReleases => Set<Vixly.Operations.Domain.Pickup.OperationsPickupRelease>();
 
+    // Door pickup (owner, 2026-12-01): the company's pickup areas.
+    public DbSet<Vixly.Operations.Domain.Collections.OperationsCollectionArea> CollectionAreas => Set<Vixly.Operations.Domain.Collections.OperationsCollectionArea>();
+
+    public DbSet<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> CollectionRequests => Set<Vixly.Operations.Domain.Collections.OperationsCollectionRequest>();
+
     // Slice 7 step 3: home delivery.
     public DbSet<Vixly.Operations.Domain.Delivery.OperationsDeliveryRoute> DeliveryRoutes => Set<Vixly.Operations.Domain.Delivery.OperationsDeliveryRoute>();
 

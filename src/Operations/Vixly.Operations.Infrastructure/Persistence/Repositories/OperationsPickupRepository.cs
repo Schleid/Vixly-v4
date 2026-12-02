@@ -94,7 +94,8 @@ internal sealed class OperationsPickupRepository : IOperationsPickupRepository
         foreach (Guid[] slice in shipmentIds.Distinct().Chunk(1000))
         {
             found.AddRange(await _context.Invoices.AsNoTracking().Where(invoice => invoice.ShipmentId != null && slice.Contains(invoice.ShipmentId.Value)
-                && (invoice.Kind == OperationsInvoiceKind.Shipment || invoice.Kind == OperationsInvoiceKind.Destination) && invoice.Status != OperationsInvoiceStatus.Voided)
+                && (invoice.Kind == OperationsInvoiceKind.Shipment || invoice.Kind == OperationsInvoiceKind.Destination || invoice.Kind == OperationsInvoiceKind.DoorPickup)
+                && invoice.Status != OperationsInvoiceStatus.Voided)
                 .ToListAsync(cancellationToken));
         }
 

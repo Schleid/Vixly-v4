@@ -10,7 +10,7 @@ routes: [/staff/settings/events]
 related: [company-settings, pickup-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Events/EventSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-02
 review: needs-review
 ---
 
@@ -18,7 +18,7 @@ Los ajustes proporcionan a {brandName} causas coherentes para retrasos e inciden
 
 ## Pasos
 1. Abra **Ajustes de eventos** y revise las notificaciones actuales.
-2. Compruebe **Avisar por correo a los clientes de retrasos e incidencias (un correo por envío)** y **Enviar un correo a los clientes cuando un envío está listo para recoger** cuando pueda editar.
+2. Compruebe **Avisar por correo a los clientes de retrasos e incidencias (un correo por envío)** y **Enviar un correo a los clientes cuando un envío está listo para recoger** cuando pueda editar. Si su plan incluye la recogida a domicilio, el grupo **Correos de la recogida a domicilio** tiene un interruptor por correo: en camino, recogida, fallida y recibida.
 3. Revise las causas estándar de cada tipo. Mantenga seleccionadas las que debe utilizar el personal.
 4. En **Causas propias de la empresa**, revise las causas personalizadas y su activación.
 5. Si aparece **Añadir una causa**, seleccione el tipo de evento, complete los textos localizados y añada la causa. Utilice **Guardar** para modificar un formulario existente.

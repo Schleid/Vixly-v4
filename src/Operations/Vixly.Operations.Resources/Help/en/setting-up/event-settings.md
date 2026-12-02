@@ -10,7 +10,7 @@ routes: [/staff/settings/events]
 related: [company-settings, pickup-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Events/EventSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-02
 review: ok
 ---
 
@@ -18,7 +18,7 @@ Event settings give {brandName} a consistent set of reasons for delays and excep
 
 ## Steps
 1. Open **Events settings** and review the existing notification choices.
-2. Check **Email customers about delays and exceptions (one email per shipment)** and **Email customers when a shipment is ready for pickup** where editing is available.
+2. Check **Email customers about delays and exceptions (one email per shipment)** and **Email customers when a shipment is ready for pickup** where editing is available. When your plan includes door pickup, the **Door pickup emails** group has one switch for each email: on the way, picked up, missed and received.
 3. Review the standard causes listed for each kind of event. Keep the causes your company intends staff to use selected.
 4. Under **The company’s own causes**, review existing custom causes and their active status.
 5. If **Add a cause** is available, select the event kind, complete the localized wording fields and add the cause. Use **Save** for changes to an existing form.

@@ -86,5 +86,23 @@ public enum OperationsCustomerMailKind
     Quote = 25,
 
     // Owner, 2026-11-25: the company's new terms took effect; it asked to tell its customers.
-    TermsChanged = 41
+    TermsChanged = 41,
+
+    // Door pickup (owner, 2026-12-01): a pickup booked, moved by staff, or cancelled by staff.
+    PickupBooked = 42,
+
+    PickupMoved = 43,
+
+    PickupCancelled = 44,
+
+    // Door pickup step 3: the progress emails, and the system's cancellation when the plan loses door pickup.
+    PickupOnTheWay = 45,
+
+    PickupCollected = 46,
+
+    PickupMissed = 47,
+
+    PickupReceived = 48,
+
+    PickupWithdrawn = 49
 }

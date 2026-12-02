@@ -43,7 +43,8 @@ public static class OperationsInternalCustomerEndpoints
             .WithMetadata(new OperationsInternalEndpointMetadata(OperationsCallerClaims.CustomerScope, true));
 
         customers.MapGet("/brand", async (HttpContext http, GetOperationsCustomerPortalBrandUseCase useCase, Vixly.Operations.Application.Ports.IOperationsIdleTimesReader idle,
-            Vixly.Operations.Application.Ports.IOperationsCustomerTermsGate terms, CancellationToken cancellationToken) =>
+            Vixly.Operations.Application.Ports.IOperationsCustomerTermsGate terms, Vixly.Operations.Application.Collections.OperationsCollectionBooking pickups,
+            CancellationToken cancellationToken) =>
         {
             GetOperationsCustomerPortalBrandResponse response = await useCase.ExecuteAsync(Context(http), new GetOperationsCustomerPortalBrandRequest(), cancellationToken);
 
@@ -59,7 +60,7 @@ public static class OperationsInternalCustomerEndpoints
             Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsPublished published = await terms.PublishedAsync(cancellationToken);
             return Results.Ok(new CustomerPortalBrandDto(brand.DisplayName, brand.LogoImageId, brand.FaviconImageId, brand.PrimaryColour, brand.AccentColour,
                 (int)times.Customer.TotalMinutes, (int)times.Warn.TotalMinutes, response.AskForReviews, response.ClaimsOnPortal, published.AcceptVersion, published.TermsShown,
-                published.PrivacyShown));
+                published.PrivacyShown, await pickups.RefusedAsync(Context(http).RequiredTenantId, cancellationToken) is null));
         });
 
         customers.MapPost("/sign-up", async (HttpContext http, CustomerSignUpBody body, SignUpOperationsCustomerUseCase useCase, CancellationToken cancellationToken) =>

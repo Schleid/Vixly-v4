@@ -93,11 +93,19 @@ public static class OperationsEventEndpoints
         staff.MapPost("/settings/events", async (HttpContext http, [FromForm] bool? emails, [FromForm] bool? pickupEmails, SaveOperationsEventSettingsUseCase save, GetOperationsEventSettingsUseCase get,
             GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
-            HashSet<string> enabled = (await http.Request.ReadFormAsync(http.RequestAborted))["enabled"].Where(value => value is not null).Select(value => value!).ToHashSet(StringComparer.Ordinal);
+            IFormCollection form = await http.Request.ReadFormAsync(http.RequestAborted);
+            HashSet<string> enabled = form["enabled"].Where(value => value is not null).Select(value => value!).ToHashSet(StringComparer.Ordinal);
+
+            // Owner, 2026-12-02: the door pickup emails, when the page showed them.
+            Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices? doorPickup = form["doorPickupShown"].ToString() == "true"
+                ? form["doorPickup"].Select(value => Enum.TryParse(value, out Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices one) ? one : default)
+                    .Aggregate(Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.None, (all, one) => all | one)
+                : null;
             SaveOperationsEventSettingsResponse response = await save.ExecuteAsync(OperationsCurrentUser.Context(http), new SaveOperationsEventSettingsRequest
             {
                 EventEmails = emails == true,
                 PickupEmails = pickupEmails == true,
+                DoorPickupNotices = doorPickup,
                 DisabledCauses = OperationsEventReasons.Delay.Concat(OperationsEventReasons.Exception).Where(code => !enabled.Contains(code)).ToList()
             }, http.RequestAborted);
             return response.Succeeded ? Results.Redirect("/staff/settings/events?done=1") : await SettingsAsync(http, response.Error, null, get, brand, errors);
@@ -178,6 +186,8 @@ public static class OperationsEventEndpoints
             Company = await OperationsStaffResults.CompanyAsync(http, brand),
             response.EventEmails,
             response.PickupEmails,
+            response.DoorPickupNotices,
+            response.DoorPickup,
             response.DisabledCauses,
             response.Reasons,
             response.CanEdit,

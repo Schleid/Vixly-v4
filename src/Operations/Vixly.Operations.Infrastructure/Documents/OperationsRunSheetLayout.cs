@@ -78,9 +78,12 @@ internal static class OperationsRunSheetLayout
                     foreach (OperationsDeliveryStopRow stop in sheet.Stops)
                     {
                         table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Sequence.ToString(CultureInfo.InvariantCulture));
-                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Number);
-                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text((stop.RecipientName ?? string.Empty) + (stop.RecipientPhone is { } phone ? "\n" + phone : string.Empty));
-                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.AddressLine);
+                        // Door pickup step 3: a pickup says so, with its hours and what is picked up; the driver writes the pieces taken and the sender.
+                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Pickup ? stop.Number + "\n" + Word("pickup") : stop.Number);
+                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Pickup
+                            ? (stop.Window ?? string.Empty) + (stop.RecipientPhone is { } senderPhone ? "\n" + senderPhone : string.Empty)
+                            : (stop.RecipientName ?? string.Empty) + (stop.RecipientPhone is { } phone ? "\n" + phone : string.Empty));
+                        table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Pickup && stop.Contents is { } contents ? stop.AddressLine + "\n" + contents : stop.AddressLine);
                         table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Parcels.ToString(CultureInfo.InvariantCulture));
                         table.Cell().BorderBottom(0.5f).PaddingVertical(8).Text(stop.Due > 0m ? stop.Due.ToString("0.00", CultureInfo.InvariantCulture) + " " + (stop.CurrencyCode ?? sheet.CurrencyCode)
                             : Word("nothing"));
@@ -101,6 +104,12 @@ internal static class OperationsRunSheetLayout
 
                 column.Item().PaddingTop(8).Text(Word("proof") + ": " + string.Join(", ", asked));
                 column.Item().Text(Word("reasons") + ": " + string.Join(" · ", OperationsTrackingCodes.DeliveryFailures.Select(reason => text["ui.delivery.failure." + reason].Value)));
+
+                if (sheet.Stops.Any(stop => stop.Pickup))
+                {
+                    column.Item().Text(Word("pickup_reasons") + ": " + string.Join(" · ",
+                        Vixly.Operations.Domain.Collections.OperationsCollectionRequest.MissReasons.Select(reason => text["ui.door_pickups.miss." + reason].Value)));
+                }
                 column.Item().PaddingTop(16).Row(row =>
                 {
                     row.RelativeItem().Text(Word("cash_handed_in") + ": ____________________");

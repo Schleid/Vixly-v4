@@ -24,5 +24,8 @@ public sealed class PlanOperationsDeliveryRouteRequest
 
     public IReadOnlyList<Guid> ShipmentIds { get; init; } = Array.Empty<Guid>();
 
+    // Door pickup step 3: pickups of the route's date at its warehouse.
+    public IReadOnlyList<Guid> PickupIds { get; init; } = Array.Empty<Guid>();
+
     public Guid? RequestKey { get; init; }
 }

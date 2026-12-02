@@ -18,7 +18,7 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("ops")
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -2659,6 +2659,248 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.ToTable("Claims", "ops");
                 });
 
+            modelBuilder.Entity("Vixly.Operations.Domain.Collections.OperationsCollectionArea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Cities")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CutoffDays")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("CutoffTime")
+                        .HasColumnType("time");
+
+                    b.Property<int>("Fee")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("FeeAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int?>("FreeFromPieces")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<decimal?>("MissedFee")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("PostalCodes")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(4000)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Weekdays")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("WindowFrom")
+                        .HasColumnType("time");
+
+                    b.Property<TimeOnly>("WindowTo")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("TenantId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("CollectionAreas", "ops");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Collections.OperationsCollectionRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("AreaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("BookedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<bool?>("CancelledByCustomer")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Contents")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Fee")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("FeeAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<int?>("FreeFromPieces")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("InvoiceId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("MissNote")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("MissReason")
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<decimal?>("MissedFee")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Number")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<bool>("PaidAtDoor")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Phone")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTimeOffset?>("PickedUpUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateOnly>("PickupDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Pieces")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("PiecesTaken")
+                        .HasColumnType("int");
+
+                    b.Property<TimeOnly>("ReadyFrom")
+                        .HasColumnType("time");
+
+                    b.Property<Guid?>("ReceivedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ReceivedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("RequestKey")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid?>("RouteId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<Guid>("ShipmentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("WarehouseId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<decimal?>("Weight")
+                        .HasPrecision(12, 3)
+                        .HasColumnType("decimal(12,3)");
+
+                    b.Property<bool>("Withdrawn")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AreaId");
+
+                    b.HasIndex("CustomerId");
+
+                    b.HasIndex("ShipmentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("WarehouseId");
+
+                    b.HasIndex("TenantId", "CustomerId");
+
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "RequestKey")
+                        .IsUnique()
+                        .HasFilter("[RequestKey] IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ShipmentId");
+
+                    b.HasIndex("TenantId", "AreaId", "PickupDate");
+
+                    b.HasIndex("TenantId", "WarehouseId", "Status", "PickupDate");
+
+                    b.ToTable("CollectionRequests", "ops");
+                });
+
             modelBuilder.Entity("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3231,6 +3473,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(400)");
 
+                    b.Property<Guid?>("CollectionRequestId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -3256,6 +3501,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(4)");
 
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
                     b.Property<DateTimeOffset?>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -3270,6 +3518,9 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .IsUnicode(false)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<int?>("PiecesTaken")
+                        .HasColumnType("int");
 
                     b.Property<string>("ReceiverName")
                         .HasMaxLength(100)
@@ -3320,8 +3571,13 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("TenantId", "ShipmentId");
 
+                    b.HasIndex("TenantId", "RouteId", "CollectionRequestId")
+                        .IsUnique()
+                        .HasFilter("[CollectionRequestId] IS NOT NULL");
+
                     b.HasIndex("TenantId", "RouteId", "ShipmentId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Kind] = 1");
 
                     b.ToTable("DeliveryStops", "ops");
                 });
@@ -6972,6 +7228,15 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("DocumentLogoUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<bool>("DoorPickupCashAtDoor")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DoorPickupNotices")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("DoorPickupOffered")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("EmployeeDiscounts")
                         .HasColumnType("bit");
 
@@ -9811,6 +10076,147 @@ namespace Vixly.Operations.Infrastructure.Persistence.Migrations
                     b.Navigation("Files");
 
                     b.Navigation("Recoveries");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Collections.OperationsCollectionArea", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Vixly.Operations.Domain.Collections.OperationsCollectionAreaDate", "Dates", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsCollectionAreaId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<DateOnly>("Date");
+
+                            b1.Property<bool>("Open");
+
+                            b1.HasKey("OperationsCollectionAreaId", "__synthesizedOrdinal");
+
+                            b1.ToTable("CollectionAreas", "ops");
+
+                            b1
+                                .ToJson("Dates")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsCollectionAreaId");
+                        });
+
+                    b.Navigation("Dates");
+                });
+
+            modelBuilder.Entity("Vixly.Operations.Domain.Collections.OperationsCollectionRequest", b =>
+                {
+                    b.HasOne("Vixly.Operations.Domain.Collections.OperationsCollectionArea", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Customers.OperationsCustomer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Shipments.OperationsShipment", null)
+                        .WithMany()
+                        .HasForeignKey("ShipmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Operations.Domain.Locations.OperationsWarehouse", null)
+                        .WithMany()
+                        .HasForeignKey("WarehouseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsMany("Vixly.Operations.Domain.Collections.OperationsCollectionPieceKind", "Kinds", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsCollectionRequestId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAddOrUpdate();
+
+                            b1.Property<int>("Count");
+
+                            b1.Property<Guid>("ItemTypeId");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasMaxLength(100);
+
+                            b1.HasKey("OperationsCollectionRequestId", "__synthesizedOrdinal");
+
+                            b1.ToTable("CollectionRequests", "ops");
+
+                            b1
+                                .ToJson("Kinds")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsCollectionRequestId");
+                        });
+
+                    b.OwnsOne("Vixly.Operations.Domain.Locations.OperationsPostalAddress", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("OperationsCollectionRequestId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Address_City");
+
+                            b1.Property<string>("CountryCode")
+                                .IsRequired()
+                                .HasMaxLength(2)
+                                .IsUnicode(false)
+                                .HasColumnType("char(2)")
+                                .HasColumnName("Address_CountryCode")
+                                .IsFixedLength();
+
+                            b1.Property<string>("Line1")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Address_Line1");
+
+                            b1.Property<string>("Line2")
+                                .HasMaxLength(200)
+                                .HasColumnType("nvarchar(200)")
+                                .HasColumnName("Address_Line2");
+
+                            b1.Property<string>("PostalCode")
+                                .HasMaxLength(20)
+                                .HasColumnType("nvarchar(20)")
+                                .HasColumnName("Address_PostalCode");
+
+                            b1.Property<string>("Region")
+                                .HasMaxLength(100)
+                                .HasColumnType("nvarchar(100)")
+                                .HasColumnName("Address_Region");
+
+                            b1.HasKey("OperationsCollectionRequestId");
+
+                            b1.ToTable("CollectionRequests", "ops");
+
+                            b1.WithOwner()
+                                .HasForeignKey("OperationsCollectionRequestId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
+
+                    b.Navigation("Kinds");
                 });
 
             modelBuilder.Entity("Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance", b =>

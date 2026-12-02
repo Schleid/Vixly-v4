@@ -55,8 +55,12 @@ public sealed class GetOperationsRouteMapUseCase
         OperationsDeliveryStop? next = view.Stops.Where(stop => !stop.IsDone).OrderBy(stop => stop.Sequence).FirstOrDefault();
         Vixly.Operations.Domain.Shipments.OperationsShipment? shipment = next is null ? null : view.Shipments.GetValueOrDefault(next.ShipmentId);
 
+        // Door pickup step 3: the next stop may be a pickup at the sender's address.
+        Vixly.Operations.Domain.Collections.OperationsCollectionRequest? pickup = next is null ? null : view.PickupOf(next);
         return GetOperationsRouteMapResponse.Success(new OperationsRouteMap(
             positions.Select(item => new OperationsRouteMapPoint(item.Latitude, item.Longitude, item.AccuracyMeters, item.TakenUtc)).ToList(),
-            shipment?.Number, next is null ? null : (shipment is null ? null : OperationsDeliveryDesk.AddressLine(shipment))));
+            pickup?.Number ?? shipment?.Number,
+            pickup is not null ? Vixly.Operations.Application.Collections.OperationsCollectionBooking.AddressLine(pickup.Address)
+                : next is null ? null : (shipment is null ? null : OperationsDeliveryDesk.AddressLine(shipment))));
     }
 }

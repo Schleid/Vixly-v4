@@ -93,6 +93,13 @@ public sealed class CancelOperationsDeliveryRouteUseCase
             parcel.OffRoute(false, utcNow);
         }
 
+        // Door pickup step 3: its pickups are requested again, for another route.
+        foreach (Vixly.Operations.Domain.Collections.OperationsCollectionRequest pickup in view.Pickups.Values.Where(item => item.RouteId == view.Route.Id
+            && item.Status == Vixly.Operations.Domain.Collections.OperationsCollectionStatus.Scheduled))
+        {
+            pickup.Unschedule(utcNow);
+        }
+
         _audit.Record(access!.User.Id, "ops.delivery.route_cancelled", nameof(OperationsDeliveryRoute), view.Route.Id, after: new { view.Route.Number, reason = view.Route.CancelReason });
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))

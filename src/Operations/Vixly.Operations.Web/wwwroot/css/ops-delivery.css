@@ -120,3 +120,32 @@
   border: 1px solid var(--vx-color-status-danger-border, #fecaca);
   color: var(--vx-color-danger, #b91c1c);
 }
+
+
+/* Door Pickup Stop on a Route (2026-12-02, PickupStopItem.razor) */
+.ops-delivery__stop[data-kind="pickup"] {
+  border-inline-start: 4px solid var(--vx-color-primary, #2563eb);
+}
+
+.ops-editor__status[data-status="pickup"] {
+  background: var(--vx-color-info-bg, #eff6ff);
+  color: var(--vx-color-link, #1d4ed8);
+  border: 1px solid var(--vx-color-status-info-border, #bfdbfe);
+}
+
+.ops-delivery__collect[data-pickup-collect] {
+  margin: 0.5rem 0;
+  padding: 0.65rem 0.95rem;
+  border-radius: 0.45rem;
+  border: 1px solid var(--vx-color-status-warning-border, #fcd34d);
+  border-inline-start: 4px solid var(--vx-color-warning, #d97706);
+  background: var(--vx-color-warning-bg, #fffbeb);
+  color: var(--vx-color-status-staged, #92400e);
+  font-size: 0.875rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-choice-card[data-kind="pickup"] {
+  border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
+}

@@ -286,8 +286,8 @@ public sealed class OperationsTenantSiteUseCaseTests
         Assert.True((await Update()).Succeeded);
 
         GetOperationsPublicSiteRequest request = new() { Language = "en", Preview = true, Theme = OperationsSiteTheme.AirSea };
-        OperationsPublicSite owner = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(_owner, request, CancellationToken.None)).Site!;
-        OperationsPublicSite visitor = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(_kit.Context, request, CancellationToken.None)).Site!;
+        OperationsPublicSite owner = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store, new FakeCollectionAreas()).ExecuteAsync(_owner, request, CancellationToken.None)).Site!;
+        OperationsPublicSite visitor = (await new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store, new FakeCollectionAreas()).ExecuteAsync(_kit.Context, request, CancellationToken.None)).Site!;
 
         Assert.Equal(OperationsSiteTheme.AirSea, owner.Settings.Theme);
         Assert.Equal(OperationsSiteTheme.Classic, visitor.Settings.Theme);
@@ -299,7 +299,7 @@ public sealed class OperationsTenantSiteUseCaseTests
     private OperationsOwnerCheck Owner() => new(_kit.Store);
 
     private Task<GetOperationsPublicSiteResponse> PublicSite(OperationsAuthorizationContext context, bool preview) =>
-        new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store).ExecuteAsync(context, new GetOperationsPublicSiteRequest { Language = "en", Preview = preview }, CancellationToken.None);
+        new GetOperationsPublicSiteUseCase(_site, _site, Owner(), Features, _kit.Store, new FakeCollectionAreas()).ExecuteAsync(context, new GetOperationsPublicSiteRequest { Language = "en", Preview = preview }, CancellationToken.None);
 
     private Task<UpdateOperationsSiteDraftResponse> Update(string? headline = null, string primary = "#1D4ED8", OperationsAuthorizationContext? context = null,
         OperationsSiteTheme? theme = null, OperationsSiteFont? font = null) =>

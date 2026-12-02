@@ -25,6 +25,10 @@ public sealed class GetOperationsDeliveriesResponse
 
     public bool Succeeded { get; private init; }
 
+    // Door pickup step 3: pickups waiting for a route at this warehouse.
+    public IReadOnlyList<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow> Pickups { get; private init; } =
+        Array.Empty<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>();
+
     public Error? Error { get; private init; }
 
     public IReadOnlyList<OperationsArrivalPlace> Warehouses { get; private init; } = Array.Empty<OperationsArrivalPlace>();
@@ -47,9 +51,9 @@ public sealed class GetOperationsDeliveriesResponse
 
     public bool DestinationCharges { get; private init; }
 
-    public static GetOperationsDeliveriesResponse Success(IReadOnlyList<OperationsArrivalPlace> warehouses, Guid warehouseId, DateOnly today, IReadOnlyList<OperationsDeliveryWaitingRow> waiting, IReadOnlyList<OperationsDeliveryRouteRow> routes, IReadOnlyList<OperationsDeliveryReturnRow> returns, IReadOnlyList<OperationsDeliveryDriver> drivers, OperationsDeliveryRecording recording, bool cashOnDelivery, bool destinationCharges)
+    public static GetOperationsDeliveriesResponse Success(IReadOnlyList<OperationsArrivalPlace> warehouses, Guid warehouseId, DateOnly today, IReadOnlyList<OperationsDeliveryWaitingRow> waiting, IReadOnlyList<OperationsDeliveryRouteRow> routes, IReadOnlyList<OperationsDeliveryReturnRow> returns, IReadOnlyList<OperationsDeliveryDriver> drivers, OperationsDeliveryRecording recording, bool cashOnDelivery, bool destinationCharges, IReadOnlyList<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>? pickups = null)
     {
-        return new GetOperationsDeliveriesResponse { Succeeded = true, Warehouses = warehouses, WarehouseId = warehouseId, Today = today, Waiting = waiting, Routes = routes, Returns = returns, Drivers = drivers, Recording = recording, CashOnDelivery = cashOnDelivery, DestinationCharges = destinationCharges };
+        return new GetOperationsDeliveriesResponse { Succeeded = true, Warehouses = warehouses, WarehouseId = warehouseId, Today = today, Waiting = waiting, Routes = routes, Returns = returns, Drivers = drivers, Recording = recording, CashOnDelivery = cashOnDelivery, DestinationCharges = destinationCharges, Pickups = pickups ?? Array.Empty<Vixly.Operations.Application.Delivery.OperationsPickupWaitingRow>() };
     }
 
     public static GetOperationsDeliveriesResponse Failure(Error error)

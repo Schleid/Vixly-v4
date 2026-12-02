@@ -47,6 +47,9 @@ public sealed record OperationsPublicSite(
 
     public bool PrivacyShown { get; init; }
 
+    // Door pickup (owner, 2026-12-01): the Pickup calendar page and its menu link, while the plan has it, the company offers it and an area is active.
+    public bool PickupShown { get; init; }
+
     // Countries in display order: those with locations or contacts, each once.
     public IReadOnlyList<string> Countries =>
         Locations.Select(location => location.CountryCode).Concat(Contacts.Select(contact => contact.CountryCode)).Distinct(StringComparer.Ordinal).ToList();

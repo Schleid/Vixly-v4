@@ -97,6 +97,32 @@ public static class OperationsSiteEndpoints
             Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms) =>
             TermsAsync(http, language, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Privacy, useCase, pricing, terms));
 
+        // Door pickup (owner, 2026-12-01): the pickup areas and, for a postal code, the next dates; not found while not offered.
+        endpoints.MapGet("/" + Language + "/pickup", async (HttpContext http, string language, string? postal, Guid? area, GetOperationsPublicSiteUseCase useCase,
+            GetOperationsPublicPricingUseCase pricing,
+            Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarUseCase calendar) =>
+        {
+            Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarResponse found = await calendar.ExecuteAsync(
+                OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarRequest { PostalCode = postal, AreaId = area },
+                http.RequestAborted);
+
+            if (!found.Succeeded)
+            {
+                return Results.NotFound();
+            }
+
+            return await RenderAsync<SitePickupPage>(http, language, "/pickup", false, useCase, pricing, new Dictionary<string, object?>
+            {
+                ["PostalCode"] = postal?.Trim(),
+                ["Areas"] = found.Areas,
+                ["Area"] = found.Area,
+                ["Dates"] = found.Dates,
+                ["NotCovered"] = found.NotCovered,
+                ["CurrencyCode"] = found.CurrencyCode
+            });
+        });
+
         endpoints.MapGet("/" + Language + "/pricing", (HttpContext http, string language, bool? preview, GetOperationsPublicSiteUseCase useCase, GetOperationsPublicPricingUseCase pricing) =>
             RenderAsync<SitePricingPage>(http, language, "/pricing", preview == true, useCase, pricing, null, true));
 
@@ -141,7 +167,8 @@ public static class OperationsSiteEndpoints
         });
 
         endpoints.MapGet("/sitemap.xml", async (HttpContext http, GetOperationsPublicPricingUseCase pricing,
-            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms) =>
+            Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsUseCase terms,
+            Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarUseCase calendar) =>
         {
             GetOperationsPublicPricingResponse prices = await pricing.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsPublicPricingRequest(), http.RequestAborted);
             Vixly.Operations.Application.UseCases.CustomerTerms.GetOperationsPublicCustomerTerms.GetOperationsPublicCustomerTermsResponse legal = await terms.ExecuteAsync(
@@ -161,6 +188,12 @@ public static class OperationsSiteEndpoints
             if (legal.PrivacyShown)
             {
                 paths.Add("/privacy");
+            }
+
+            if ((await calendar.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Site.GetOperationsPublicPickupCalendar.GetOperationsPublicPickupCalendarRequest(), http.RequestAborted)).Succeeded)
+            {
+                paths.Add("/pickup");
             }
 
             string origin = Origin(http);

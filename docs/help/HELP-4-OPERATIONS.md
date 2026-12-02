@@ -90,6 +90,7 @@ Permissions are any-of. The `ops.` prefix is omitted below and is written in ful
 | receiving-and-checking | `stock-counts` | Count the packages on the shelves | parcels.assign | | `/staff/parcels/counts` |
 | receiving-and-checking | `missing-package-reports` | Answer a missing-package report | parcels.view, parcels.assign, customers.view | | `/staff/tickets` |
 | at-the-counter | `counter-drop-off` | Take a customer drop-off | counter.serve | | `/staff/counter` |
+| at-the-counter | `door-pickups` | Door pickups | door_pickups.manage | | `/staff/pickups`, `/staff/pickups/new` |
 | at-the-counter | `customer-screens` | Customer screens at the counter | counter.serve, payments.take | | `/staff/screens` |
 | at-the-counter | `quotes` | Give a customer a quote | quotes.create | | `/staff/quotes` |
 | at-the-counter | `customers` | Customers and their records | customers.view | | `/staff/customers` |

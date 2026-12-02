@@ -18647,4 +18647,827 @@ As requested, here is an export of all your company's data, as CSV files in one 
   <data name="ops.deletions.failed" xml:space="preserve">
     <value>The company's data could not be deleted. It will be tried again.</value>
   </data>
+  <data name="ui.editor.nav.door_pickup" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.door_pickup.title" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.door_pickup.offered_title" xml:space="preserve">
+    <value>Pickup at the sender’s address</value>
+  </data>
+  <data name="ui.door_pickup.offered_hint" xml:space="preserve">
+    <value>When on, your website shows a Pickup calendar with your pickup areas, their days and what a pickup costs.</value>
+  </data>
+  <data name="ui.door_pickup.offered" xml:space="preserve">
+    <value>Offer door pickup</value>
+  </data>
+  <data name="ui.door_pickup.areas" xml:space="preserve">
+    <value>Pickup areas</value>
+  </data>
+  <data name="ui.door_pickup.areas_hint" xml:space="preserve">
+    <value>Each area covers postal codes or cities, has its own days and fee, and brings the goods to one warehouse. An address belongs to one area only.</value>
+  </data>
+  <data name="ui.door_pickup.no_areas" xml:space="preserve">
+    <value>No pickup area yet.</value>
+  </data>
+  <data name="ui.door_pickup.new_area" xml:space="preserve">
+    <value>New pickup area</value>
+  </data>
+  <data name="ui.door_pickup.back" xml:space="preserve">
+    <value>Back to door pickup</value>
+  </data>
+  <data name="ui.door_pickup.area.name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ui.door_pickup.area.warehouse" xml:space="preserve">
+    <value>Warehouse the goods go to</value>
+  </data>
+  <data name="ui.door_pickup.area.days" xml:space="preserve">
+    <value>Days</value>
+  </data>
+  <data name="ui.door_pickup.area.fee" xml:space="preserve">
+    <value>Fee</value>
+  </data>
+  <data name="ui.door_pickup.area.status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ui.door_pickup.area.active" xml:space="preserve">
+    <value>In use</value>
+  </data>
+  <data name="ui.door_pickup.area.inactive" xml:space="preserve">
+    <value>Not in use</value>
+  </data>
+  <data name="ui.door_pickup.area.in_use" xml:space="preserve">
+    <value>This area is in use</value>
+  </data>
+  <data name="ui.door_pickup.area.where" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="ui.door_pickup.area.postal_codes" xml:space="preserve">
+    <value>Postal codes</value>
+  </data>
+  <data name="ui.door_pickup.area.postal_codes_hint" xml:space="preserve">
+    <value>Separate them with commas or put one per line. End with * to cover every code that starts the same way, for example 331*.</value>
+  </data>
+  <data name="ui.door_pickup.area.cities" xml:space="preserve">
+    <value>Cities</value>
+  </data>
+  <data name="ui.door_pickup.area.cities_hint" xml:space="preserve">
+    <value>One per line; used where addresses have no postal code.</value>
+  </data>
+  <data name="ui.door_pickup.area.when" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="ui.door_pickup.area.weekdays" xml:space="preserve">
+    <value>Pickup days</value>
+  </data>
+  <data name="ui.door_pickup.area.window_from" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="ui.door_pickup.area.window_to" xml:space="preserve">
+    <value>Until</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_days" xml:space="preserve">
+    <value>Book this many days before</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_time" xml:space="preserve">
+    <value>Book by</value>
+  </data>
+  <data name="ui.door_pickup.area.cutoff_hint" xml:space="preserve">
+    <value>Customers book, change and cancel until the cut-off, in your company’s time zone. 0 days means the same day.</value>
+  </data>
+  <data name="ui.door_pickup.area.capacity" xml:space="preserve">
+    <value>Pickups per day</value>
+  </data>
+  <data name="ui.door_pickup.area.capacity_hint" xml:space="preserve">
+    <value>Leave empty for no limit.</value>
+  </data>
+  <data name="ui.door_pickup.area.amount" xml:space="preserve">
+    <value>Amount</value>
+  </data>
+  <data name="ui.door_pickup.area.free_from" xml:space="preserve">
+    <value>Free from this many pieces</value>
+  </data>
+  <data name="ui.door_pickup.area.missed_fee" xml:space="preserve">
+    <value>Missed-pickup fee</value>
+  </data>
+  <data name="ui.door_pickup.area.fee_hint" xml:space="preserve">
+    <value>The fee is fixed when a customer books, so a change never alters a booked pickup. The missed-pickup fee applies when the goods were not ready or no one was there; leave it empty for none.</value>
+  </data>
+  <data name="ui.door_pickup.fee.Free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="ui.door_pickup.fee.PerPickup" xml:space="preserve">
+    <value>Per pickup</value>
+  </data>
+  <data name="ui.door_pickup.fee.PerPiece" xml:space="preserve">
+    <value>Per piece</value>
+  </data>
+  <data name="ui.door_pickup.fee_free" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="ui.door_pickup.fee_per_pickup" xml:space="preserve">
+    <value>{amount} per pickup</value>
+  </data>
+  <data name="ui.door_pickup.fee_per_piece" xml:space="preserve">
+    <value>{amount} per piece</value>
+  </data>
+  <data name="ui.door_pickup.fee_free_from" xml:space="preserve">
+    <value>free from {pieces} pieces</value>
+  </data>
+  <data name="ui.door_pickup.days_none" xml:space="preserve">
+    <value>Extra dates only</value>
+  </data>
+  <data name="ui.door_pickup.day.Monday" xml:space="preserve">
+    <value>Monday</value>
+  </data>
+  <data name="ui.door_pickup.day.Tuesday" xml:space="preserve">
+    <value>Tuesday</value>
+  </data>
+  <data name="ui.door_pickup.day.Wednesday" xml:space="preserve">
+    <value>Wednesday</value>
+  </data>
+  <data name="ui.door_pickup.day.Thursday" xml:space="preserve">
+    <value>Thursday</value>
+  </data>
+  <data name="ui.door_pickup.day.Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="ui.door_pickup.day.Saturday" xml:space="preserve">
+    <value>Saturday</value>
+  </data>
+  <data name="ui.door_pickup.day.Sunday" xml:space="preserve">
+    <value>Sunday</value>
+  </data>
+  <data name="ui.door_pickup.dates" xml:space="preserve">
+    <value>Extra and blocked dates</value>
+  </data>
+  <data name="ui.door_pickup.dates_hint" xml:space="preserve">
+    <value>Add a date served outside the usual days, or block one (a holiday).</value>
+  </data>
+  <data name="ui.door_pickup.date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="ui.door_pickup.date_kind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ui.door_pickup.date_extra" xml:space="preserve">
+    <value>Extra date</value>
+  </data>
+  <data name="ui.door_pickup.date_blocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="ui.door_pickup.date_add" xml:space="preserve">
+    <value>Add the date</value>
+  </data>
+  <data name="ui.door_pickup.date_remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="site.nav.pickup" xml:space="preserve">
+    <value>Pickup</value>
+  </data>
+  <data name="site.pickup.title" xml:space="preserve">
+    <value>Pickup calendar</value>
+  </data>
+  <data name="site.pickup.intro" xml:space="preserve">
+    <value>We pick up at your door. Type your postal code to see the next pickup dates.</value>
+  </data>
+  <data name="site.pickup.postal_code" xml:space="preserve">
+    <value>Postal code</value>
+  </data>
+  <data name="site.pickup.find" xml:space="preserve">
+    <value>See the dates</value>
+  </data>
+  <data name="site.pickup.not_covered" xml:space="preserve">
+    <value>We do not pick up at this postal code yet. Contact us, or drop off at one of our locations.</value>
+  </data>
+  <data name="site.pickup.window" xml:space="preserve">
+    <value>Pickup hours</value>
+  </data>
+  <data name="site.pickup.book_by" xml:space="preserve">
+    <value>Book by</value>
+  </data>
+  <data name="site.pickup.cutoff_same_day" xml:space="preserve">
+    <value>{time} on the pickup day</value>
+  </data>
+  <data name="site.pickup.cutoff_days_before" xml:space="preserve">
+    <value>{time}, {days} day(s) before</value>
+  </data>
+  <data name="site.pickup.fee" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="site.pickup.next_dates" xml:space="preserve">
+    <value>Next pickup dates</value>
+  </data>
+  <data name="site.pickup.no_dates" xml:space="preserve">
+    <value>No pickup date is open in the coming weeks. Contact us.</value>
+  </data>
+  <data name="site.pickup.areas" xml:space="preserve">
+    <value>Where we pick up</value>
+  </data>
+  <data name="site.pickup.how_to_book" xml:space="preserve">
+    <value>To book a pickup, contact us.</value>
+  </data>
+  <data name="ops.collections.not_found" xml:space="preserve">
+    <value>This pickup area does not exist.</value>
+  </data>
+  <data name="ops.collections.name_required" xml:space="preserve">
+    <value>Give the area a name (80 characters at most, without &lt; or &gt;).</value>
+  </data>
+  <data name="ops.collections.warehouse_required" xml:space="preserve">
+    <value>Choose a warehouse in use for the goods.</value>
+  </data>
+  <data name="ops.collections.postal_codes_invalid" xml:space="preserve">
+    <value>A postal code is not valid: letters, digits and - only, 12 characters at most, 300 codes at most.</value>
+  </data>
+  <data name="ops.collections.cities_invalid" xml:space="preserve">
+    <value>A city is not valid: 80 characters at most, 40 cities at most.</value>
+  </data>
+  <data name="ops.collections.coverage_required" xml:space="preserve">
+    <value>Enter at least one postal code or city.</value>
+  </data>
+  <data name="ops.collections.window_invalid" xml:space="preserve">
+    <value>Enter the pickup hours and the cut-off time; the start must be before the end.</value>
+  </data>
+  <data name="ops.collections.cutoff_invalid" xml:space="preserve">
+    <value>Book from 0 to 14 days before.</value>
+  </data>
+  <data name="ops.collections.capacity_invalid" xml:space="preserve">
+    <value>Pickups per day: from 1 to 500, or empty.</value>
+  </data>
+  <data name="ops.collections.fee_invalid" xml:space="preserve">
+    <value>Check the fee: an amount above 0 with two decimals at most for a paid pickup, none for a free one; free from 2 to 1000 pieces.</value>
+  </data>
+  <data name="ops.collections.date_invalid" xml:space="preserve">
+    <value>Choose a date from today to two years ahead.</value>
+  </data>
+  <data name="ops.collections.too_many_dates" xml:space="preserve">
+    <value>An area keeps 200 extra or blocked dates at most.</value>
+  </data>
+  <data name="ops.collections.too_many_areas" xml:space="preserve">
+    <value>Your company has 100 pickup areas at most.</value>
+  </data>
+  <data name="ops.collections.overlap" xml:space="preserve">
+    <value>A postal code or city of this area is already served by another area in use.</value>
+  </data>
+  <data name="ui.editor.nav.door_pickups" xml:space="preserve">
+    <value>Door pickups</value>
+  </data>
+  <data name="ui.permissions.ops.door_pickups.manage" xml:space="preserve">
+    <value>Book, move and cancel door pickups</value>
+  </data>
+  <data name="ui.door_pickups.title" xml:space="preserve">
+    <value>Door pickups</value>
+  </data>
+  <data name="ui.door_pickups.from" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="ui.door_pickups.to" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="ui.door_pickups.area" xml:space="preserve">
+    <value>Pickup area</value>
+  </data>
+  <data name="ui.door_pickups.all_areas" xml:space="preserve">
+    <value>All areas</value>
+  </data>
+  <data name="ui.door_pickups.show" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ui.door_pickups.book_for" xml:space="preserve">
+    <value>Book a pickup for a customer</value>
+  </data>
+  <data name="ui.door_pickups.none" xml:space="preserve">
+    <value>No pickup on these dates.</value>
+  </data>
+  <data name="ui.door_pickups.number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="ui.door_pickups.date" xml:space="preserve">
+    <value>Pickup date</value>
+  </data>
+  <data name="ui.door_pickups.customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="ui.door_pickups.address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="ui.door_pickups.goods" xml:space="preserve">
+    <value>Goods</value>
+  </data>
+  <data name="ui.door_pickups.price" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="ui.door_pickups.status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ui.door_pickups.actions" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="ui.door_pickups.new_date" xml:space="preserve">
+    <value>New date</value>
+  </data>
+  <data name="ui.door_pickups.move" xml:space="preserve">
+    <value>Move</value>
+  </data>
+  <data name="ui.door_pickups.reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="ui.door_pickups.cancel" xml:space="preserve">
+    <value>Cancel pickup</value>
+  </data>
+  <data name="ui.door_pickups.hint" xml:space="preserve">
+    <value>The customer gets an email when a pickup is booked, moved or cancelled. Staff can move or cancel a pickup after the booking deadline; customers cannot.</value>
+  </data>
+  <data name="ui.door_pickups.status.Requested" xml:space="preserve">
+    <value>Requested</value>
+  </data>
+  <data name="ui.door_pickups.status.Scheduled" xml:space="preserve">
+    <value>Scheduled</value>
+  </data>
+  <data name="ui.door_pickups.status.PickedUp" xml:space="preserve">
+    <value>Picked up</value>
+  </data>
+  <data name="ui.door_pickups.status.Missed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="ui.door_pickups.status.Received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ui.door_pickups.status.Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="ui.door_pickups.done.booked" xml:space="preserve">
+    <value>The pickup is booked. The customer gets an email.</value>
+  </data>
+  <data name="ui.door_pickups.done.moved" xml:space="preserve">
+    <value>The pickup is moved. The customer gets an email.</value>
+  </data>
+  <data name="ui.door_pickups.done.cancelled" xml:space="preserve">
+    <value>The pickup is cancelled. The customer gets an email.</value>
+  </data>
+  <data name="ui.door_pickups.back" xml:space="preserve">
+    <value>Back to door pickups</value>
+  </data>
+  <data name="ui.door_pickups.find_customer" xml:space="preserve">
+    <value>Customer number or email</value>
+  </data>
+  <data name="ui.door_pickups.postal_code" xml:space="preserve">
+    <value>Postal code of the pickup</value>
+  </data>
+  <data name="ui.door_pickups.find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="ui.door_pickups.not_covered" xml:space="preserve">
+    <value>No pickup area covers this address.</value>
+  </data>
+  <data name="ui.door_pickups.no_shipment" xml:space="preserve">
+    <value>This customer has no shipment leaving from this area’s warehouse. Create the shipment first.</value>
+  </data>
+  <data name="ui.door_pickups.no_dates" xml:space="preserve">
+    <value>No pickup date is open in the coming weeks.</value>
+  </data>
+  <data name="ui.door_pickups.full" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="ui.door_pickups.ready" xml:space="preserve">
+    <value>Goods ready from</value>
+  </data>
+  <data name="ui.door_pickups.shipment" xml:space="preserve">
+    <value>Shipment</value>
+  </data>
+  <data name="ui.door_pickups.line1" xml:space="preserve">
+    <value>Address line 1</value>
+  </data>
+  <data name="ui.door_pickups.line2" xml:space="preserve">
+    <value>Address line 2</value>
+  </data>
+  <data name="ui.door_pickups.city" xml:space="preserve">
+    <value>City</value>
+  </data>
+  <data name="ui.door_pickups.region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="ui.door_pickups.phone" xml:space="preserve">
+    <value>Phone on the day</value>
+  </data>
+  <data name="ui.door_pickups.pieces" xml:space="preserve">
+    <value>Pieces</value>
+  </data>
+  <data name="ui.door_pickups.weight" xml:space="preserve">
+    <value>Total weight (optional)</value>
+  </data>
+  <data name="ui.door_pickups.contents" xml:space="preserve">
+    <value>What we pick up</value>
+  </data>
+  <data name="ui.door_pickups.note" xml:space="preserve">
+    <value>Note for the driver (optional)</value>
+  </data>
+  <data name="ui.door_pickups.book" xml:space="preserve">
+    <value>Book the pickup</value>
+  </data>
+  <data name="site.pickup.request" xml:space="preserve">
+    <value>Request a pickup</value>
+  </data>
+  <data name="site.pickup.how_to_book_online" xml:space="preserve">
+    <value>Book a pickup from your account, or contact us.</value>
+  </data>
+  <data name="ops.collections.not_offered" xml:space="preserve">
+    <value>Door pickup is not offered. Turn it on in Settings → Door pickup.</value>
+  </data>
+  <data name="ops.collections.not_covered" xml:space="preserve">
+    <value>No pickup area covers this address.</value>
+  </data>
+  <data name="ops.collections.date_closed" xml:space="preserve">
+    <value>No pickup on this date in this area, or its booking deadline has passed.</value>
+  </data>
+  <data name="ops.collections.date_full" xml:space="preserve">
+    <value>This date is full in this area.</value>
+  </data>
+  <data name="ops.collections.shipment_invalid" xml:space="preserve">
+    <value>Choose one of the customer’s shipments leaving from this area’s warehouse.</value>
+  </data>
+  <data name="ops.collections.pieces_invalid" xml:space="preserve">
+    <value>Enter between 1 and 200 pieces.</value>
+  </data>
+  <data name="ops.collections.weight_invalid" xml:space="preserve">
+    <value>Enter a weight above zero, or leave it empty.</value>
+  </data>
+  <data name="ops.collections.ready_invalid" xml:space="preserve">
+    <value>Choose a time within the pickup hours.</value>
+  </data>
+  <data name="ops.collections.phone_required" xml:space="preserve">
+    <value>Enter a phone number for the day of the pickup.</value>
+  </data>
+  <data name="ops.collections.contents_required" xml:space="preserve">
+    <value>Say what is picked up (300 characters at most).</value>
+  </data>
+  <data name="ops.collections.note_invalid" xml:space="preserve">
+    <value>The note is too long (300 characters at most).</value>
+  </data>
+  <data name="ops.collections.reason_required" xml:space="preserve">
+    <value>Give a reason (300 characters at most).</value>
+  </data>
+  <data name="ops.collections.not_requested" xml:space="preserve">
+    <value>This pickup can no longer be changed.</value>
+  </data>
+  <data name="ops.collections.too_late" xml:space="preserve">
+    <value>The booking deadline of this pickup has passed.</value>
+  </data>
+  <data name="ops.collections.request_not_found" xml:space="preserve">
+    <value>This pickup was not found.</value>
+  </data>
+  <data name="ops.collections.customer_not_found" xml:space="preserve">
+    <value>No active customer has this number or email.</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.subject" xml:space="preserve">
+    <value>{company}: pickup {number} booked for {date}</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.body" xml:space="preserve">
+    <value>Hello {name},
+
+Your pickup {number} is booked.
+
+Date: {date}
+Hours: {hours}
+Address: {address}
+Pieces: {pieces}
+
+Please have the goods ready and someone at the address. You can see or cancel your pickups here until the booking deadline:
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_booked.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.subject" xml:space="preserve">
+    <value>{company}: pickup {number} moved to {date}</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.body" xml:space="preserve">
+    <value>Hello {name},
+
+Your pickup {number} has a new date.
+
+Date: {date}
+Hours: {hours}
+Address: {address}
+
+If this date does not suit you, please contact us.
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_moved.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.subject" xml:space="preserve">
+    <value>{company}: pickup {number} cancelled</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.body" xml:space="preserve">
+    <value>Hello {name},
+
+Your pickup {number} on {date} is cancelled.
+{reason}
+
+You can book another pickup here:
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_cancelled.button" xml:space="preserve">
+    <value>Book another pickup</value>
+  </data>
+  <data name="ui.permissions.area.door_pickups" xml:space="preserve">
+    <value>Door pickups</value>
+  </data>
+  <data name="ui.door_pickups.show_label" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="ui.door_pickups.show.all" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ui.door_pickups.show.waiting" xml:space="preserve">
+    <value>Not on a route</value>
+  </data>
+  <data name="ui.door_pickups.show.on_route" xml:space="preserve">
+    <value>On a route</value>
+  </data>
+  <data name="ui.door_pickups.show.missed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="ui.door_pickups.show.to_receive" xml:space="preserve">
+    <value>To receive</value>
+  </data>
+  <data name="ui.door_pickups.show.received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ui.door_pickups.pieces_taken" xml:space="preserve">
+    <value>{taken} of {asked}</value>
+  </data>
+  <data name="ui.door_pickups.withdrawn" xml:space="preserve">
+    <value>Cancelled: door pickup is no longer offered</value>
+  </data>
+  <data name="ui.door_pickups.billed" xml:space="preserve">
+    <value>On the shipment’s invoice</value>
+  </data>
+  <data name="ui.door_pickups.receive" xml:space="preserve">
+    <value>Receive</value>
+  </data>
+  <data name="ui.door_pickups.add_pieces" xml:space="preserve">
+    <value>Add the pieces at the counter</value>
+  </data>
+  <data name="ui.door_pickups.routes_hint" xml:space="preserve">
+    <value>Pickups go on a driver’s route under Home delivery, with the deliveries of the same day. When the driver is back, receive the goods here, then add the pieces to the shipment at the counter.</value>
+  </data>
+  <data name="ui.door_pickups.done.received" xml:space="preserve">
+    <value>Received. Add the pieces to the shipment at the counter.</value>
+  </data>
+  <data name="ui.delivery.pickups_waiting" xml:space="preserve">
+    <value>Door pickups waiting for a route</value>
+  </data>
+  <data name="ui.delivery.pickups_hint" xml:space="preserve">
+    <value>A route takes the pickups of its date only. Nothing is collected at the door: the pickup fee goes on the shipment’s invoice.</value>
+  </data>
+  <data name="ui.delivery.pickup_badge" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Pending" xml:space="preserve">
+    <value>To pick up</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Delivered" xml:space="preserve">
+    <value>Picked up</value>
+  </data>
+  <data name="ui.delivery.pickup_status.Failed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="ui.delivery.pieces_line" xml:space="preserve">
+    <value>{count} piece(s)</value>
+  </data>
+  <data name="ui.delivery.picked_up_line" xml:space="preserve">
+    <value>Picked up from {name}: {count} piece(s), {date}</value>
+  </data>
+  <data name="ui.delivery.missed_line" xml:space="preserve">
+    <value>Missed: {reason}, {date}</value>
+  </data>
+  <data name="ui.delivery.record_picked_up" xml:space="preserve">
+    <value>Picked up</value>
+  </data>
+  <data name="ui.delivery.sender" xml:space="preserve">
+    <value>Handed over by</value>
+  </data>
+  <data name="ui.delivery.pieces_taken" xml:space="preserve">
+    <value>Pieces taken</value>
+  </data>
+  <data name="ui.delivery.picked_up_hint" xml:space="preserve">
+    <value>Count the pieces you take. The pickup fee is billed on the shipment’s invoice; collect nothing at the door.</value>
+  </data>
+  <data name="ui.delivery.picked_up_button" xml:space="preserve">
+    <value>Save as picked up</value>
+  </data>
+  <data name="ui.delivery.record_missed" xml:space="preserve">
+    <value>Not picked up</value>
+  </data>
+  <data name="ui.delivery.miss" xml:space="preserve">
+    <value>Why</value>
+  </data>
+  <data name="ui.delivery.missed_hint" xml:space="preserve">
+    <value>The customer is told and can book another pickup. Goods not ready or no one there may bring the missed-pickup fee.</value>
+  </data>
+  <data name="ui.delivery.missed_button" xml:space="preserve">
+    <value>Save as missed</value>
+  </data>
+  <data name="ui.run_sheet.pickup" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.run_sheet.pickup_reasons" xml:space="preserve">
+    <value>Pickup not done</value>
+  </data>
+  <data name="ui.charges.line.DoorPickup" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ops.delivery.stop_kind_wrong" xml:space="preserve">
+    <value>This stop is not recorded this way.</value>
+  </data>
+  <data name="ops.collections.not_scheduled" xml:space="preserve">
+    <value>This pickup is not on a route.</value>
+  </data>
+  <data name="ops.collections.not_picked_up" xml:space="preserve">
+    <value>Only goods picked up can be received.</value>
+  </data>
+  <data name="ops.collections.not_for_this_route" xml:space="preserve">
+    <value>A route takes pickups of its own date and warehouse that are not on another route.</value>
+  </data>
+  <data name="ops.collections.pickup_pending" xml:space="preserve">
+    <value>The shipment waits for goods still to be picked up.</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.subject" xml:space="preserve">
+    <value>{company}: your pickup {number} is today</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.body" xml:space="preserve">
+    <value>Hello {name},
+
+Our driver is on the way today for your pickup {number}.
+
+Hours: {hours}
+Address: {address}
+Pieces: {pieces}
+
+Please have the goods ready and someone at the address.
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_on_the_way.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.subject" xml:space="preserve">
+    <value>{company}: pickup {number} done</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.body" xml:space="preserve">
+    <value>Hello {name},
+
+We picked up {pieces} piece(s) at {address} for your pickup {number}. They are on their way to our warehouse.
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_collected.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.subject" xml:space="preserve">
+    <value>{company}: pickup {number} missed</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.body" xml:space="preserve">
+    <value>Hello {name},
+
+Our driver could not pick up your goods for pickup {number} on {date}: {miss}.
+{reason}
+
+You can book another pickup here:
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_missed.button" xml:space="preserve">
+    <value>Book another pickup</value>
+  </data>
+  <data name="email.customer.door_pickup_received.subject" xml:space="preserve">
+    <value>{company}: your goods from pickup {number} are in</value>
+  </data>
+  <data name="email.customer.door_pickup_received.body" xml:space="preserve">
+    <value>Hello {name},
+
+The goods we picked up for pickup {number} are now at our warehouse. We will add them to your shipment.
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_received.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.subject" xml:space="preserve">
+    <value>{company}: pickup {number} cancelled</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.body" xml:space="preserve">
+    <value>Hello {name},
+
+We no longer offer door pickup, so your pickup {number} on {date} is cancelled. Please bring your goods to one of our warehouses, or contact us.
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.door_pickup_withdrawn.button" xml:space="preserve">
+    <value>See my pickups</value>
+  </data>
+  <data name="ui.door_pickups.miss.not_ready" xml:space="preserve">
+    <value>Goods not ready</value>
+  </data>
+  <data name="ui.door_pickups.miss.no_one_there" xml:space="preserve">
+    <value>No one there</value>
+  </data>
+  <data name="ui.door_pickups.miss.refused" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="ui.door_pickups.miss.address_wrong" xml:space="preserve">
+    <value>Wrong address</value>
+  </data>
+  <data name="ui.door_pickups.miss.other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ui.tracking.door_pickup_booked" xml:space="preserve">
+    <value>Door pickup {number} booked for {date}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_collected" xml:space="preserve">
+    <value>Picked up at the sender’s address: {pieces} piece(s) ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_missed" xml:space="preserve">
+    <value>Door pickup {number} missed: {miss}</value>
+  </data>
+  <data name="ui.tracking.door_pickup_received" xml:space="preserve">
+    <value>Picked-up goods received at {warehouse} ({number})</value>
+  </data>
+  <data name="ui.tracking.door_pickup_cancelled" xml:space="preserve">
+    <value>Door pickup {number} cancelled</value>
+  </data>
+  <data name="ui.door_pickup.cash_at_door" xml:space="preserve">
+    <value>The driver collects the pickup fee at the door</value>
+  </data>
+  <data name="ui.door_pickup.cash_at_door_hint" xml:space="preserve">
+    <value>When on, the driver collects the fee for the pieces taken, in cash. It is billed on its own invoice and paid in with the route’s cash. If the customer cannot pay, the driver ticks Not paid at the door and the fee goes on the shipment’s invoice. A missed-pickup fee always goes on the shipment’s invoice.</value>
+  </data>
+  <data name="ui.event_settings.door_pickup" xml:space="preserve">
+    <value>Door pickup emails</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.OnTheWay" xml:space="preserve">
+    <value>Email the customer when the driver is on the way</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.PickedUp" xml:space="preserve">
+    <value>Email the customer when the goods are picked up</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.Missed" xml:space="preserve">
+    <value>Email the customer when a pickup is missed</value>
+  </data>
+  <data name="ui.event_settings.door_pickup.Received" xml:space="preserve">
+    <value>Email the customer when the goods are received at the warehouse</value>
+  </data>
+  <data name="ui.invoices.door_pickup" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.invoice.pdf.door_pickup" xml:space="preserve">
+    <value>Door pickup</value>
+  </data>
+  <data name="ui.door_pickups.kinds" xml:space="preserve">
+    <value>Pieces by kind (optional)</value>
+  </data>
+  <data name="ui.door_pickups.kinds_hint" xml:space="preserve">
+    <value>Give how many of each kind, or leave these empty. When given, the number of pieces is their total.</value>
+  </data>
+  <data name="ui.door_pickups.paid_at_door" xml:space="preserve">
+    <value>Paid at the door</value>
+  </data>
+  <data name="ui.delivery.paid_at_door_line" xml:space="preserve">
+    <value>Paid at the door: {amount}</value>
+  </data>
+  <data name="ui.delivery.collect_pickup_fee" xml:space="preserve">
+    <value>Collect {amount} for {count} piece(s). If you take a different number of pieces, the amount follows the area’s price.</value>
+  </data>
+  <data name="ui.delivery.not_paid_at_door" xml:space="preserve">
+    <value>Not paid at the door</value>
+  </data>
+  <data name="ui.delivery.collect_hint" xml:space="preserve">
+    <value>The cash is paid in with the route. When not paid, the fee goes on the shipment’s invoice.</value>
+  </data>
+  <data name="ops.collections.kinds_invalid" xml:space="preserve">
+    <value>The pieces by kind must add up to the number of pieces, at most ten kinds, each once.</value>
+  </data>
 </root>

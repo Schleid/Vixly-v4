@@ -18,6 +18,9 @@ public sealed class ChangeOperationsDeliveryRouteRequest
 
     public IReadOnlyList<Guid> AddShipmentIds { get; init; } = Array.Empty<Guid>();
 
+    // Door pickup step 3: pickups of the route's date at its warehouse.
+    public IReadOnlyList<Guid> AddPickupIds { get; init; } = Array.Empty<Guid>();
+
     public Guid? RemoveStopId { get; init; }
 
     public Guid? MoveStopId { get; init; }

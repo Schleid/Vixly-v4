@@ -28,6 +28,7 @@ IMPORTANT NOTES:
     @if (!string.IsNullOrWhiteSpace(Info)) { <p class="customer-portal__info" role="status">@Info</p> }
     <form method="post" action="/customer/sign-in" class="customer-portal__form">
         <AntiforgeryToken />
+        @if (Return is not null) { <input type="hidden" name="return" value="@Return" /> }
         <label>@T["ui.field.email"] <input type="email" name="email" value="@Email" autocomplete="username" maxlength="254" required /></label>
         <div class="customer-login__password">
             <label for="customer-password">@T["ui.field.password"]</label>
@@ -54,6 +55,9 @@ IMPORTANT NOTES:
     [Parameter] public Vixly.Contracts.Operations.Customers.CustomerPortalBrandDto? Brand { get; set; }
 
     [Parameter] public string? Email { get; set; }
+
+    // Owner, 2026-12-02: the portal page to open after signing in.
+    [Parameter] public string? Return { get; set; }
 
     [Parameter] public bool ShowResend { get; set; }
 

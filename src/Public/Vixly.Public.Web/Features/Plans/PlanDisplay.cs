@@ -23,7 +23,9 @@ public static class PlanDisplay
         // Owner, 2026-10-23: text messages (SMS and WhatsApp), carrier data and the company API are sold in the plans too. QuickBooks is a later add-on.
         "text_messages", "carrier_data", "tenant_api",
         // Vixly Lite (owner, 2026-10-30): the modules a plan may leave out.
-        "customer_portal", "insurance", "credit_accounts", "supplies", "home_delivery", "support_desk", "payables"
+        "customer_portal", "insurance", "credit_accounts", "supplies", "home_delivery", "support_desk", "payables",
+        // Owner, 2026-12-02: door pickup is a plan feature.
+        "door_pickup"
     };
 
     public static bool Known(string code) => Features.Contains(code, StringComparer.Ordinal);

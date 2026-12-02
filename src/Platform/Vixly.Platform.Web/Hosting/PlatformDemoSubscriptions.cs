@@ -227,7 +227,7 @@ public sealed class PlatformDemoSubscriptions
     private static PlatformPlanFeature[] Modules(params PlatformPlanFeature[] features) => features.Concat(new[]
     {
         PlatformPlanFeature.CustomerPortal, PlatformPlanFeature.Insurance, PlatformPlanFeature.CreditAccounts, PlatformPlanFeature.Supplies,
-        PlatformPlanFeature.HomeDelivery, PlatformPlanFeature.SupportDesk, PlatformPlanFeature.Payables
+        PlatformPlanFeature.HomeDelivery, PlatformPlanFeature.SupportDesk, PlatformPlanFeature.Payables, PlatformPlanFeature.DoorPickup
     }).ToArray();
 
     private PlatformPlan Plan(

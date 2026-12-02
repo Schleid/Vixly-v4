@@ -1215,4 +1215,7 @@
   <data name="public.contact.call" xml:space="preserve">
     <value>¿Prefiere hablar? Llámenos:</value>
   </data>
+  <data name="public.plans.feature.door_pickup" xml:space="preserve">
+    <value>Recogida a domicilio: zonas, calendario y solicitudes</value>
+  </data>
 </root>

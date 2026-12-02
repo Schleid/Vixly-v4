@@ -1246,3 +1246,186 @@ form#notices > label input[type="checkbox"] {
 .customer-portal__content > p + p:has(> a.vx-button) {
     margin-top: 1.25rem;
 }
+
+
+/* =========================================================
+   Customer Portal: Door Pickups (/customer/pickups & /new)
+   ========================================================= */
+.customer-portal__table[data-pickups] td small {
+    display: inline-block;
+    margin-top: 0.2rem;
+    font-size: 0.75rem;
+    color: var(--vx-color-text-muted, #64748b);
+    line-height: 1.35;
+}
+
+.customer-pickup-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 650;
+    white-space: nowrap;
+    border: 1px solid var(--vx-color-border, #cbd5e1);
+    background: var(--vx-color-surface-sunken, #f1f5f9);
+    color: var(--vx-color-text, #334155);
+}
+
+.customer-pickup-status[data-status="Requested" i],
+.customer-pickup-status[data-status="Scheduled" i] {
+    background: var(--vx-color-info-bg, #eff6ff);
+    border-color: var(--vx-color-status-info-border, #bfdbfe);
+    color: var(--vx-color-link, #1d4ed8);
+}
+
+.customer-pickup-status[data-status="PickedUp" i],
+.customer-pickup-status[data-status="Received" i] {
+    background: var(--vx-color-success-bg, #ecfdf5);
+    border-color: var(--vx-color-status-success-border, #a7f3d0);
+    color: var(--vx-color-success, #047857);
+}
+
+.customer-pickup-status[data-status="Missed" i] {
+    background: var(--vx-color-warning-bg, #fffbeb);
+    border-color: var(--vx-color-status-warning-border, #fde68a);
+    color: var(--vx-color-status-staged, #92400e);
+}
+
+.customer-pickup-status[data-status="Cancelled" i] {
+    background: var(--vx-color-danger-bg, #fef2f2);
+    border-color: var(--vx-color-status-danger-border, #fecaca);
+    color: var(--vx-color-danger, #b91c1c);
+}
+
+form.customer-portal__inline {
+    margin: 0;
+    display: inline-flex;
+}
+
+/* Request a Pickup (/customer/pickups/new) */
+form.customer-portal__form[data-pickup-postal] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+form.customer-portal__form[data-pickup-postal] label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    flex: 0 1 16rem;
+    margin: 0;
+}
+
+form.customer-portal__form[data-pickup-postal] button.vx-button {
+    min-height: 40px;
+    align-self: flex-end;
+    margin: 0;
+}
+
+.customer-pickup-area[data-pickup-area] {
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    background: color-mix(in srgb, var(--customer-primary, #2563eb) 5%, var(--vx-color-surface, #ffffff));
+    border: 1px solid color-mix(in srgb, var(--customer-primary, #2563eb) 22%, var(--vx-color-border, #e2e8f0));
+    border-inline-start: 4px solid var(--customer-primary, var(--vx-color-primary, #2563eb));
+    border-radius: 0.65rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.customer-pickup-area[data-pickup-area] h2 {
+    margin: 0 0 0.2rem;
+    font-size: 1.1rem;
+    font-weight: 750;
+}
+
+.customer-pickup-area[data-pickup-area] p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+form[data-pickup-form] fieldset {
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.65rem;
+    padding: 1rem 1.15rem;
+    margin: 0 0 0.5rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+    gap: 0.6rem;
+}
+
+form[data-pickup-form] fieldset legend {
+    font-size: 0.875rem;
+    font-weight: 700;
+    padding: 0 0.4rem;
+    color: var(--vx-color-text, #0f172a);
+}
+
+form[data-pickup-form] fieldset label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.6rem 0.85rem;
+    background: var(--vx-color-surface, #ffffff);
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    border-radius: 0.45rem;
+    font-size: 0.875rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+form[data-pickup-form] fieldset label:has(input:checked) {
+    border-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    background: color-mix(in srgb, var(--customer-primary, #2563eb) 8%, var(--vx-color-surface, #ffffff));
+}
+
+form[data-pickup-form] fieldset label:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+    background: var(--vx-color-surface-sunken, #f1f5f9);
+}
+
+form[data-pickup-form] fieldset input[type="radio"] {
+    width: 1.05rem;
+    height: 1.05rem;
+    min-height: 1.05rem;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+}
+
+details.customer-pickup-kinds[data-pickup-kinds] {
+    padding: 0.9rem 1.15rem;
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    border: 1px solid var(--vx-color-border, #e2e8f0);
+    border-radius: 0.6rem;
+    margin: 0.25rem 0;
+}
+
+details.customer-pickup-kinds[data-pickup-kinds] > summary {
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 650;
+    color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+}
+
+details.customer-pickup-kinds[data-pickup-kinds][open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: 0.75rem 1rem;
+    align-items: end;
+}
+
+details.customer-pickup-kinds[data-pickup-kinds] > summary,
+details.customer-pickup-kinds[data-pickup-kinds] > .customer-portal__hint {
+    grid-column: 1 / -1;
+    margin: 0;
+}

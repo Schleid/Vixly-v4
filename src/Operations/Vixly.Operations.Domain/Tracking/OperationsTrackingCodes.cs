@@ -128,6 +128,17 @@ public static class OperationsTrackingCodes
 
     public const string BundleArrived = "ops.tracking.bundle_arrived";
 
+    // Door pickup step 3 (2026-12-02): on the shipment (its goods have no parcels yet); the customer sees them.
+    public const string DoorPickupBooked = "ops.tracking.door_pickup_booked";
+
+    public const string DoorPickupCollected = "ops.tracking.door_pickup_collected";
+
+    public const string DoorPickupMissed = "ops.tracking.door_pickup_missed";
+
+    public const string DoorPickupReceived = "ops.tracking.door_pickup_received";
+
+    public const string DoorPickupCancelled = "ops.tracking.door_pickup_cancelled";
+
     public const string BundleOpened = "ops.tracking.bundle_opened";
 
     public const string DispatchReceived = "ops.tracking.dispatch_received";
@@ -207,6 +218,14 @@ public static class OperationsTrackingCodes
         },
         Code(DeliveryReturning, OperationsTrackingVisibility.Customer, null, sets: OperationsParcelFlags.ReturnPending),
         Code(BundleArrived, OperationsTrackingVisibility.Internal, null, arguments: new[] { "warehouse" }),
+        Code(DoorPickupBooked, OperationsTrackingVisibility.Customer, null, arguments: new[] { "number", "date" }) with { CustomerArguments = new[] { "number", "date" } },
+        Code(DoorPickupCollected, OperationsTrackingVisibility.Customer, null, arguments: new[] { "number", "pieces" }) with { CustomerArguments = new[] { "number", "pieces" } },
+        Code(DoorPickupMissed, OperationsTrackingVisibility.Customer, null, arguments: new[] { "number", "miss" }) with
+        {
+            CustomerArguments = new[] { "number", "miss" }, Choices = Choice("miss", Vixly.Operations.Domain.Collections.OperationsCollectionRequest.MissReasons)
+        },
+        Code(DoorPickupReceived, OperationsTrackingVisibility.Customer, null, arguments: new[] { "number", "warehouse" }) with { CustomerArguments = new[] { "number", "warehouse" } },
+        Code(DoorPickupCancelled, OperationsTrackingVisibility.Customer, null, arguments: new[] { "number" }) with { CustomerArguments = new[] { "number" } },
         Code(BundleOpened, OperationsTrackingVisibility.Internal, null, arguments: new[] { "warehouse" }),
         Code(DispatchReceived, OperationsTrackingVisibility.Internal, null, arguments: new[] { "warehouse" }),
         Code(Delayed, OperationsTrackingVisibility.Customer, null, arguments: new[] { "cause" }) with

@@ -10,7 +10,7 @@ routes: [/staff/settings/events]
 related: [company-settings, pickup-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Events/EventSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-02
 review: needs-review
 ---
 
@@ -18,7 +18,7 @@ Les paramètres fournissent à {brandName} des causes cohérentes pour les retar
 
 ## Étapes
 1. Ouvrez **Paramètres des événements** et consultez les notifications actuelles.
-2. Vérifiez **Prévenir les clients par e-mail des retards et incidents (un e-mail par envoi)** et **Envoyer un e-mail aux clients quand un envoi est prêt à être retiré** si la modification est disponible.
+2. Vérifiez **Prévenir les clients par e-mail des retards et incidents (un e-mail par envoi)** et **Envoyer un e-mail aux clients quand un envoi est prêt à être retiré** si la modification est disponible. Si votre forfait comprend le ramassage à domicile, le groupe **Courriels du ramassage à domicile** a un interrupteur par courriel : en route, ramassé, manqué et reçu.
 3. Examinez les causes standards de chaque type. Conservez celles que le personnel doit utiliser.
 4. Dans **Causes propres à l’entreprise**, vérifiez les causes personnalisées et leur activation.
 5. Si **Ajouter une cause** est disponible, choisissez le type d’événement, complétez les textes localisés puis ajoutez la cause. Utilisez **Enregistrer** pour un formulaire existant.

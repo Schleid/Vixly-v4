@@ -52,5 +52,8 @@ public enum OperationsNumberKind
     Claim = 15,
 
     // Credit accounts (owner, 2026-11-11): a payment received on a credit account (RCP).
-    AccountPayment = 16
+    AccountPayment = 16,
+
+    // Door pickup (owner, 2026-12-01): a pickup request (PU).
+    Pickup = 17
 }
