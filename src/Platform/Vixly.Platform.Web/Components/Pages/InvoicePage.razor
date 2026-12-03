@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/invoices/{InvoiceId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/invoices">@T["ui.invoices.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/invoices")">@Return.Label(T["ui.invoices.back"])</a></p>
 <InvoiceSummary InvoiceId="@InvoiceId" />
 
 @code {

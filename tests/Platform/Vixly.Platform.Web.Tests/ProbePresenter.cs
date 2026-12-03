@@ -27,4 +27,9 @@ internal sealed class ProbePresenter : PlatformPresenter<string>
     {
         return RunUseCaseAsync((context, _) => work(context));
     }
+
+    public Task AloneAsync(Func<PlatformAuthorizationContext, Task<Error?>> work)
+    {
+        return AloneAsync(() => RunAsync(work));
+    }
 }

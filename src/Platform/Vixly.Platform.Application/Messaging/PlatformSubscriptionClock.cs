@@ -17,6 +17,8 @@ namespace Vixly.Platform.Application.Messaging;
 // - Record history, audit and the message for each move
 // - Start a subscription whose trial ended with nothing to pay (free months)
 // - Announce discounts that end soon, when the Sales setting says how early (D-S25)
+// - At renewal, drop a scheduled decrease while too many devices hold a licence, and bill those above the limit (owner, 2026-11-19, P-5, P-11)
+// - Warn the owner when more devices hold a licence than the limit allows: at once, then 14 and 3 days before the renewal (P-10)
 //
 // IMPORTANT NOTES:
 // - Runs once an hour from Platform.Web until the Worker (Slice 4)
@@ -61,7 +63,51 @@ public sealed class PlatformSubscriptionClock
             }
         }
 
-        return handled + await AnnounceEndingDiscountsAsync(utcNow, cancellationToken);
+        return handled + await AnnounceEndingDiscountsAsync(utcNow, cancellationToken) + await AnnounceLicenceLimitsAsync(utcNow, cancellationToken);
+    }
+
+    // P-10: the limit in force is the plan's, or the company's open override.
+    private async Task<int> AnnounceLicenceLimitsAsync(DateTimeOffset utcNow, CancellationToken cancellationToken)
+    {
+        int announced = 0;
+
+        foreach (PlatformSubscription subscription in await _administration.Subscriptions.ListLicenceNoticeCandidatesAsync(BatchSize * 10, cancellationToken))
+        {
+            if (await _administration.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken) is not { } plan
+                || plan.Versions.FirstOrDefault(item => item.Id == subscription.PlanVersionId) is not { } version)
+            {
+                continue;
+            }
+
+            int limit = await _administration.MaxLicencesAsync(subscription.PlatformTenantId, version, cancellationToken);
+            int inUse = await _administration.ActiveLicencesAsync(subscription.PlatformTenantId, cancellationToken);
+
+            if (subscription.MarkLicenceNoticeDue(inUse, limit, utcNow) is null)
+            {
+                continue;
+            }
+
+            WriteNotice(subscription, PlatformLicenceNoticeKind.OverLimit, inUse, limit, subscription.PeriodEndUtc!.Value, utcNow);
+
+            if (await _unitOfWork.SaveChangesAsync(cancellationToken))
+            {
+                announced++;
+            }
+            else
+            {
+                _unitOfWork.DiscardChanges();
+            }
+        }
+
+        return announced;
+    }
+
+    private void WriteNotice(PlatformSubscription subscription, PlatformLicenceNoticeKind kind, int inUse, int limit, DateTimeOffset dateUtc, DateTimeOffset utcNow)
+    {
+        _outbox.Write(
+            PlatformMessageTypes.LicenceNotice,
+            subscription.PlatformTenantId,
+            new PlatformLicenceNotice(subscription.Id, subscription.PlatformTenantId, kind, inUse, limit, subscription.Licences, dateUtc, utcNow));
     }
 
     // D-S25: only when the sales manager has set how many days before.
@@ -130,7 +176,22 @@ public sealed class PlatformSubscriptionClock
                 ? await _administration.Plans.GetAsync(change.TargetPlanId, cancellationToken)
                 : plan;
 
-            if (subscription.RenewIfDue(plan, scheduledPlan, utcNow) is { } renewal)
+            // P-5, P-11: the devices holding a licence, and the limit on the version the renewal moves to.
+            DateTimeOffset? renewsUtc = subscription.PeriodEndUtc;
+            int inUse = 0;
+            int limit = int.MaxValue;
+
+            if (subscription.IsRenewalDue(utcNow) && !subscription.CancelAtPeriodEnd)
+            {
+                inUse = await _administration.ActiveLicencesAsync(subscription.PlatformTenantId, cancellationToken);
+
+                if ((plan.Current ?? plan.Versions.FirstOrDefault(item => item.Id == subscription.PlanVersionId)) is { } renewVersion)
+                {
+                    limit = await _administration.MaxLicencesAsync(subscription.PlatformTenantId, renewVersion, cancellationToken);
+                }
+            }
+
+            if (subscription.RenewIfDue(plan, scheduledPlan, utcNow, inUse, limit) is { } renewal)
             {
                 PlatformPlan renewedOn = scheduledPlan is not null && scheduledPlan.Id == subscription.PlatformPlanId ? scheduledPlan : plan;
                 _administration.RecordChange(
@@ -144,6 +205,22 @@ public sealed class PlatformSubscriptionClock
                 if (renewal.DiscountEnded is { } discountEnded)
                 {
                     _administration.RecordChange(null, subscription, renewedOn, discountEnded, null, "platform.discounts.ended");
+                }
+
+                if (renewal.ChangeDropped is { } dropped)
+                {
+                    _administration.RecordChange(null, subscription, renewedOn, dropped, null, "platform.subscriptions.scheduled_change_dropped");
+                    WriteNotice(subscription, PlatformLicenceNoticeKind.ChangeDropped, inUse, limit, renewsUtc ?? utcNow, utcNow);
+                }
+
+                if (renewal.TrueUp is { } trueUp)
+                {
+                    _administration.RecordChange(null, subscription, renewedOn, trueUp, null, "platform.subscriptions.licences_true_up");
+
+                    if (inUse > limit)
+                    {
+                        WriteNotice(subscription, PlatformLicenceNoticeKind.TrueUp, inUse, limit, renewsUtc ?? utcNow, utcNow);
+                    }
                 }
             }
         }

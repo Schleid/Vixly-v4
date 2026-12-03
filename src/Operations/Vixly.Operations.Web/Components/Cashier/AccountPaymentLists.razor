@@ -1,0 +1,81 @@
+﻿@*
+=========================================================
+FILE: AccountPaymentLists.razor
+
+PURPOSE:
+On a credit account (credit accounts, owner, 2026-11-11): the charges in the order a payment goes to them, and the latest payments with their receipts.
+
+RESPONSIBILITIES:
+- The charges: invoice, reference, due date (overdue marked), what is still owed
+- The latest payments: receipt number, date, amount
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Used by the cashier's account page and the credit account page
+=========================================================
+*@
+@if (Items is not null)
+{
+<section class="ops-editor__panel" aria-labelledby="order-title">
+    <h2 id="order-title">@T["ui.account_pay.items"]</h2>
+    @if (Items.Count == 0)
+    {
+        <div class="ops-editor__empty"><p>@T["ui.statement.nothing_owed"]</p></div>
+    }
+    else
+    {
+        <OperationsTableViewport Label="@T["ui.account_pay.items"]">
+            <table class="ops-editor__table">
+                <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.statement.invoice"]</th><th scope="col">@T["ui.statement.reference"]</th><th scope="col">@T["ui.statement.due"]</th><th scope="col" class="ops-editor__number">@T["ui.statement.owed"]</th></tr></thead>
+                <tbody>
+                    @foreach (OperationsInvoice item in Items)
+                    {
+                        <tr data-overdue="@(item.DueOn is { } due && due < Today)">
+                            <td class="ops-editor__identity-cell ops-editor__code">@item.Number</td>
+                            <td class="ops-editor__code">@(item.Kind == OperationsInvoiceKind.Interest ? T["ui.account_receipt.interest"].Value : item.Reference)</td>
+                            <td>@(item.DueOn is { } day ? OperationsInvoiceWords.Day(day) : string.Empty)</td>
+                            <td class="ops-editor__number">@OperationsInvoiceWords.Money(item.Owed, item.CurrencyCode)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </OperationsTableViewport>
+    }
+</section>
+}
+<section class="ops-editor__panel" aria-labelledby="payments-title">
+    <h2 id="payments-title">@T["ui.account_pay.recent"]</h2>
+    @if (Payments.Count == 0)
+    {
+        <div class="ops-editor__empty"><p>@T["ui.account_pay.no_payments"]</p></div>
+    }
+    else
+    {
+        <OperationsTableViewport Label="@T["ui.account_pay.recent"]">
+            <table class="ops-editor__table">
+                <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.account_pay.receipt"]</th><th scope="col">@T["ui.statement.date"]</th><th scope="col" class="ops-editor__number">@T["ui.account_pay.amount"]</th></tr></thead>
+                <tbody>
+                    @foreach (OperationsAccountPayment payment in Payments)
+                    {
+                        <tr>
+                            <td class="ops-editor__identity-cell ops-editor__code"><a href="/staff/cashier/account-payments/@payment.Id">@payment.Number</a></td>
+                            <td>@payment.TakenUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                            <td class="ops-editor__number">@OperationsInvoiceWords.Money(payment.Total, payment.CurrencyCode)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </OperationsTableViewport>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    // Null: the charges are shown elsewhere on the page.
+    [Parameter] public IReadOnlyList<OperationsInvoice>? Items { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsAccountPayment> Payments { get; set; } = Array.Empty<OperationsAccountPayment>();
+
+    [Parameter] public DateOnly Today { get; set; }
+}

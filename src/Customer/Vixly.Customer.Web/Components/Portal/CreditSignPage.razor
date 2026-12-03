@@ -1,0 +1,70 @@
+﻿@*
+=========================================================
+FILE: CreditSignPage.razor
+
+PURPOSE:
+Sign the credit contract and account terms on the portal, made for a phone first (credit accounts, owner, 2026-11-11, section 8).
+
+RESPONSIBILITIES:
+- The account terms at the top, in large type; Read the contract (the PDF)
+- The tick, the full name typed, Sign; one line saying this is the customer's signature and a copy will be emailed
+- Nothing to sign: when it was signed, and the signed copy
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- Operations keeps the device's address and browser with the signature
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Contracts.Operations.Billing
+@using Vixly.Contracts.Operations.Customers
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.credit_sign.title"]" SignedIn="true" Error="@Error" ReturnHere="/customer/invoices">
+    <section class="customer-portal__panel customer-sign">
+        <h2>@T["ui.credit_sign.title"]</h2>
+        @if (Signing.AwaitsSignature)
+        {
+            <dl class="customer-sign__terms">
+                <dt>@T["ui.credit_sign.limit"]</dt><dd>@Signing.Limit.ToString("N2", CultureInfo.CurrentCulture) @Signing.CurrencyCode</dd>
+                <dt>@T["ui.credit_sign.terms"]</dt><dd>@VixlyText.Format(T, "ui.credit_sign.days", "days", Signing.TermsDays)</dd>
+                <dt>@T["ui.credit_sign.interest"]</dt>
+                <dd>@(Signing.InterestRate is { } rate ? VixlyText.Format(T, "ui.credit_sign.rate", "rate", rate.ToString("0.###", CultureInfo.CurrentCulture)) : T["ui.credit_sign.no_interest"].Value)</dd>
+                @if (Signing.InterestRate is not null)
+                {
+                    <dt>@T["ui.credit_sign.minimum"]</dt><dd>@(Signing.InterestMinimum is { } minimum ? minimum.ToString("N2", CultureInfo.CurrentCulture) + " " + Signing.CurrencyCode : T["ui.credit_sign.no_minimum"].Value)</dd>
+                }
+            </dl>
+            <p class="customer-portal__hint">@VixlyText.Format(T, "ui.credit_sign.version", new Dictionary<string, object> { ["company"] = Signing.CompanyName, ["version"] = Signing.ContractVersion })</p>
+            <p><a class="vx-button vx-button--secondary" href="/customer/account/contract" target="_blank" rel="noopener">@T["ui.credit_sign.read"]</a></p>
+            <form method="post" action="/customer/account/sign" class="customer-portal__form customer-sign__form">
+                <AntiforgeryToken />
+                <label class="customer-sign__agree"><input type="checkbox" name="agreed" value="true" required /> @T["ui.credit_sign.agree"]</label>
+                <label>@T["ui.credit_sign.name"] <input name="name" maxlength="160" required autocomplete="name" value="@Name" /></label>
+                <p class="customer-portal__hint">@T["ui.credit_sign.legal"]</p>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.credit_sign.sign"]</button>
+            </form>
+        }
+        else
+        {
+            <p>@(Signing.SignedUtc is { } signed ? VixlyText.Format(T, "ui.credit_sign.signed_on", "date", signed.ToString("d", CultureInfo.CurrentCulture)) : T["ui.credit_sign.nothing"].Value)</p>
+            @if (Signing.HasSignedCopy)
+            {
+                <p><a href="/customer/account/contract?copy=signed" target="_blank" rel="noopener">@T["ui.credit_sign.my_contract"]</a></p>
+            }
+        }
+        <p><a data-vx-return="off" href="@Return.Href("/customer/invoices#account")">@Return.Label(T["ui.account_pay.back"])</a></p>
+    </section>
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter, EditorRequired] public CustomerCreditSigningDto Signing { get; set; } = null!;
+
+    // The name typed, shown again after a refusal.
+    [Parameter] public string? Name { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

@@ -1,0 +1,32 @@
+﻿@*
+=========================================================
+FILE: MenuGate.razor
+
+PURPOSE:
+Shows a menu item, a button or a link only to people whose rights open its page (owner, 2026-11-08).
+
+RESPONSIBILITIES:
+- Render its content when one of the addresses may show (ControlMenuRights)
+
+IMPORTANT NOTES:
+- Used inside ControlMenu; outside it, nothing that needs a right shows
+- For a menu group, list every address in the group: the group hides when none may show
+=========================================================
+*@
+
+@if ((Access ?? ControlMenuAccess.Nobody).ShowsAny(Addresses))
+{
+    @ChildContent
+}
+
+@code {
+    [CascadingParameter]
+    public ControlMenuAccess? Access { get; set; }
+
+    // One address, or several for a group.
+    [Parameter, EditorRequired]
+    public string[] Addresses { get; set; } = [];
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

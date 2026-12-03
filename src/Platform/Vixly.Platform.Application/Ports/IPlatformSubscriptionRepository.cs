@@ -34,6 +34,15 @@ public interface IPlatformSubscriptionRepository
 
     Task<IReadOnlyList<PlatformSubscription>> ListWithUnnoticedDiscountsAsync(int max, CancellationToken cancellationToken);
 
+    // Active annual subscriptions renewing in (fromUtc, toUtc], not cancelled at period end, not reminded for that period end.
+    Task<IReadOnlyList<PlatformSubscription>> ListRenewalRemindersDueAsync(DateTimeOffset fromUtc, DateTimeOffset toUtc, int max, CancellationToken cancellationToken);
+
+    // P-10: running subscriptions of companies that have (or had) a licence limit override, less those whose last notice for this renewal is sent.
+    Task<IReadOnlyList<PlatformSubscription>> ListLicenceNoticeCandidatesAsync(int max, CancellationToken cancellationToken);
+
+    // Owner, 2026-11-27: trials whose unpaid invoice is due within the reminder days and not yet reminded (tracked).
+    Task<IReadOnlyList<PlatformSubscription>> ListTrialReminderCandidatesAsync(DateTimeOffset utcNow, int max, CancellationToken cancellationToken);
+
     void Add(PlatformSubscription subscription);
 
     void AddEvents(IEnumerable<PlatformSubscriptionEvent> events);

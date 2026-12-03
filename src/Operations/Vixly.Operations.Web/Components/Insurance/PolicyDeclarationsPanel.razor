@@ -1,0 +1,93 @@
+﻿@*
+=========================================================
+FILE: PolicyDeclarationsPanel.razor
+
+PURPOSE:
+The declarations to the insurer of a policy that asks for them (claims step 3, 2026-11-08; Slice 5B design sections 3 and 4).
+
+RESPONSIBILITIES:
+- List each declaration: its period, how many shipments, when it was sent; open it as a PDF or a CSV
+- Prepare the declaration of the period that ended last; mark one as sent
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Preparing and marking need CanManage (ops.insurance.manage); others only read and download
+- Placeholder look: Frontend/UI designs the final experience
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="policy-declarations" aria-labelledby="declarations-title" style="margin-top: 1.5rem;">
+    <h2 id="declarations-title">@T["ui.declarations.title"]</h2>
+    <p class="ops-editor__hint">@T["ui.declarations.hint"]</p>
+    @if (DuePeriod is { } due && CanManage)
+    {
+        <form method="post" action="/staff/insurance/policies/@Policy.Id/declarations" class="ops-editor__inline" style="margin-bottom: 1rem;">
+            <AntiforgeryToken />
+            <button type="submit" class="vx-button vx-button--primary">@VixlyText.Format(T, "ui.declarations.prepare", "period", Period(due.From, due.To))</button>
+        </form>
+    }
+    @if (Declarations.Count == 0)
+    {
+        <div class="ops-editor__empty"><p>@T["ui.declarations.none"]</p></div>
+    }
+    else
+    {
+        <OperationsTableViewport Label="@T["ui.declarations.title"]">
+            <table class="ops-editor__table ops-table--compact">
+                <thead>
+                    <tr>
+                        <th scope="col" class="ops-editor__identity-cell">@T["ui.declarations.period"]</th>
+                        <th scope="col">@T["ui.declarations.count"]</th>
+                        <th scope="col">@T["ui.declarations.prepared"]</th>
+                        <th scope="col">@T["ui.declarations.sent"]</th>
+                        <th scope="col" style="text-align: right;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (OperationsInsuranceDeclaration declaration in Declarations)
+                    {
+                        <tr>
+                            <td class="ops-editor__identity-cell"><strong>@Period(declaration.PeriodFrom, declaration.PeriodTo)</strong></td>
+                            <td>@declaration.Count</td>
+                            <td class="ops-editor__code">@declaration.CreatedUtc.ToString("yyyy-MM-dd")</td>
+                            <td>
+                                @if (declaration.SentUtc is { } sent)
+                                {
+                                    <span class="ops-editor__status" data-status="active">@sent.ToString("yyyy-MM-dd")</span>
+                                }
+                                else
+                                {
+                                    <span class="ops-editor__status" data-status="pending">@T["ui.declarations.not_sent"]</span>
+                                }
+                            </td>
+                            <td style="text-align: right; white-space: nowrap;">
+                                <a href="/staff/insurance/declarations/@declaration.Id?format=pdf" target="_blank" rel="noopener" class="vx-button vx-button--secondary">PDF</a>
+                                <a href="/staff/insurance/declarations/@declaration.Id?format=csv" class="vx-button vx-button--secondary">CSV</a>
+                                @if (CanManage && declaration.SentUtc is null)
+                                {
+                                    <form method="post" action="/staff/insurance/policies/@Policy.Id/declarations/@declaration.Id/sent" class="ops-editor__inline" style="margin: 0; display: inline-flex;">
+                                        <AntiforgeryToken />
+                                        <button type="submit" class="vx-button vx-button--secondary">@T["ui.declarations.mark_sent"]</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </OperationsTableViewport>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OperationsInsurancePolicy Policy { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<OperationsInsuranceDeclaration> Declarations { get; set; } = Array.Empty<OperationsInsuranceDeclaration>();
+
+    [Parameter] public (DateOnly From, DateOnly To)? DuePeriod { get; set; }
+
+    [Parameter] public bool CanManage { get; set; }
+
+    private static string Period(DateOnly from, DateOnly to) => from.ToString("yyyy-MM-dd") + " – " + to.ToString("yyyy-MM-dd");
+}

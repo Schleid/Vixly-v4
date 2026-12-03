@@ -1,0 +1,22 @@
+﻿@*
+=========================================================
+FILE: VersionsPage.razor
+
+PURPOSE:
+Deployed versions: which version each Vixly site runs
+(owner, 2026-11-08).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/versions"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.versions.title"]</PageTitle>
+
+<h1>@T["ui.versions.title"]</h1>
+<p class="vx-hint">@T["ui.versions.intro"]</p>
+<Vixly.Platform.Web.Features.Sites.SiteVersions />

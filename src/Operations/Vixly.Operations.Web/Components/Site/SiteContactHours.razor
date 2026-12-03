@@ -1,0 +1,40 @@
+﻿@*
+=========================================================
+FILE: SiteContactHours.razor
+
+PURPOSE:
+The company's opening hours for the week on the Contact page.
+
+RESPONSIBILITIES:
+- Show each day Monday to Sunday with up to two time ranges, or closed; mark today
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText and the tenant texts; values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); every value is HTML-encoded by Razor
+- One set of hours for the company (owner, 2026-11-19); no hours entered: nothing rendered
+- Today is marked only when the company's time zone is known
+=========================================================
+*@
+@using Vixly.Operations.Domain.Branding
+@inject IStringLocalizer<OperationsText> T
+
+@if (!Contact.Hours.IsEmpty)
+{
+    <section class="site-section site-contact-hours" id="hours" aria-labelledby="hours-title">
+        <h2 id="hours-title"><SiteContactIcon Name="clock" /> @T["site.contact.hours_title"]</h2>
+        <dl class="site-contact-week">
+            @for (int day = 1; day <= OperationsOpeningWeek.Days; day++)
+            {
+                int row = day;
+                <div class="@(row == Contact.Today ? "site-contact-week__day site-contact-week__day--today" : "site-contact-week__day")" aria-current="@(row == Contact.Today ? "date" : null)">
+                    <dt>@OperationsSiteContact.DayName(row)@if (row == Contact.Today) { <span class="site-contact-week__today"> · @T["site.contact.today_label"]</span> }</dt>
+                    <dd>@OperationsSiteContact.Ranges(T, Contact.Hours.On(row))</dd>
+                </div>
+            }
+        </dl>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsSiteContact Contact { get; set; } = null!;
+}

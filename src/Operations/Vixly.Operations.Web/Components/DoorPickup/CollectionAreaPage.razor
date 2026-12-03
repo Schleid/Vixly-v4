@@ -1,0 +1,212 @@
+﻿@*
+=========================================================
+FILE: CollectionAreaPage.razor
+
+PURPOSE:
+A pickup area (door pickup design 2026-12-01, sections 4.1 and 5): where, which days, the window, the cut-off, the capacity and the fee; its extra and blocked dates.
+
+RESPONSIBILITIES:
+- Show the area, or a blank one; save it with ops.settings.edit
+- Add and take off extra and blocked dates
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Postal codes: one per line or separated by commas; "331*" covers every code starting with 331
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.Collections
+@using Vixly.Operations.Domain.Collections
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@(Area?.Name ?? T["ui.door_pickup.new_area"].Value)" Company="@Company" Section="door_pickup" Error="@Error" Info="@Info">
+    <p><a href="/staff/settings/door-pickup">@T["ui.door_pickup.back"]</a></p>
+    <form method="post" action="@(Area is null ? "/staff/settings/door-pickup/areas" : "/staff/settings/door-pickup/areas/" + Area.Id)" class="ops-settings-form" data-collection-area>
+        <AntiforgeryToken />
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="area-where-title">
+            <h3 id="area-where-title">@T["ui.door_pickup.area.where"]</h3>
+            <div class="ops-editor__form">
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.name"]</span>
+                    <input name="name" maxlength="@OperationsCollectionArea.NameMaxLength" required value="@Area?.Name" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.warehouse"]</span>
+                    <select name="warehouse" required disabled="@(!CanEdit)">
+                        @foreach (OperationsWarehouseChoice warehouse in Warehouses)
+                        {
+                            <option value="@warehouse.Id" selected="@(Area?.WarehouseId == warehouse.Id)">@warehouse.Name</option>
+                        }
+                    </select>
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.postal_codes"]</span>
+                    <textarea name="postal" rows="4" disabled="@(!CanEdit)">@string.Join(", ", Area?.PostalCodes ?? Array.Empty<string>())</textarea>
+                    <span class="ops-editor__hint">@T["ui.door_pickup.area.postal_codes_hint"]</span>
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.cities"]</span>
+                    <textarea name="cities" rows="3" disabled="@(!CanEdit)">@string.Join("\n", Area?.Cities ?? Array.Empty<string>())</textarea>
+                    <span class="ops-editor__hint">@T["ui.door_pickup.area.cities_hint"]</span>
+                </label>
+            </div>
+        </section>
+
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="area-when-title">
+            <h3 id="area-when-title">@T["ui.door_pickup.area.when"]</h3>
+            <fieldset class="ops-setting-options-grid">
+                <legend class="ops-label-text">@T["ui.door_pickup.area.weekdays"]</legend>
+                @foreach (OperationsCollectionWeekdays day in OperationsCollectionWeekdaysOf.Week)
+                {
+                    <label class="ops-checkbox-label">
+                        <input type="checkbox" name="weekdays" value="@day" checked="@((Area?.Weekdays ?? OperationsCollectionWeekdays.None).HasFlag(day))" disabled="@(!CanEdit)" />
+                        <span>@T["ui.door_pickup.day." + day]</span>
+                    </label>
+                }
+            </fieldset>
+            <div class="ops-editor__form">
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.window_from"]</span>
+                    <input name="from" type="time" required value="@((Area?.WindowFrom ?? new TimeOnly(9, 0)).ToString("HH:mm", CultureInfo.InvariantCulture))" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.window_to"]</span>
+                    <input name="to" type="time" required value="@((Area?.WindowTo ?? new TimeOnly(17, 0)).ToString("HH:mm", CultureInfo.InvariantCulture))" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.cutoff_days"]</span>
+                    <input name="cutoffDays" type="number" min="0" max="@OperationsCollectionArea.MaxCutoffDays" required value="@(Area?.CutoffDays ?? 1)" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.cutoff_time"]</span>
+                    <input name="cutoffTime" type="time" required value="@((Area?.CutoffTime ?? new TimeOnly(17, 0)).ToString("HH:mm", CultureInfo.InvariantCulture))" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.capacity"]</span>
+                    <input name="capacity" type="number" min="1" max="@OperationsCollectionArea.MaxCapacity" value="@Area?.Capacity" disabled="@(!CanEdit)" />
+                    <span class="ops-editor__hint">@T["ui.door_pickup.area.capacity_hint"]</span>
+                </label>
+            </div>
+            <p class="ops-editor__hint">@T["ui.door_pickup.area.cutoff_hint"]</p>
+        </section>
+
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="area-fee-title">
+            <h3 id="area-fee-title">@T["ui.door_pickup.area.fee"]</h3>
+            <div class="ops-setting-options-grid">
+                @foreach (OperationsCollectionFee fee in Enum.GetValues<OperationsCollectionFee>())
+                {
+                    <label class="ops-toggle-card">
+                        <input type="radio" name="fee" value="@fee" checked="@((Area?.Fee ?? OperationsCollectionFee.Free) == fee)" disabled="@(!CanEdit)" />
+                        <div class="ops-toggle-card__content">
+                            <span class="ops-toggle-card__title">@T["ui.door_pickup.fee." + fee]</span>
+                        </div>
+                    </label>
+                }
+            </div>
+            <div class="ops-editor__form">
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.amount"]</span>
+                    <input name="amount" inputmode="decimal" value="@(Area is { FeeAmount: > 0 } ? Area.FeeAmount.ToString("0.00", CultureInfo.InvariantCulture) : null)" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.free_from"]</span>
+                    <input name="freeFrom" type="number" min="2" max="1000" value="@Area?.FreeFromPieces" disabled="@(!CanEdit)" />
+                </label>
+                <label>
+                    <span class="ops-label-text">@T["ui.door_pickup.area.missed_fee"]</span>
+                    <input name="missed" inputmode="decimal" value="@Area?.MissedFee?.ToString("0.00", CultureInfo.InvariantCulture)" disabled="@(!CanEdit)" />
+                </label>
+            </div>
+            <p class="ops-editor__hint">@T["ui.door_pickup.area.fee_hint"]</p>
+        </section>
+
+        @if (Area is not null)
+        {
+            <div class="ops-checkbox-group">
+                <label class="ops-checkbox-label">
+                    <input type="checkbox" name="active" value="true" checked="@Area.IsActive" disabled="@(!CanEdit)" />
+                    <span>@T["ui.door_pickup.area.in_use"]</span>
+                </label>
+            </div>
+        }
+
+        @if (CanEdit)
+        {
+            <div class="ops-editor__actions">
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button>
+            </div>
+        }
+    </form>
+
+    @if (Area is not null)
+    {
+        <section class="ops-editor__panel" aria-labelledby="area-dates-title" data-collection-dates>
+            <h3 id="area-dates-title">@T["ui.door_pickup.dates"]</h3>
+            <p class="ops-editor__hint">@T["ui.door_pickup.dates_hint"]</p>
+            @if (Area.Dates.Count > 0)
+            {
+                <table class="ops-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["ui.door_pickup.date"]</th>
+                            <th scope="col">@T["ui.door_pickup.date_kind"]</th>
+                            <th scope="col"><span class="vx-visually-hidden">@T["ui.door_pickup.date_remove"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (OperationsCollectionAreaDate date in Area.Dates)
+                        {
+                            <tr>
+                                <td>@date.Date.ToString("D", CultureInfo.CurrentCulture)</td>
+                                <td>@T[date.Open ? "ui.door_pickup.date_extra" : "ui.door_pickup.date_blocked"]</td>
+                                <td>
+                                    @if (CanEdit)
+                                    {
+                                        <form method="post" action="/staff/settings/door-pickup/areas/@Area.Id/dates">
+                                            <AntiforgeryToken />
+                                            <input type="hidden" name="date" value="@date.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" />
+                                            <input type="hidden" name="kind" value="remove" />
+                                            <button type="submit" class="vx-button vx-button--ghost">@T["ui.door_pickup.date_remove"]</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            @if (CanEdit)
+            {
+                <form method="post" action="/staff/settings/door-pickup/areas/@Area.Id/dates" class="ops-inline-action-bar">
+                    <AntiforgeryToken />
+                    <label>
+                        <span class="ops-label-text">@T["ui.door_pickup.date"]</span>
+                        <input name="date" type="date" required />
+                    </label>
+                    <label>
+                        <span class="ops-label-text">@T["ui.door_pickup.date_kind"]</span>
+                        <select name="kind">
+                            <option value="blocked">@T["ui.door_pickup.date_blocked"]</option>
+                            <option value="extra">@T["ui.door_pickup.date_extra"]</option>
+                        </select>
+                    </label>
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.door_pickup.date_add"]</button>
+                </form>
+            }
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsCollectionAreaView? Area { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsWarehouseChoice> Warehouses { get; set; } = Array.Empty<OperationsWarehouseChoice>();
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

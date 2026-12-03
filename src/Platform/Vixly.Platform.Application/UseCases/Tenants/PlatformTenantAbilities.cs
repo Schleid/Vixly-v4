@@ -20,7 +20,8 @@ public sealed record PlatformTenantAbilities(
     bool CanSuspend,
     bool CanReactivate,
     bool CanDeactivate,
-    bool CanBan)
+    bool CanBan,
+    bool CanManageData = false)
 {
     public static PlatformTenantAbilities None { get; } = new(false, false, false, false, false, false, false);
 }

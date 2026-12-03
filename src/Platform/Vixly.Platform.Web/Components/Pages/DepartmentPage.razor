@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/departments/{DepartmentId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/departments">@T["ui.departments.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/departments")">@Return.Label(T["ui.departments.back"])</a></p>
 <DepartmentSummary DepartmentId="@DepartmentId" />
 <DepartmentMembers DepartmentId="@DepartmentId" />
 

@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<!--
+  app_offline.htm: shown by the server while this site is being updated.
+  Upload it FIRST, copy the new files, then DELETE it LAST.
+  Self-contained on purpose: the site cannot serve any other file while it is here.
+  Vixly site: may say Vixly.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="30">
+<title>Vixly is being updated</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #F8FAFC;
+    --surface: #FFFFFF;
+    --surface-raised: #F1F5F9;
+    --border: #E2E8F0;
+    --border-subtle: #F1F5F9;
+    --text: #0F172A;
+    --text-muted: #475569;
+    --text-subtle: #94A3B8;
+    --primary: #2563EB;
+    --primary-hover: #1D4ED8;
+    --primary-light: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --emerald: #10B981;
+    --emerald-light: #ECFDF5;
+    --emerald-border: #A7F3D0;
+    --amber: #F59E0B;
+    --amber-light: #FFFBEB;
+    --amber-border: #FDE68A;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0B1120;
+      --surface: #111A2E;
+      --surface-raised: #16223B;
+      --border: #1F2D4A;
+      --border-subtle: #162035;
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-subtle: #64748B;
+      --primary: #3B82F6;
+      --primary-hover: #60A5FA;
+      --primary-light: rgba(59, 130, 246, 0.12);
+      --primary-border: rgba(59, 130, 246, 0.3);
+      --emerald: #34D399;
+      --emerald-light: rgba(52, 211, 153, 0.12);
+      --emerald-border: rgba(52, 211, 153, 0.3);
+      --amber: #FBBF24;
+      --amber-light: rgba(251, 191, 36, 0.12);
+      --amber-border: rgba(251, 191, 36, 0.3);
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+    background-size: 24px 24px;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+  }
+  .brand-badge {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.65rem;
+    background: #2563EB;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 1.25rem;
+    box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+  }
+  .brand-text {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+  .brand-dot {
+    color: #2563EB;
+  }
+
+  .status-telemetry {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--emerald-border);
+    background: var(--emerald-light);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--emerald);
+  }
+  .pulse-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background-color: var(--emerald);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulse-ring 2s infinite cubic-bezier(0.45, 0, 0.55, 1);
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .page-main {
+    flex: 1;
+    max-width: 72rem;
+    width: 100%;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+  @media (min-width: 1024px) {
+    .hero-grid {
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 3.5rem;
+    }
+  }
+
+  .hero-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background: var(--surface-raised);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    align-self: flex-start;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--text);
+  }
+  .hero-desc-1 {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    max-width: 36rem;
+  }
+  .hero-desc-2 {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text-subtle);
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 0.5rem;
+  }
+  .btn-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    background: var(--primary);
+    color: #FFFFFF;
+    border: none;
+    cursor: pointer;
+    transition: background 150ms ease, transform 150ms ease;
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-refresh:hover {
+    background: var(--primary-hover);
+    transform: translateY(-1px);
+  }
+  .btn-refresh:active {
+    transform: translateY(0);
+  }
+
+  .countdown-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.9rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    box-shadow: var(--shadow-sm);
+  }
+  .spin-indicator {
+    width: 0.9rem;
+    height: 0.9rem;
+    animation: spin 1.5s linear infinite;
+    color: var(--primary);
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .hero-visual-card {
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  .ambient-glow {
+    position: absolute;
+    width: 12rem;
+    height: 12rem;
+    border-radius: 50%;
+    filter: blur(4rem);
+    pointer-events: none;
+    opacity: 0.15;
+  }
+  .ambient-glow--blue {
+    top: -2rem;
+    right: -2rem;
+    background: #3B82F6;
+  }
+  .ambient-glow--emerald {
+    bottom: -2rem;
+    left: -2rem;
+    background: #10B981;
+  }
+
+  @keyframes float-slow {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  .animate-float {
+    animation: float-slow 4s ease-in-out infinite;
+  }
+
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .animate-spin-slow {
+    animation: spin-slow 20s linear infinite;
+  }
+
+  @keyframes conveyor {
+    0% { stroke-dashoffset: 0; }
+    100% { stroke-dashoffset: 40; }
+  }
+  .animate-conveyor {
+    stroke-dasharray: 8 6;
+    animation: conveyor 1.5s linear infinite;
+  }
+
+  .info-grid {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .info-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .info-card {
+    padding: 1.5rem;
+    border-radius: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+  .info-card:hover {
+    border-color: var(--primary-border);
+    transform: translateY(-2px);
+  }
+  .info-card-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+  .info-card-icon--blue {
+    background: var(--primary-light);
+    color: var(--primary);
+  }
+  .info-card-icon--emerald {
+    background: var(--emerald-light);
+    color: var(--emerald);
+  }
+  .info-card-icon--amber {
+    background: var(--amber-light);
+    color: var(--amber);
+  }
+  .info-card-title {
+    margin: 0 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .info-card-desc {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .page-footer {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    padding: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--text-subtle);
+  }
+  .footer-container {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  @media (min-width: 640px) {
+    .footer-container {
+      flex-direction: row;
+    }
+  }
+
+  section + section {
+    margin-top: 3rem;
+    padding-top: 3rem;
+    border-top: 2px dashed var(--border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-dot, .animate-float, .animate-spin-slow, .animate-conveyor, .spin-indicator {
+      animation: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Shared Global SVG Defs so gradients persist when any language is selected -->
+  <svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="cloudGrad" x1="120" y1="40" x2="360" y2="140" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#3B82F6"/>
+        <stop offset="1" stop-color="#06B6D4"/>
+      </linearGradient>
+      <linearGradient id="rackGrad" x1="180" y1="120" x2="300" y2="280" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#1E293B"/>
+        <stop offset="1" stop-color="#0F172A"/>
+      </linearGradient>
+      <linearGradient id="boxGrad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#F59E0B"/>
+        <stop offset="1" stop-color="#D97706"/>
+      </linearGradient>
+      <linearGradient id="beamGrad" x1="240" y1="90" x2="240" y2="160" gradientUnits="userSpaceOnUse">
+        <stop stop-color="#38BDF8" stop-opacity="0.8"/>
+        <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Top Real Page Navigation / Header -->
+  <header class="page-header">
+    <div class="header-container">
+      <div class="brand">
+        <div class="brand-badge">V</div>
+        <span class="brand-text">Vixly<span class="brand-dot">.</span></span>
+      </div>
+      <div class="status-telemetry">
+        <span class="pulse-dot"></span>
+        <span class="status-telemetry-text">503 · Scheduled Maintenance</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Real Page Content Stage -->
+  <main class="page-main">
+
+    <!-- English Section -->
+    <section lang="en">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Platform Update in Progress</span>
+          </div>
+          <h1 class="hero-title">Vixly is being updated</h1>
+          <p class="hero-desc-1">We are currently installing an update to the platform. It usually takes a few minutes.</p>
+          <p class="hero-desc-2">Nothing you saved is lost. This page reloads automatically once deployment finishes.</p>
+          
+          <div class="hero-actions">
+            <button type="button" class="btn-refresh" onclick="location.reload()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M21 21v-5h-5"></path>
+              </svg>
+              <span>Check now</span>
+            </button>
+            <div class="countdown-badge">
+              <svg class="spin-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+              </svg>
+              <span>Auto-refreshing in <strong class="timer-countdown">30</strong>s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <div class="ambient-glow ambient-glow--blue"></div>
+          <div class="ambient-glow ambient-glow--emerald"></div>
+          
+          <!-- Bespoke Logistics & Cloud System SVG Scene -->
+          <svg class="animate-float" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+            <defs>
+              <linearGradient id="cloudGrad" x1="120" y1="40" x2="360" y2="140" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#3B82F6"/>
+                <stop offset="1" stop-color="#06B6D4"/>
+              </linearGradient>
+              <linearGradient id="rackGrad" x1="180" y1="120" x2="300" y2="280" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#1E293B"/>
+                <stop offset="1" stop-color="#0F172A"/>
+              </linearGradient>
+              <linearGradient id="boxGrad" x1="0" y1="0" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#F59E0B"/>
+                <stop offset="1" stop-color="#D97706"/>
+              </linearGradient>
+              <linearGradient id="beamGrad" x1="240" y1="90" x2="240" y2="160" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#38BDF8" stop-opacity="0.8"/>
+                <stop offset="1" stop-color="#2563EB" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Base Shadow -->
+            <ellipse cx="240" cy="315" rx="190" ry="32" fill="#94A3B8" fill-opacity="0.2"/>
+
+            <!-- Data Sync Rings -->
+            <ellipse cx="240" cy="310" rx="140" ry="24" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="6 6" class="animate-conveyor"/>
+            <ellipse cx="240" cy="310" rx="85" ry="15" stroke="#10B981" stroke-width="1.5"/>
+
+            <!-- Server Rack Chassis -->
+            <rect x="180" y="145" width="120" height="150" rx="12" fill="url(#rackGrad)" stroke="#334155" stroke-width="2"/>
+
+            <!-- Slot 1 -->
+            <rect x="194" y="162" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="173" r="3" fill="#10B981"/>
+            <circle cx="216" cy="173" r="3" fill="#3B82F6"/>
+            <line x1="230" y1="173" x2="276" y2="173" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Slot 2 -->
+            <rect x="194" y="192" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="203" r="3" fill="#10B981"/>
+            <circle cx="216" cy="203" r="3" fill="#F59E0B"/>
+            <line x1="230" y1="203" x2="276" y2="203" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Slot 3 (Active Sync) -->
+            <rect x="194" y="222" width="92" height="22" rx="4" fill="#1E293B" stroke="#3B82F6" stroke-width="1.5"/>
+            <circle cx="206" cy="233" r="3.5" fill="#38BDF8"/>
+            <circle cx="216" cy="233" r="3" fill="#10B981"/>
+            <line x1="230" y1="233" x2="260" y2="233" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+            <rect x="268" y="228" width="10" height="10" rx="2" fill="#38BDF8" fill-opacity="0.3"/>
+
+            <!-- Slot 4 -->
+            <rect x="194" y="252" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="263" r="3" fill="#10B981"/>
+            <circle cx="216" cy="263" r="3" fill="#334155"/>
+            <line x1="230" y1="263" x2="276" y2="263" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+
+            <!-- Cloud Dome -->
+            <path d="M240 60 C210 60 195 80 180 85 C160 90 150 110 165 125 C175 135 200 135 240 135 C280 135 305 135 315 125 C330 110 320 90 300 85 C285 80 270 60 240 60 Z" fill="url(#cloudGrad)"/>
+            
+            <!-- Download Beam -->
+            <polygon points="210,135 270,135 285,160 195,160" fill="url(#beamGrad)" opacity="0.6"/>
+
+            <!-- Sync Gear -->
+            <g transform="translate(240, 98) scale(0.85)">
+              <circle cx="0" cy="0" r="16" fill="white" fill-opacity="0.2"/>
+              <circle cx="0" cy="0" r="9" fill="white"/>
+              <path d="M-3 -18 h6 v5 h-6 z M-3 13 h6 v5 h-6 z M-18 -3 h5 v6 h-5 z M13 -3 h5 v6 h-5 z" fill="white" class="animate-spin-slow"/>
+            </g>
+
+            <!-- Floating Parcel Container -->
+            <g transform="translate(85, 205)">
+              <rect x="0" y="0" width="54" height="48" rx="6" fill="url(#boxGrad)" stroke="#B45309" stroke-width="1.5"/>
+              <path d="M27 0 L27 48" stroke="#FDE68A" stroke-width="4"/>
+              <rect x="8" y="14" width="14" height="12" rx="2" fill="white" fill-opacity="0.85"/>
+              <line x1="10" y1="18" x2="10" y2="23" stroke="#1E293B" stroke-width="1.5"/>
+              <line x1="13" y1="18" x2="13" y2="23" stroke="#1E293B" stroke-width="1"/>
+              <line x1="16" y1="18" x2="16" y2="23" stroke="#1E293B" stroke-width="2"/>
+              <line x1="19" y1="18" x2="19" y2="23" stroke="#1E293B" stroke-width="1"/>
+              <circle cx="42" cy="12" r="4" fill="#10B981"/>
+            </g>
+
+            <!-- Floating Security Shield -->
+            <g transform="translate(345, 195)">
+              <circle cx="28" cy="28" r="26" fill="#1E293B" stroke="#3B82F6" stroke-width="2"/>
+              <path d="M28 14 L39 19 V28 C39 35 28 41 28 41 C28 41 17 35 17 28 V19 L28 14 Z" fill="#2563EB" stroke="#60A5FA" stroke-width="1.5"/>
+              <path d="M23 27 L27 31 L34 23" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+
+            <!-- Status Nodes -->
+            <circle cx="140" cy="115" r="4" fill="#3B82F6"/>
+            <circle cx="340" cy="125" r="4" fill="#10B981"/>
+            <path d="M140 115 Q160 170 190 190" stroke="#3B82F6" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+            <path d="M340 125 Q320 170 295 190" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="m9 12 2 2 4-4"></path>
+            </svg>
+          </div>
+          <h3 class="info-card-title">Zero Data Loss</h3>
+          <p class="info-card-desc">All records, transactions, and company configurations are fully secured in persistent storage.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--emerald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3 class="info-card-title">Quick Turnaround</h3>
+          <p class="info-card-desc">Upgrades typically take 2 to 5 minutes. The service restores immediately afterwards.</p>
+        </div>
+
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 16.5c-1.5 1.26-2 3-2 3s1.74-.5 3-2"></path>
+              <path d="m15 15 6 6"></path>
+              <path d="m11 11 4 4"></path>
+              <path d="M16 11V7a4 4 0 0 0-8 0v4"></path>
+              <rect x="5" y="11" width="14" height="10" rx="2"></rect>
+            </svg>
+          </div>
+          <h3 class="info-card-title">Auto-Reconnection</h3>
+          <p class="info-card-desc">This page automatically verifies connection every 30 seconds and resumes your session.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- French Section -->
+    <section lang="fr">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Mise à jour de la plateforme</span>
+          </div>
+          <h1 class="hero-title">Vixly est en cours de mise à jour</h1>
+          <p class="hero-desc-1">Nous installons actuellement une mise à jour. Cela prend en général quelques minutes.</p>
+          <p class="hero-desc-2">Rien de ce que vous avez enregistré n'est perdu. Cette page se recharge toute seule.</p>
+          
+          <div class="hero-actions">
+            <button type="button" class="btn-refresh" onclick="location.reload()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M21 21v-5h-5"></path>
+              </svg>
+              <span>Vérifier maintenant</span>
+            </button>
+            <div class="countdown-badge">
+              <svg class="spin-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+              </svg>
+              <span>Actualisation automatique dans <strong class="timer-countdown">30</strong>s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <!-- Identical Visual Component -->
+          <svg class="animate-float" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+            <use href="#cloudGrad"/>
+            <ellipse cx="240" cy="315" rx="190" ry="32" fill="#94A3B8" fill-opacity="0.2"/>
+            <ellipse cx="240" cy="310" rx="140" ry="24" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="6 6" class="animate-conveyor"/>
+            <ellipse cx="240" cy="310" rx="85" ry="15" stroke="#10B981" stroke-width="1.5"/>
+            <rect x="180" y="145" width="120" height="150" rx="12" fill="url(#rackGrad)" stroke="#334155" stroke-width="2"/>
+            <rect x="194" y="162" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="173" r="3" fill="#10B981"/><circle cx="216" cy="173" r="3" fill="#3B82F6"/>
+            <rect x="194" y="192" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="203" r="3" fill="#10B981"/><circle cx="216" cy="203" r="3" fill="#F59E0B"/>
+            <rect x="194" y="222" width="92" height="22" rx="4" fill="#1E293B" stroke="#3B82F6" stroke-width="1.5"/>
+            <circle cx="206" cy="233" r="3.5" fill="#38BDF8"/><circle cx="216" cy="233" r="3" fill="#10B981"/>
+            <path d="M240 60 C210 60 195 80 180 85 C160 90 150 110 165 125 C175 135 200 135 240 135 C280 135 305 135 315 125 C330 110 320 90 300 85 C285 80 270 60 240 60 Z" fill="url(#cloudGrad)"/>
+            <polygon points="210,135 270,135 285,160 195,160" fill="url(#beamGrad)" opacity="0.6"/>
+            <g transform="translate(85, 205)">
+              <rect x="0" y="0" width="54" height="48" rx="6" fill="url(#boxGrad)" stroke="#B45309" stroke-width="1.5"/>
+              <path d="M27 0 L27 48" stroke="#FDE68A" stroke-width="4"/>
+            </g>
+            <g transform="translate(345, 195)">
+              <circle cx="28" cy="28" r="26" fill="#1E293B" stroke="#3B82F6" stroke-width="2"/>
+              <path d="M28 14 L39 19 V28 C39 35 28 41 28 41 C28 41 17 35 17 28 V19 L28 14 Z" fill="#2563EB" stroke="#60A5FA" stroke-width="1.5"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3 class="info-card-title">Aucune perte de données</h3>
+          <p class="info-card-desc">Toutes vos données, expéditions et configurations restent parfaitement protégées.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--emerald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <h3 class="info-card-title">Quelques minutes seulement</h3>
+          <p class="info-card-desc">Le déploiement prend habituellement entre 2 et 5 minutes.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect></svg>
+          </div>
+          <h3 class="info-card-title">Reconnexion automatique</h3>
+          <p class="info-card-desc">La page teste automatiquement l'état du serveur toutes les 30 secondes.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spanish Section -->
+    <section lang="es">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="status-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+            </svg>
+            <span>Actualización de la plataforma</span>
+          </div>
+          <h1 class="hero-title">Vixly se está actualizando</h1>
+          <p class="hero-desc-1">Estamos instalando una actualización. Suele tardar unos minutos.</p>
+          <p class="hero-desc-2">No se pierde nada de lo que guardó. Esta página se recarga sola.</p>
+          
+          <div class="hero-actions">
+            <button type="button" class="btn-refresh" onclick="location.reload()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path>
+                <path d="M21 21v-5h-5"></path>
+              </svg>
+              <span>Comprobar ahora</span>
+            </button>
+            <div class="countdown-badge">
+              <svg class="spin-indicator" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="12" cy="12" r="10" stroke-opacity="0.25"></circle>
+                <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"></path>
+              </svg>
+              <span>Actualización automática en <strong class="timer-countdown">30</strong>s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <!-- Identical Visual Component -->
+          <svg class="animate-float" viewBox="0 0 480 360" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;">
+            <use href="#cloudGrad"/>
+            <ellipse cx="240" cy="315" rx="190" ry="32" fill="#94A3B8" fill-opacity="0.2"/>
+            <ellipse cx="240" cy="310" rx="140" ry="24" stroke="#38BDF8" stroke-width="1.5" stroke-dasharray="6 6" class="animate-conveyor"/>
+            <ellipse cx="240" cy="310" rx="85" ry="15" stroke="#10B981" stroke-width="1.5"/>
+            <rect x="180" y="145" width="120" height="150" rx="12" fill="url(#rackGrad)" stroke="#334155" stroke-width="2"/>
+            <rect x="194" y="162" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="173" r="3" fill="#10B981"/><circle cx="216" cy="173" r="3" fill="#3B82F6"/>
+            <rect x="194" y="192" width="92" height="22" rx="4" fill="#0F172A" stroke="#1E293B"/>
+            <circle cx="206" cy="203" r="3" fill="#10B981"/><circle cx="216" cy="203" r="3" fill="#F59E0B"/>
+            <rect x="194" y="222" width="92" height="22" rx="4" fill="#1E293B" stroke="#3B82F6" stroke-width="1.5"/>
+            <circle cx="206" cy="233" r="3.5" fill="#38BDF8"/><circle cx="216" cy="233" r="3" fill="#10B981"/>
+            <path d="M240 60 C210 60 195 80 180 85 C160 90 150 110 165 125 C175 135 200 135 240 135 C280 135 305 135 315 125 C330 110 320 90 300 85 C285 80 270 60 240 60 Z" fill="url(#cloudGrad)"/>
+            <polygon points="210,135 270,135 285,160 195,160" fill="url(#beamGrad)" opacity="0.6"/>
+            <g transform="translate(85, 205)">
+              <rect x="0" y="0" width="54" height="48" rx="6" fill="url(#boxGrad)" stroke="#B45309" stroke-width="1.5"/>
+              <path d="M27 0 L27 48" stroke="#FDE68A" stroke-width="4"/>
+            </g>
+            <g transform="translate(345, 195)">
+              <circle cx="28" cy="28" r="26" fill="#1E293B" stroke="#3B82F6" stroke-width="2"/>
+              <path d="M28 14 L39 19 V28 C39 35 28 41 28 41 C28 41 17 35 17 28 V19 L28 14 Z" fill="#2563EB" stroke="#60A5FA" stroke-width="1.5"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          </div>
+          <h3 class="info-card-title">Datos totalmente seguros</h3>
+          <p class="info-card-desc">Todos los envíos, registros y configuraciones permanecen intactos y seguros.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--emerald">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          </div>
+          <h3 class="info-card-title">Solo unos minutos</h3>
+          <p class="info-card-desc">La actualización suele completarse en 2 a 5 minutos.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon info-card-icon--amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"></rect></svg>
+          </div>
+          <h3 class="info-card-title">Reconexión automática</h3>
+          <p class="info-card-desc">Esta página verifica automáticamente el estado del servidor cada 30 segundos.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Real Page Footer -->
+  <footer class="page-footer">
+    <div class="footer-container">
+      <div>© 2026 Vixly Global Systems Inc. • HTTP 503 Service Unavailable</div>
+      <div>Security & Integrity Verified • REFRESH-CYCLE: 30s</div>
+    </div>
+  </footer>
+
+  <script>
+    // Language detection and selection
+    (function () {
+      var wanted = ((navigator.languages && navigator.languages[0]) || navigator.language || "en").slice(0, 2).toLowerCase();
+      var sections = document.querySelectorAll("section[lang]");
+      var chosen = null;
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getAttribute("lang") === wanted) { chosen = sections[i]; break; }
+      }
+      chosen = chosen || sections[0];
+      for (var j = 0; j < sections.length; j++) {
+        if (sections[j] !== chosen) { sections[j].parentNode.removeChild(sections[j]); }
+      }
+      document.documentElement.lang = chosen.getAttribute("lang");
+      var h1 = chosen.querySelector("h1");
+      if (h1) { document.title = h1.textContent; }
+    })();
+
+    // Auto-refresh countdown
+    (function () {
+      var timer = 30;
+      setInterval(function () {
+        timer--;
+        if (timer <= 0) timer = 30;
+        var counts = document.querySelectorAll(".timer-countdown");
+        for (var i = 0; i < counts.length; i++) {
+          counts[i].textContent = timer;
+        }
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

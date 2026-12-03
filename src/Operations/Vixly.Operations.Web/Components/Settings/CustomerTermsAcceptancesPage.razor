@@ -1,0 +1,153 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsAcceptancesPage.razor
+
+PURPOSE:
+Settings → Terms and privacy → Acceptances (owner, 2026-11-26): every customer’s acceptance of the company’s terms of service.
+
+RESPONSIBILITIES:
+- Filter by version, search by customer; 50 a page, newest first
+- Show when, how, in which language, from which address and browser; link the exact text accepted and the proof kept
+- Export what the filter shows as CSV
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown only with ops.customer_terms.manage; the menu item is hidden without it
+- The browser is shown short (“Chrome on Windows”); the full text is in its title and in the CSV
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.CustomerTerms
+@using Vixly.Operations.Application.UseCases.CustomerTerms.ListOperationsCustomerTermsAcceptances
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.customer_terms.title"]" Company="@Company" Section="customer_terms" Error="@Error">
+    @if (Succeeded)
+    {
+        <CustomerTermsTabs Current="acceptances" />
+        <p class="ops-editor__hint">@T["ui.customer_terms.acceptances.intro"] <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="customer-accounts" /></p>
+        <form method="get" action="/staff/settings/terms/acceptances" class="ops-list-bar" role="search">
+            <label>@T["ui.customer_terms.version"]
+                <select name="version">
+                    <option value="">@T["ui.customer_terms.acceptances.all_versions"]</option>
+                    @foreach (OperationsCustomerTermsRow row in Versions)
+                    {
+                        <option value="@row.Id" selected="@(row.Id == Version)">@row.Version · @T["ui.customer_terms.state." + row.State]</option>
+                    }
+                </select>
+            </label>
+            <input name="search" value="@Search" placeholder="@T["ui.customer_terms.acceptances.search"]" aria-label="@T["ui.customer_terms.acceptances.search"]" maxlength="@OperationsCustomerTermsAcceptanceFilter.SearchMaxLength" autocomplete="off" />
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.customer_terms.acceptances.show"]</button>
+            @if (Version is not null || !string.IsNullOrWhiteSpace(Search))
+            {
+                <a href="/staff/settings/terms/acceptances" class="vx-button vx-button--secondary">@T["ui.customers.clear"]</a>
+            }
+            @if (Total > 0)
+            {
+                <a href="@Link("/staff/settings/terms/acceptances/export", null)" class="vx-button vx-button--secondary ops-list-bar__new" download>@T["ui.customer_terms.acceptances.export"]</a>
+            }
+        </form>
+        <section class="ops-editor__panel">
+            @if (Lines.Count == 0)
+            {
+                <div class="ops-editor__empty">
+                    <h2>@T["ui.customer_terms.acceptances.none"]</h2>
+                </div>
+            }
+            else
+            {
+                <OperationsTableViewport Label="@T["ui.customer_terms.tab.acceptances"]">
+                    <table class="ops-editor__table">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="ops-editor__identity-cell">@T["ui.customer_terms.acceptances.column.customer"]</th>
+                                <th scope="col">@T["ui.customer_terms.version"]</th>
+                                <th scope="col">@T["ui.customer_terms.acceptances.column.accepted"]</th>
+                                <th scope="col">@T["ui.customer_terms.acceptances.column.how"]</th>
+                                <th scope="col">@T["ui.customer_terms.language"]</th>
+                                <th scope="col">@T["ui.customer_terms.acceptances.column.ip"]</th>
+                                <th scope="col">@T["ui.customer_terms.acceptances.column.browser"]</th>
+                                <th scope="col">@T["ui.customer_terms.acceptances.column.proof"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (OperationsCustomerTermsAcceptanceLine line in Lines)
+                            {
+                                <tr>
+                                    <td class="ops-editor__identity-cell">
+                                        @if (line.CustomerName.Length > 0)
+                                        {
+                                            <a href="@("/staff/customers/" + line.CustomerId)">@line.CustomerName</a>
+                                            @if (line.CustomerCode is { } number) { <small> · @number</small> }
+                                        }
+                                        else
+                                        {
+                                            <span>@T["ui.customer_terms.acceptances.customer_gone"]</span>
+                                        }
+                                    </td>
+                                    <td><a href="@("/staff/settings/terms/" + line.DocumentId + "?language=" + line.Language)" title="@T["ui.customer_terms.acceptances.read"]">@line.Version</a></td>
+                                    <td>@Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(line.AcceptedUtc, TimeZone)</td>
+                                    <td>@T["ui.customer_terms.how." + line.Source]</td>
+                                    <td>@T["ui.customer_terms.language." + line.Language]</td>
+                                    <td class="ops-editor__code">@(line.ClientIp ?? "-")</td>
+                                    <td class="vx-truncate" title="@line.UserAgent">@Browser(line.UserAgent)</td>
+                                    <td>@if (line.HasProof) { <a href="@("/staff/settings/terms/acceptances/" + line.Id + "/proof")" target="_blank" rel="noopener">@T["ui.customer_terms.acceptances.open_proof"]</a> } else { <span>-</span> }</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </OperationsTableViewport>
+                @if (Total > PageSize)
+                {
+                    <nav class="ops-list-pager" aria-label="@T["ui.customers.pages"]">
+                        @if (Page > 1) { <a href="@Link("/staff/settings/terms/acceptances", Page - 1)" class="ops-list-pager__link">@T["ui.customers.previous"]</a> }
+                        <span class="ops-list-pager__info">@Page / @((Total + PageSize - 1) / PageSize) · @VixlyText.Format(T, "ui.customer_terms.acceptances.count", "count", Total)</span>
+                        @if (Page * PageSize < Total) { <a href="@Link("/staff/settings/terms/acceptances", Page + 1)" class="ops-list-pager__link">@T["ui.customers.next"]</a> }
+                    </nav>
+                }
+                else
+                {
+                    <p class="ops-editor__hint">@VixlyText.Format(T, "ui.customer_terms.acceptances.count", "count", Total)</p>
+                }
+            }
+        </section>
+    }
+</EditorShell>
+
+@code {
+    private const int PageSize = ListOperationsCustomerTermsAcceptancesUseCase.PageSize;
+
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCustomerTermsAcceptanceLine> Lines { get; set; } = Array.Empty<OperationsCustomerTermsAcceptanceLine>();
+
+    [Parameter] public int Total { get; set; }
+
+    [Parameter] public int Page { get; set; } = 1;
+
+    [Parameter] public IReadOnlyList<OperationsCustomerTermsRow> Versions { get; set; } = Array.Empty<OperationsCustomerTermsRow>();
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public Guid? Version { get; set; }
+
+    [Parameter] public string? Search { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    private string Link(string path, int? page)
+    {
+        List<string> query = new();
+        if (Version is { } version) { query.Add("version=" + version); }
+        if (!string.IsNullOrWhiteSpace(Search)) { query.Add("search=" + Uri.EscapeDataString(Search)); }
+        if (page is { } number) { query.Add("page=" + number.ToString(CultureInfo.InvariantCulture)); }
+        return query.Count == 0 ? path : path + "?" + string.Join('&', query);
+    }
+
+    private string Browser(string? userAgent) =>
+        Vixly.Shared.Kernel.Clients.VixlyUserAgents.Browser(userAgent) is { } browser
+            ? Vixly.Shared.Kernel.Clients.VixlyUserAgents.System(userAgent) is { } system ? VixlyText.Format(T, "ui.customer_terms.acceptances.browser_on", new Dictionary<string, object>(StringComparer.Ordinal) { ["browser"] = browser, ["system"] = system }) : browser
+            : "-";
+}

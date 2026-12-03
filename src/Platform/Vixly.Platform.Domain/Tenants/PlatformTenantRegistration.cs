@@ -156,7 +156,7 @@ public sealed class PlatformTenantRegistration : AuditableEntity
             OwnerEmail = ownerEmail,
             OwnerPhone = ownerPhone,
             Language = language,
-            TimeZone = PlatformTimeZones.Normalize(timeZone),
+            TimeZone = PlatformCompanyTimeZones.Choose(timeZone, company.Address),
             Slug = PlatformPortalSlugFormat.Normalize(slug),
             AccessTokenHash = PlatformTokenHash.Require(accessTokenHash),
             AccessExpiresUtc = utcNow.Add(PlatformTenantLimits.RegistrationAccessLifetime),
@@ -349,6 +349,27 @@ public sealed class PlatformTenantRegistration : AuditableEntity
         CancelledByUserId = actor;
         CancellationReason = why;
         Close(PlatformTenantRegistrationStatus.Cancelled, utcNow);
+    }
+
+    // =====================================================
+    // METHOD: AFTER THE COMPANY'S DATA IS DELETED (owner, 2026-11-27)
+    // Keeps the record (the terms acceptance points to it), not the Owner's name, email, phone or the address.
+    // =====================================================
+    public bool ClearAfterDataDeletion(DateTimeOffset utcNow)
+    {
+        if (OwnerEmail == PlatformTenantErasure.Email)
+        {
+            return false;
+        }
+
+        OwnerName = PlatformTenantErasure.Removed;
+        OwnerEmail = PlatformTenantErasure.Email;
+        OwnerPhone = PlatformTenantErasure.Phone;
+        Company = PlatformTenantErasure.Company(Company);
+        ConsentIpAddress = null;
+        CancellationReason = null;
+        MarkAsModified(utcNow);
+        return true;
     }
 
     private void EnsureAwaitingVerification(DateTimeOffset utcNow)

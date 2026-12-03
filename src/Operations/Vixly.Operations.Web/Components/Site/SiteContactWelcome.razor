@@ -1,0 +1,48 @@
+﻿@*
+=========================================================
+FILE: SiteContactWelcome.razor
+
+PURPOSE:
+The welcome band of the Contact page: headline, a few words, the general email and whether the company is open now.
+
+RESPONSIBILITIES:
+- Show the headline and intro the company wrote, else the defaults
+- Show the general email as a mailto link when entered
+- Show "open now" or when the company opens next, with a link to the hours
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText and the tenant texts; values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); every value is HTML-encoded by Razor
+- No status without hours and a time zone (never guessed)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="site-contact-hero" aria-labelledby="contact-title">
+    <div class="site-contact-hero__inner">
+        <h1 id="contact-title">@Page.Text(T, "contact.headline", "site.default.contact_headline")</h1>
+        <p class="site-contact-hero__intro">@Page.Text(T, "contact.intro", "site.default.contact_intro")</p>
+        <div class="site-contact-hero__meta">
+            @if (Page.Site.Settings.ContactEmail is { } email)
+            {
+                <a class="site-contact-hero__email" href="mailto:@email"><SiteContactIcon Name="email" Size="18" /> <span>@email</span></a>
+            }
+            @if (Contact.Status is { } status)
+            {
+                <a class="@(Contact.Open ? "site-contact-status site-contact-status--open" : "site-contact-status")" href="#hours">
+                    <span class="site-contact-status__dot" aria-hidden="true"></span> <span>@status</span>
+                </a>
+            }
+            else if (!Contact.Hours.IsEmpty)
+            {
+                <a class="site-contact-status" href="#hours"><SiteContactIcon Name="clock" Size="18" /> <span>@T["site.contact.hours_title"]</span></a>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OperationsSitePage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsSiteContact Contact { get; set; } = null!;
+}

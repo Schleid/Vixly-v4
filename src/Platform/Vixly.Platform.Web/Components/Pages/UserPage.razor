@@ -1,4 +1,4 @@
-@*
+﻿@*
 =========================================================
 FILE: UserPage.razor
 
@@ -14,9 +14,10 @@ IMPORTANT NOTES:
 *@
 @page "/users/{UserId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/users">@T["ui.users.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/users")">@Return.Label(T["ui.users.back"])</a></p>
 <p class="vx-actions"><a href="/audit?target=@UserId">@T["ui.users.activity"]</a> <a href="/audit?actor=@UserId">@T["ui.users.actions_by"]</a></p>
 <div class="vx-layout-columns">
     <div class="vx-layout-column--main">

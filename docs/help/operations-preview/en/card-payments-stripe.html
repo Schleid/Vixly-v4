@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connect your Stripe account</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#14243b;background:#f5f7fb;margin:0}main{max-width:940px;margin:24px auto;padding:32px;background:white;border-radius:12px}h1{line-height:1.2}h2{margin-top:2em}a{color:#1253a4}img{display:block;max-width:100%;height:auto;border:1px solid #d7e0ec;border-radius:8px}li{margin:.7em 0}li p{margin:.2em 0;color:#526074}.notice{padding:12px;background:#edf4ff;font-size:14px}table{display:block;overflow:auto}@media(max-width:600px){main{margin:0;padding:18px}}</style><main><h1>Connect your Stripe account</h1><nav><a href="index.html">Operations help</a></nav><p class="notice">Local review copy with a fictional company. All topics are shown; the application filters them by your access. Work links require the running application.</p><p>Card payments, on the payment page and on card readers, are taken by your company's own Stripe account and paid into it. Bluewater Shipping never holds the money. You connect the account once, with three values from Stripe. Start in Stripe's test mode, try a payment, then do the same with the live account.</p>
+<h2 id="steps">Steps</h2>
+<ol>
+<li>In Stripe, open <em>Developers</em>, <strong>API keys</strong>, then <em>Create restricted key</em>. Choose <em>Building your own integration</em> and <em>Custom permissions</em>.</li>
+<li>Set <em>Checkout Sessions</em>, <em>PaymentIntents</em> and <em>Charges and Refunds</em> to <em>Write</em>. If you use card readers at the counter, also set <em>Terminal Readers</em> to <em>Write</em>. Leave everything else at <strong>None</strong>, then create the key and copy it (it starts with rk_).</li>
+<li>Still in Stripe, open <em>Developers</em>, <strong>Webhooks</strong>, and add an endpoint at the address shown on the <strong>Cards (Stripe)</strong> panel, for the events listed there. Copy its <strong>Signing secret</strong> (it starts with whsec_).</li>
+<li>Copy the <strong>Publishable key (pk_…)</strong> (pk_) from <em>Developers</em>, <strong>API keys</strong>, in the same mode as the restricted key.</li>
+<li>In <strong>Payment methods</strong>, <strong>Cards (Stripe)</strong>, paste the restricted key, the publishable key and the signing secret, then save.</li>
+</ol>
+<h2 id="what-happens-next">What happens next</h2>
+<p>The keys are checked with Stripe before anything is kept. A restricted key that is missing one of the permissions above is refused, with the permission to add. Once saved, the keys are never shown again (only their last characters) and are kept encrypted. Tick cards in <strong>Methods the company accepts</strong>, take a small test payment, refund it, and check in Stripe that the webhook deliveries succeeded. A full secret key (sk_) also works but gives far more access than card payments need: prefer the restricted key. To change keys, save the new ones over the old; to stop, use <strong>Disconnect Stripe</strong>.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Connect the company's own Stripe account using the dedicated card settings and the requested restricted credential. Review the connected account and available payment methods before offering cards at the cashier or portal. Keep reader setup distinct from opening a browser payment page; check which payment destination the customer is actually being asked to use.</p>
+<h2 id="if-the-next-action-is-unavailable">If the next action is unavailable</h2>
+<p>Never paste a customer's card number into a reference or note. A stored connection credential is not a customer payment. If the provider has not confirmed the payment, do not record a second cash payment to make the screen look paid. Keep connection keys out of screenshots and support messages.</p>
+<h2 id="on-this-screen">On this screen</h2>
+<ol>
+<li>Secret key (sk_… or restricted rk_…); 2. Publishable key (pk_…); 3. Webhook signing secret (whsec_…).</li>
+</ol>
+<p><a href="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/en-card-payments-stripe.png"><img src="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/en-card-payments-stripe.png" alt="Connect your Stripe account" /></a></p>
+<p>Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.</p>
+</main></html>

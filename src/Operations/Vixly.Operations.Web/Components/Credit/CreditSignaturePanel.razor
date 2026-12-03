@@ -1,0 +1,59 @@
+﻿@*
+=========================================================
+FILE: CreditSignaturePanel.razor
+
+PURPOSE:
+On a customer's credit account (credit accounts, owner, 2026-11-11, section 8): where its contract stands.
+
+RESPONSIBILITIES:
+- Signed on … by …, with the signed copy
+- Waiting for the customer's signature since …, with the figures waiting, and a QR code that opens the signing page on the customer's phone
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The customer signs in to the portal as usual; no paper, no signature pad
+=========================================================
+*@
+<section class="ops-editor__panel ops-credit-signature" aria-labelledby="signature-title">
+    <h2 id="signature-title">@T["ui.contract.account_title"]</h2>
+    @if (Signature is { } signature)
+    {
+        <p>@VixlyText.Format(T, "ui.contract.signed_on", new Dictionary<string, object> { ["date"] = signature.SignedUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), ["name"] = signature.TypedName, ["version"] = signature.ContractVersion })
+            · <a href="/staff/credit/customers/@Account.CustomerId/signed" target="_blank" rel="noopener">@T["ui.contract.signed_copy"]</a></p>
+    }
+    else if (!Account.AwaitsSignature)
+    {
+        <p>@T["ui.contract.never_signed"]</p>
+    }
+    @if (Account.AwaitsSignature)
+    {
+        <p class="ops-editor__notice">@VixlyText.Format(T, Account.Status == OperationsCreditAccountStatus.AwaitingSignature ? "ui.contract.waiting_new" : "ui.contract.waiting_change",
+            "date", Account.SignatureRequestedUtc!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))</p>
+        @if (Account.HasPendingTerms)
+        {
+            <p>@VixlyText.Format(T, "ui.contract.pending", new Dictionary<string, object> { ["limit"] = OperationsInvoiceWords.Money(Account.PendingLimit ?? Account.Limit, CurrencyCode), ["days"] = Account.PendingTermsDays ?? CompanyTermsDays })</p>
+        }
+        @if (QrCode is not null)
+        {
+            <figure class="ops-credit-signature__qr">
+                <img src="@QrCode" alt="@T["ui.contract.qr_alt"]" width="180" height="180" />
+                <figcaption class="ops-editor__hint">@T["ui.contract.qr_hint"]</figcaption>
+            </figure>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsCreditAccount Account { get; set; } = null!;
+
+    [Parameter] public OperationsCreditSignature? Signature { get; set; }
+
+    [Parameter] public string CurrencyCode { get; set; } = string.Empty;
+
+    [Parameter] public int CompanyTermsDays { get; set; }
+
+    // The signing page on the portal, as a QR code (data address).
+    [Parameter] public string? QrCode { get; set; }
+}

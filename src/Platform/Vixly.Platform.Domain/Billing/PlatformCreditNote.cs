@@ -61,6 +61,15 @@ public sealed class PlatformCreditNote : AuditableEntity
 
     public bool IsIssued => Status == PlatformCreditNoteStatus.Issued;
 
+    // Owner, 2026-11-19: issued by the system for an unpaid change invoice (PlatformInvoice.VoidUnpaidChange).
+    internal void IssueBySystem(string number, DateTimeOffset utcNow)
+    {
+        Status = PlatformCreditNoteStatus.Issued;
+        Number = number;
+        DecidedUtc = utcNow;
+        MarkAsModified(utcNow);
+    }
+
     internal void Decide(Guid actorUserId, bool approve, string? number, string? reason, DateTimeOffset utcNow)
     {
         if (!IsPending)

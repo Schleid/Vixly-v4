@@ -14,6 +14,7 @@ namespace Vixly.Platform.Application.Licensing;
 //
 // IMPORTANT NOTES:
 // - Unknown, never-active and closed tenants give the same answer: Found is false
+// - Training: the tenant carries the `training` tag; only a staging Operations reads it (owner, 2026-11-06)
 // =========================================================
 public sealed record PlatformPortalAccess(
     bool Found,
@@ -22,4 +23,6 @@ public sealed record PlatformPortalAccess(
     PlatformSubscriptionAccess Access,
     string? CanonicalSlug = null,
     string? DefaultLanguage = null,
-    Vixly.Platform.Domain.Legal.PlatformLegalStatus Legal = Vixly.Platform.Domain.Legal.PlatformLegalStatus.NotRequired);
+    Vixly.Platform.Domain.Legal.PlatformLegalStatus Legal = Vixly.Platform.Domain.Legal.PlatformLegalStatus.NotRequired,
+    string? TimeZone = null,
+    bool Training = false);

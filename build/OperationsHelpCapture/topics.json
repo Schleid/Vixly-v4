@@ -1,0 +1,640 @@
+[
+  {
+    "slug": "receive-packages-at-the-dock",
+    "scene": "reception",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Open the carrier scan app.\n2. Continue to the physical inspection station after receiving.",
+    "fr": "1. Ouvrez l’application de scan des livraisons.\n2. Passez au poste de contrôle physique après réception.",
+    "es": "1. Abra la aplicación de escaneo de entregas.\n2. Continúe al puesto de revisión física después de recibir."
+  },
+  {
+    "slug": "parcels",
+    "scene": "parcel-views",
+    "marks": [
+      5,
+      4
+    ],
+    "en": "1. Enter the parcel ID, tracking number or customer code.\n2. Return to the all-packages view when another view hides the result.",
+    "fr": "1. Saisissez l’identifiant, le suivi ou le code client.\n2. Revenez à tous les colis si une autre vue masque le résultat.",
+    "es": "1. Introduzca identificador, seguimiento o código de cliente.\n2. Vuelva a todos los paquetes si otra vista oculta el resultado."
+  },
+  {
+    "slug": "unidentified-packages",
+    "scene": "parcel-views",
+    "marks": [
+      0,
+      5
+    ],
+    "en": "1. Open the undeclared packages view.\n2. Search for the physical package before reviewing its owner.",
+    "fr": "1. Ouvrez la vue des colis non déclarés.\n2. Recherchez le carton physique avant de vérifier son propriétaire.",
+    "es": "1. Abra la vista de paquetes no declarados.\n2. Busque la caja física antes de comprobar su propietario."
+  },
+  {
+    "slug": "print-labels",
+    "scene": "parcel-views",
+    "marks": [
+      2
+    ],
+    "en": "1. Open the list of shipping labels waiting to print; it is separate from receiving ID labels.",
+    "fr": "1. Ouvrez les étiquettes d’expédition à imprimer ; elles diffèrent des étiquettes d’identification de réception.",
+    "es": "1. Abra las etiquetas de envío pendientes; son distintas de las etiquetas de identificación de recepción."
+  },
+  {
+    "slug": "incoming-packages",
+    "scene": "parcel-views",
+    "marks": [
+      1
+    ],
+    "en": "1. Open incoming packages to compare announcements and expected arrival dates.",
+    "fr": "1. Ouvrez les colis à recevoir pour comparer annonces et dates attendues.",
+    "es": "1. Abra los paquetes por recibir para comparar anuncios y fechas previstas."
+  },
+  {
+    "slug": "inspection-station",
+    "scene": "inspection-entry",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Scan or type the warehouse parcel ID.\n2. Open its physical-check form.",
+    "fr": "1. Scannez ou saisissez l’identifiant d’entrepôt.\n2. Ouvrez le formulaire de contrôle physique.",
+    "es": "1. Escanee o escriba el identificador del almacén.\n2. Abra el formulario de revisión física."
+  },
+  {
+    "slug": "inspection-queue",
+    "scene": "inspection-queue",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Find the selected parcel by its ID.\n2. Open its compliance inspection; starting and recording the outcome are separate actions inside the record.",
+    "fr": "1. Retrouvez le colis sélectionné par son identifiant.\n2. Ouvrez l’inspection de conformité ; le démarrage et le résultat sont des actions distinctes dans la fiche.",
+    "es": "1. Encuentre el paquete seleccionado por su identificador.\n2. Abra la inspección de cumplimiento; iniciarla y registrar el resultado son acciones separadas en la ficha."
+  },
+  {
+    "slug": "holds",
+    "scene": "holds",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Filter packages waiting for customer information.\n2. Distinguish packages waiting for onward shipment instructions.",
+    "fr": "1. Filtrez les colis attendant des renseignements client.\n2. Distinguez ceux attendant les instructions d’expédition.",
+    "es": "1. Filtre los paquetes pendientes de información del cliente.\n2. Distinga los pendientes de instrucciones de envío."
+  },
+  {
+    "slug": "stock-counts",
+    "scene": "stock-counts",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Select the warehouse being counted.\n2. Start the count, then verify boxes physically before marking its lines.",
+    "fr": "1. Sélectionnez l’entrepôt à compter.\n2. Commencez le comptage et vérifiez physiquement les cartons avant de remplir les lignes.",
+    "es": "1. Elija el almacén que contará.\n2. Inicie el conteo y compruebe físicamente las cajas antes de completar sus líneas."
+  },
+  {
+    "slug": "missing-package-reports",
+    "scene": "ticket-desk",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Show newly opened reports.\n2. Include all states when investigating an older case.",
+    "fr": "1. Affichez les nouveaux signalements.\n2. Incluez tous les états pour rechercher un ancien dossier.",
+    "es": "1. Muestre los reportes nuevos.\n2. Incluya todos los estados para investigar un caso anterior."
+  },
+  {
+    "slug": "counter-drop-off",
+    "scene": "counter-find",
+    "marks": [
+      0,
+      1,
+      2
+    ],
+    "en": "1. Enter the customer's phone, email or code.\n2. Find and verify the customer.\n3. Clear the previous visit before serving the next customer.",
+    "fr": "1. Saisissez téléphone, courriel ou code du client.\n2. Retrouvez et vérifiez le client.\n3. Effacez la visite précédente avant le client suivant.",
+    "es": "1. Introduzca teléfono, correo o código del cliente.\n2. Encuentre y verifique al cliente.\n3. Limpie la visita anterior antes del siguiente cliente."
+  },
+  {
+    "slug": "customer-screens",
+    "scene": "screen-add",
+    "marks": [
+      1,
+      0
+    ],
+    "en": "1. Name the intended physical screen at the selected warehouse.\n2. Add it to begin pairing; no pairing code is shown in this example.",
+    "fr": "1. Nommez l’écran physique prévu dans l’entrepôt choisi.\n2. Ajoutez-le pour commencer l’association ; aucun code n’est montré dans cet exemple.",
+    "es": "1. Nombre la pantalla física prevista en el almacén elegido.\n2. Añádala para iniciar la vinculación; este ejemplo no muestra ningún código."
+  },
+  {
+    "slug": "quotes",
+    "scene": "quote-price",
+    "marks": [
+      1,
+      0
+    ],
+    "en": "1. Identify the customer when their prices should apply and the quote must be saved.\n2. Calculate after entering route and package details. Saving the customer quote is a later step.",
+    "fr": "1. Identifiez le client pour appliquer ses tarifs et enregistrer un devis.\n2. Calculez après saisie du trajet et des colis. L’enregistrement du devis vient ensuite.",
+    "es": "1. Identifique al cliente para aplicar sus precios y guardar una cotización.\n2. Calcule tras introducir ruta y paquetes. Guardar la cotización es un paso posterior."
+  },
+  {
+    "slug": "customers",
+    "scene": "customer-search",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Enter identifying information supplied by the customer.\n2. Search, then verify the matching record before using it.",
+    "fr": "1. Saisissez les renseignements d’identification fournis par le client.\n2. Recherchez puis vérifiez la fiche avant de l’utiliser.",
+    "es": "1. Introduzca los datos de identificación proporcionados por el cliente.\n2. Busque y verifique la ficha antes de utilizarla."
+  },
+  {
+    "slug": "shipments-desk",
+    "scene": "shipment-filters",
+    "marks": [
+      0,
+      1,
+      2
+    ],
+    "en": "1. Find the shipment, customer or recipient.\n2. Apply the selected filters.\n3. Export the filtered list when a working copy is needed.",
+    "fr": "1. Recherchez expédition, client ou destinataire.\n2. Appliquez les filtres choisis.\n3. Exportez la liste filtrée si une copie de travail est nécessaire.",
+    "es": "1. Busque envío, cliente o destinatario.\n2. Aplique los filtros elegidos.\n3. Exporte la lista filtrada cuando necesite una copia de trabajo."
+  },
+  {
+    "slug": "change-a-shipment-service",
+    "scene": "shipment-filters",
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Find the intended shipment.\n2. Apply the filters and open its record. The service-change form is inside the shipment when changing it is still allowed.",
+    "fr": "1. Retrouvez l’expédition concernée.\n2. Appliquez les filtres et ouvrez sa fiche. Le changement de service est proposé dans l’expédition tant qu’il reste autorisé.",
+    "es": "1. Encuentre el envío correspondiente.\n2. Aplique los filtros y abra su ficha. El cambio de servicio aparece dentro del envío mientras siga permitido."
+  },
+  {
+    "slug": "take-a-payment",
+    "scene": "cashier",
+    "selectors": [
+      "input[name=\"find\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Enter the customer or invoice, then find the matching record.",
+    "fr": "1. Saisissez le client ou la facture, puis retrouvez le dossier.",
+    "es": "1. Introduzca cliente o factura y busque el registro."
+  },
+  {
+    "slug": "cash-drawers",
+    "scene": "drawers",
+    "selectors": [
+      "select[name=\"warehouse\"]",
+      "input[name=\"float\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the warehouse and enter the real opening float.",
+    "fr": "1. Choisissez l’entrepôt et saisissez le fonds réel.",
+    "es": "1. Elija almacén e introduzca el fondo real."
+  },
+  {
+    "slug": "confirm-zelle-and-transfers",
+    "scene": "verify",
+    "selectors": [
+      "input[name=\"note\"]",
+      "button[value=\"true\"]"
+    ],
+    "marks": [],
+    "en": "1. Record the bank reference and confirm only verified funds.",
+    "fr": "1. Notez la référence bancaire et confirmez seulement les fonds vérifiés.",
+    "es": "1. Indique la referencia bancaria y confirme solo fondos verificados."
+  },
+  {
+    "slug": "refunds",
+    "scene": "invoices",
+    "selectors": [
+      "input[name=\"q\"]"
+    ],
+    "marks": [],
+    "en": "1. Find the invoice here; its record offers the refund form when a refundable balance exists.",
+    "fr": "1. Retrouvez la facture ici ; sa fiche propose le remboursement si un solde existe.",
+    "es": "1. Busque aquí la factura; su registro ofrece reembolso cuando existe saldo."
+  },
+  {
+    "slug": "invoices",
+    "scene": "invoices",
+    "selectors": [
+      "input[name=\"q\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Find the invoice, then open its number to review lines and balances.",
+    "fr": "1. Retrouvez la facture puis ouvrez son numéro pour lire lignes et soldes.",
+    "es": "1. Busque la factura y abra su número para revisar líneas y saldos."
+  },
+  {
+    "slug": "credit-notes-and-voids",
+    "scene": "invoices",
+    "selectors": [
+      "input[name=\"q\"]"
+    ],
+    "marks": [],
+    "en": "1. Find the invoice first; credit and void forms are inside its record when offered.",
+    "fr": "1. Retrouvez d’abord la facture ; les demandes proposées se trouvent dans sa fiche.",
+    "es": "1. Busque primero la factura; las solicitudes aparecen en su registro cuando corresponda."
+  },
+  {
+    "slug": "credit-accounts",
+    "scene": "credit",
+    "selectors": [
+      "input[name=\"code\"]",
+      "input[name=\"limit\"]"
+    ],
+    "marks": [],
+    "en": "1. Verify the customer code and enter the approved account limit.",
+    "fr": "1. Vérifiez le code client et indiquez la limite approuvée.",
+    "es": "1. Verifique el código de cliente e indique el límite aprobado."
+  },
+  {
+    "slug": "supplies-stock",
+    "scene": "supplies",
+    "selectors": [
+      "h1",
+      "form[action=\"/staff/supplies/stock/receive\"]"
+    ],
+    "marks": [],
+    "en": "1. Use the warehouse supplies area; receipts and stock corrections are separate tasks.",
+    "fr": "1. Utilisez le stock de fournitures ; réception et correction sont distinctes.",
+    "es": "1. Utilice el área de suministros; recibir y corregir son tareas distintas."
+  },
+  {
+    "slug": "supply-discounts",
+    "scene": "counter-find",
+    "selectors": [],
+    "marks": [
+      0,
+      1
+    ],
+    "en": "1. Find the customer first; approval appears on the affected supply line in the shipment or order.",
+    "fr": "1. Retrouvez d’abord le client ; l’approbation se trouve sur la ligne concernée.",
+    "es": "1. Busque primero al cliente; la aprobación aparece en la línea afectada."
+  },
+  {
+    "slug": "bills-and-vendors",
+    "scene": "bills",
+    "selectors": [
+      "a[href=\"/staff/bills/new\"]",
+      "a[href=\"/staff/vendors\"]"
+    ],
+    "marks": [],
+    "en": "1. Start the vendor bill or review vendors before recording costs.",
+    "fr": "1. Commencez la facture fournisseur ou consultez les fournisseurs.",
+    "es": "1. Inicie la factura o consulte los proveedores antes de registrar costes."
+  },
+  {
+    "slug": "profit",
+    "scene": "profit",
+    "selectors": [
+      "input[name=\"from\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the period and display its shipment profit.",
+    "fr": "1. Choisissez la période et affichez le bénéfice des expéditions.",
+    "es": "1. Elija el período y muestre el beneficio de los envíos."
+  },
+  {
+    "slug": "bundles",
+    "scene": "bundles",
+    "selectors": [
+      "select[name=\"warehouse\"]",
+      "select[name=\"destination\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the packing warehouse and destination before completing the bundle details below.",
+    "fr": "1. Choisissez entrepôt et destination avant de compléter les détails du lot plus bas.",
+    "es": "1. Elija almacén y destino antes de completar los detalles del lote más abajo."
+  },
+  {
+    "slug": "fill-a-bundle",
+    "scene": "fill",
+    "selectors": [
+      "input[name=\"code\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Scan the bundle or box barcode, then open its filling station.",
+    "fr": "1. Scannez le code du lot ou carton puis ouvrez le remplissage.",
+    "es": "1. Escanee el lote o caja y abra el puesto de llenado."
+  },
+  {
+    "slug": "repack-boxes",
+    "scene": "boxes",
+    "selectors": [
+      "h1"
+    ],
+    "marks": [],
+    "en": "1. Consolidated shipments and their repack boxes appear in this view; this example has none waiting.",
+    "fr": "1. Les expéditions consolidées et leurs cartons figurent ici ; cet exemple est vide.",
+    "es": "1. Aquí aparecen envíos consolidados y sus cajas; este ejemplo está vacío."
+  },
+  {
+    "slug": "dispatches",
+    "scene": "dispatch",
+    "selectors": [
+      "select[name=\"warehouse\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the origin and prepare the dispatch before adding closed bundles and legs.",
+    "fr": "1. Choisissez l’origine et préparez le départ avant les lots et étapes.",
+    "es": "1. Elija el origen y prepare el despacho antes de añadir lotes y tramos."
+  },
+  {
+    "slug": "dispatch-documents",
+    "scene": "dispatch",
+    "selectors": [
+      "h1"
+    ],
+    "marks": [],
+    "en": "1. Open the intended dispatch from this workspace; its document links are on the dispatch record.",
+    "fr": "1. Ouvrez le départ concerné depuis cet espace ; ses documents sont dans sa fiche.",
+    "es": "1. Abra el despacho correspondiente; sus documentos están en el registro."
+  },
+  {
+    "slug": "events",
+    "scene": "events",
+    "selectors": [
+      "input[name=\"query\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Enter the object number to open its event timeline.",
+    "fr": "1. Saisissez le numéro pour ouvrir son historique d’événements.",
+    "es": "1. Introduzca el número para abrir su historial de eventos."
+  },
+  {
+    "slug": "receive-an-arrival",
+    "scene": "arrivals",
+    "selectors": [
+      "select[name=\"warehouse\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the receiving warehouse before opening the arriving dispatch.",
+    "fr": "1. Choisissez l’entrepôt de réception avant d’ouvrir le départ arrivé.",
+    "es": "1. Elija el almacén receptor antes de abrir el despacho llegado."
+  },
+  {
+    "slug": "customs",
+    "scene": "arrivals",
+    "selectors": [
+      "select[name=\"warehouse\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the warehouse and open an arrival; customs controls appear inside the arrival where applicable.",
+    "fr": "1. Choisissez l’entrepôt et l’arrivée ; ses commandes douanières sont dans la fiche.",
+    "es": "1. Elija almacén y llegada; los controles aduaneros aparecen dentro cuando corresponda."
+  },
+  {
+    "slug": "arrival-discrepancies",
+    "scene": "discrepancies",
+    "selectors": [
+      "a[href=\"/staff/arrivals/discrepancies?view=all\"]"
+    ],
+    "marks": [],
+    "en": "1. Include older resolved cases when investigating a previous mismatch.",
+    "fr": "1. Incluez les anciens cas résolus pour examiner un écart antérieur.",
+    "es": "1. Incluya casos resueltos al investigar diferencias anteriores."
+  },
+  {
+    "slug": "pickup-counter",
+    "scene": "pickup",
+    "selectors": [
+      "input[name=\"query\"]"
+    ],
+    "marks": [],
+    "en": "1. Find the shipment before checking ready packages and collector proof.",
+    "fr": "1. Retrouvez l’expédition avant de vérifier colis prêts et justificatifs.",
+    "es": "1. Busque el envío antes de comprobar paquetes listos y pruebas."
+  },
+  {
+    "slug": "plan-deliveries",
+    "scene": "deliveries",
+    "selectors": [
+      "select[name=\"warehouse\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the warehouse before selecting waiting shipments for a route.",
+    "fr": "1. Choisissez l’entrepôt avant les expéditions à mettre en tournée.",
+    "es": "1. Elija almacén antes de seleccionar envíos para una ruta."
+  },
+  {
+    "slug": "drive-a-route",
+    "scene": "drive",
+    "selectors": [
+      "a[href^=\"/staff/delivery/routes/\"]"
+    ],
+    "marks": [],
+    "en": "1. Open your assigned route to review and record its stops.",
+    "fr": "1. Ouvrez votre tournée pour vérifier et enregistrer les arrêts.",
+    "es": "1. Abra su ruta para revisar y registrar paradas."
+  },
+  {
+    "slug": "partner-agents-at-a-glance",
+    "scene": "arrivals",
+    "selectors": [
+      "select[name=\"warehouse\"]"
+    ],
+    "marks": [],
+    "en": "1. Destination work starts with the assigned receiving warehouse.",
+    "fr": "1. Le travail à destination commence par l’entrepôt affecté.",
+    "es": "1. El trabajo en destino comienza en el almacén asignado."
+  },
+  {
+    "slug": "invite-staff",
+    "scene": "staff",
+    "selectors": [
+      "a[href=\"#invite-person\"]"
+    ],
+    "marks": [],
+    "en": "1. Open the invitation area, then verify person, role and scope before sending.",
+    "fr": "1. Ouvrez l’invitation puis vérifiez personne, rôle et périmètre avant envoi.",
+    "es": "1. Abra la invitación y compruebe persona, función y ámbito antes de enviar."
+  },
+  {
+    "slug": "invite-a-partner-agent",
+    "scene": "staff",
+    "selectors": [
+      "input[name=\"search\"]"
+    ],
+    "marks": [],
+    "en": "1. The partner invitation is offered in this staff workspace when a partner warehouse exists.",
+    "fr": "1. L’invitation partenaire est proposée ici lorsqu’un entrepôt partenaire existe.",
+    "es": "1. Aquí se ofrece invitar asociados cuando existe un almacén asociado."
+  },
+  {
+    "slug": "manage-a-staff-account",
+    "scene": "staff",
+    "selectors": [
+      "input[name=\"search\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Find the person and open their record before changing account status.",
+    "fr": "1. Retrouvez la personne et ouvrez sa fiche avant de modifier son état.",
+    "es": "1. Busque la persona y abra su registro antes de cambiar el estado."
+  },
+  {
+    "slug": "roles-and-warehouses",
+    "scene": "roles",
+    "selectors": [
+      "input[name=\"name\"]"
+    ],
+    "marks": [],
+    "en": "1. Review the role name and the work listed below it; company-only tasks require company scope.",
+    "fr": "1. Vérifiez le nom et les tâches ; celles du niveau entreprise exigent ce périmètre.",
+    "es": "1. Revise nombre y tareas; las exclusivas de empresa requieren ese ámbito."
+  },
+  {
+    "slug": "licences-and-devices",
+    "scene": "devices",
+    "selectors": [
+      "a[href=\"/staff/devices\"]"
+    ],
+    "marks": [],
+    "en": "1. Use the licences tab to review registered devices and their current states.",
+    "fr": "1. Utilisez l’onglet licences pour consulter appareils et états.",
+    "es": "1. Utilice la pestaña de licencias para revisar dispositivos y estados."
+  },
+  {
+    "slug": "company-profile",
+    "scene": "company",
+    "selectors": [
+      "input[name=\"tradingName\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Review ordinary profile details separately from a legal-name change request.",
+    "fr": "1. Vérifiez le profil ordinaire séparément d’une demande de nom légal.",
+    "es": "1. Revise el perfil ordinario por separado de una solicitud de nombre legal."
+  },
+  {
+    "slug": "subscription-invoices",
+    "scene": "billing",
+    "selectors": [
+      "a[href=\"/staff/billing\"]"
+    ],
+    "marks": [],
+    "en": "1. Subscription invoices belong to company billing, separate from customer invoices.",
+    "fr": "1. Les factures d’abonnement sont distinctes des factures clients.",
+    "es": "1. Las facturas de suscripción son distintas de las facturas a clientes."
+  },
+  {
+    "slug": "terms",
+    "scene": "legal",
+    "selectors": [
+      "a[href^=\"/staff/legal/documents/\"]",
+      "input[name=\"agree\"]"
+    ],
+    "marks": [],
+    "en": "1. Read the terms first; only the owner decides whether to accept for the company.",
+    "fr": "1. Lisez les conditions ; seul le propriétaire décide d’engager l’entreprise.",
+    "es": "1. Lea los términos; solo el propietario decide aceptar por la empresa."
+  },
+  {
+    "slug": "audit-and-activity",
+    "scene": "audit",
+    "selectors": [
+      "input[name=\"from\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Choose the period and search the recorded business history.",
+    "fr": "1. Choisissez la période et recherchez l’historique enregistré.",
+    "es": "1. Elija el período y busque el historial registrado."
+  },
+  {
+    "slug": "company-website",
+    "scene": "website",
+    "selectors": [
+      "a[href$=\"?preview=true\"]"
+    ],
+    "marks": [],
+    "en": "1. Preview the website draft before publishing it to visitors.",
+    "fr": "1. Prévisualisez le brouillon avant publication aux visiteurs.",
+    "es": "1. Previsualice el borrador antes de publicarlo."
+  },
+  {
+    "slug": "website-look-and-content",
+    "scene": "website",
+    "selectors": [
+      "select[name=\"preset\"]",
+      "select[name=\"theme\"]"
+    ],
+    "marks": [],
+    "en": "1. Review readable appearance choices and save the draft; publishing is a separate action.",
+    "fr": "1. Vérifiez l’apparence lisible puis enregistrez ; publier est distinct.",
+    "es": "1. Revise apariencia legible y guarde; publicar es otra acción."
+  },
+  {
+    "slug": "text-messages",
+    "scene": "texts",
+    "selectors": [
+      "input[name=\"smsFrom\"]",
+      "input[name=\"whatsAppFrom\"]"
+    ],
+    "marks": [],
+    "en": "1. Review the SMS and WhatsApp senders; no real account or secret is used here.",
+    "fr": "1. Vérifiez les expéditeurs SMS et WhatsApp ; aucun compte ou secret réel ici.",
+    "es": "1. Revise remitentes SMS y WhatsApp; aquí no hay cuentas ni secretos reales."
+  },
+  {
+    "slug": "api-and-webhooks",
+    "scene": "api",
+    "selectors": [
+      "input[name=\"name\"]",
+      "input[name=\"url\"]"
+    ],
+    "marks": [],
+    "en": "1. Identify the program and intended webhook address before creating access or sending events.",
+    "fr": "1. Identifiez programme et adresse avant création d’accès ou envoi d’événements.",
+    "es": "1. Identifique programa y dirección antes de crear acceso o enviar eventos."
+  },
+  {
+    "slug": "reports",
+    "scene": "report-run",
+    "selectors": [
+      "button[type=\"submit\"]",
+      "a[href*=\"format=csv\"]"
+    ],
+    "marks": [],
+    "en": "1. Apply report filters and export the matching results.",
+    "fr": "1. Appliquez les filtres et exportez les résultats correspondants.",
+    "es": "1. Aplique filtros y exporte los resultados correspondientes."
+  },
+  {
+    "slug": "scheduled-reports",
+    "scene": "report-run",
+    "selectors": [
+      "summary"
+    ],
+    "marks": [],
+    "en": "1. Open scheduling after reviewing the report filters; choose staff recipients deliberately.",
+    "fr": "1. Ouvrez la programmation après vérification des filtres et choisissez les destinataires.",
+    "es": "1. Abra la programación tras revisar filtros y elija destinatarios."
+  },
+  {
+    "slug": "report-rules",
+    "scene": "report-rules",
+    "selectors": [
+      "input[name=\"graceHours\"]",
+      "button[type=\"submit\"]"
+    ],
+    "marks": [],
+    "en": "1. Review the departure grace and service targets before saving measurement rules.",
+    "fr": "1. Vérifiez tolérance de départ et objectifs avant enregistrement.",
+    "es": "1. Revise tolerancia y objetivos antes de guardar las reglas."
+  }
+]

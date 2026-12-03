@@ -1,0 +1,35 @@
+﻿@*
+=========================================================
+FILE: ContactPhone.razor
+
+PURPOSE:
+The phone line on the Contact page: Vixly's support phone from Control (owner, 2026-11-10).
+
+RESPONSIBILITIES:
+- Show the number in international form, as a link that calls it on a phone
+
+IMPORTANT NOTES:
+- Read through PlatformCatalog (5 minutes); nothing shows when Control has no phone or cannot be reached
+- Nothing hard-coded: the number is Control's Billing settings, Support phone
+=========================================================
+*@
+@inject IStringLocalizer<PublicText> T
+@inject PlatformCatalog Catalog
+
+@if (_phone is { Length: > 0 } phone)
+{
+    <p class="pub-contact-phone">
+        @T["public.contact.call"]
+        <a href="@("tel:" + phone)">@Vixly.Shared.Localization.VixlyPhone.International(phone)</a>
+    </p>
+}
+
+@code {
+    private string? _phone;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PlatformApiResult<Vixly.Contracts.Platform.Registration.PlatformPublicContact> result = await Catalog.ContactAsync(CancellationToken.None);
+        _phone = result.Succeeded ? result.Value?.Phone : null;
+    }
+}

@@ -1,0 +1,78 @@
+﻿@*
+=========================================================
+FILE: TenantDataExport.razor
+
+PURPOSE:
+The data export of a company whose account ended (owner, 2026-11-26).
+
+RESPONSIBILITIES:
+- Ask Operations for the export; show each one: being prepared, sent to whom and until when, or failed
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; markup and UI glue only
+- Shown only to staff who may close companies; the use cases check again
+- Control never sees the data or the link; Operations emails the Owner on file
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+=========================================================
+*@
+@using Vixly.Platform.Domain.Tenants
+@inherits PlatformPresenterComponent<TenantDataExportPresenter>
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+@if (Presenter.State.Loaded && (Presenter.State.IsClosed || Presenter.State.Items.Count > 0))
+{
+    <div id="tenant-data-export"><VxCard Title="@T["ui.tenants.export_title"]">
+        <p class="vx-hint">@T["ui.tenants.export_intro"]</p>
+        @if (Presenter.State.DoneKey is { } done)
+        {
+            <VxMessage Type="VxMessageType.Info">@T[done]</VxMessage>
+        }
+        @if (Presenter.State.Error is not null)
+        {
+            <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+        }
+        @if (Presenter.State.Refusal is null)
+        {
+            <div class="vx-actions">
+                <VxButton Variant="VxButtonVariant.Primary" IsBusy="@Presenter.IsBusy" OnClick="() => Presenter.RequestAsync(TenantId)">@T["ui.tenants.export_request"]</VxButton>
+            </div>
+        }
+        else if (Presenter.State.IsClosed)
+        {
+            <p class="vx-hint">@Errors.Describe(Presenter.State.Refusal)</p>
+        }
+        @if (Presenter.State.Items.Count > 0)
+        {
+            <ul class="vx-list">
+                @foreach (PlatformTenantDataExport item in Presenter.State.Items)
+                {
+                    <li>
+                        <p><strong>@T["ui.tenants.export_status." + item.Status.ToString().ToLowerInvariant()]</strong> · @VixlyText.Format(T, "ui.tenants.export_asked", "time", PlatformDisplay.Utc(T, item.CreatedUtc))</p>
+                        @if (item.Status == PlatformTenantDataExportStatus.Ready)
+                        {
+                            <p class="vx-hint">@VixlyText.Format(T, "ui.tenants.export_sent", new Dictionary<string, object> { ["address"] = item.SentTo ?? "-", ["time"] = PlatformDisplay.Utc(T, item.ExpiresUtc ?? item.CreatedUtc) })</p>
+                        }
+                        else if (item.Status == PlatformTenantDataExportStatus.Failed)
+                        {
+                            <p class="vx-hint">@T["ui.tenants.export_failed_" + (item.FailureCode == "ops.exports.no_owner" ? "no_owner" : "other")]</p>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </VxCard></div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Guid TenantId { get; set; }
+
+    [Parameter]
+    public int Version { get; set; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        return Presenter.LoadAsync(TenantId);
+    }
+}

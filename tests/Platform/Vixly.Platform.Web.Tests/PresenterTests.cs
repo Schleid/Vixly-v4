@@ -45,6 +45,32 @@ public sealed class PresenterTests
         Assert.Equal(1, _kit.Discards);
     }
 
+    // Control error 2026-12-02: two questions at once on one presenter's database context fail; the second waits for the first.
+    [Fact]
+    public async Task AQuestionAskedWhileAnotherRuns_WaitsForIt_AndRunsOnce()
+    {
+        ProbePresenter presenter = new(_kit);
+        TaskCompletionSource<Error?> answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        int runs = 0;
+        Task<Error?> Work(PlatformAuthorizationContext _)
+        {
+            runs++;
+            return answer.Task;
+        }
+
+        Task first = presenter.AloneAsync(Work);
+        Task second = presenter.AloneAsync(Work);
+        Assert.Same(first, second);
+        answer.SetResult(null);
+        await Task.WhenAll(first, second);
+        Assert.Equal(1, runs);
+
+        await presenter.AloneAsync(_ => Task.FromResult<Error?>(null));
+        Assert.Equal(1, runs);
+        await presenter.AloneAsync(Work);
+        Assert.Equal(2, runs);
+    }
+
     [Fact]
     public async Task Refusal_AndFailure_BecomeErrorCodes()
     {

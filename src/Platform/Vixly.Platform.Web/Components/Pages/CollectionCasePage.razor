@@ -13,8 +13,10 @@ IMPORTANT NOTES:
 @page "/collections/{CaseId:guid}"
 @attribute [Authorize]
 @inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <PageTitle>@T["ui.collections.case"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/collections")">@Return.Text("/collections")</a></p>
 <CollectionCaseView CaseId="CaseId" />
 
 @code {

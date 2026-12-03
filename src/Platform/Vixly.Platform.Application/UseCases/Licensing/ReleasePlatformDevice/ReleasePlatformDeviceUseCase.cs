@@ -14,7 +14,7 @@ namespace Vixly.Platform.Application.UseCases.Licensing.ReleasePlatformDevice;
 // FILE: ReleasePlatformDeviceUseCase.cs
 //
 // PURPOSE:
-// A tenant admin frees a device's seat: at once within the allowance, otherwise Vixly reviews it; a lost device stops at once (D-L6).
+// A tenant admin asks for a device's seat to be freed; Control decides; a lost device stops at once and keeps its seat until then (owner, 2026-11-19, P-6, P-7).
 //
 // RESPONSIBILITIES:
 // - Check the permission first (gate), then run the rule
@@ -56,8 +56,8 @@ public sealed class ReleasePlatformDeviceUseCase
             return ReleasePlatformDeviceResponse.Failure(PlatformLicensingErrors.DeviceNotFound);
         }
 
-        PlatformSubscription? subscription = await _licensing.Subscriptions.Subscriptions.GetCurrentAsync(device.PlatformTenantId, cancellationToken);
-        bool within = await _licensing.WithinAllowanceAsync(device.PlatformTenantId, subscription?.Licences ?? 0, cancellationToken);
+        // Owner, 2026-11-19 (P-6): only Control releases a licence; the company's release is always a request (no allowance).
+        const bool within = false;
         PlatformDeviceChange change;
 
         try

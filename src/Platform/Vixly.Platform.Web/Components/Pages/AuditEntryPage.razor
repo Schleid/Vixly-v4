@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/audit/{AuditEntryId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/audit">@T["ui.audit.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/audit")">@Return.Label(T["ui.audit.back"])</a></p>
 <AuditEntryDetail AuditEntryId="@AuditEntryId" />
 
 @code {

@@ -1,0 +1,69 @@
+﻿@*
+=========================================================
+FILE: ClaimFormPage.razor
+
+PURPOSE:
+The form to open a claim on one of the customer's shipments (claims step 3, owner 2026-11-08).
+
+RESPONSIBILITIES:
+- Ask what happened, which parcel (or the whole shipment), when it was found, what is claimed and a first file
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- Placeholder look: Frontend/UI designs the final experience
+- Only reached when the company lets customers open claims (Operations refuses otherwise)
+- The amount is in the shipment's currency
+=========================================================
+*@
+@using Vixly.Contracts.Operations.Claims
+@using Vixly.Contracts.Operations.Customers
+@using Vixly.Contracts.Operations.Packages
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.claims.new"]" SignedIn="true" Error="@Error" ReturnHere="/customer/claims">
+    <form method="post" action="/customer/claims/new" enctype="multipart/form-data" class="customer-portal__form customer-claim-form">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="@(Entered?.Key is { Length: > 0 } key ? key : Guid.NewGuid().ToString("N"))" />
+        <input type="hidden" name="shipment" value="@Form.ShipmentId" />
+        <p><strong>@T["ui.claims.shipment"]</strong> @Form.Shipment</p>
+        <div class="customer-field-duo">
+            <label>@T["ui.claims.kind"]
+                <select name="kind" required>
+                    @foreach (string kind in Kinds) { <option value="@kind" selected="@(Entered?.Kind == kind)">@T["ui.claims.kind." + kind]</option> }
+                </select>
+            </label>
+            @if (Form.Parcels.Count > 1)
+            {
+                <label>@T["ui.claims.parcel"]
+                    <select name="parcel">
+                        <option value="">@T["ui.claims.parcel_all"]</option>
+                        @foreach (CustomerChoiceDto parcel in Form.Parcels) { <option value="@parcel.Id" selected="@(parcel.Id == Entered?.ParcelId)">@parcel.Name@(string.IsNullOrWhiteSpace(parcel.Detail) ? string.Empty : " · " + parcel.Detail)</option> }
+                    </select>
+                </label>
+            }
+        </div>
+        <div class="customer-field-duo">
+            <label>@T["ui.claims.found_on"] <input name="found" type="date" max="@DateTime.UtcNow.ToString("yyyy-MM-dd")" value="@Entered?.FoundOn?.ToString("yyyy-MM-dd")" /></label>
+            <label>@VixlyText.Format(T, "ui.claims.amount", "currency", Form.CurrencyCode) <input name="amount" inputmode="decimal" maxlength="20" required value="@Entered?.AmountClaimed?.ToString(System.Globalization.CultureInfo.InvariantCulture)" /></label>
+        </div>
+        <label>@T["ui.claims.description"] <textarea name="description" required maxlength="2000" rows="4">@Entered?.Description</textarea></label>
+        <label>@T["ui.claims.file"] <input name="file" type="file" accept="application/pdf,image/png,image/jpeg" /></label>
+        <p class="customer-portal__hint">@T["ui.claims.file_hint"]</p>
+        <div class="customer-portal__actions" style="grid-column: 1 / -1;">
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.claims.submit"]</button>
+            <a href="/customer/packages/shipments/@Form.ShipmentId" class="vx-button vx-button--secondary">@T["ui.claims.back_shipment"]</a>
+        </div>
+    </form>
+</CustomerShell>
+
+@code {
+    private static readonly string[] Kinds = { "damage", "loss", "shortage", "delay" };
+
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter, EditorRequired] public CustomerClaimFormDto Form { get; set; } = null!;
+
+    [Parameter] public CustomerClaimBody? Entered { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

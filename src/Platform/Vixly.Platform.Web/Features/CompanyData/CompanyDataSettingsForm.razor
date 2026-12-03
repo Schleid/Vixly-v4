@@ -1,0 +1,120 @@
+﻿@*
+=========================================================
+FILE: CompanyDataSettingsForm.razor
+
+PURPOSE:
+Company data settings (owner, 2026-11-27): the payment rule on exports and deletion, and the export window after an account ends.
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Saving asks for step-up
+=========================================================
+*@
+@inherits PlatformPresenterComponent<CompanyDataSettingsPresenter>
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+<div id="company-data-settings">
+    @if (Presenter.State.DoneKey is { } done)
+    {
+        <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+    }
+    @if (Presenter.State.Error is not null)
+    {
+        <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+    }
+    @if (!Presenter.State.Loaded)
+    {
+        <p role="status">@T["ui.common.loading"]</p>
+    }
+    else if (Presenter.State.Settings is not null)
+    {
+        <form class="vx-form" @onsubmit="SaveAsync">
+            <VxCard Title="@T["ui.company_data.payment_rule"]">
+                <div class="vx-toggle-box">
+                    <input id="company-data-payment-rule" type="checkbox" @bind="_input.PaymentRuleOn" aria-describedby="company-data-payment-rule-help" />
+                    <div>
+                        <label for="company-data-payment-rule" class="vx-toggle-box__label">@T["ui.company_data.payment_rule_on"]</label>
+                        <p id="company-data-payment-rule-help" class="vx-hint">@T["ui.company_data.payment_rule_help"]</p>
+                    </div>
+                </div>
+                <VxMessage Type="VxMessageType.Warning">@T["ui.company_data.terms_first"]</VxMessage>
+            </VxCard>
+            <VxCard Title="@T["ui.company_data.export"]">
+                <label for="company-data-window">@T["ui.company_data.export_window"]</label>
+                <input id="company-data-window" type="number" min="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.ExportWindowMinDays"
+                       max="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.ExportWindowMaxDays" @bind="_input.ExportWindowDays" aria-describedby="company-data-window-help" />
+                <p id="company-data-window-help" class="vx-hint">@T["ui.company_data.export_window_help"]</p>
+            </VxCard>
+            <VxCard Title="@T["ui.company_data.deletion"]">
+                <div class="vx-toggle-box">
+                    <input id="company-data-deletion" type="checkbox" @bind="_input.DeletionOn" aria-describedby="company-data-deletion-help" />
+                    <div>
+                        <label for="company-data-deletion" class="vx-toggle-box__label">@T["ui.company_data.deletion_on"]</label>
+                        <p id="company-data-deletion-help" class="vx-hint">@T["ui.company_data.deletion_help"]</p>
+                    </div>
+                </div>
+                <label for="company-data-close">@T["ui.company_data.close_after"]</label>
+                <input id="company-data-close" type="number" min="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.CloseAfterMinDays"
+                       max="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.CloseAfterMaxDays" @bind="_input.CloseAfterDays" />
+                <label for="company-data-delete">@T["ui.company_data.delete_after"]</label>
+                <input id="company-data-delete" type="number" min="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.DeleteAfterMinDays"
+                       max="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.DeleteAfterMaxDays" @bind="_input.DeleteAfterDays" />
+                <label for="company-data-reminder">@T["ui.company_data.reminder"]</label>
+                <input id="company-data-reminder" type="number" min="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.ReminderMinDays"
+                       max="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.ReminderMaxDays" @bind="_input.ReminderDays" />
+                <label for="company-data-unpaid">@T["ui.company_data.unpaid_keep"]</label>
+                <input id="company-data-unpaid" type="number" min="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.DeleteAfterMinDays"
+                       max="@Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings.UnpaidKeepMaxDays" @bind="_input.UnpaidKeepDays" aria-describedby="company-data-unpaid-help" />
+                <p id="company-data-unpaid-help" class="vx-hint">@T["ui.company_data.unpaid_keep_help"]</p>
+                <VxMessage Type="VxMessageType.Warning">@T["ui.company_data.deletion_warning"]</VxMessage>
+            </VxCard>
+            <div class="vx-actions">
+                <VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.company_data.save"]</VxButton>
+            </div>
+        </form>
+        @if (Presenter.State.StepUpPending)
+        {
+            <StepUpDialog OnConfirmed="SaveAsync" OnCancelled="Presenter.CancelStepUp" />
+        }
+    }
+</div>
+
+@code {
+    private readonly CompanyDataSettingsInput _input = new();
+
+    private int _seen = -1;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Presenter.State.Loaded)
+        {
+            await Presenter.LoadAsync();
+            Sync();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        await Presenter.SaveAsync(_input);
+        Sync();
+    }
+
+    private void Sync()
+    {
+        if (Presenter.State.Settings is not { } settings || _seen == Presenter.State.Version)
+        {
+            return;
+        }
+
+        _seen = Presenter.State.Version;
+        _input.PaymentRuleOn = settings.PaymentRuleOn;
+        _input.ExportWindowDays = settings.ExportWindowDays;
+        _input.DeletionOn = settings.DeletionOn;
+        _input.DeleteAfterDays = settings.DeleteAfterDays;
+        _input.UnpaidKeepDays = settings.UnpaidKeepDays;
+        _input.CloseAfterDays = settings.CloseAfterSubscriptionEndedDays;
+        _input.ReminderDays = settings.ReminderDays;
+    }
+}

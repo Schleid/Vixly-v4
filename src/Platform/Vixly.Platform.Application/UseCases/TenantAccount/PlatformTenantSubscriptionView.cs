@@ -34,4 +34,5 @@ public sealed record PlatformTenantSubscriptionView(
     PlatformSubscriptionAccess Access,
     PlatformScheduledChangeItem? ScheduledChange,
     IReadOnlyDictionary<PlatformPlanLimitKind, int> Limits,
-    IReadOnlyList<PlatformPlanFeature> Features);
+    IReadOnlyList<PlatformPlanFeature> Features,
+    PlatformScheduledChangeItem? PendingChange = null);

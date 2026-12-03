@@ -13,8 +13,10 @@ IMPORTANT NOTES:
 @page "/legal/{DocumentId:guid}"
 @attribute [Authorize]
 @inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <PageTitle>@T["ui.legal.document"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/legal")">@Return.Text("/legal")</a></p>
 <LegalDocumentView DocumentId="DocumentId" />
 
 @code {

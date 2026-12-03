@@ -13,8 +13,10 @@ IMPORTANT NOTES:
 @page "/payments/zelle/{ClaimId:guid}"
 @attribute [Authorize]
 @inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <PageTitle>@T["ui.zelle.claim"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/payments/zelle")">@Return.Text("/payments/zelle")</a></p>
 <ZelleClaimView ClaimId="ClaimId" />
 
 @code {

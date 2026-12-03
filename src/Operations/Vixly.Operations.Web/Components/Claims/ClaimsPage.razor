@@ -1,0 +1,135 @@
+﻿@*
+=========================================================
+FILE: ClaimsPage.razor
+
+PURPOSE:
+The claims desk (Slice 5B step 2; design approved by the owner, 2026-10-19): the claims at the person's warehouses by step, and "Open a claim".
+
+RESPONSIBILITIES:
+- Steps: open, decided, settled, closed, all; a warehouse when the person handles several
+- Each claim: number, customer code (or the company's own), kind, found on, amount, step, late and the earliest notice
+- Open a claim: Vixly's tracking number, the shipment number or a parcel's number; for the customer, or the company's own
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsClaimEndpoints loads the data
+- The customer's code only: the case shows the name to staff who may see customers
+=========================================================
+*@
+@inherits OperationsAllowedComponent
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.claims.title"]" Company="@Company" Section="claims" Error="@Error" Info="@Info">
+    @if (!Refused)
+    {
+        <nav class="ops-status-chips" role="tablist" aria-label="@T["ui.claims.status"]">
+            @foreach (string group in OperationsClaimFilter.Groups)
+            {
+                <a href="@Link(group)" class="ops-status-chip" aria-current="@(Group == group ? "page" : null)">
+                    <span class="ops-status-chip__label">@T["ui.claims.group." + group]</span>
+                    @if (Group == group) { <span class="ops-status-chip__count">@TotalCount</span> }
+                </a>
+            }
+        </nav>
+        @if (Warehouses.Count > 1)
+        {
+            <form method="get" action="/staff/claims" class="ops-list-bar">
+                <input type="hidden" name="group" value="@Group" />
+                <select name="warehouse" aria-label="@T["ui.receiving.warehouse"]">
+                    <option value="">@T["ui.tickets.all_warehouses"]</option>
+                    @foreach (OperationsWarehouse wh in Warehouses) { <option value="@wh.Id" selected="@(wh.Id == Warehouse)">@wh.Code · @wh.Name</option> }
+                </select>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.tickets.filter"]</button>
+            </form>
+        }
+        <section class="ops-editor__panel ops-claims-list-panel">
+            @if (Claims.Count == 0)
+            {
+                <div class="ops-editor__empty"><h2>@T["ui.claims.none"]</h2></div>
+            }
+            else
+            {
+                <OperationsTableViewport Label="@T["ui.claims.title"]">
+                    <table class="ops-editor__table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["ui.claims.number"]</th>
+                                <th scope="col">@T["ui.claims.customer"]</th>
+                                <th scope="col">@T["ui.claims.kind"]</th>
+                                <th scope="col">@T["ui.claims.found_on"]</th>
+                                <th scope="col">@T["ui.claims.amount_claimed"]</th>
+                                <th scope="col">@T["ui.claims.status"]</th>
+                                <th scope="col">@T["ui.claims.deadline"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (OperationsClaim claim in Claims)
+                            {
+                                <tr>
+                                    <td><a href="/staff/claims/@claim.Id" class="ops-editor__code">@claim.Number</a></td>
+                                    <td>@(claim.CustomerId is { } customer ? Customers.GetValueOrDefault(customer) : T["ui.claims.company_own"].Value)</td>
+                                    <td>@T["ui.claims.kind." + claim.Kind]</td>
+                                    <td>@claim.FoundOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                                    <td>@(claim.AmountClaimed is { } amount ? Money(amount, claim.CurrencyCode) : "—")</td>
+                                    <td>
+                                        <span class="ops-editor__status" data-status="@ClaimWords.Tone(claim.Status)">@T["ui.claims.status." + claim.Status]</span>
+                                        @if (ClaimWords.WaitsForApproval(claim, ApprovalLimit)) { <span class="vx-badge vx-badge--invited">@T["ui.claims.needs_approval"]</span> }
+                                    </td>
+                                    <td>
+                                        @(claim.EarliestNotice?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? claim.DeadlineOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+                                        @if (claim.Late) { <span class="vx-badge vx-badge--suspended">@T["ui.claims.late"]</span> }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </OperationsTableViewport>
+                @if (TotalCount > OperationsClaimLimits.PageSize)
+                {
+                    <nav class="ops-list-pager" aria-label="@T["ui.customers.pages"]">
+                        @if (PageNumber > 1) { <a href="@(Link(Group) + "&page=" + (PageNumber - 1))" class="ops-list-pager__link">@T["ui.customers.previous"]</a> }
+                        <span class="ops-list-pager__info">@PageNumber</span>
+                        @if (TotalCount > PageNumber * OperationsClaimLimits.PageSize) { <a href="@(Link(Group) + "&page=" + (PageNumber + 1))" class="ops-list-pager__link">@T["ui.tickets.next"]</a> }
+                    </nav>
+                }
+            }
+        </section>
+        <ClaimOpenForm Number="@OpenNumber" About="@OpenAbout" />
+        <p class="ops-editor__hint">@(ApprovalLimit is { } limit ? VixlyText.Format(T, "ui.claims.limit_hint", "amount", limit.ToString("N2", CultureInfo.CurrentCulture)) : T["ui.claims.no_limit_hint"].Value)</p>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsClaim> Claims { get; set; } = Array.Empty<OperationsClaim>();
+
+    [Parameter] public int TotalCount { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Warehouses { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    [Parameter] public IReadOnlyDictionary<Guid, string> Customers { get; set; } = new Dictionary<Guid, string>();
+
+    [Parameter] public decimal? ApprovalLimit { get; set; }
+
+    [Parameter] public string Group { get; set; } = OperationsClaimFilter.Open;
+
+    [Parameter] public Guid? Warehouse { get; set; }
+
+    [Parameter] public int PageNumber { get; set; } = 1;
+
+    // Not allowed: only the reason shows.
+    [Parameter] public bool Refused { get; set; }
+
+    // Filled in from a damage or claim ticket (owner, 2026-11-08).
+    [Parameter] public string? OpenNumber { get; set; }
+
+    [Parameter] public string? OpenAbout { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private string Link(string group) => "/staff/claims?group=" + group + (Warehouse is { } warehouse ? "&warehouse=" + warehouse : null);
+
+    private static string Money(decimal amount, string currency) => amount.ToString("N2", CultureInfo.CurrentCulture) + " " + currency;
+}

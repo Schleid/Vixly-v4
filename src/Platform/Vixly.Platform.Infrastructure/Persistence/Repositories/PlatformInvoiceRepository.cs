@@ -44,6 +44,14 @@ internal sealed class PlatformInvoiceRepository : IPlatformInvoiceRepository, IP
             .FirstOrDefaultAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<PlatformInvoice>> ListFirstPeriodAsync(Guid platformSubscriptionId, CancellationToken cancellationToken)
+    {
+        return await _context.Invoices
+            .Where(item => item.PlatformSubscriptionId == platformSubscriptionId && item.Kind == PlatformInvoiceKind.FirstPeriod)
+            .OrderBy(item => item.IssuedUtc)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Guid>> ListOverdueUnmarkedAsync(DateTimeOffset utcNow, int take, CancellationToken cancellationToken)
     {
         DateTimeOffset cutoff = PlatformInvoice.OverdueCutoff(utcNow);

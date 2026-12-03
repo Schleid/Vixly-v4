@@ -1,0 +1,25 @@
+﻿@*
+=========================================================
+FILE: TenantChangePage.razor
+
+PURPOSE:
+One company change request (B12).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/tenants/changes/{RequestId:guid}"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+
+<PageTitle>@T["ui.tenant_changes.request"]</PageTitle>
+<p><a data-vx-return="off" href="@Return.Href("/tenants/changes")">@Return.Text("/tenants/changes")</a></p>
+<TenantChangeView RequestId="RequestId" />
+
+@code {
+    [Parameter]
+    public Guid RequestId { get; set; }
+}

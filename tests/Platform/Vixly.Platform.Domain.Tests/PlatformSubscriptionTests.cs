@@ -95,22 +95,126 @@ public sealed class PlatformSubscriptionTests
         SubscriptionTestData.AssertCode("platform.subscriptions.trial_end_invalid", () => refused.ExtendTrial(Now.AddDays(-1), "Past", SubscriptionTestData.Actor, Now));
     }
 
+    // Owner, 2026-11-27: a change by Control staff during the trial keeps the trial; its invoice is issued again.
     [Fact]
-    public void ChoosingAPaidPlanDuringTheTrial_EndsTheTrialAtOnce()
+    public void AChangeByStaffDuringTheTrial_KeepsTheTrial()
     {
         PlatformPlan basic = SubscriptionTestData.Published();
         PlatformPlan growth = SubscriptionTestData.Published("GROWTH", SubscriptionTestData.Terms(monthly: 20m, trialDays: null));
         PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true);
 
         PlatformSubscriptionQuote quote = subscription.Quote(basic, growth, PlatformSubscriptionTerm.Monthly, 3, 10, 0, Now.AddDays(5));
-        subscription.Apply(quote, basic.Code, SubscriptionTestData.Actor, Now.AddDays(5));
+        PlatformSubscriptionEvent change = subscription.Apply(quote, basic.Code, SubscriptionTestData.Actor, Now.AddDays(5));
 
         Assert.Equal(PlatformSubscriptionChangeTiming.Now, quote.Timing);
-        Assert.True(quote.EndsTrial);
+        Assert.False(quote.EndsTrial);
         Assert.Equal(0m, quote.ChargeNow);
         Assert.Equal(60m, quote.NextPeriodAmount);
-        Assert.Equal(PlatformSubscriptionStatus.PendingPayment, subscription.Status);
+        Assert.Equal(PlatformSubscriptionEventCodes.Changed, change.EventCode);
+        Assert.Equal(PlatformSubscriptionStatus.Trialing, subscription.Status);
         Assert.Equal(growth.Id, subscription.PlatformPlanId);
+    }
+
+    // Owner, 2026-11-27: a company that buys more during its trial pays first; the trial ends when it has paid.
+    [Fact]
+    public void BuyingMoreDuringTheTrial_WaitsForPayment_ThenEndsTheTrial()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true);
+        DateTimeOffset when = Now.AddDays(5);
+
+        PlatformSubscriptionQuote quote = subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 5, 10, 0, when, byCompany: true);
+        PlatformSubscriptionEvent waiting = subscription.Apply(quote, basic.Code, null, when, payFirst: true);
+
+        Assert.True(quote.EndsTrial);
+        Assert.Equal(50m, quote.ChargeNow);
+        Assert.Equal(PlatformSubscriptionEventCodes.ChangeAwaitingPayment, waiting.EventCode);
+        Assert.Equal((PlatformSubscriptionStatus.Trialing, 3), (subscription.Status, subscription.Licences));
+
+        PlatformSubscriptionEvent bought = subscription.ApplyPendingChange("INV-2", basic.Code, basic.Code, 1, when.AddHours(2))!;
+
+        Assert.Equal(PlatformSubscriptionEventCodes.TrialConverted, bought.EventCode);
+        Assert.Equal((PlatformSubscriptionStatus.Active, 5), (subscription.Status, subscription.Licences));
+        Assert.Equal(when.AddHours(2), subscription.PeriodStartUtc);
+        Assert.Equal(when.AddHours(2), subscription.TrialEndsUtc);
+        Assert.True(subscription.SetupFeeCharged);
+    }
+
+    [Fact]
+    public void LoweringDuringTheTrial_KeepsTheTrial_AndChargesNothing()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true, licences: 4);
+
+        PlatformSubscriptionQuote quote = subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 2, 10, 0, Now.AddDays(5), byCompany: true);
+        subscription.Apply(quote, basic.Code, null, Now.AddDays(5), payFirst: true);
+
+        Assert.False(quote.EndsTrial);
+        Assert.Equal(0m, quote.ChargeNow);
+        Assert.Equal((PlatformSubscriptionStatus.Trialing, 2), (subscription.Status, subscription.Licences));
+    }
+
+    // Owner, 2026-11-27: paying during the trial does not shorten it; the paid period starts when it ends.
+    [Fact]
+    public void PayingTheFirstInvoiceDuringTheTrial_StartsThePeriodWhenTheTrialEnds()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true);
+        DateTimeOffset trialEnd = subscription.TrialEndsUtc!.Value;
+        subscription.FirstPeriodBilled(trialEnd, Now);
+
+        Assert.Null(subscription.InvoicePaid("INV-1", false, Now.AddDays(3)));
+        PlatformSubscriptionEvent ahead = subscription.InvoicePaid("INV-1", false, Now.AddDays(3), firstPeriod: true)!;
+
+        Assert.Equal(PlatformSubscriptionEventCodes.PaidAhead, ahead.EventCode);
+        Assert.Equal(PlatformSubscriptionStatus.Trialing, subscription.Status);
+        Assert.False(subscription.MarkTrialReminderDue(trialEnd.AddDays(-1)));
+
+        PlatformSubscriptionEvent converted = subscription.ExpireTrialIfDue(trialEnd.AddMinutes(30))!;
+
+        Assert.Equal(PlatformSubscriptionEventCodes.TrialConverted, converted.EventCode);
+        Assert.Equal(PlatformSubscriptionStatus.Active, subscription.Status);
+        Assert.Equal(trialEnd, subscription.PeriodStartUtc);
+        Assert.Null(subscription.PaymentDueUtc);
+    }
+
+    // Owner, 2026-11-27: waiting for payment, a company keeps full access until its invoice is due; read-only counts from then.
+    [Fact]
+    public void WaitingForPayment_KeepsFullAccessUntilTheInvoiceIsDue()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true);
+        DateTimeOffset trialEnd = subscription.TrialEndsUtc!.Value;
+        subscription.ExpireTrialIfDue(trialEnd);
+        PlatformSubscriptionAccessRules rules = new(TimeSpan.FromDays(7), null);
+
+        Assert.Equal(PlatformSubscriptionAccess.ReadOnly, subscription.AccessAt(trialEnd.AddDays(1), rules));
+
+        subscription.FirstPeriodBilled(trialEnd.AddDays(14), trialEnd);
+
+        Assert.Equal(PlatformSubscriptionAccess.Full, subscription.AccessAt(trialEnd.AddDays(13), rules));
+        Assert.Equal(PlatformSubscriptionAccess.ReadOnly, subscription.AccessAt(trialEnd.AddDays(15), rules));
+        Assert.Equal(PlatformSubscriptionAccess.PaymentRequired, subscription.AccessAt(trialEnd.AddDays(22), rules));
+        Assert.Equal(trialEnd.AddDays(14), subscription.UnpaidSinceUtc);
+        Assert.Equal(trialEnd.AddDays(21), subscription.PaymentRequiredFromUtc(rules));
+    }
+
+    [Fact]
+    public void TheTrialsInvoice_FollowsTheTrialsEnd_AndIsRemindedOnce()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription subscription = SubscriptionTestData.Started(basic, trial: true);
+        subscription.FirstPeriodBilled(subscription.TrialEndsUtc!.Value, Now);
+
+        subscription.ExtendTrial(Now.AddDays(40), "Pilot", SubscriptionTestData.Actor, Now.AddDays(1));
+        Assert.Equal(Now.AddDays(40), subscription.PaymentDueUtc);
+
+        Assert.False(subscription.MarkTrialReminderDue(Now.AddDays(36)));
+        Assert.True(subscription.MarkTrialReminderDue(Now.AddDays(38)));
+        Assert.False(subscription.MarkTrialReminderDue(Now.AddDays(39)));
+
+        subscription.EndTrial("Asked to start now", SubscriptionTestData.Actor, Now.AddDays(39));
+        Assert.Equal((PlatformSubscriptionStatus.PendingPayment, Now.AddDays(39)), (subscription.Status, subscription.PaymentDueUtc));
     }
 
     [Fact]
@@ -179,7 +283,8 @@ public sealed class PlatformSubscriptionTests
         PlatformPlan basic = SubscriptionTestData.Published();
         PlatformSubscription subscription = SubscriptionTestData.Active(basic, licences: 5);
 
-        SubscriptionTestData.AssertCode("platform.subscriptions.below_active_licences", () => subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 3, 10, 4, MidPeriod));
+        // Owner, 2026-11-19 (P-4): a decrease below the licences in use is scheduled; the devices are released before the renewal.
+        Assert.Equal(PlatformSubscriptionChangeTiming.AtPeriodEnd, subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 3, 10, 4, MidPeriod).Timing);
         SubscriptionTestData.AssertCode("platform.subscriptions.nothing_to_change", () => subscription.Quote(basic, basic, PlatformSubscriptionTerm.Monthly, 5, 10, 0, MidPeriod));
     }
 
@@ -255,6 +360,28 @@ public sealed class PlatformSubscriptionTests
         Assert.Equal(PlatformSubscriptionStatus.Ended, subscription.Status);
         Assert.Equal(PlatformSubscriptionEndReason.Cancelled, subscription.EndReason);
         Assert.Equal(Now.AddMonths(1), subscription.EndedUtc);
+    }
+
+    // Owner, 2026-11-26: cancelled while blocked for non-payment, it still ends on its end date; blocked and not cancelled, it waits (no new period).
+    [Fact]
+    public void Cancelled_WhileBlocked_EndsAtThePeriodEnd_ButABlockAloneHoldsThePeriod()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformSubscription cancelled = SubscriptionTestData.Active(basic);
+        cancelled.RequestCancellation("Closing", null, MidPeriod);
+        Assert.NotNull(cancelled.BlockForNonPayment("INV-2026-000005", MidPeriod.AddDays(1)));
+        Assert.False(cancelled.IsRenewalDue(MidPeriod.AddDays(2)));
+
+        PlatformSubscriptionRenewal renewal = cancelled.RenewIfDue(basic, null, Now.AddMonths(1).AddDays(20))!;
+        Assert.True(renewal.Ended);
+        Assert.Equal((PlatformSubscriptionStatus.Ended, PlatformSubscriptionEndReason.Cancelled, (DateTimeOffset?)Now.AddMonths(1)),
+            (cancelled.Status, cancelled.EndReason, cancelled.EndedUtc));
+
+        PlatformSubscription held = SubscriptionTestData.Active(basic);
+        Assert.NotNull(held.BlockForNonPayment("INV-2026-000006", MidPeriod));
+        Assert.False(held.IsRenewalDue(Now.AddMonths(3)));
+        Assert.Null(held.RenewIfDue(basic, null, Now.AddMonths(3)));
+        Assert.Equal(PlatformSubscriptionStatus.BlockedForNonPayment, held.Status);
     }
 
     [Fact]

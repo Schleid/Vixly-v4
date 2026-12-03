@@ -1,0 +1,74 @@
+﻿@*
+=========================================================
+FILE: PriceListPanel.razor
+
+PURPOSE:
+One price list: its route, customer and customs, its prices over time, and the form to schedule new prices (Slice 4B; routes, Slice 4C;
+rebuilt and better organised, owner 2026-11-06).
+
+RESPONSIBILITIES:
+- A one-line summary: service, route, whose prices, customs, in use or not, and today's first price
+- The prices over time as a table
+- "Change prices": new bands and fees from a day, customs, in use, published; Cancel closes it unchanged
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Styles in ops-prices.css (loaded by ChargesPage)
+=========================================================
+*@
+<details class="ops-prices__list">
+    <summary>
+        <span class="ops-prices__service">@T["ui.services.name." + Row.Card.ServiceCode]</span>
+        <span class="ops-prices__route">@(Row.OriginName ?? T["ui.charges.route.any_origin"].Value) → @(Row.DestinationName ?? T["ui.charges.route.any_destination"].Value)</span>
+        <span class="ops-prices__who">@(Row.CustomerCode is null ? T["ui.charges.standard"].Value : Row.CustomerCode + " " + Row.CustomerName)</span>
+        <span class="ops-prices__tag">@T["ui.charges.customs." + Row.Card.Customs]</span>
+        @if (Row.Card.Published && Row.Card.CustomerId is null) { <span class="vx-badge vx-badge--invited">@T["ui.prices.published"]</span> }
+        @if (!Row.Card.IsActive) { <span class="vx-badge vx-badge--suspended">@T["ui.charges.not_in_use"]</span> }
+        @if (Today is { } today && today.Bands.Count > 0)
+        {
+            <span class="ops-prices__first">@OperationsChargeWords.Band(T, today.Bands[0], Unit, Currency)@(today.Bands.Count > 1 ? " …" : null)</span>
+        }
+    </summary>
+    <div class="ops-prices__body">
+        <VersionHistory T="T" Card="Row.Card" UtcNow="UtcNow" Unit="@Unit" Currency="@Currency" />
+        <details class="ops-prices__change">
+            <summary class="vx-button vx-button--secondary">@T["ui.prices.change"]</summary>
+            <form method="post" action="/staff/charges/cards" class="ops-prices__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="mode" value="@Row.Card.Mode" />
+                <input type="hidden" name="card" value="@Row.Card.Id" />
+                <PriceVersionFields T="T" Mode="Row.Card.Mode" Version="@(Today ?? Row.Card.Versions.FirstOrDefault())" ItemTypes="ItemTypes" Currency="@Currency" Unit="@Unit"
+                    Customs="Row.Card.Customs" />
+                <div class="ops-prices__checks">
+                    <label class="ops-checkbox-label"><input type="checkbox" name="active" value="true" checked="@Row.Card.IsActive" /> <span>@T["ui.charges.in_use"]</span></label>
+                    @if (Row.Card.CustomerId is null)
+                    {
+                        <label class="ops-checkbox-label"><input type="checkbox" name="published" value="true" checked="@Row.Card.Published" /> <span>@T["ui.charges.published"]</span></label>
+                        <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="publish-prices" />
+                    }
+                </div>
+                @* Cancel (owner, 2026-11-06): puts the fields back and closes the panel, leaving Change prices (ops-bands.js). *@
+                <div class="ops-prices__actions">
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button>
+                    <button type="reset" class="vx-button vx-button--secondary" data-close-panel>@T["ui.editor.cancel"]</button>
+                </div>
+            </form>
+        </details>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsRateCardRow Row { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<OperationsItemType> ItemTypes { get; set; } = Array.Empty<OperationsItemType>();
+
+    [Parameter] public DateTimeOffset UtcNow { get; set; }
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+
+    [Parameter] public string Unit { get; set; } = string.Empty;
+
+    private OperationsPriceVersion? Today => Row.Card.VersionAt(UtcNow);
+}

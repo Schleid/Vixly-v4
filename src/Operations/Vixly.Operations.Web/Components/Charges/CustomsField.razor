@@ -1,0 +1,34 @@
+@*
+=========================================================
+FILE: CustomsField.razor
+
+PURPOSE:
+Who clears customs on a price list: duties included in the price, or transport only (Slice 4C section 7).
+
+RESPONSIBILITIES:
+- One select
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+<div class="@(CssClass ?? "ops-editor__form-span-3") ops-charges-customs-field">
+    <label>
+        <span>@T["ui.charges.customs"]</span>
+        <select name="customs">
+            @foreach (OperationsCustomsPolicy policy in Enum.GetValues<OperationsCustomsPolicy>())
+            {
+                <option value="@policy" selected="@(policy == Value)">@T["ui.charges.customs." + policy]</option>
+            }
+        </select>
+    </label>
+    <p class="ops-editor__hint">@T["ui.charges.customs_hint"]</p>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter] public OperationsCustomsPolicy Value { get; set; } = OperationsCustomsPolicy.TransportOnly;
+
+    [Parameter] public string? CssClass { get; set; }
+}

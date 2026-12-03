@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
 using QRCoder;
@@ -43,7 +44,10 @@ namespace Vixly.Platform.Web.Endpoints;
 // IMPORTANT NOTES:
 // - These endpoints are the presenters of the sign-in pages:
 //   pages receive ready text and values only (ADR-0001)
-// - Return URLs must be local; anything else goes to /
+// - Return URLs must be local; anything else goes to /, and so does
+//   the sign-out
+// - The sign-out checks its token itself: only a signed-in
+//   user has one that can match
 // - Anonymous endpoint register: /sign-in, /sign-in/verify,
 //   /sign-in/recovery, /sign-in/enrol, /sign-in/passkey,
 //   /sign-in/passkey/options, /invitation, /forgot-password,
@@ -63,7 +67,12 @@ public static class PlatformAuthEndpoints
             Page<SignInPage>(new
             {
                 ReturnUrl = LocalUrl(returnUrl),
-                Info = done == "reset" ? text.Text("ui.reset.done") : null
+                Info = done switch
+                {
+                    "reset" => text.Text("ui.reset.done"),
+                    "idle" => text.Text("ui.session.signed_out_idle"),
+                    _ => null
+                }
             }));
 
         endpoints.MapPost("/sign-in", async (
@@ -82,6 +91,13 @@ public static class PlatformAuthEndpoints
             if (!response.Succeeded)
             {
                 return Page<SignInPage>(new { ReturnUrl = LocalUrl(returnUrl), Email = email, Error = text.Describe(response.Error) });
+            }
+
+            // Require MFA = No and no second factor: signed in with the password (owner, 2026-10-22).
+            if (response.SessionToken.Length > 0)
+            {
+                StartSession(http, response.SessionToken);
+                return Results.Redirect(LocalUrl(returnUrl));
             }
 
             PlatformCookies.Write(http.Response, PlatformCookies.SignInChallenge, response.ChallengeToken, PlatformSignInChallenge.Lifetime);
@@ -266,7 +282,7 @@ public static class PlatformAuthEndpoints
             PlatformCookies.Write(http.Response, PlatformCookies.PasskeyCeremony, response.CeremonyToken, PlatformPasskeyCeremony.Lifetime);
 
             return Results.Content(response.OptionsJson, "application/json");
-        }).RequireRateLimiting(PlatformRateLimits.Passkey);
+        }).RequireFormToken().RequireRateLimiting(PlatformRateLimits.Passkey);
 
         endpoints.MapPost("/sign-in/enrol/passkey", async (
             HttpContext http,
@@ -333,6 +349,12 @@ public static class PlatformAuthEndpoints
                 return Page<InvitationPage>(new { Token = token, Error = text.Describe(response.Error) });
             }
 
+            if (response.SessionToken.Length > 0)
+            {
+                StartSession(http, response.SessionToken);
+                return Results.Redirect("/");
+            }
+
             PlatformCookies.Write(http.Response, PlatformCookies.SignInChallenge, response.ChallengeToken, PlatformSignInChallenge.Lifetime);
             return Results.Redirect("/sign-in/enrol");
         }).RequireRateLimiting(PlatformRateLimits.AccountLink);
@@ -368,19 +390,38 @@ public static class PlatformAuthEndpoints
                 : Page<ResetPasswordPage>(new { Token = token, Error = text.Describe(response.Error) });
         }).RequireRateLimiting(PlatformRateLimits.AccountLink);
 
+        // Owner, 2026-11-28: a sign-out whose session has already ended (idle on the server, another tab, a restart) used to be sent
+        // to sign-in with returnUrl=/sign-out, and signing in again then opened /sign-out by address: HTTP 405. Now it simply finishes.
         endpoints.MapPost("/sign-out", async (
             HttpContext http,
-            [FromForm] bool? everywhere,
+            IAntiforgery antiforgery,
             SignOutUseCase useCase) =>
         {
-            await useCase.ExecuteAsync(
-                PlatformCurrentUser.FromPrincipal(http.User),
-                new SignOutRequest { EverywhereElseToo = everywhere == true },
-                http.RequestAborted);
+            IFormCollection form = await http.Request.ReadFormAsync(http.RequestAborted);
+            string? reason = form["reason"];
+
+            // Signed in: the page's token is required (no sign-out from another site). Already signed out: nothing left to protect.
+            if (http.User.Identity?.IsAuthenticated == true)
+            {
+                if (!await antiforgery.IsRequestValidAsync(http))
+                {
+                    return Results.BadRequest();
+                }
+
+                await useCase.ExecuteAsync(
+                    PlatformCurrentUser.FromPrincipal(http.User),
+                    new SignOutRequest { EverywhereElseToo = form["everywhere"] == "true" },
+                    http.RequestAborted);
+            }
+
             PlatformCookies.Delete(http.Response, PlatformCookies.Session);
 
-            return Results.Redirect("/sign-in");
-        }).RequireAuthorization();
+            // The idle timer (keepalive.js) signs out with reason=idle, so the sign-in page says why.
+            return Results.Redirect(reason == "idle" ? "/sign-in?done=idle" : "/sign-in");
+        }).DisableAntiforgery();
+
+        // Opened by address (an old link, the back button): nothing is changed by a visit; the console decides where to go.
+        endpoints.MapGet("/sign-out", () => Results.Redirect("/"));
 
         endpoints.MapGet("/session/keepalive", () => Results.NoContent()).RequireAuthorization();
 
@@ -425,7 +466,9 @@ public static class PlatformAuthEndpoints
 
     private static string LocalUrl(string? url)
     {
+        // Never back to the sign-out after signing in (owner, 2026-11-28).
         return !string.IsNullOrEmpty(url) && url[0] == '/' && (url.Length == 1 || (url[1] != '/' && url[1] != '\\'))
+            && !url.StartsWith("/sign-out", StringComparison.OrdinalIgnoreCase)
             ? url
             : "/";
     }

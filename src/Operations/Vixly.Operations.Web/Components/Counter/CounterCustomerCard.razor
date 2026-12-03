@@ -1,0 +1,102 @@
+@*
+=========================================================
+FILE: CounterCustomerCard.razor
+
+PURPOSE:
+The customer at the counter, shown so it cannot be missed: who they are and where they stand (owner, 2026-10-20: "it has to call for attention").
+
+RESPONSIBILITIES:
+- Name with customer code badge, company, phone, email, customer since (all left aligned)
+- Central 2x2 metric figures: shipments open and final, parcels on hold, last shipment
+- Upgraded right-hand account standing card: good or not and why, announced to screen readers when not
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Not in good standing: the pages show no new shipment and no parcel entry
+- Contact details and counts only: no credit, balances or notes (C-9)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-counter__customer" data-standing="@(Standing.Good ? "good" : "bad")" aria-label="@T["ui.counter.customer"]">
+    <div class="ops-counter__who">
+        <div class="ops-counter__identity">
+            <span class="ops-counter__avatar" aria-hidden="true">@CustomerInitials</span>
+            <div class="ops-counter__identity-body">
+                <div class="ops-counter__identity-row">
+                    <h2>@if (Link) { <a href="/staff/counter/customers/@Customer.Id">@Customer.Name</a> } else { @Customer.Name }</h2>
+                    @if (Customer.IsCompanyAccount)
+                    {
+                        <span class="ops-editor__status" data-status="company">@T["ui.counter.company_shipment"]</span>
+                    }
+                </div>
+                @if (Customer.IsCompanyAccount)
+                {
+                    @* Owner, 2026-11-05 (C-1): the company's own account: its shipments are company shipments. *@
+                    <p class="ops-counter__company">@T["ui.counter.company_account_hint"]</p>
+                }
+                else if (Customer.CompanyName is { } company)
+                {
+                    <p class="ops-counter__company">@company</p>
+                }
+                <dl class="ops-counter__contact">
+                    @if (Customer.Code is { } customerCode)
+                    {
+                        <div><dt>@T["ui.counter.code"]</dt><dd class="ops-counter__code-val">@customerCode</dd></div>
+                    }
+                    @if (!Customer.IsCompanyAccount)
+                    {
+                        <div><dt>@T["ui.counter.phone"]</dt><dd><a href="tel:@Customer.Phone" class="ops-phone-link">@Vixly.Shared.Localization.VixlyPhone.International(Customer.Phone)</a></dd></div>
+                        <div><dt>@T["ui.counter.email"]</dt><dd>@Customer.Email</dd></div>
+                    }
+                    <div><dt>@T["ui.counter.since"]</dt><dd>@Standing.MemberSinceUtc.ToString("d", CultureInfo.CurrentCulture)</dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <dl class="ops-counter__figures">
+        <div><dt>@T["ui.counter.figures.open"]</dt><dd>@Standing.OpenShipments</dd></div>
+        <div><dt>@T["ui.counter.figures.final"]</dt><dd>@Standing.FinalShipments</dd></div>
+        <div data-attention="@(Standing.ParcelsOnHold > 0 ? "true" : null)"><dt>@T["ui.counter.figures.on_hold"]</dt><dd>@Standing.ParcelsOnHold</dd></div>
+        <div><dt>@T["ui.counter.figures.last"]</dt><dd>@(Standing.LastShipmentUtc?.ToString("d", CultureInfo.CurrentCulture) ?? "—")</dd></div>
+    </dl>
+    <div class="ops-counter__standing" role="@(Standing.Good ? "status" : "alert")">
+        <div class="ops-counter__standing-header">
+            <span class="ops-counter__standing-caption">@T["ui.counter.status"]</span>
+            <span class="ops-counter__standing-badge" data-standing="@(Standing.Good ? "good" : "bad")">
+                @(Standing.Good ? T["ui.counter.standing.good"] : T["ui.counter.standing.bad"])
+            </span>
+        </div>
+        @if (!Standing.Good && Standing.Reason is { } reason)
+        {
+            <p class="ops-counter__standing-desc ops-counter__standing-desc--alert">@T["ui.counter.standing." + reason]</p>
+        }
+        <div class="ops-counter__standing-meta">
+            <span class="ops-counter__standing-hold" data-attention="@(Standing.ParcelsOnHold > 0 ? "true" : null)">
+                @T["ui.counter.figures.on_hold"]: <strong>@Standing.ParcelsOnHold</strong>
+            </span>
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public OperationsCounterCustomer Customer { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsCounterStanding Standing { get; set; } = null!;
+
+    // On the shipment page, the name leads back to the customer.
+    [Parameter] public bool Link { get; set; }
+
+    private string CustomerInitials
+    {
+        get
+        {
+            var source = !string.IsNullOrWhiteSpace(Customer?.Name) ? Customer.Name : Customer?.CompanyName;
+            if (string.IsNullOrWhiteSpace(source)) return string.Empty;
+            return string.Concat(source.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .Take(2)
+                .Select(word => System.Globalization.StringInfo.GetNextTextElement(word)))
+                .ToUpperInvariant();
+        }
+    }
+}

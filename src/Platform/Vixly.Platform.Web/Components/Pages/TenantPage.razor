@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/tenants/{TenantId:guid}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/tenants">@T["ui.tenants.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/tenants")">@Return.Label(T["ui.tenants.back"])</a></p>
 <TenantSummary TenantId="@TenantId" />
 
 @code {

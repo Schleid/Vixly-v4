@@ -35,13 +35,13 @@ public sealed class TenantListPresenter : PlatformPresenter<TenantListState>
         _policy = policy ?? throw new ArgumentNullException(nameof(policy));
     }
 
-    public async Task LoadAsync(string? search, PlatformTenantStatus? status, string? tag, int page)
+    public async Task LoadAsync(string? search, Vixly.Platform.Application.Queries.PlatformTenantStanding? status, string? tag, int page)
     {
         Error? error = await RunUseCaseAsync(async (context, cancellationToken) =>
         {
             ListPlatformTenantsResponse response = await _list.ExecuteAsync(
                 context,
-                new ListPlatformTenantsRequest { Search = search, Status = status, Tag = tag, Page = page },
+                new ListPlatformTenantsRequest { Search = search, Standing = status, Tag = tag, Page = page },
                 cancellationToken);
 
             if (response.Tenants is null)

@@ -1,0 +1,134 @@
+﻿@*
+=========================================================
+FILE: EmployeeDiscountsPage.razor
+
+PURPOSE:
+Settings → Employee discounts (owner, 2026-11-05, E-1 to E-3): on or off, the levels with their monthly caps, and each employee's level and own account.
+
+RESPONSIBILITIES:
+- Switch them; add, change and retire levels; give, change and take back an employee's
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Administrators only; nobody gives themselves a level (E-7)
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.EmployeeDiscounts
+@using Vixly.Operations.Domain.EmployeeDiscounts
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.employee_discounts.title"]" Company="@Company" Section="employee_discounts" Error="@Error" Info="@Info">
+    @if (Succeeded)
+    {
+        <p class="ops-editor__hint">@T["ui.employee_discounts.intro"]</p>
+        <form method="post" action="/staff/settings/employee-discounts" class="ops-editor__panel ops-editor__inline">
+            <AntiforgeryToken />
+            <input type="hidden" name="change" value="Switch" />
+            <label class="ops-checkbox-label"><input type="checkbox" name="on" value="true" checked="@On" /> @T["ui.employee_discounts.on"]</label>
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.employee_discounts.save"]</button>
+        </form>
+
+        <section class="ops-editor__panel" aria-labelledby="levels-title">
+            <h2 id="levels-title">@T["ui.employee_discounts.levels"]</h2>
+            @foreach (OperationsEmployeeDiscountLevel level in Levels.Where(level => !level.IsRetired))
+            {
+                <form method="post" action="/staff/settings/employee-discounts" class="ops-editor__inline ops-employee-discounts__level">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="level" value="@level.Id" />
+                    <label>@T["ui.employee_discounts.name"] <input name="name" value="@level.Name" maxlength="@OperationsEmployeeDiscountLimits.NameMaxLength" required size="14" /></label>
+                    <label>@T["ui.employee_discounts.percent"] <input name="percent" inputmode="decimal" size="5" required value="@level.Percent.ToString("0.##", CultureInfo.CurrentCulture)" /></label>
+                    <label>@VixlyText.Format(T, "ui.employee_discounts.cap", "currency", CurrencyCode) <input name="cap" inputmode="decimal" size="8" required value="@level.MonthlyCap.ToString("0.00", CultureInfo.CurrentCulture)" /></label>
+                    <button type="submit" name="change" value="SaveLevel" class="vx-button vx-button--secondary">@T["ui.employee_discounts.save"]</button>
+                    <button type="submit" name="change" value="RetireLevel" class="vx-button vx-button--secondary">@T["ui.employee_discounts.retire"]</button>
+                </form>
+            }
+            <form method="post" action="/staff/settings/employee-discounts" class="ops-editor__inline ops-employee-discounts__level">
+                <AntiforgeryToken />
+                <input type="hidden" name="change" value="SaveLevel" />
+                <label>@T["ui.employee_discounts.name"] <input name="name" maxlength="@OperationsEmployeeDiscountLimits.NameMaxLength" required size="14" /></label>
+                <label>@T["ui.employee_discounts.percent"] <input name="percent" inputmode="decimal" size="5" required /></label>
+                <label>@VixlyText.Format(T, "ui.employee_discounts.cap", "currency", CurrencyCode) <input name="cap" inputmode="decimal" size="8" required /></label>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.employee_discounts.add_level"]</button>
+            </form>
+            <p class="ops-editor__hint">@T["ui.employee_discounts.levels_hint"]</p>
+        </section>
+
+        <section class="ops-editor__panel" aria-labelledby="employees-title">
+            <h2 id="employees-title">@T["ui.employee_discounts.employees"] (@Employees.Count)</h2>
+            @if (Employees.Count > 0)
+            {
+                <OperationsTableViewport Label="@T["ui.employee_discounts.employees"]">
+                    <table class="ops-editor__table">
+                        <thead><tr><th scope="col">@T["ui.employee_discounts.employee"]</th><th scope="col">@T["ui.employee_discounts.account"]</th><th scope="col">@T["ui.employee_discounts.level"]</th><th scope="col" class="ops-editor__number">@T["ui.employee_discounts.month"]</th><th scope="col"></th></tr></thead>
+                        <tbody>
+                            @foreach (OperationsEmployeeDiscountRow row in Employees)
+                            {
+                                <tr data-status="@(row.Active ? "active" : "inactive")">
+                                    <td>@row.Employee @if (!row.Active) { <span class="ops-editor__status" data-status="inactive">@T["ui.employee_discounts.stopped"]</span> }</td>
+                                    <td class="ops-editor__code">@row.CustomerCode · @row.Customer</td>
+                                    <td>@row.Level</td>
+                                    <td class="ops-editor__number">@row.Used.ToString("0.00", CultureInfo.CurrentCulture) / @row.Cap.ToString("0.00", CultureInfo.CurrentCulture)</td>
+                                    <td>
+                                        <form method="post" action="/staff/settings/employee-discounts" class="ops-editor__inline">
+                                            <AntiforgeryToken />
+                                            <input type="hidden" name="change" value="TakeBack" />
+                                            <input type="hidden" name="employee" value="@row.UserId" />
+                                            <button type="submit" class="vx-button vx-button--secondary">@T["ui.employee_discounts.take_back"]</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </OperationsTableViewport>
+            }
+            @if (Levels.Any(level => !level.IsRetired) && Staff.Count > 0)
+            {
+                <form method="post" action="/staff/settings/employee-discounts" class="ops-editor__inline ops-employee-discounts__give">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="change" value="Give" />
+                    <label>@T["ui.employee_discounts.employee"]
+                        <select name="employee" required>
+                            @foreach (OperationsEmployeeChoice person in Staff)
+                            {
+                                <option value="@person.UserId">@person.Name</option>
+                            }
+                        </select>
+                    </label>
+                    <label>@T["ui.employee_discounts.account_code"] <input name="customer" maxlength="40" required size="10" /></label>
+                    <label>@T["ui.employee_discounts.level"]
+                        <select name="level" required>
+                            @foreach (OperationsEmployeeDiscountLevel level in Levels.Where(level => !level.IsRetired))
+                            {
+                                <option value="@level.Id">@level.Name · @level.Percent.ToString("0.##", CultureInfo.CurrentCulture) %</option>
+                            }
+                        </select>
+                    </label>
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.employee_discounts.give"]</button>
+                </form>
+                <p class="ops-editor__hint">@T["ui.employee_discounts.give_hint"]</p>
+            }
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public bool On { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsEmployeeDiscountLevel> Levels { get; set; } = Array.Empty<OperationsEmployeeDiscountLevel>();
+
+    [Parameter] public IReadOnlyList<OperationsEmployeeDiscountRow> Employees { get; set; } = Array.Empty<OperationsEmployeeDiscountRow>();
+
+    [Parameter] public IReadOnlyList<OperationsEmployeeChoice> Staff { get; set; } = Array.Empty<OperationsEmployeeChoice>();
+
+    [Parameter] public string CurrencyCode { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

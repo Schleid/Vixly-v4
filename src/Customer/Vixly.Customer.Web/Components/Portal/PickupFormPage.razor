@@ -1,0 +1,147 @@
+﻿@*
+=========================================================
+FILE: PickupFormPage.razor
+
+PURPOSE:
+The customer books a door pickup (door pickup design 2026-12-01, section 4.3).
+
+RESPONSIBILITIES:
+- First the postal code (works without script); then the date among the area’s open dates, the shipment, the address, what is picked up and the price
+- Say when no area serves the postal code, or when the customer has no shipment leaving from the area’s warehouse
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText
+- A request key makes a double click book once
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Contracts.Operations.Customers
+@using Vixly.Contracts.Operations.Pickups
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.pickups.new"]" SignedIn="true" Error="@Error" ReturnHere="/customer/pickups">
+    <p><a href="/customer/pickups">@T["ui.pickups.back"]</a></p>
+    @if (Options is { } options)
+    {
+        <form method="get" action="/customer/pickups/new" class="customer-portal__form" data-pickup-postal>
+            <label>@T["ui.shipments.postal_code"] <input name="postal" value="@(Entered?.PostalCode ?? options.PostalCode)" maxlength="20" autocomplete="postal-code" required /></label>
+            <button type="submit" class="vx-button">@T["ui.pickups.find"]</button>
+        </form>
+
+        @if (options.NotCovered)
+        {
+            <p class="customer-portal__hint" role="status">@T["ui.pickups.not_covered"]</p>
+        }
+        else if (options.Area is { } area)
+        {
+            <section class="customer-pickup-area" data-pickup-area>
+                <h2>@area.Name</h2>
+                <p>@T["ui.pickups.hours"]: @area.WindowFrom.ToString("t", CultureInfo.CurrentCulture) – @area.WindowTo.ToString("t", CultureInfo.CurrentCulture)</p>
+                <p>@T["ui.pickups.price"]: @Price(area)</p>
+                <p class="customer-portal__hint">@Cutoff(area)</p>
+            </section>
+
+            @if (options.Shipments.Count == 0)
+            {
+                <p class="customer-portal__hint" role="status">@T["ui.pickups.no_shipment"] <a href="/customer/packages/shipments/new">@T["ui.pickups.new_shipment"]</a></p>
+            }
+            else if (!options.Dates.Any(date => !date.Full))
+            {
+                <p class="customer-portal__hint" role="status">@T["ui.pickups.no_dates"]</p>
+            }
+            else
+            {
+                <form method="post" action="/customer/pickups/new" class="customer-portal__form" data-pickup-form>
+                    <AntiforgeryToken />
+                    <input type="hidden" name="key" value="@Key" />
+                    <input type="hidden" name="postalCode" value="@(Entered?.PostalCode ?? options.PostalCode)" />
+                    <fieldset>
+                        <legend>@T["ui.pickups.date"]</legend>
+                        @foreach (CustomerPickupDateDto date in options.Dates)
+                        {
+                            <label>
+                                <input type="radio" name="date" value="@date.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" disabled="@date.Full" required
+                                    checked="@(Entered?.Date == date.Date)" />
+                                <span>@date.Date.ToString("dddd d MMMM", CultureInfo.CurrentCulture)@(date.Full ? " · " + T["ui.pickups.full"].Value : null)</span>
+                            </label>
+                        }
+                    </fieldset>
+                    <label>@T["ui.pickups.ready"] <input name="ready" type="time" required min="@area.WindowFrom.ToString("HH:mm", CultureInfo.InvariantCulture)"
+                        max="@area.WindowTo.ToString("HH:mm", CultureInfo.InvariantCulture)" value="@((Entered?.ReadyFrom is { } ready && ready != default ? ready : area.WindowFrom).ToString("HH:mm", CultureInfo.InvariantCulture))" /></label>
+                    <label>@T["ui.pickups.shipment"]
+                        <select name="shipment" required>
+                            @foreach (CustomerPickupShipmentDto shipment in options.Shipments)
+                            {
+                                <option value="@shipment.Id" selected="@(Entered?.ShipmentId == shipment.Id)">@shipment.Label</option>
+                            }
+                        </select>
+                    </label>
+                    <label>@T["ui.shipments.line1"] <input name="line1" value="@(Entered?.Line1 ?? options.Line1)" maxlength="200" autocomplete="address-line1" required /></label>
+                    <label>@T["ui.shipments.line2"] <input name="line2" value="@(Entered?.Line2 ?? options.Line2)" maxlength="200" autocomplete="address-line2" /></label>
+                    <div class="customer-field-duo">
+                        <label>@T["ui.shipments.city"] <input name="city" value="@(Entered?.City ?? options.City)" maxlength="100" autocomplete="address-level2" required /></label>
+                        <label>@T["ui.shipments.region"] <input name="region" value="@(Entered?.Region ?? options.Region)" maxlength="100" autocomplete="address-level1" /></label>
+                    </div>
+                    <label>@T["ui.pickups.phone"] <input name="phone" type="tel" value="@(Entered?.Phone ?? options.Phone)" maxlength="30" autocomplete="tel" required /></label>
+                    @if (options.Kinds is { Count: > 0 } kinds)
+                    {
+                        @* Owner, 2026-12-02: the pieces by kind, optional; when given, the number of pieces is their total. *@
+                        <details class="customer-pickup-kinds" data-pickup-kinds open="@(Entered?.Kinds is { Count: > 0 })">
+                            <summary>@T["ui.pickups.kinds"]</summary>
+                            <p class="customer-portal__hint">@T["ui.pickups.kinds_hint"]</p>
+                            @foreach (CustomerPickupKindDto kind in kinds)
+                            {
+                                <label>@kind.Name <input name="kind.@kind.Id" type="number" min="0" max="200" value="@(Entered?.Kinds?.FirstOrDefault(line => line.ItemTypeId == kind.Id)?.Count)" /></label>
+                            }
+                        </details>
+                    }
+                    <div class="customer-field-duo">
+                        <label>@T["ui.pickups.pieces"] <input name="pieces" type="number" min="1" max="200" value="@(Entered?.Pieces is > 0 ? Entered.Pieces : 1)" required /></label>
+                        <label>@T["ui.pickups.weight"] <input name="weight" inputmode="decimal" value="@Entered?.Weight?.ToString(CultureInfo.InvariantCulture)" /></label>
+                    </div>
+                    <label>@T["ui.pickups.contents"] <input name="contents" value="@Entered?.Contents" maxlength="300" required /></label>
+                    <label>@T["ui.pickups.note"] <input name="note" value="@Entered?.Note" maxlength="300" /></label>
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.pickups.book"]</button>
+                </form>
+            }
+        }
+    }
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter] public CustomerPickupOptionsDto? Options { get; set; }
+
+    [Parameter] public CustomerPickupBody? Entered { get; set; }
+
+    [Parameter] public string Key { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    private string Price(CustomerPickupAreaDto area)
+    {
+        if (area.Fee == "Free")
+        {
+            return T["ui.pickups.free"].Value;
+        }
+
+        string money = area.FeeAmount.ToString("N2", CultureInfo.CurrentCulture) + " " + area.CurrencyCode;
+        string said = Vixly.Shared.Localization.VixlyText.Format(T, area.Fee == "PerPiece" ? "ui.pickups.per_piece" : "ui.pickups.per_pickup", "amount", money);
+        return area.FreeFromPieces is { } pieces
+            ? said + " · " + Vixly.Shared.Localization.VixlyText.Format(T, "ui.pickups.free_from", "pieces", pieces.ToString(CultureInfo.CurrentCulture))
+            : said;
+    }
+
+    private string Cutoff(CustomerPickupAreaDto area)
+    {
+        string time = area.CutoffTime.ToString("t", CultureInfo.CurrentCulture);
+        return area.CutoffDays == 0
+            ? Vixly.Shared.Localization.VixlyText.Format(T, "ui.pickups.cutoff_same_day", "time", time)
+            : Vixly.Shared.Localization.VixlyText.Format(T, "ui.pickups.cutoff_days_before", new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["time"] = time,
+                ["days"] = area.CutoffDays.ToString(CultureInfo.CurrentCulture)
+            });
+    }
+}

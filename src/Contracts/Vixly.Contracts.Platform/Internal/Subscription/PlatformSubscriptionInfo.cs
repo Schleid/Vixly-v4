@@ -34,4 +34,6 @@ public sealed record PlatformSubscriptionInfo(
     string Access,
     PlatformScheduledChangeInfo? ScheduledChange,
     IReadOnlyDictionary<string, int> Limits,
-    IReadOnlyList<string> Features);
+    IReadOnlyList<string> Features,
+    // Owner, 2026-11-19 (P-2, P-3): the change the company asked for, waiting for its invoice to be paid; EffectiveUtc is when it was asked.
+    PlatformScheduledChangeInfo? PendingChange = null);

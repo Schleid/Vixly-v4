@@ -38,6 +38,16 @@ public static class PlatformSubscriptionEventCodes
 
     public const string Renewed = "platform.subscription_history.renewed";
 
+    // Plan and licences (owner, 2026-11-19): a change the company asked for waits for its invoice to be paid; it lapses unpaid;
+    // a scheduled decrease is dropped at renewal while too many devices still hold a licence; licences above the limit are billed.
+    public const string ChangeAwaitingPayment = "platform.subscription_history.change_awaiting_payment";
+
+    public const string PendingChangeLapsed = "platform.subscription_history.pending_change_lapsed";
+
+    public const string ScheduledChangeDropped = "platform.subscription_history.scheduled_change_dropped";
+
+    public const string LicencesTrueUp = "platform.subscription_history.licences_true_up";
+
     public const string CancellationRequested = "platform.subscription_history.cancellation_requested";
 
     public const string Resumed = "platform.subscription_history.resumed";
@@ -61,12 +71,22 @@ public static class PlatformSubscriptionEventCodes
     public const string BlockedForNonPayment = "platform.subscription_history.blocked_for_non_payment";
     public const string BlockLifted = "platform.subscription_history.block_lifted";
 
+    // Shipment cap (owner, 2026-10-29): the shipments above the plan's cap, charged on the next invoice.
+    public const string ShipmentsCharged = "platform.subscription_history.shipments_charged";
+
+    // Owner, 2026-11-27: the first invoice was paid during the trial; the paid period starts when the trial ends.
+    public const string PaidAhead = "platform.subscription_history.paid_ahead";
+
+    // Owner, 2026-11-27: the trial ended with the first invoice paid; the paid period started.
+    public const string TrialConverted = "platform.subscription_history.trial_converted";
+
     public static IReadOnlyList<string> All { get; } = new[]
     {
         StartedTrial, StartedAwaitingPayment, Activated, OfflinePaymentRecorded, TrialExtended, TrialEnded, TrialExpired,
         Changed, ChangeScheduled, ScheduledChangeCancelled, Renewed, CancellationRequested, Resumed, Ended,
         SuspendedWithTenant, RestoredWithTenant, ActivatedNothingDue, DiscountRequested, DiscountApplied, DiscountApproved,
         DiscountRejected, DiscountEnded, ChargeAdded, ChargeCancelled, SetupFeeChanged, PastDue, InvoicePaid,
-        BlockedForNonPayment, BlockLifted
+        BlockedForNonPayment, BlockLifted, ShipmentsCharged, ChangeAwaitingPayment, PendingChangeLapsed, ScheduledChangeDropped, LicencesTrueUp,
+        PaidAhead, TrialConverted
     };
 }

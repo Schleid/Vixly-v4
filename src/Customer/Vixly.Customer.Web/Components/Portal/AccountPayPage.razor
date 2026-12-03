@@ -1,0 +1,83 @@
+﻿@*
+=========================================================
+FILE: AccountPayPage.razor
+
+PURPOSE:
+Pay my account on the portal (credit accounts, owner, 2026-11-11, section 6): how much, then how.
+
+RESPONSIBILITIES:
+- The balance and what is overdue
+- The amount: the balance, what is overdue, or another amount up to the balance
+- One button per way the company offers (card, Zelle, bank transfer)
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- Built for a phone first; Operations checks the amount again
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Contracts.Operations.Billing
+@using Vixly.Contracts.Operations.Customers
+@using Vixly.Customer.Web.Portal
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.account_pay.title"]" SignedIn="true" Error="@Error" ReturnHere="/customer/invoices">
+    @if (Credit is { } credit)
+    {
+        <section class="customer-portal__panel customer-pay">
+            <h2>@T["ui.account_pay.title"]</h2>
+            <dl class="customer-portal__facts">
+                <dt>@T["ui.credit.owed"]</dt><dd>@Money(credit.Owed)</dd>
+                <dt>@T["ui.credit.overdue"]</dt><dd data-overdue="@(credit.Overdue > 0m)">@Money(credit.Overdue)</dd>
+            </dl>
+            @if (credit.Owed <= 0m || Methods.Count == 0)
+            {
+                <p>@T[credit.Owed <= 0m ? "ui.account_pay.nothing_owed" : "ui.account_pay.no_way"]</p>
+            }
+            else
+            {
+                <form method="post" action="/customer/account/pay" class="customer-portal__form customer-account-pay">
+                    <AntiforgeryToken />
+                    <fieldset class="customer-account-pay__amounts">
+                        <legend>@T["ui.account_pay.how_much"]</legend>
+                        <label><input type="radio" name="amount" value="@Plain(credit.Owed)" checked /> @VixlyText.Format(T, "ui.account_pay.balance", "amount", Money(credit.Owed))</label>
+                        @if (credit.Overdue > 0m && credit.Overdue < credit.Owed)
+                        {
+                            <label><input type="radio" name="amount" value="@Plain(credit.Overdue)" /> @VixlyText.Format(T, "ui.account_pay.overdue", "amount", Money(credit.Overdue))</label>
+                        }
+                        <label><input type="radio" name="amount" value="other" checked="@(Other is not null)" /> @T["ui.account_pay.other"]</label>
+                        <label>@VixlyText.Format(T, "ui.account_pay.other_amount", "currency", credit.CurrencyCode) <input name="other" inputmode="decimal" autocomplete="off" value="@Other" /></label>
+                    </fieldset>
+                    <p class="customer-portal__hint">@T["ui.account_pay.hint"]</p>
+                    <div class="customer-pay__methods">
+                        @foreach (string method in Methods)
+                        {
+                            <button type="submit" name="method" value="@method" class="vx-button vx-button--primary">@T["ui.pay.method." + method]</button>
+                        }
+                    </div>
+                </form>
+            }
+            <p><a data-vx-return="off" href="@Return.Href("/customer/invoices#account")">@Return.Label(T["ui.account_pay.back"])</a></p>
+        </section>
+    }
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter] public CustomerCreditAccountDto? Credit { get; set; }
+
+    // The other amount typed, shown again after a refusal.
+    [Parameter] public string? Other { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    // The ways the company offers here, in the portal's order: Zelle, bank transfer, card.
+    private IReadOnlyList<string> Methods => (Credit?.Methods ?? Array.Empty<string>())
+        .OrderBy(method => method switch { CustomerPayMethods.Zelle => 0, CustomerPayMethods.BankTransfer => 1, _ => 2 }).ToList();
+
+    private string Money(decimal amount) => amount.ToString("N2", CultureInfo.CurrentCulture) + " " + Credit?.CurrencyCode;
+
+    private static string Plain(decimal amount) => amount.ToString("0.00", CultureInfo.InvariantCulture);
+}

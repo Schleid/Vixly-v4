@@ -11,6 +11,7 @@ using Vixly.Platform.Application.UseCases.Licensing.GetPlatformPortalAccess;
 using Vixly.Platform.Application.UseCases.Licensing.RequestPlatformFirstDeviceLink;
 using Vixly.Platform.Application.UseCases.Subscriptions;
 using Vixly.Platform.Application.UseCases.TenantAccount;
+using Vixly.Platform.Application.UseCases.TenantAccount.CancelTenantScheduledChange;
 using Vixly.Platform.Application.UseCases.TenantAccount.ChangeTenantSubscription;
 using Vixly.Platform.Application.UseCases.TenantAccount.CreateTenantPayLink;
 using Vixly.Platform.Application.UseCases.TenantAccount.GetPlatformEntitlementsBatch;
@@ -121,7 +122,30 @@ public sealed class PlatformTenantAccountUseCaseTests
             new ChangeTenantSubscriptionRequest { PlatformPlanId = subscription.PlatformPlanId, Term = PlatformSubscriptionTerm.Monthly, Licences = 5 }, CancellationToken.None);
         Assert.True(done.Succeeded, done.Error?.Code);
         Assert.Equal(5, done.Quote!.Licences);
-        Assert.Contains(_kit.Kit.Tenants.Store.AuditEntries, entry => entry.ActionCode == "platform.subscriptions.changed" && entry.AfterJson!.Contains("ops-user-1", StringComparison.Ordinal));
+        // Owner, 2026-11-19 (P-2): the licences count once the change invoice is paid.
+        Assert.Equal(3, subscription.Licences);
+        Assert.Equal(5, subscription.PendingChange!.TargetLicences);
+        Assert.Contains(_kit.Kit.Tenants.Store.AuditEntries, entry => entry.ActionCode == "platform.subscriptions.change_awaiting_payment" && entry.AfterJson!.Contains("ops-user-1", StringComparison.Ordinal));
+    }
+
+    // Owner, 2026-11-19 (P-4): fewer licences wait for the renewal; the company may cancel that change itself.
+    [Fact]
+    public async Task ScheduledDecrease_CanBeCancelledByTheCompany_OwnerOrAdminWithTheSecondFactor()
+    {
+        (PlatformTenant tenant, PlatformSubscription subscription) = _kit.Tenant(licences: 4);
+        ChangeTenantSubscriptionUseCase change = new(_kit.Kit.Subscriptions(), _kit.Kit.Tenants.Store);
+        CancelTenantScheduledChangeUseCase cancel = new(_kit.Kit.Subscriptions(), _kit.Kit.Tenants.Store);
+
+        var scheduled = await change.ExecuteAsync(As(tenant.Id, PlatformTenantActorRole.Admin),
+            new ChangeTenantSubscriptionRequest { PlatformPlanId = subscription.PlatformPlanId, Term = PlatformSubscriptionTerm.Monthly, Licences = 3 }, CancellationToken.None);
+        Assert.True(scheduled.Succeeded, scheduled.Error?.Code);
+        Assert.NotNull(subscription.ScheduledChange);
+
+        Assert.Equal("platform.common.role_not_allowed", (await cancel.ExecuteAsync(As(tenant.Id, PlatformTenantActorRole.Staff), new CancelTenantScheduledChangeRequest(), CancellationToken.None)).Error?.Code);
+        Assert.False((await cancel.ExecuteAsync(As(tenant.Id, PlatformTenantActorRole.Owner, stepUp: false), new CancelTenantScheduledChangeRequest(), CancellationToken.None)).Succeeded);
+        Assert.True((await cancel.ExecuteAsync(As(tenant.Id, PlatformTenantActorRole.Owner), new CancelTenantScheduledChangeRequest(), CancellationToken.None)).Succeeded);
+        Assert.Null(subscription.ScheduledChange);
+        Assert.Equal("platform.subscriptions.no_scheduled_change", (await cancel.ExecuteAsync(As(tenant.Id, PlatformTenantActorRole.Owner), new CancelTenantScheduledChangeRequest(), CancellationToken.None)).Error?.Code);
     }
 
     [Fact]

@@ -1,0 +1,88 @@
+﻿@*
+=========================================================
+FILE: ClaimRecoveriesPanel.razor
+
+PURPOSE:
+The claims the company makes on the case (Slice 5B step 2, design section 5: one incident, several claims; recoveries).
+
+RESPONSIBILITIES:
+- Each: the party, its claim number, asked and received, the notice deadline, where it stands; record a change
+- The claims Vixly proposes (the customer's cover, the operations policy, the carrier), added in one click
+- Add one by hand: the party, the policy it is under, the name, the reference, the amount, the notice deadline
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- No one is paid twice: a recovery the insurer pursues itself is not counted as the company's
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="recoveries">
+    <h2>@T["ui.claims.recoveries"]</h2>
+    @foreach (OperationsClaimRecovery recovery in Claim.Recoveries)
+    {
+        <form method="post" action="/staff/claims/@Claim.Id/recoveries" class="ops-editor__form ops-claim-recovery">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <input type="hidden" name="recovery" value="@recovery.Id" />
+            <p class="ops-editor__form-span-full"><strong>@T["ui.claims.party." + recovery.Party]</strong> · @recovery.PartyName · @T["ui.claims.asked"]: @ClaimWords.Money(recovery.Asked, Claim.CurrencyCode)</p>
+            <label>@T["ui.claims.recovery_status"]
+                <select name="status">
+                    @foreach (OperationsClaimRecoveryStatus status in Enum.GetValues<OperationsClaimRecoveryStatus>()) { <option value="@status" selected="@(status == recovery.Status)">@T["ui.claims.recovery_status." + status]</option> }
+                </select>
+            </label>
+            <label>@T["ui.claims.their_reference"] <input name="reference" maxlength="@OperationsClaimLimits.ReferenceMaxLength" value="@recovery.Reference" /></label>
+            <label>@T["ui.claims.received"] <input name="received" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(recovery.Received)" /></label>
+            <label>@T["ui.claims.notice_by"] <input type="date" name="noticeBy" value="@recovery.NoticeBy?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" /></label>
+            <label class="ops-checkbox-label"><input type="checkbox" name="pursued" value="true" checked="@recovery.PursuedByInsurer" /> @T["ui.claims.pursued_by_insurer"]</label>
+            @if (Claim.Status != OperationsClaimStatus.Closed) { <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--secondary">@T["ui.editor.save"]</button></div> }
+        </form>
+    }
+
+    @if (Claim.Status != OperationsClaimStatus.Closed)
+    {
+        @if (Case.Proposals.Count > 0)
+        {
+            <form method="post" action="/staff/claims/@Claim.Id/recoveries" class="ops-claim-proposals">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <input type="hidden" name="propose" value="true" />
+                <p>@T["ui.claims.proposed"]</p>
+                <ul>
+                    @foreach (OperationsClaimProposal proposal in Case.Proposals) { <li>@T["ui.claims.party." + proposal.Party] · @proposal.PartyName · @ClaimWords.Money(proposal.Asked, Claim.CurrencyCode)</li> }
+                </ul>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.claims.add_proposed"]</button>
+            </form>
+        }
+        <h3>@T["ui.claims.add_recovery_title"]</h3>
+        <form method="post" action="/staff/claims/@Claim.Id/recoveries" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <label>@T["ui.claims.party"]
+                <select name="party" required>
+                    @foreach (OperationsClaimRecoveryParty party in Enum.GetValues<OperationsClaimRecoveryParty>()) { <option value="@party">@T["ui.claims.party." + party]</option> }
+                </select>
+            </label>
+            @if (Case.Policies.Count > 0)
+            {
+                <label>@T["ui.claims.policy"]
+                    <select name="policy">
+                        <option value="">@T["ui.claims.no_policy"]</option>
+                        @foreach (Vixly.Operations.Domain.Insurance.OperationsInsurancePolicy policy in Case.Policies) { <option value="@policy.Id">@policy.Name</option> }
+                    </select>
+                </label>
+            }
+            <label>@T["ui.claims.party_name"] <input name="name" maxlength="@OperationsClaimLimits.NameMaxLength" required /></label>
+            <label>@T["ui.claims.their_reference"] <input name="reference" maxlength="@OperationsClaimLimits.ReferenceMaxLength" /></label>
+            <label>@T["ui.claims.asked"] <input name="asked" inputmode="decimal" maxlength="20" required /></label>
+            <label>@T["ui.claims.notice_by"] <input type="date" name="noticeBy" /></label>
+            <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.add_recovery"]</button></div>
+        </form>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+}

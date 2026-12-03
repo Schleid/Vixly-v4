@@ -36,7 +36,8 @@ public sealed class PlatformInvoiceIssuer
         DateTimeOffset? periodStartUtc,
         DateTimeOffset? periodEndUtc,
         IReadOnlyList<PlatformInvoiceDraftLine> lines,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DateTimeOffset? dueUtc = null)
     {
         ArgumentNullException.ThrowIfNull(tenant);
         ArgumentNullException.ThrowIfNull(lines);
@@ -62,7 +63,8 @@ public sealed class PlatformInvoiceIssuer
             periodStartUtc,
             periodEndUtc,
             taxed,
-            _billing.UtcNow);
+            _billing.UtcNow,
+            dueUtc);
 
         _billing.Invoices.Add(issue.Invoice);
         _billing.Record(null, issue.Invoice, issue.Event, "platform.billing.invoice_issued", null);

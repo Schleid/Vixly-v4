@@ -1,0 +1,108 @@
+﻿@*
+=========================================================
+FILE: TrainingDataPage.razor
+
+PURPOSE:
+Settings → Training data (owner, 2026-11-06): load four weeks of practice data into a training company, and reset it after each training.
+
+RESPONSIBILITIES:
+- Say how the last load or reset ended, or that one is running
+- Show the portal passwords once, to the administrator who ran the load
+- Offer the load on an empty company, the reset (typing the company's address) otherwise
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Staging only, for a company Control tags `training`; the endpoints refuse everywhere else
+=========================================================
+*@
+@using Vixly.Operations.Web.Hosting.Training
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.training.title"]" Company="@Company" Section="training_data" Error="@Error" Info="@Info">
+    <p class="ops-editor__hint">@T["ui.training.intro"]</p>
+    @if (Run is { } run)
+    {
+        <section class="ops-editor__panel" aria-labelledby="training-last">
+            <h2 id="training-last">@T["ui.training.last"]</h2>
+            @if (run.Running)
+            {
+                <p>@VixlyText.Format(T, "ui.training.running", "time", run.StartedUtc.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture))</p>
+                <div class="ops-editor__actions">
+                    <a class="vx-button vx-button--secondary" href="/staff/settings/training-data">@T["ui.training.refresh"]</a>
+                </div>
+            }
+            else if (run.StoppedAt is not null)
+            {
+                <p class="ops-editor__notice">@VixlyText.Format(T, "ui.training.stopped", new Dictionary<string, object> { ["step"] = run.StoppedAt, ["code"] = Words(run.StoppedCode) })</p>
+            }
+            else
+            {
+                <p>@VixlyText.Format(T, "ui.training.done", new Dictionary<string, object>
+                {
+                    ["time"] = (run.FinishedUtc ?? run.StartedUtc).ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture), ["customers"] = run.Customers,
+                    ["shipments"] = run.Shipments
+                })</p>
+            }
+        </section>
+    }
+    @if (Logins.Count > 0)
+    {
+        <section class="ops-editor__panel" aria-labelledby="training-logins">
+            <h2 id="training-logins">@T["ui.training.logins"]</h2>
+            <p class="ops-editor__notice">@T["ui.training.logins_once"]</p>
+            <table class="ops-editor__table">
+                <thead><tr><th scope="col">@T["ui.training.name"]</th><th scope="col">@T["ui.training.email"]</th><th scope="col">@T["ui.training.password"]</th></tr></thead>
+                <tbody>
+                    @foreach (OperationsTrainingLogin login in Logins)
+                    {
+                        <tr><td>@login.Name</td><td>@login.Email</td><td><code>@login.Password</code></td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+    @if (Run is not { Running: true })
+    {
+        @if (Empty)
+        {
+            <form method="post" action="/staff/settings/training-data/load" class="ops-editor__panel ops-training-data__form">
+                <AntiforgeryToken />
+                <p>@T["ui.training.load_hint"]</p>
+                <div class="ops-editor__actions">
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.training.load"]</button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <form method="post" action="/staff/settings/training-data/reset" class="ops-editor__panel ops-training-data__form">
+                <AntiforgeryToken />
+                <p>@VixlyText.Format(T, "ui.training.reset_hint", "slug", Slug)</p>
+                <div class="ops-training-data__reset-row">
+                    <label>@T["ui.training.type_slug"] <input name="slug" autocomplete="off" required size="24" /></label>
+                    <button type="submit" class="vx-button vx-button--danger">@T["ui.training.reset"]</button>
+                </div>
+            </form>
+        }
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsTrainingRun? Run { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsTrainingLogin> Logins { get; set; } = Array.Empty<OperationsTrainingLogin>();
+
+    [Parameter] public bool Empty { get; set; }
+
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    // Why a step stopped, in words when the code has a text ("Stopped at warehouse CAY: …"); the bare code otherwise.
+    private string Words(string? code) => code is null ? string.Empty
+        : T[code] is { ResourceNotFound: false } text ? text.Value.TrimEnd('.') : code;
+}

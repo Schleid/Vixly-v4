@@ -8,6 +8,7 @@ using Vixly.Platform.Application.UseCases.Billing;
 using Vixly.Platform.Application.UseCases.Collections;
 using Vixly.Platform.Application.UseCases.Payments;
 using Vixly.Platform.Application.UseCases.Departments;
+using Vixly.Platform.Application.UseCases.Leads;
 using Vixly.Platform.Application.UseCases.Legal;
 using Vixly.Platform.Application.UseCases.Licensing;
 using Vixly.Platform.Application.UseCases.Plans;
@@ -71,11 +72,14 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<PlatformSalesAdministration>();
         services.AddScoped<IPlatformOutboxHandler, PlatformApprovalRequestHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformDiscountEndingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformLicenceNoticeHandler>();
         services.AddScoped<PlatformBillingAdministration>();
         services.AddScoped<PlatformInvoiceIssuer>();
         services.AddScoped<PlatformBillingClock>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionStartedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionStatusBillingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionEndedBillingHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionTrialExtendedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionChangedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformSubscriptionRenewedBillingHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformBillingDocumentMailHandler>();
@@ -87,6 +91,9 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<IPlatformOutboxHandler, PlatformRegistrationPaidHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformCardProblemMailHandler>();
         services.AddScoped<PlatformCollectionsAdministration>();
+        services.AddScoped<Vixly.Platform.Application.CompanyData.PlatformCompanyDataRules>();
+        services.AddScoped<Vixly.Platform.Application.CompanyData.PlatformCompanyDataClock>();
+        services.AddScoped<IPlatformOutboxHandler, Vixly.Platform.Application.CompanyData.PlatformCompanyDataNoticeHandler>();
         services.AddScoped<PlatformCollectionsClock>();
         services.AddScoped<IPlatformOutboxHandler, PlatformCollectionsNoticeHandler>();
         services.AddScoped<PlatformLicensingAdministration>();
@@ -101,6 +108,34 @@ public static class PlatformApplicationServiceCollectionExtensions
 
         // Public event feed (Slice 9, D-K3): one handler per source type.
         services.AddScoped<PlatformEventFeedClock>();
+
+        // Contact requests from the public site (Stage 2, D-U3).
+        services.AddScoped<PlatformLeadAdministration>();
+        services.AddScoped<PlatformSalesLeadClock>();
+        services.AddScoped<Vixly.Platform.Application.Identity.PlatformSignInCleanupClock>();
+
+        // Job records (owner, 2026-10-23): each clock step's run, kept 90 days.
+        services.AddScoped<Vixly.Platform.Application.Jobs.PlatformJobRecorder>();
+        services.AddScoped<Vixly.Platform.Application.Jobs.PlatformJobRunClock>();
+
+        // Maintenance windows (Control backlog 2026-10-22, section 1).
+        services.AddScoped<Vixly.Platform.Application.Maintenance.PlatformMaintenanceAdministration>();
+        services.AddScoped<Vixly.Platform.Application.Maintenance.PlatformEdgeMaintenance>();
+        services.AddScoped<Vixly.Platform.Application.Maintenance.PlatformEdgeMaintenanceClock>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformEdgeMaintenanceHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformSalesLeadMailHandler>();
+
+        // Sales feed to TechOS (contract version 1, 2026-11-02): history rows become signed sale events.
+        services.AddScoped<Vixly.Platform.Application.SalesFeed.PlatformSalesFeedRecorder>();
+        services.AddScoped<PlatformRenewalReminderClock>();
+        services.AddScoped<Vixly.Platform.Application.SalesFeed.PlatformSalesFeedSender>();
+        services.AddScoped<Vixly.Platform.Application.SalesFeed.PlatformSalesFeedClock>();
+        services.AddScoped<IPlatformOutboxHandler, Vixly.Platform.Application.SalesFeed.PlatformSalesFeedAlertHandler>();
+
+        // Company change requests (B12, D-T8).
+        services.AddScoped<PlatformTenantChanges>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformTenantChangeSubmittedHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformTenantChangeDecidedHandler>();
 
         foreach (string messageType in PlatformPublicEvents.SourceTypes)
         {

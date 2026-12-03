@@ -43,6 +43,7 @@ public sealed class PlatformEntitlementsReader
         PlatformPlanVersion? version = plan?.Versions.FirstOrDefault(item => item.Id == subscription!.PlanVersionId);
         IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(platformTenantId, version, null, cancellationToken);
         PlatformNonPaymentInfo? nonPayment = null;
+        Vixly.Platform.Domain.Subscriptions.PlatformSubscriptionAccessRules rules = await _administration.AccessRulesAsync(cancellationToken);
 
         if (subscription?.Status is PlatformSubscriptionStatus.BlockedForNonPayment or PlatformSubscriptionStatus.PendingPayment)
         {
@@ -50,7 +51,11 @@ public sealed class PlatformEntitlementsReader
             nonPayment = new PlatformNonPaymentInfo(
                 subscription.BlockedUtc,
                 due.GroupBy(item => item.CurrencyCode).Select(group => new PlatformMoneyItem(group.Key, group.Sum(item => item.Balance))).OrderBy(item => item.CurrencyCode).ToArray(),
-                due.Count > 0);
+                due.Count > 0)
+            {
+                SinceUtc = subscription.UnpaidSinceUtc,
+                PaymentRequiredFromUtc = subscription.PaymentRequiredFromUtc(rules)
+            };
         }
 
         // Terms overdue: the tenant's staff are read-only until the owner accepts (Slice 8, owner D-Lg6).
@@ -59,12 +64,14 @@ public sealed class PlatformEntitlementsReader
         return new PlatformTenantEntitlements(
             platformTenantId,
             subscription?.Status,
-            PlatformLegalGate.Cap(subscription?.AccessAt(_administration.UtcNow, await _administration.AccessRulesAsync(cancellationToken)) ?? PlatformSubscriptionAccess.None, legal),
+            PlatformLegalGate.Cap(subscription?.AccessAt(_administration.UtcNow, rules) ?? PlatformSubscriptionAccess.None, legal),
             version?.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray() ?? Array.Empty<PlatformPlanFeature>(),
             limits.ToDictionary(item => item.Kind, item => item.Effective),
             nonPayment,
             legal.Status is Vixly.Platform.Domain.Legal.PlatformLegalStatus.Due or Vixly.Platform.Domain.Legal.PlatformLegalStatus.Overdue
                 ? new PlatformLegalInfo(legal.Status, legal.DeadlineUtc, legal.RequiredVersion)
-                : null);
+                : null,
+            version?.ExtraShipmentPrice ?? 0m,
+            plan?.CurrencyCode);
     }
 }

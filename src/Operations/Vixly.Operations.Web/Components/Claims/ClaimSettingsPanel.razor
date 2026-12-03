@@ -1,0 +1,42 @@
+﻿@*
+=========================================================
+FILE: ClaimSettingsPanel.razor
+
+PURPOSE:
+The company's claim settings, on the insurance page (Slice 5B step 2; owner I-2 and I-5, all optional).
+
+RESPONSIBILITIES:
+- The amount a handler settles without approval (blank: every settlement is approved)
+- The deadline to claim per kind, in days (blank: none); a late claim is accepted and flagged
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsInsuranceEndpoints posts it
+- Shown only to whoever manages insurance (owner, 2026-11-06: settings only for people with the right); a new amount asks for a fresh confirmation
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="claims-settings-panel" aria-labelledby="claims-settings-title" data-tab-label="@T["ui.claims.settings"]">
+    <h2 id="claims-settings-title">@T["ui.claims.settings"]</h2>
+    <form method="post" action="/staff/insurance/claims-settings" class="ops-editor__form" style="max-width: 36rem;">
+        <AntiforgeryToken />
+        <label class="ops-editor__form-span-full">@VixlyText.Format(T, "ui.claims.settings.limit", "currency", Currency)
+            <input name="limit" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(Settings?.ClaimApprovalLimit)" />
+        </label>
+        <p class="ops-editor__hint ops-editor__form-span-full">@T["ui.claims.settings.limit_hint"]</p>
+        <label>@T["ui.claims.settings.loss_days"] <input name="lossDays" type="number" min="1" max="@OperationsClaimLimits.MaxDeadlineDays" value="@Settings?.ClaimLossDays" /></label>
+        <label>@T["ui.claims.settings.damage_days"] <input name="damageDays" type="number" min="1" max="@OperationsClaimLimits.MaxDeadlineDays" value="@Settings?.ClaimDamageDays" /></label>
+        <label>@T["ui.claims.settings.shortage_days"] <input name="shortageDays" type="number" min="1" max="@OperationsClaimLimits.MaxDeadlineDays" value="@Settings?.ClaimShortageDays" /></label>
+        <label>@T["ui.claims.settings.delay_days"] <input name="delayDays" type="number" min="1" max="@OperationsClaimLimits.MaxDeadlineDays" value="@Settings?.ClaimDelayDays" /></label>
+        <p class="ops-editor__hint ops-editor__form-span-full">@T["ui.claims.settings.days_hint"]</p>
+        <label class="ops-checkbox-label ops-editor__form-span-full"><input type="checkbox" name="portal" value="true" checked="@(Settings?.ClaimsOnPortal == true)" /> @T["ui.claims.settings.portal"]</label>
+        <p class="ops-editor__hint ops-editor__form-span-full">@T["ui.claims.settings.portal_hint"]</p>
+        <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></div>
+    </form>
+</section>
+
+@code {
+    [Parameter] public Vixly.Operations.Domain.Settings.OperationsTenantSettings? Settings { get; set; }
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+}

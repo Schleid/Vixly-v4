@@ -73,8 +73,9 @@ public sealed class ChangeTenantSubscriptionUseCase
 
         try
         {
-            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow);
-            change = subscription.Apply(quote, current.Code, null, _administration.UtcNow);
+            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow, byCompany: true);
+            // Owner, 2026-11-19 (P-2, P-3): what the company buys counts once its invoice is paid.
+            change = subscription.Apply(quote, current.Code, null, _administration.UtcNow, payFirst: true);
         }
         catch (DomainException exception)
         {
@@ -84,10 +85,11 @@ public sealed class ChangeTenantSubscriptionUseCase
         _administration.RecordChange(
             null,
             subscription,
-            target.Id == subscription.PlatformPlanId ? target : current,
+            target.Id == subscription.PlatformPlanId || change.EventCode == PlatformSubscriptionEventCodes.ChangeAwaitingPayment ? target : current,
             change,
             null,
-            quote.Timing == PlatformSubscriptionChangeTiming.Now ? "platform.subscriptions.changed" : "platform.subscriptions.change_scheduled",
+            change.EventCode == PlatformSubscriptionEventCodes.ChangeAwaitingPayment ? "platform.subscriptions.change_awaiting_payment"
+                : quote.Timing == PlatformSubscriptionChangeTiming.Now ? "platform.subscriptions.changed" : "platform.subscriptions.change_scheduled",
             quote.ChargeNow,
             context);
 

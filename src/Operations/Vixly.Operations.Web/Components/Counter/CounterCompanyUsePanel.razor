@@ -1,0 +1,54 @@
+﻿@*
+=========================================================
+FILE: CounterCompanyUsePanel.razor
+
+PURPOSE:
+A company shipment's clearing at the counter (owner, 2026-11-05, C-4 and C-5): priced, then cleared as company use by someone else.
+
+RESPONSIBILITIES:
+- Say who asked, who cleared or who refused it
+- Let the clerk ask for company use while nobody has
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Nothing for a customer's shipment
+=========================================================
+*@
+@if (State is { } companyUse)
+{
+    @* Owner, 2026-11-05 (C-4, C-5): priced, then cleared as company use by someone else. *@
+    <section class="ops-editor__panel ops-counter__company-use" aria-labelledby="company-use-title">
+        <h2 id="company-use-title">@T["ui.counter.company_use"]</h2>
+        @if (companyUse.ClearedBy is { } cleared)
+        {
+            <p class="ops-editor__notice">@VixlyText.Format(T, "ui.counter.company_use_cleared", "name", cleared)</p>
+        }
+        else if (companyUse.RequestedBy is { } requested && companyUse.RefusedBy is null)
+        {
+            <p class="ops-editor__notice">@VixlyText.Format(T, "ui.counter.company_use_requested", new Dictionary<string, object> { ["name"] = requested, ["reason"] = companyUse.Reason ?? string.Empty })</p>
+        }
+        else if (companyUse.RefusedBy is { } refused)
+        {
+            <p class="ops-editor__notice">@VixlyText.Format(T, "ui.counter.company_use_refused", "name", refused)</p>
+        }
+        @if (companyUse.CanRequest)
+        {
+            <form method="post" action="/staff/counter/shipments/@ShipmentId/company-use" class="ops-editor__inline">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <label>@T["ui.counter.company_use_reason"] <input name="reason" maxlength="500" required size="40" /></label>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.counter.company_use_request"]</button>
+            </form>
+            <p class="ops-editor__hint">@T["ui.counter.company_use_hint"]</p>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter] public Guid ShipmentId { get; set; }
+
+    // None for a customer's shipment.
+    [Parameter] public Vixly.Operations.Application.Counter.OperationsCompanyUseState? State { get; set; }
+}

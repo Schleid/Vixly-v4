@@ -1,0 +1,94 @@
+﻿@*
+=========================================================
+FILE: ClaimDecisionPanel.razor
+
+PURPOSE:
+The decision on the customer's claim and its settlement (Slice 5B step 2, design section 5; owner I-2 for the approval).
+
+RESPONSIBILITIES:
+- Decide: accepted in full, in part, or denied; the deductible, the depreciation or limit applied, the amount offered, the reason the customer sees
+- Above the company's approval amount (or with none set): approved first by someone with the approval right, who may also settle
+- Settle: credit on account, refund or another way, the amount and a reference
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The money itself goes through Finance: recorded here only
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="decision">
+    <h2>@T["ui.claims.decision"]</h2>
+    @if (Claim.Outcome is { } outcome)
+    {
+        <dl class="ops-facts-grid">
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.outcome"]</dt><dd>@T["ui.claims.outcome." + outcome]</dd></div>
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.deductible"]</dt><dd>@ClaimWords.Money(Claim.Deductible, Claim.CurrencyCode)</dd></div>
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.reduction"]</dt><dd>@ClaimWords.Money(Claim.Reduction, Claim.CurrencyCode)</dd></div>
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.offered"]</dt><dd><strong>@ClaimWords.Money(Claim.Offered, Claim.CurrencyCode)</strong></dd></div>
+            @if (Claim.ApprovedByUserId is { } approver)
+            {
+                <div class="ops-facts-grid__item"><dt>@T["ui.claims.approved_by"]</dt><dd>@Case.People.GetValueOrDefault(approver) · @ClaimWords.Money(Claim.ApprovedAmount, Claim.CurrencyCode)</dd></div>
+            }
+            @if (Claim.SettledAmount is { } settled)
+            {
+                <div class="ops-facts-grid__item"><dt>@T["ui.claims.settled"]</dt><dd>@ClaimWords.Money(settled, Claim.CurrencyCode) · @T["ui.claims.method." + Claim.SettlementMethod] @Claim.SettlementReference</dd></div>
+            }
+        </dl>
+        <p class="ops-editor__hint">@T["ui.claims.reason_seen"]: @Claim.DecisionReason</p>
+    }
+
+    @if (!Claim.IsFinished)
+    {
+        <form method="post" action="/staff/claims/@Claim.Id/decide" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <label>@T["ui.claims.outcome"]
+                <select name="outcome" required>
+                    @foreach (OperationsClaimOutcome choice in Enum.GetValues<OperationsClaimOutcome>()) { <option value="@choice" selected="@(choice == Claim.Outcome)">@T["ui.claims.outcome." + choice]</option> }
+                </select>
+            </label>
+            <label>@T["ui.claims.deductible"] <input name="deductible" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(Claim.Deductible)" /></label>
+            <label>@T["ui.claims.reduction"] <input name="reduction" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(Claim.Reduction)" /></label>
+            <label>@T["ui.claims.offered"] <input name="offered" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(Claim.Offered)" placeholder="@T["ui.claims.offered_placeholder"]" /></label>
+            <label class="ops-editor__form-span-full">@T["ui.claims.reason_seen"] <textarea name="reason" maxlength="@OperationsClaimLimits.ReasonMaxLength" rows="2" required>@Claim.DecisionReason</textarea></label>
+            <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.claims.decide"]</button></div>
+        </form>
+    }
+
+    @if (Claim.Status == OperationsClaimStatus.Decided && Claim.Offered is > 0)
+    {
+        @if (Case.NeedsApproval)
+        {
+            <p class="ops-editor__hint">@(Case.ApprovalLimit is { } limit ? VixlyText.Format(T, "ui.claims.approval_above", "amount", limit.ToString("N2", CultureInfo.CurrentCulture)) : T["ui.claims.approval_always"].Value)</p>
+            @if (Case.CanApprove)
+            {
+                <form method="post" action="/staff/claims/@Claim.Id/settle">
+                    <AntiforgeryToken />
+                    <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                    <input type="hidden" name="approve" value="true" />
+                    <button type="submit" class="vx-button vx-button--primary">@VixlyText.Format(T, "ui.claims.approve", "amount", ClaimWords.Money(Claim.Offered, Claim.CurrencyCode))</button>
+                </form>
+            }
+        }
+        <form method="post" action="/staff/claims/@Claim.Id/settle" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <label>@T["ui.claims.method"]
+                <select name="method" required>
+                    @foreach (OperationsClaimSettlementMethod method in Enum.GetValues<OperationsClaimSettlementMethod>()) { <option value="@method">@T["ui.claims.method." + method]</option> }
+                </select>
+            </label>
+            <label>@T["ui.claims.amount"] <input name="amount" inputmode="decimal" maxlength="20" required value="@ClaimWords.Field(Claim.Offered)" /></label>
+            <label>@T["ui.claims.settlement_reference"] <input name="reference" maxlength="@OperationsClaimLimits.ReferenceMaxLength" /></label>
+            <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.claims.settle"]</button></div>
+        </form>
+        <p class="ops-editor__hint">@T["ui.claims.settle_hint"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+}

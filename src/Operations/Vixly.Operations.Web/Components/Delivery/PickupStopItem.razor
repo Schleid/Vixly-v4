@@ -1,0 +1,168 @@
+﻿@*
+=========================================================
+FILE: PickupStopItem.razor
+
+PURPOSE:
+A door pickup stop on a route (door pickup design 2026-12-01, section 4.6): where, when, what, and how it went.
+
+RESPONSIBILITIES:
+- Show the sender's address and phone, the hours, the pieces and what is picked up, the shipment it is for
+- Once done: picked up (by whom, how many pieces, proofs) or missed (why)
+- While planned: move it up or down, or take it off the route; while out: the picked-up and missed forms
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The forms post to the stop's own address like a delivery, so the phone keeps them offline; "outcome" says picked_up or missed
+- Nothing is collected at the door: the fee goes on the shipment's invoice
+=========================================================
+*@
+@using Vixly.Operations.Domain.Collections
+@inject IStringLocalizer<OperationsText> T
+
+<h3>
+    <span class="ops-delivery__sequence">@Stop.Sequence</span>
+    <span class="ops-editor__code">@Stop.Number</span>
+    <span class="ops-editor__status" data-status="pickup">@T["ui.delivery.pickup_badge"]</span>
+    <span class="ops-editor__status" data-status="@OperationsDeliveryWords.Status(Stop.Status)">@T["ui.delivery.pickup_status." + Stop.Status]</span>
+</h3>
+<p>@Stop.AddressLine</p>
+@if (Stop.RecipientPhone is { } phone) { <p><a href="tel:@phone">@Vixly.Shared.Localization.VixlyPhone.International(phone)</a></p> }
+<p>
+    @if (Stop.Window is { } window) { <span>@window · </span> }
+    @VixlyText.Format(T, "ui.delivery.pieces_line", "count", Stop.Parcels) · @Stop.Contents
+    @if (Stop.ShipmentNumber is { } shipment) { <span> · @T["ui.pickup.shipment"] @shipment</span> }
+</p>
+@if (Stop.PickupNote is { } note) { <p class="ops-editor__hint">@note</p> }
+@if (Stop.Status == OperationsStopStatus.Delivered)
+{
+    <p>@VixlyText.Format(T, "ui.delivery.picked_up_line", new Dictionary<string, object> { ["name"] = Stop.ReceiverName ?? string.Empty, ["count"] = Stop.PiecesTaken ?? Stop.Parcels, ["date"] = OperationsDispatchWords.Time(Stop.DoneUtc, TimeZone) })
+        @if (Stop.Signed) { <span> · @T["ui.pickup.signed"]</span> }
+        @if (Stop.FromSheet) { <span> · @T["ui.delivery.from_sheet"]</span> }
+        @if (Stop.Photographed) { <span> · @T["ui.pickup.photographed"]</span> }
+        @if (Stop.Due > 0m) { <span> · @VixlyText.Format(T, "ui.delivery.paid_at_door_line", "amount", OperationsDeliveryWords.Amount(Stop.Due) + " " + Stop.CurrencyCode)</span> }
+    </p>
+}
+else if (Stop.Status == OperationsStopStatus.Failed)
+{
+    <p>@VixlyText.Format(T, "ui.delivery.missed_line", new Dictionary<string, object> { ["reason"] = T["ui.door_pickups.miss." + Stop.FailureReason].Value, ["date"] = OperationsDispatchWords.Time(Stop.DoneUtc, TimeZone) })
+        @if (Stop.Note is not null) { <span> — @Stop.Note</span> }
+    </p>
+}
+@if (Reorder)
+{
+    <form method="post" action="/staff/delivery/routes/@RouteId/stops" class="ops-editor__inline">
+        <AntiforgeryToken />
+        <input type="hidden" name="stop" value="@Stop.Id" />
+        <button type="submit" name="action" value="up" class="vx-button vx-button--secondary" disabled="@(Stop.Sequence == 1)">@T["ui.delivery.up"]</button>
+        <button type="submit" name="action" value="down" class="vx-button vx-button--secondary" disabled="@Last">@T["ui.delivery.down"]</button>
+        <button type="submit" name="action" value="remove" class="vx-button vx-button--secondary">@T["ui.delivery.remove"]</button>
+    </form>
+}
+@if (CanRecord)
+{
+    <details class="ops-delivery__record">
+        <summary>@T["ui.delivery.record_picked_up"]</summary>
+        <form method="post" action="/staff/delivery/routes/@RouteId/stops/@Stop.Id" enctype="multipart/form-data" class="ops-editor__form" data-signature-pad="@(Signature ? "on" : null)">
+            <AntiforgeryToken />
+            <input type="hidden" name="outcome" value="picked_up" />
+            <div class="ops-form-grid ops-form-grid--2col">
+                <label class="ops-field">
+                    <span class="ops-label-text">@T["ui.delivery.sender"]</span>
+                    <input name="sender" class="ops-field__control" maxlength="@OperationsPickupRelease.NameMaxLength" autocomplete="off" required />
+                </label>
+                <label class="ops-field">
+                    <span class="ops-label-text">@T["ui.delivery.pieces_taken"]</span>
+                    <input name="pieces" type="number" min="1" max="@OperationsCollectionRequest.MaxPieces" class="ops-field__control" value="@Stop.Parcels" required />
+                </label>
+            </div>
+            @if (!Sheet && Proofs.HasFlag(OperationsDeliveryProofs.Photo))
+            {
+                <label class="ops-field">
+                    <span class="ops-label-text">@T["ui.delivery.photo"]</span>
+                    <input name="photo" class="ops-field__control ops-file-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment" required />
+                </label>
+            }
+            @if (Signature)
+            {
+                <div class="ops-field">
+                    <span class="ops-label-text">@T["ui.pickup.sign_here"]</span>
+                    <input type="hidden" name="signature" />
+                    <canvas width="600" height="160" aria-label="@T["ui.pickup.sign_here"]"></canvas>
+                    <div class="ops-signature-actions">
+                        <button type="button" class="vx-button vx-button--secondary vx-button--sm" data-signature-clear>@T["ui.counter.sign_clear"]</button>
+                    </div>
+                </div>
+            }
+            @if (Sheet && Proofs.HasFlag(OperationsDeliveryProofs.Signature))
+            {
+                <p class="ops-editor__hint">@T["ui.delivery.sheet_signed_hint"]</p>
+            }
+            @if (Stop.CollectAtDoor)
+            {
+                @* Owner, 2026-12-02: the company's policy; the driver collects the pickup fee, worked out for the pieces taken. *@
+                @if (Stop.Due > 0m)
+                {
+                    <p class="ops-delivery__collect" data-pickup-collect>@VixlyText.Format(T, "ui.delivery.collect_pickup_fee", new Dictionary<string, object> { ["amount"] = OperationsDeliveryWords.Amount(Stop.Due) + " " + Stop.CurrencyCode, ["count"] = Stop.Parcels })</p>
+                }
+                <label class="ops-checkbox-label">
+                    <input type="checkbox" name="notPaid" value="true" />
+                    <span>@T["ui.delivery.not_paid_at_door"]</span>
+                </label>
+                <p class="ops-editor__hint">@T["ui.delivery.collect_hint"]</p>
+            }
+            else
+            {
+                <p class="ops-editor__hint">@T["ui.delivery.picked_up_hint"]</p>
+            }
+            <p class="ops-editor__actions">
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.delivery.picked_up_button"]</button>
+            </p>
+        </form>
+    </details>
+    <details class="ops-delivery__record">
+        <summary>@T["ui.delivery.record_missed"]</summary>
+        <form method="post" action="/staff/delivery/routes/@RouteId/stops/@Stop.Id" enctype="multipart/form-data" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="outcome" value="missed" />
+            <div class="ops-form-grid ops-form-grid--2col">
+                <label class="ops-field">
+                    <span class="ops-label-text">@T["ui.delivery.miss"]</span>
+                    <select name="miss" class="ops-field__control" required>
+                        @foreach (string reason in OperationsCollectionRequest.MissReasons)
+                        {
+                            <option value="@reason">@T["ui.door_pickups.miss." + reason]</option>
+                        }
+                    </select>
+                </label>
+                <label class="ops-field">
+                    <span class="ops-label-text">@T["ui.delivery.note"]</span>
+                    <input name="note" class="ops-field__control" maxlength="@OperationsDeliveryStop.NoteMaxLength" />
+                </label>
+            </div>
+            <p class="ops-editor__hint">@T["ui.delivery.missed_hint"]</p>
+            <p class="ops-editor__actions">
+                <button type="submit" class="vx-button vx-button--secondary">@T["ui.delivery.missed_button"]</button>
+            </p>
+        </form>
+    </details>
+}
+
+@code {
+    [Parameter] public Guid RouteId { get; set; }
+
+    [Parameter] public OperationsDeliveryStopRow Stop { get; set; } = default!;
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public OperationsDeliveryProofs Proofs { get; set; }
+
+    [Parameter] public bool Reorder { get; set; }
+
+    [Parameter] public bool Last { get; set; }
+
+    [Parameter] public bool CanRecord { get; set; }
+
+    [Parameter] public bool Sheet { get; set; }
+
+    private bool Signature => !Sheet && Proofs.HasFlag(OperationsDeliveryProofs.Signature);
+}
