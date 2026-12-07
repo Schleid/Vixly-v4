@@ -1583,20 +1583,62 @@ details.customer-pickup-kinds[data-pickup-kinds] > .customer-portal__hint {
     white-space: nowrap;
 }
 
-/* My Profile (/customer/profile): balanced 2-column grid, consistent cards & buttons */
-.customer-portal__profile-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 1.25rem;
-}
-
-.customer-portal__profile-grid > form,
-.customer-portal__profile-grid > section.customer-portal__form {
+/* My Profile (/customer/profile): progressive tabbed layout — one card and one Save button at a time */
+.customer-portal__profile-tabs {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
-    padding: 1.5rem;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.customer-portal__profile-tabs.customer-tabs--enhanced {
+    gap: 0;
+}
+
+.customer-tabs__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--vx-color-border);
+    margin-bottom: 1.25rem;
+}
+
+.customer-tabs__tab {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0.45rem 0.45rem 0 0;
+    padding: 0.65rem 1.1rem;
+    margin-bottom: -1px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--vx-color-text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+.customer-tabs__tab:hover {
+    color: var(--vx-color-text);
+    background: color-mix(in srgb, var(--customer-primary) 5%, transparent);
+}
+
+.customer-tabs__tab[aria-selected="true"] {
+    color: var(--customer-primary);
+    border-bottom-color: var(--customer-primary);
+    background: color-mix(in srgb, var(--customer-primary) 8%, var(--vx-color-surface));
+    font-weight: 650;
+}
+
+.customer-portal__profile-tabs > form,
+.customer-portal__profile-tabs > section.customer-portal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+    padding: 1.75rem;
     margin: 0;
     background: var(--vx-color-surface);
     border: 1px solid var(--vx-color-border);
@@ -1604,18 +1646,54 @@ details.customer-pickup-kinds[data-pickup-kinds] > .customer-portal__hint {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
-.customer-portal__profile-grid > form:last-child {
+.customer-portal__profile-tabs > .customer-portal__form + .customer-portal__form {
+    padding-top: 1.75rem;
     border-top: 1px solid var(--vx-color-border);
 }
 
-.customer-portal__profile-grid > :last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+.customer-portal__profile-tabs > [hidden] {
+    display: none !important;
 }
 
-.customer-portal__profile-grid > form > button[type="submit"] {
-    margin-top: auto;
+.customer-portal__profile-tabs > form > button[type="submit"] {
     align-self: flex-start;
-    min-width: 9rem;
+    min-width: 10rem;
+    margin-top: 0.25rem;
+}
+
+.customer-portal__profile-tabs > section#terms h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--vx-color-text, #0f172a);
+}
+
+.customer-portal__profile-tabs > section#terms p {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--vx-color-text-muted, #475569);
+}
+
+.customer-portal__profile-tabs > section#terms a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.25rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--vx-color-border-control, #cbd5e1);
+    background: var(--vx-color-surface-sunken, #f8fafc);
+    color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, background 140ms ease;
+}
+
+.customer-portal__profile-tabs > section#terms a:hover {
+    border-color: var(--customer-primary, var(--vx-color-primary, #2563eb));
+    background: color-mix(in srgb, var(--customer-primary, #2563eb) 8%, var(--vx-color-surface, #ffffff));
 }
 
 .customer-profile__card-head {
@@ -1626,7 +1704,7 @@ details.customer-pickup-kinds[data-pickup-kinds] > .customer-portal__hint {
 
 .customer-profile__card-head h2 {
     margin: 0;
-    font-size: 1rem;
+    font-size: 1.05rem;
     letter-spacing: -0.025em;
     color: var(--vx-color-text);
 }
@@ -1654,12 +1732,18 @@ details.customer-pickup-kinds[data-pickup-kinds] > .customer-portal__hint {
     border: 1px solid color-mix(in srgb, var(--customer-primary) 24%, var(--vx-color-border));
 }
 
-@media (max-width: 820px) {
-    .customer-portal__profile-grid {
-        grid-template-columns: minmax(0, 1fr);
+@media (max-width: 640px) {
+    .customer-tabs__tab {
+        padding: 0.55rem 0.8rem;
+        font-size: 0.8125rem;
     }
 
-    .customer-portal__profile-grid > :last-child:nth-child(odd) {
-        grid-column: auto;
+    .customer-portal__profile-tabs > form,
+    .customer-portal__profile-tabs > section.customer-portal__form {
+        padding: 1.25rem;
+    }
+
+    .customer-portal__profile-tabs > form > button[type="submit"] {
+        width: 100%;
     }
 }

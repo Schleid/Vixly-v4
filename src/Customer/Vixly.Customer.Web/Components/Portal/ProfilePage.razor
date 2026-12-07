@@ -20,8 +20,8 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<CustomerText> T
 
 <CustomerShell Brand="@Brand" Title="@T["ui.profile.title"]" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="/customer/profile">
-    <div class="customer-portal__profile-grid">
-    <form method="post" action="/customer/profile" class="customer-portal__form customer-profile__card">
+    <div class="customer-portal__profile-tabs" data-customer-tabs="profile" data-tabs-label="@T["ui.profile.title"]">
+    <form method="post" action="/customer/profile" class="customer-portal__form customer-profile__card" id="details" data-tab-label="@T["ui.profile.title"]" data-tab-default>
         <AntiforgeryToken />
         <div class="customer-profile__card-head">
             <h2>@Customer.FirstName @Customer.LastName</h2>
@@ -49,7 +49,7 @@ IMPORTANT NOTES:
         <button type="submit" class="vx-button vx-button--primary">@T["ui.save"]</button>
     </form>
     @* The home address, given at the first sign-in (owner, 2026-10-26). *@
-    <form method="post" action="/customer/address" class="customer-portal__form" id="address">
+    <form method="post" action="/customer/address" class="customer-portal__form" id="address" data-tab-label="@T["ui.profile.address"]">
         <AntiforgeryToken />
         <input type="hidden" name="from" value="profile" />
         <h2>@T["ui.profile.address"]</h2>
@@ -59,7 +59,7 @@ IMPORTANT NOTES:
     @* Operations Slice 9: how the company's notices reach the customer, offered only when the company sends texts. *@
     @if (Notices is { } notices && notices.Offered.Count > 1)
     {
-        <form method="post" action="/customer/profile/notices" class="customer-portal__form" id="notices" data-notices>
+        <form method="post" action="/customer/profile/notices" class="customer-portal__form" id="notices" data-notices data-tab-label="@T["ui.profile.notices"]">
             <AntiforgeryToken />
             <h2>@T["ui.profile.notices"]</h2>
             <div class="customer-channel-options">
@@ -75,13 +75,13 @@ IMPORTANT NOTES:
     }
     @if (Terms is { } terms)
     {
-        <section class="customer-portal__form" id="terms" aria-labelledby="profile-terms">
+        <section class="customer-portal__form" id="terms" aria-labelledby="profile-terms" data-tab-label="@T["ui.profile.terms"]">
             <h2 id="profile-terms">@T["ui.profile.terms"]</h2>
             <p>@VixlyText.Format(T, "ui.profile.terms_line", new Dictionary<string, object>(StringComparer.Ordinal) { ["version"] = terms.Version, ["date"] = terms.AcceptedUtc.ToString("d", CultureInfo.CurrentCulture) })</p>
             <p><a href="/customer/terms/accepted">@T["ui.profile.terms_read"]</a></p>
         </section>
     }
-    <form method="post" action="/customer/profile/password" class="customer-portal__form">
+    <form method="post" action="/customer/profile/password" class="customer-portal__form" id="password" data-tab-label="@T["ui.profile.password"]">
         <AntiforgeryToken />
         <h2>@T["ui.profile.password"]</h2>
         <div class="customer-field-duo">
