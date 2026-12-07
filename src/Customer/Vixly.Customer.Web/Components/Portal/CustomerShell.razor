@@ -90,10 +90,10 @@ IMPORTANT NOTES:
                     <a href="/customer/review" aria-current="@(ReturnHere == "/customer/review" ? "page" : null)">@T["ui.nav.review"]</a>
                 }
                 <a href="/customer/profile" aria-current="@(ReturnHere == "/customer/profile" ? "page" : null)">@T["ui.nav.profile"]</a>
+                <a href="/customer/help" aria-current="@(ReturnHere.StartsWith("/customer/help", StringComparison.Ordinal) ? "page" : null)">@T["ui.help.title"]</a>
             </nav>
         }
         <div class="customer-portal__topbar-actions">
-            @if (SignedIn) { <a href="/customer/help">@T["ui.help.title"]</a> }
             <Vixly.Shared.UI.Primitives.VxHelpLink Href="@Help.ContextAddress(Lang, ReturnHere, SignedIn, Vixly.Customer.Web.Features.Help.CustomerHelpCatalogue.ConditionsOf(Brand))" Label="@T["ui.help.title"]" />
             <nav class="customer-portal__languages" aria-label="@T["ui.language"]">
                 <a href="/customer/culture/en?returnUrl=@ReturnHere" hreflang="en" lang="en" aria-current="@(Lang == "en" ? "true" : null)">EN</a>
