@@ -376,6 +376,46 @@ public sealed class OperationsSettingsHttpTests : IClassFixture<OperationsWebDat
         Assert.Contains("Only the Owner and Administrators see billing.", refused, StringComparison.Ordinal);
     }
 
+    // Owner, 2026-12-03 (Terms 9.1): the Owner cancels at the end of the period and keeps it again, turns off automatic charging and removes a card,
+    // each with the code; other staff never see the forms.
+    [SqlServerFact]
+    public async Task SelfService_OwnerCancelsAndKeeps_TurnsOffAutoCharge_AndRemovesACard()
+    {
+        NewTenant("selfco", "Self Co");
+        using CookieClient owner = await OwnerAsync("selfco");
+        _host.Company.CancelRequested = false;
+        _host.Company.AutoCharge = true;
+
+        (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/billing");
+        Assert.Contains("data-subscription-controls", page, StringComparison.Ordinal);
+        Assert.Contains("Cancel at the end of the period", page, StringComparison.Ordinal);
+        Assert.Contains("data-auto-charge=\"on\"", page, StringComparison.Ordinal);
+        Assert.Contains("visa ending in 4242, expires 12/2030", page, StringComparison.Ordinal);
+
+        (HttpResponseMessage _, string noCode) = await owner.PostAsync("/staff/billing/plan/cancel", page, ("reason", "Moving to another tool"), ("code", "000000"));
+        Assert.False(_host.Company.CancelRequested);
+
+        Assert.Equal("/staff/billing?done=cancel_requested",
+            (await owner.PostAsync("/staff/billing/plan/cancel", noCode, ("code", Code(_ownerKey, DateTime.UtcNow.AddSeconds(30))))).Response.Headers.Location?.OriginalString);
+        (HttpResponseMessage _, string cancelled) = await owner.GetAsync("/staff/billing?done=cancel_requested");
+        Assert.Contains("data-cancel-requested", cancelled, StringComparison.Ordinal);
+        Assert.Contains("data-resume", cancelled, StringComparison.Ordinal);
+
+        // Each of the other actions refuses a wrong code and changes nothing (one authenticator code per 30 seconds in a test).
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync("/staff/billing/plan/resume", cancelled, ("code", "000000"))).Response.StatusCode);
+        Assert.True(_host.Company.CancelRequested);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync("/staff/billing/plan/auto-charge-off", page, ("code", "000000"))).Response.StatusCode);
+        Assert.True(_host.Company.AutoCharge);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync($"/staff/billing/plan/cards/{FakeCompanyClient.CardId}/remove", page, ("code", "000000"))).Response.StatusCode);
+        Assert.Single(_host.Company.Cards);
+
+        // Other staff never see the forms.
+        using CookieClient ada = await StaffAsync(owner, "selfco");
+        (HttpResponseMessage _, string staffPage) = await ada.GetAsync("/staff/billing");
+        Assert.DoesNotContain("data-subscription-controls", staffPage, StringComparison.Ordinal);
+        _host.Company.CancelRequested = false;
+    }
+
     [SqlServerFact]
     public async Task PaymentDue_SendsTheOwnerToBilling_AndOtherStaffToTheLimitedPage()
     {

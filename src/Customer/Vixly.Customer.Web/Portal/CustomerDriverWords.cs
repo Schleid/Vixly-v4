@@ -24,8 +24,10 @@ public static class CustomerDriverWords
         ArgumentNullException.ThrowIfNull(driver);
         ArgumentNullException.ThrowIfNull(text);
 
-        return driver.Delivered ? text["ui.driver.delivered"].Value
-            : driver.StopsAway == 0 ? text["ui.driver.next"].Value
+        // Driver and customer apps (2026-12-10): a door pickup says picked up; once next, about how many minutes when known.
+        return driver.Delivered ? text[driver.Pickup ? "ui.driver.picked_up" : "ui.driver.delivered"].Value
+            : driver.StopsAway == 0 && driver.MinutesAway is { } minutes ? VixlyText.Format(text, "ui.driver.minutes_away", "minutes", Math.Max(1, minutes))
+            : driver.StopsAway == 0 ? text[driver.Pickup ? "ui.driver.pickup_next" : "ui.driver.next"].Value
             : VixlyText.Format(text, "ui.driver.stops_away", "count", driver.StopsAway);
     }
 

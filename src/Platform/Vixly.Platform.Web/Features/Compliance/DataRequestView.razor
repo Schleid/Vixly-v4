@@ -1,0 +1,116 @@
+﻿@*
+=========================================================
+FILE: DataRequestView.razor
+
+PURPOSE:
+One data request: who asked, what, about which company, its deadline and its record, with a form to add a line (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Lines are never edited; the form shows only with platform.compliance.manage
+=========================================================
+*@
+@inherits PlatformPresenterComponent<DataRequestPresenter>
+@using Vixly.Platform.Application.Queries
+@using Vixly.Platform.Application.UseCases.Compliance.AddPlatformDataRequestStep
+@using Vixly.Platform.Domain.Compliance
+@inject IStringLocalizer<PlatformText> T
+
+<ComplianceMessages DoneKey="@Presenter.State.DoneKey" Error="@Presenter.State.Error" />
+@if (Presenter.State.Request is { } request)
+{
+    <dl class="vx-facts" data-request>
+        <dt>@T["ui.compliance.status"]</dt>
+        <dd>@T[ComplianceDisplay.StatusKey(request.Status)]</dd>
+        <dt>@T["ui.compliance.requester"]</dt>
+        <dd>@request.RequesterName @(request.RequesterContact is { } contact ? " · " + contact : string.Empty) <span class="vx-hint">@T[ComplianceDisplay.ChannelKey(request.Channel)]</span></dd>
+        <dt>@T["ui.compliance.request_kind"]</dt>
+        <dd>@T[ComplianceDisplay.KindKey(request.Kind)]</dd>
+        <dt>@T["ui.compliance.about"]</dt>
+        <dd>@(request.TenantName ?? T["ui.compliance.techcrafters_data"].Value)</dd>
+        <dt>@T["ui.compliance.received"]</dt>
+        <dd>@ComplianceDisplay.Date(request.ReceivedOn)</dd>
+        <dt>@T["ui.compliance.due"]</dt>
+        <dd>@ComplianceDisplay.Date(request.DueOn)</dd>
+        <dt>@T["ui.compliance.details"]</dt>
+        <dd style="white-space: pre-line">@request.Details</dd>
+    </dl>
+    <h2>@T["ui.compliance.record"]</h2>
+    <ol class="vx-timeline" data-compliance-entries>
+        @foreach (PlatformComplianceEntryItem entry in Presenter.State.Entries)
+        {
+            <li data-entry="@entry.Kind">
+                <strong>@T[ComplianceDisplay.EntryKey(entry.Kind)]</strong> <span class="vx-hint">@PlatformDisplay.Utc(T, entry.CreatedUtc) · @(entry.ByName ?? "-")</span>
+                <p style="white-space: pre-line">@entry.Text</p>
+                @if (entry.FileName is { } file)
+                {
+                    <a href="@("/legal/files/compliance/" + entry.Id)" download>@file</a>
+                }
+            </li>
+        }
+    </ol>
+    @if (Presenter.State.CanManage)
+    {
+        <VxCard Title="@T["ui.compliance.add_line"]">
+        <form class="vx-form" data-entry-add @onsubmit="AddAsync">
+            <label for="entry-kind">@T["ui.compliance.what"]</label>
+            <select id="entry-kind" @bind="_kind">
+                @foreach (PlatformComplianceEntryKind kind in Kinds)
+                {
+                    <option value="@kind">@T[ComplianceDisplay.EntryKey(kind)]</option>
+                }
+            </select>
+            <label for="entry-text">@T["ui.compliance.note"]</label>
+            <textarea id="entry-text" @bind="_text" maxlength="4000" rows="3" required></textarea>
+            <label for="entry-file">@T["ui.compliance.file"]</label>
+            <InputFile id="entry-file" accept="application/pdf,image/png,image/jpeg" OnChange="PickAsync" />
+            <div class="vx-actions"><VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.compliance.add_line"]</VxButton></div>
+        </form>
+        </VxCard>
+    }
+}
+@if (Presenter.State.StepUpPending)
+{
+    <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+}
+
+@code {
+    private static readonly PlatformComplianceEntryKind[] Kinds =
+    {
+        PlatformComplianceEntryKind.Note, PlatformComplianceEntryKind.Forwarded, PlatformComplianceEntryKind.Answered, PlatformComplianceEntryKind.Closed, PlatformComplianceEntryKind.Reopened
+    };
+
+    private PlatformComplianceEntryKind _kind = PlatformComplianceEntryKind.Note;
+
+    private string? _text;
+
+    [Parameter]
+    public Guid RequestId { get; set; }
+
+    protected override Task OnParametersSetAsync() => Presenter.LoadAsync(RequestId);
+
+    private (string Name, string ContentType, byte[] Content)? _file;
+
+    private async Task PickAsync(InputFileChangeEventArgs args)
+    {
+        _file = await ComplianceFiles.ReadAsync(args.File);
+
+        if (_file is null)
+        {
+            Presenter.Fail(PlatformComplianceErrors.FileInvalid);
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        if (await Presenter.AddAsync(new AddPlatformDataRequestStepRequest
+        {
+            RequestId = RequestId, Kind = _kind, Text = _text, FileName = _file?.Name, FileContentType = _file?.ContentType, FileContent = _file?.Content
+        }))
+        {
+            _text = null;
+            _file = null;
+        }
+    }
+}

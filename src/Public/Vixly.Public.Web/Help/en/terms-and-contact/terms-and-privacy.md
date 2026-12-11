@@ -24,7 +24,7 @@ The **Legal** page presents the Vixly documents that apply to accounts today. Us
 1. Open **Legal** from the public site’s footer. Read the version shown for the terms and any effective date or summary provided.
 2. Select **Download the Terms (PDF)** to download the terms document. Keep the document if you need a record for your company.
 3. Under **Included documents**, open the documents that are listed. These can include privacy, data processing, acceptable use and service-level documents. The page identifies each included version.
-4. Return to the company sign-up form when you have reviewed the applicable documents. Read **Terms of Service and Privacy Policy** and select the acceptance checkbox only if you agree.
+4. Return to the company sign-up form when you have reviewed the applicable documents. Read **Vixly Terms of Service** and select the acceptance checkbox only if you agree.
 
 ## What happens next
 Registration records acceptance of the current terms and privacy versions presented for sign-up. Downloading a document or browsing the legal page does not by itself submit that acceptance.

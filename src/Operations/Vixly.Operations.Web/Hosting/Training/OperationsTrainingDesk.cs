@@ -31,6 +31,12 @@ public sealed class OperationsTrainingDesk
 
     private readonly ConcurrentDictionary<Guid, OperationsTrainingRun> _runs = new();
 
+    // Owner, 2026-12-10: how long the last finished load or reset took, per company, for the time left.
+    private readonly ConcurrentDictionary<(Guid Tenant, bool Reset), TimeSpan> _took = new();
+
+    // The plan's modules and features the story fills; a plan that leaves one out would stop the load halfway (owner, 2026-12-10).
+    public static IReadOnlyList<string> NeededModules => Vixly.Operations.Application.Plans.OperationsPlanModules.All;
+
     private readonly IServiceScopeFactory _scopes;
 
     private readonly IOperationsTrainingGate _gate;
@@ -74,7 +80,7 @@ public sealed class OperationsTrainingDesk
         return (null, slug, empty);
     }
 
-    public async Task<Error?> StartAsync(OperationsAuthorizationContext context, bool reset, string? typedSlug, CancellationToken cancellationToken)
+    public async Task<Error?> StartAsync(OperationsAuthorizationContext context, bool reset, string? typedSlug, CancellationToken cancellationToken, string? website = null)
     {
         (Error? refused, string slug, bool empty) = await OpenAsync(context, cancellationToken);
 
@@ -88,8 +94,17 @@ public sealed class OperationsTrainingDesk
             return reset ? OperationsTrainingErrors.SlugMismatch : OperationsTrainingErrors.NotEmpty;
         }
 
+        // Checked before anything is emptied: a load that stops halfway leaves the company with little data.
+        if ((await MissingAsync(context.RequiredTenantId, cancellationToken)).Count > 0)
+        {
+            return OperationsTrainingErrors.PlanMissing;
+        }
+
         Guid tenantId = context.RequiredTenantId;
-        OperationsTrainingRun run = new(reset, context.UserId ?? Guid.Empty, OperationsRealTime.Now(_clock));
+        OperationsTrainingRun run = new(reset, context.UserId ?? Guid.Empty, OperationsRealTime.Now(_clock))
+        {
+            Expected = _took.TryGetValue((context.RequiredTenantId, reset), out TimeSpan took) ? took : null
+        };
 
         if (Last(tenantId) is { Running: true } || !_runs.AddOrUpdate(tenantId, run, (_, current) => current.Running ? current : run).Equals(run))
         {
@@ -97,27 +112,63 @@ public sealed class OperationsTrainingDesk
         }
 
         _logger.LogInformation("Training data: {Action} started for company {TenantId} by {UserId}.", reset ? "reset" : "load", tenantId, context.UserId);
-        run.Work = Task.Run(() => RunAsync(run, tenantId, slug), CancellationToken.None);
+        run.Work = Task.Run(() => RunAsync(run, tenantId, slug, website), CancellationToken.None);
         return null;
     }
 
-    private async Task RunAsync(OperationsTrainingRun run, Guid tenantId, string slug)
+    // The modules the story needs that the company's plan leaves out (the codes of OperationsPlanModules).
+    public async Task<IReadOnlyList<string>> MissingAsync(Guid tenantId, CancellationToken cancellationToken)
+    {
+        await using AsyncServiceScope scope = _scopes.CreateAsyncScope();
+        Vixly.Operations.Application.Ports.OperationsPlanFeatures features = await scope.ServiceProvider
+            .GetRequiredService<Vixly.Operations.Application.Ports.IOperationsPlanFeatures>().GetAsync(tenantId, cancellationToken);
+        return NeededModules.Where(module => !features.Includes(module)).ToList();
+    }
+
+    private async Task RunAsync(OperationsTrainingRun run, Guid tenantId, string slug, string? website)
     {
         try
         {
             await AuditAsync(tenantId, run, run.Reset ? "ops.training.reset_started" : "ops.training.load_started");
 
-            if (run.Reset)
+            // A reset empties first; so does a load into a company left half-filled by a load that stopped (owner, 2026-12-10).
+            await using (AsyncServiceScope scope = _scopes.CreateAsyncScope())
             {
-                await using AsyncServiceScope scope = _scopes.CreateAsyncScope();
                 scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenantId);
-                await new OperationsTrainingReset(scope.ServiceProvider.GetRequiredService<OperationsDbContext>(), tenantId, run.ByUserId,
-                    scope.ServiceProvider.GetRequiredService<IConfiguration>().GetConnectionString(ResetConnectionName)).RunAsync(CancellationToken.None);
+                OperationsTrainingReset reset = new(scope.ServiceProvider.GetRequiredService<OperationsDbContext>(), tenantId, run.ByUserId,
+                    scope.ServiceProvider.GetRequiredService<IConfiguration>().GetConnectionString(ResetConnectionName), run.Emptying);
+
+                if (run.Reset || await reset.HasLeftoversAsync(CancellationToken.None))
+                {
+                    _logger.LogInformation("Training data: emptying company {TenantId} first ({Why}).", tenantId, run.Reset ? "reset" : "left by a load that stopped");
+                    await reset.RunAsync(CancellationToken.None);
+                }
             }
 
-            OperationsTrainingStory story = new(new OperationsTrainingSteps(_scopes, _clock, tenantId, slug));
+            System.Diagnostics.Stopwatch chapterTime = System.Diagnostics.Stopwatch.StartNew();
+            string? previous = null;
+            OperationsTrainingStory story = new(new OperationsTrainingSteps(_scopes, _clock, tenantId, slug, website))
+            {
+                Progress = (chapter, step, steps, done) =>
+                {
+                    if (previous is not null)
+                    {
+                        _logger.LogInformation("Training data: chapter {Chapter} took {Seconds:0.0} s.", previous, chapterTime.Elapsed.TotalSeconds);
+                    }
+
+                    previous = chapter;
+                    chapterTime.Restart();
+                    run.Loading(chapter, step, steps, done);
+                }
+            };
             await story.RunAsync(CancellationToken.None);
-            run.Done(story.Customers, story.Shipments, story.Logins, OperationsRealTime.Now(_clock));
+            run.Finished(story.Customers, story.Shipments, story.Logins, OperationsRealTime.Now(_clock));
+
+            if (run.Took is { } took)
+            {
+                _took[(tenantId, run.Reset)] = took;
+            }
+
             await AuditAsync(tenantId, run, "ops.training.loaded");
             _logger.LogInformation("Training data: loaded for company {TenantId}: {Customers} customers, {Shipments} shipments.", tenantId, story.Customers, story.Shipments);
         }

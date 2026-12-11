@@ -51,6 +51,8 @@ public sealed class TakeOperationsPaymentUseCase
 
     private readonly Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting _employees;
 
+    private readonly Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown _zelleTerms;
+
     public TakeOperationsPaymentUseCase(
         Vixly.Operations.Application.EmployeeDiscounts.OperationsEmployeeDiscounting employees,
         OperationsBillingDesk desk,
@@ -62,8 +64,9 @@ public sealed class TakeOperationsPaymentUseCase
         OperationsNumbering numbering,
         OperationsAuditTrail audit,
         IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider, Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown zelleTerms)
     {
+        _zelleTerms = zelleTerms ?? throw new ArgumentNullException(nameof(zelleTerms));
         _employees = employees ?? throw new ArgumentNullException(nameof(employees));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
@@ -139,6 +142,8 @@ public sealed class TakeOperationsPaymentUseCase
             return TakeOperationsPaymentResponse.Failure(exception.Error);
         }
 
+        // Owner, 2026-12-03 (legal package 7b): the version and fingerprint of the Zelle terms shown.
+        await _zelleTerms.RecordAsync(payment, invoice.Language, cancellationToken);
         _payments.Add(payment);
         _audit.Record(access.User.Id, "ops.payments.taken", nameof(OperationsPayment), payment.Id,
             after: new { invoice = invoice.Number, number = payment.Number, total = payment.Total, tenders = payment.Tenders.Select(tender => new { method = tender.Method.ToString(), tender.Amount }) });

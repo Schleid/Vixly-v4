@@ -26,7 +26,8 @@ Duties, taxes and customs fees at the destination are yours unless your invoice 
 
 ## 7. Storage and abandoned packages
 - Packages may be stored for free for {storage_days} days after they are ready. After that, storage fees apply.
-- A package not collected or paid after [[ number of days ]] days may be considered abandoned and returned, sold or disposed of as the law allows.
+[[ Optional: keep the next point only if you return, sell or dispose of abandoned packages, then delete this note ]]
+- A package not collected or paid after [[ number of days ]] days may be considered abandoned and returned, sold or disposed of as the law allows. We send reminders and a final notice before that.
 
 ## 8. Liability and insurance
 - Our liability for loss or damage is limited to [[ amount per pound or kilogram, or per package ]], unless you bought insurance for the declared value.
@@ -39,10 +40,13 @@ Report a lost, damaged or missing item within {claim_days} days, with photos and
 ## 10. Your data
 We use your information to provide our service, as explained in our privacy notice.
 
-## 11. Changes to these terms
+## 11. Notices by email, text and WhatsApp
+We send notices about your account and your shipments by email, or by text message or WhatsApp to the phone number you give us, as you choose in your account. You can change this choice at any time. Your carrier's message and data rates may apply. Every notice also stays in your account.
+
+## 12. Changes to these terms
 We may change these terms. We will show the new version when you next sign in, and it applies to shipments booked after it takes effect.
 
-## 12. Law and contact
+## 13. Law and contact
 These terms are governed by [[ the law and the courts that apply ]].
 
 Questions: {email} · {phone}

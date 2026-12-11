@@ -208,7 +208,7 @@ public sealed class PlatformLicensingAdministration
 
         if (subscription is null || seats == 0
             || await _subscriptions.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken) is not { } plan
-            || plan.Versions.FirstOrDefault(item => item.Id == subscription.PlanVersionId) is not { } version)
+            || plan.Versions.FirstOrDefault(item => item.Id == subscription.EntitledVersionId) is not { } version)
         {
             return seats;
         }

@@ -40,7 +40,7 @@ Son ejemplos ficticios y los nombres deben estar disponibles. Evite palabras y n
 2. En **Dirección**, complete **Dirección línea 1**, **Ciudad** y **País**. Añada **Dirección línea 2 (opcional)**, **Estado o provincia** y **Código postal** cuando corresponda. Tras revisarla, marque **Esta dirección es correcta; aparecerá en las facturas.**.
 3. En **Propietario de la cuenta**, introduzca **Nombre completo**, **Correo** y **Teléfono**. El propietario debe poder abrir el correo enviado a esa dirección.
 4. En **Nombre de la dirección**, use letras minúsculas, números y guiones. Su equipo y sus clientes utilizarán esta dirección. El formulario indica que no puede cambiarse después.
-5. Lea **términos de servicio y la política de privacidad de Vixly**, marque la aceptación, complete la comprobación humana si aparece y seleccione **Crear la cuenta**.
+5. Lea **términos de servicio de Vixly**, marque la aceptación, complete la comprobación humana si aparece y seleccione **Crear la cuenta**. Los términos incluyen la política de privacidad, el acuerdo de tratamiento de datos, la política de uso aceptable y el acuerdo de nivel de servicio; al marcar la casilla también confirma que está autorizado a aceptarlos en nombre de la empresa.
 
 ## Si algo falla
 Si el nombre de dirección no está disponible, elija otro. Si aparece **Confirme la dirección antes de continuar.**, revise la dirección de facturación y marque su confirmación. Distinga el correo de la empresa del correo del propietario cuando sean direcciones diferentes.

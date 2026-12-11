@@ -52,6 +52,14 @@ public sealed class PlatformReturnPages : IVixlyReturnPages
         ["/collections/settings"] = "ui.collections_settings.title",
         ["/company-data/settings"] = "ui.company_data.title",
         ["/legal"] = "ui.legal.title",
+        ["/legal/acceptances"] = "ui.acceptances.title",
+        ["/legal/emails"] = "ui.email_catalogue.title",
+        ["/legal/providers"] = "ui.compliance.providers_title",
+        ["/legal/requests"] = "ui.compliance.requests_title",
+        ["/legal/incidents"] = "ui.compliance.incidents_title",
+        ["/legal/settings"] = "ui.compliance.settings_title",
+        ["/usage"] = "ui.usage.title",
+        ["/usage/settings"] = "ui.usage_alerts.title",
     };
 
     private readonly IStringLocalizer<PlatformText> _text;

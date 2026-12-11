@@ -1,0 +1,111 @@
+﻿@*
+=========================================================
+FILE: StaffDocumentsPage.razor
+
+PURPOSE:
+Legal → Staff and partners (owner, 2026-12-03, legal package 7a): who read each version of the staff notice, who accepted each version of the partner agreement,
+and who has not yet.
+
+RESPONSIBILITIES:
+- List the published versions of both kinds; show one version's readers and the people still expected
+- Point to Terms and privacy, where the versions are written and published
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown with the legal view right or the customer terms right; hidden as well as refused without them
+=========================================================
+*@
+@using Vixly.Operations.Application.CustomerTerms
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.staff_documents.title"]" Company="@Company" Section="staff_documents" Error="@Error">
+    @if (Succeeded)
+    {
+        <div class="ops-staff-docs-page">
+            <p class="ops-editor__hint ops-staff-docs-intro">@T["ui.staff_documents.intro"] <a href="/staff/settings/terms">@T["ui.staff_documents.write_link"]</a></p>
+            @if (Versions.Count == 0)
+            {
+                <div class="ops-editor__empty" data-staff-documents-none><p>@T["ui.staff_documents.none"]</p></div>
+            }
+            else
+            {
+                <nav class="ops-editor__tabs ops-staff-docs-tabs" aria-label="@T["ui.staff_documents.versions"]">
+                    @foreach (OperationsCustomerTermsDocument version in Versions)
+                    {
+                        <a href="@("/staff/legal/staff-documents?version=" + version.Id)" aria-current="@(version.Id == Selected?.Id ? "page" : null)">@T["ui.customer_terms.kind." + version.Kind] · @version.Version</a>
+                    }
+                </nav>
+            }
+            @if (Selected is { } selected)
+            {
+                <section class="ops-editor__panel ops-staff-docs-panel" data-staff-document="@selected.Kind">
+                    <div class="ops-staff-docs-panel__head">
+                        <h2>@T["ui.customer_terms.kind." + selected.Kind] · @selected.Version</h2>
+                    </div>
+                    <div class="ops-staff-docs-block">
+                        <h3>@T[selected.Kind == OperationsCustomerTermsKind.PartnerAgreement ? "ui.staff_documents.accepted_by" : "ui.staff_documents.read_by"] (@Accepted.Count)</h3>
+                        <OperationsTableViewport Label="@T["ui.staff_documents.read_by"]">
+                            <table class="ops-editor__table ops-staff-docs-table" data-accepted>
+                                <thead><tr><th scope="col">@T["ui.staff_documents.person"]</th><th scope="col">@T["ui.staff_documents.when"]</th><th scope="col">@T["ui.staff_documents.language"]</th><th scope="col">@T["ui.staff_documents.from"]</th></tr></thead>
+                                <tbody>
+                                    @foreach (OperationsStaffDocumentLine line in Accepted)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="ops-staff-docs-person">
+                                                    <strong>@line.Name</strong>
+                                                    <span class="ops-editor__hint">@line.Email</span>
+                                                </div>
+                                            </td>
+                                            <td class="ops-staff-docs-when">@Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(line.AcceptedUtc, TimeZone)</td>
+                                            <td><span class="ops-staff-docs-lang">@line.Language</span></td>
+                                            <td class="ops-editor__code">@line.ClientIp</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </OperationsTableViewport>
+                    </div>
+                    <div class="ops-staff-docs-block">
+                        <h3>@T["ui.staff_documents.waiting"] (@Waiting.Count)</h3>
+                        @if (Waiting.Count == 0)
+                        {
+                            <p class="ops-editor__hint">@T["ui.staff_documents.waiting_none"]</p>
+                        }
+                        else
+                        {
+                            <ul class="ops-editor__list ops-staff-docs-waiting" data-waiting>
+                                @foreach (OperationsStaffDocumentLine line in Waiting)
+                                {
+                                    <li>
+                                        <strong>@line.Name</strong>
+                                        <span class="ops-editor__hint">@line.Email</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCustomerTermsDocument> Versions { get; set; } = Array.Empty<OperationsCustomerTermsDocument>();
+
+    [Parameter] public OperationsCustomerTermsDocument? Selected { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsStaffDocumentLine> Accepted { get; set; } = Array.Empty<OperationsStaffDocumentLine>();
+
+    [Parameter] public IReadOnlyList<OperationsStaffDocumentLine> Waiting { get; set; } = Array.Empty<OperationsStaffDocumentLine>();
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

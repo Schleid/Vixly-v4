@@ -38,6 +38,6 @@ public sealed class SmtpOperationsReportMailer : IOperationsReportMailer
 
         return _sender.SendAsync(mail.ToAddress, mail.ToName, mail.CompanyName, mail.Language,
             text => (VixlyText.Format(text, "email.report.subject", values), VixlyText.Format(text, "email.report.body", values)), cancellationToken,
-            (mail.FileName, mail.ContentType, mail.Content));
+            (mail.FileName, mail.ContentType, mail.Content), route: OperationsMailRoute.Company, kind: "report");
     }
 }

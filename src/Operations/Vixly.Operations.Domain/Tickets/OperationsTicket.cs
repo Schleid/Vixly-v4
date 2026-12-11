@@ -226,6 +226,26 @@ public sealed class OperationsTicket : OperationsEntity
 
     public IReadOnlyList<OperationsTicketMessage> Messages => _messages;
 
+    // Owner, 2026-12-03 (keeping data): when the conversation's words were removed by the company's keeping period.
+    public DateTimeOffset? TextsRemovedUtc { get; private set; }
+
+    // Only a resolved ticket; the ticket and its lines stay.
+    public void ForgetMessages(DateTimeOffset utcNow)
+    {
+        if (Status != OperationsTicketStatus.Resolved || TextsRemovedUtc is not null)
+        {
+            return;
+        }
+
+        foreach (OperationsTicketMessage message in _messages)
+        {
+            message.Forget();
+        }
+
+        TextsRemovedUtc = utcNow;
+        MarkAsModified(utcNow);
+    }
+
     public static OperationsTicket Open(Guid tenantId, Guid customerId, Guid warehouseId, OperationsTicketDetails details, string? message, DateTimeOffset utcNow)
     {
         ArgumentNullException.ThrowIfNull(details);

@@ -23,15 +23,21 @@ public static partial class OperationsDataExportRules
     {
         "DataProtectionKeys", "JobRuns", "PlatformFeedPositions", "OutboxMessages", "DataExports", "DataDeletions",
         "CustomerSessions", "CustomerTokens", "AccountTokens", "SignInChallenges", "UserSessions", "UserRecoveryCodes", "UserAuthenticatorApps",
-        "StaffPins", "PrintPairings"
+        "StaffPins", "PrintPairings",
+
+        // Driver and customer apps (2026-12-10): map places worked out from the addresses (already exported), by a hashed key; the map service's terms limit keeping them.
+        "AddressPoints",
+
+        // Driver app (2026-12-10): phones' push tokens, technical and replaced by the phone on its own.
+        "PushTokens"
     };
 
     // Secrets and the file store's internal keys.
     public static IReadOnlySet<string> LeftOutColumns { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        "ApiKeys.SecretHash", "CardProviders.SecretKeyProtected", "CardProviders.WebhookSecretProtected", "Customers.PasswordHash", "UserAccounts.PasswordHash",
+        "ApiKeys.SecretHash", "CardProviders.SecretKeyProtected", "CardProviders.WebhookSecretProtected", "CompanyMails.PasswordProtected", "Customers.PasswordHash", "UserAccounts.PasswordHash",
         "TextProviders.AuthTokenProtected", "WebhookEndpoints.SecretProtected", "WebhookDeliveries.LeaseToken", "CustomerScreens.SecretHash", "CustomerScreens.PairingCodeHash",
-        "DeliveryStops.TrackTokenHash", "PrintAgents.KeyHash", "StaffBadges.CodeHash", "Shipments.PickupCodeProtected", "ScreenRecords.TermsHash",
+        "DeliveryStops.TrackTokenHash", "DeliveryStops.NearTokenHash", "PrintAgents.KeyHash", "StaffBadges.CodeHash", "Shipments.PickupCodeProtected", "ScreenRecords.TermsHash",
         "CreditContracts.FileKeyEn", "CreditContracts.FileKeyFr", "CreditContracts.FileKeyEs", "CreditSignatures.SignedFileKey", "CustomerTermsAcceptances.EvidenceKey",
         "DeliveryStops.SignatureKey", "DeliveryStops.PhotoKey", "HoldAnswers.DocumentKey", "ParcelPhotos.StorageKey", "PickupReleases.SignatureKey", "PickupReleases.PhotoKey",
         "Shipments.CustomerSignatureKey", "Shipments.DestinationBillKey", "TenantSettings.ZelleQrKey", "Tickets.ProofKey"

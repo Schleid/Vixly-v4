@@ -133,6 +133,16 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<PlatformTenantShipmentUsage> TenantShipmentUsage => Set<PlatformTenantShipmentUsage>();
 
+    // Usage counts (owner, 2026-12-09): a company's counts per day, and whether customers are counted.
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformTenantUsageDay> TenantUsageCounts => Set<Vixly.Platform.Domain.Usage.PlatformTenantUsageDay>();
+
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageSettings> UsageSettings => Set<Vixly.Platform.Domain.Usage.PlatformUsageSettings>();
+
+    // Trial emails (owner, 2026-12-09): what was sent about each company, and who chose to receive them.
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageAlert> UsageAlerts => Set<Vixly.Platform.Domain.Usage.PlatformUsageAlert>();
+
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient> UsageAlertRecipients => Set<Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient>();
+
     public DbSet<PlatformSalesSettings> SalesSettings => Set<PlatformSalesSettings>();
 
     public DbSet<PlatformSecuritySettings> SecuritySettings => Set<PlatformSecuritySettings>();
@@ -196,6 +206,24 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<Vixly.Platform.Domain.Legal.PlatformTenantTermsAcceptance> TenantTermsAcceptances => Set<Vixly.Platform.Domain.Legal.PlatformTenantTermsAcceptance>();
 
     public DbSet<Vixly.Platform.Domain.Legal.PlatformTermsReminder> TermsReminders => Set<Vixly.Platform.Domain.Legal.PlatformTermsReminder>();
+
+    // Owner, 2026-12-03: the legal team's reviews of the emails' wording.
+    public DbSet<Vixly.Platform.Domain.Legal.PlatformEmailReview> EmailReviews => Set<Vixly.Platform.Domain.Legal.PlatformEmailReview>();
+
+    // Owner, 2026-12-03: service providers, data requests, incidents and the legal periods.
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformServiceProvider> ServiceProviders => Set<Vixly.Platform.Domain.Compliance.PlatformServiceProvider>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformProviderObjection> ProviderObjections => Set<Vixly.Platform.Domain.Compliance.PlatformProviderObjection>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformDataRequest> DataRequests => Set<Vixly.Platform.Domain.Compliance.PlatformDataRequest>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformComplianceEntry> ComplianceEntries => Set<Vixly.Platform.Domain.Compliance.PlatformComplianceEntry>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformIncident> Incidents => Set<Vixly.Platform.Domain.Compliance.PlatformIncident>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformIncidentCompany> IncidentCompanies => Set<Vixly.Platform.Domain.Compliance.PlatformIncidentCompany>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformComplianceSettings> ComplianceSettings => Set<Vixly.Platform.Domain.Compliance.PlatformComplianceSettings>();
 
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 

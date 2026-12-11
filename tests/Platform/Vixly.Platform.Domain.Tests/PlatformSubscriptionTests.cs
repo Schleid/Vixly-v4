@@ -13,6 +13,7 @@ namespace Vixly.Platform.Domain.Tests;
 // - Start in a trial or awaiting payment, with the plan rules
 // - Payments, trials, changes now or at the period end, renewal on the current version, cancellation
 // - Reactions to tenant status and the access each status gives
+// - The plan's newest version given before renewal: modules and limits now, price at renewal, never taking anything away (owner, 2026-12-10)
 //
 // IMPORTANT NOTES:
 // - Tests assert error codes, never text (L-1)
@@ -443,5 +444,73 @@ public sealed class PlatformSubscriptionTests
         PlatformSubscription suspended = SubscriptionTestData.Active(basic);
         suspended.SuspendWithTenant(Now);
         Assert.Equal(PlatformSubscriptionAccess.None, suspended.AccessAt(Now, grace));
+    }
+
+    // Owner, 2026-12-10: the newest version's modules and limits now, the price at renewal; never when it takes something away.
+    [Fact]
+    public void NewestVersionNow_GivesItsModulesAndLimits_KeepsThePriceUntilRenewal()
+    {
+        PlatformPlan business = SubscriptionTestData.Published(terms: SubscriptionTestData.Terms(features: PlatformPlanFeature.HomeDelivery));
+        PlatformSubscription subscription = SubscriptionTestData.Active(business);
+        Guid first = subscription.PlanVersionId;
+        Assert.Equal(PlatformSubscriptionErrors.AlreadyNewestVersion, subscription.NewestVersionRefusal(business));
+
+        business.StartDraft(MidPeriod);
+        business.EditDraft(SubscriptionTestData.Terms(monthly: 12m, maxDevices: 20, features: new[] { PlatformPlanFeature.HomeDelivery, PlatformPlanFeature.DoorPickup }), MidPeriod);
+        PlatformPlanVersion newest = business.PublishDraft(SubscriptionTestData.Actor, MidPeriod);
+
+        Assert.Null(subscription.NewestVersionRefusal(business));
+        SubscriptionTestData.AssertCode("platform.subscriptions.reason_required", () => subscription.MoveToNewestVersion(business, " ", SubscriptionTestData.Actor, MidPeriod));
+        PlatformSubscriptionEvent moved = subscription.MoveToNewestVersion(business, "Training company needs door pickup", SubscriptionTestData.Actor, MidPeriod);
+
+        Assert.Equal(PlatformSubscriptionEventCodes.MovedToNewestVersion, moved.EventCode);
+        Assert.Equal(first, subscription.PlanVersionId);
+        Assert.Equal(newest.Id, subscription.EntitledVersionId);
+        Assert.Equal(PlatformSubscriptionErrors.AlreadyNewestVersion, subscription.NewestVersionRefusal(business));
+        SubscriptionTestData.AssertCode("platform.subscriptions.already_newest_version", () => subscription.MoveToNewestVersion(business, "again", SubscriptionTestData.Actor, MidPeriod));
+
+        // Renewal moves the price too, and the early move is over.
+        subscription.RenewIfDue(business, null, Now.AddMonths(1));
+        Assert.Equal(newest.Id, subscription.PlanVersionId);
+        Assert.Null(subscription.ModulesVersionId);
+        Assert.Equal(newest.Id, subscription.EntitledVersionId);
+    }
+
+    [Fact]
+    public void NewestVersionNow_IsRefused_WhenItRemovesAModuleOrLowersALimit()
+    {
+        PlatformPlan business = SubscriptionTestData.Published(terms: SubscriptionTestData.Terms(features: PlatformPlanFeature.HomeDelivery));
+        PlatformSubscription subscription = SubscriptionTestData.Active(business);
+
+        business.StartDraft(MidPeriod);
+        business.EditDraft(SubscriptionTestData.Terms(features: PlatformPlanFeature.DoorPickup), MidPeriod);
+        business.PublishDraft(SubscriptionTestData.Actor, MidPeriod);
+        Assert.Equal(PlatformSubscriptionErrors.NewestVersionTakesAway, subscription.NewestVersionRefusal(business));
+
+        business.StartDraft(MidPeriod);
+        business.EditDraft(SubscriptionTestData.Terms(maxDevices: 5, features: new[] { PlatformPlanFeature.HomeDelivery, PlatformPlanFeature.DoorPickup }), MidPeriod);
+        business.PublishDraft(SubscriptionTestData.Actor, MidPeriod);
+        Assert.Equal(PlatformSubscriptionErrors.NewestVersionTakesAway, subscription.NewestVersionRefusal(business));
+        SubscriptionTestData.AssertCode("platform.subscriptions.newest_version_takes_away", () => subscription.MoveToNewestVersion(business, "why", SubscriptionTestData.Actor, MidPeriod));
+    }
+
+    [Fact]
+    public void NewestVersionNow_EndsWhenTheCompanyMovesToAnotherPlan()
+    {
+        PlatformPlan basic = SubscriptionTestData.Published();
+        PlatformPlan growth = SubscriptionTestData.Published("GROWTH", SubscriptionTestData.Terms(monthly: 20m));
+        PlatformSubscription subscription = SubscriptionTestData.Active(basic);
+        basic.StartDraft(MidPeriod);
+        basic.EditDraft(SubscriptionTestData.Terms(features: PlatformPlanFeature.DoorPickup), MidPeriod);
+        basic.PublishDraft(SubscriptionTestData.Actor, MidPeriod);
+        subscription.MoveToNewestVersion(basic, "why", SubscriptionTestData.Actor, MidPeriod);
+        Assert.NotNull(subscription.ModulesVersionId);
+
+        PlatformSubscriptionQuote quote = subscription.Quote(basic, growth, PlatformSubscriptionTerm.Monthly, 3, 10, 0, MidPeriod);
+        subscription.Apply(quote, basic.Code, SubscriptionTestData.Actor, MidPeriod);
+
+        Assert.Equal(growth.Id, subscription.PlatformPlanId);
+        Assert.Null(subscription.ModulesVersionId);
+        Assert.Equal(growth.Current!.Id, subscription.EntitledVersionId);
     }
 }

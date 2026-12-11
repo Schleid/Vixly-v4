@@ -153,7 +153,7 @@ public static class OperationsPickupEndpoints
             await SettingsAsync(http, null, done == "1" ? texts["ui.staff.done.saved"].Value : null, get, brand, errors));
 
         staff.MapPost("/settings/pickup", async (HttpContext http, [FromForm] bool? charges, [FromForm] bool? storage, [FromForm] string? freeDays, [FromForm] string? fee,
-            SaveOperationsPickupSettingsUseCase save, GetOperationsPickupSettingsUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+            [FromForm] string? reminderDays, SaveOperationsPickupSettingsUseCase save, GetOperationsPickupSettingsUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
         {
             OperationsPickupProofs proofs = OperationsPickupProofs.None;
 
@@ -173,7 +173,7 @@ public static class OperationsPickupEndpoints
 
             SaveOperationsPickupSettingsResponse response = await save.ExecuteAsync(OperationsCurrentUser.Context(http), new SaveOperationsPickupSettingsRequest
             {
-                Proofs = proofs, DestinationCharges = charges == true, DestinationStorage = storage == true, FreeDays = days, FeePerDay = perDay
+                Proofs = proofs, DestinationCharges = charges == true, DestinationStorage = storage == true, FreeDays = days, FeePerDay = perDay, ReminderDays = reminderDays
             }, http.RequestAborted);
             return response.Succeeded ? Results.Redirect("/staff/settings/pickup?done=1") : await SettingsAsync(http, response.Error, null, get, brand, errors);
         });
@@ -253,6 +253,7 @@ public static class OperationsPickupEndpoints
             response.FeePerDay,
             response.CurrencyCode,
             response.CanEdit,
+            response.ReminderDays,
             Error = errors.Describe(error ?? response.Error),
             Info = info
         });

@@ -69,6 +69,6 @@ public sealed class GetOperationsDeliverySettingsUseCase
 
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
         return GetOperationsDeliverySettingsResponse.Success(settings.DeliveryRecording, settings.CashOnDelivery, settings.DeliveryTries, settings.AfterFailedDelivery, settings.DeliveryProofs,
-            settings.DeliveryEmails, access!.Has(OperationsPermissions.SettingsEdit));
+            settings.DeliveryEmails, access!.Has(OperationsPermissions.SettingsEdit), settings.DriverNearby, settings.DriverNearbyMinutes, settings.DriverNearbyChannel);
     }
 }

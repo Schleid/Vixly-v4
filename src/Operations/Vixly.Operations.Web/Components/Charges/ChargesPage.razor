@@ -21,57 +21,64 @@ IMPORTANT NOTES:
 <EditorShell Title="@T["ui.charges.title"]" Company="@Company" Section="charges" Error="@Error" Info="@Info">
     @if (!Denied)
     {
-        <ChargesTabs T="T" Mode="Mode" />
-        <p class="ops-editor__hint">@OperationsChargeWords.Text(T, "ui.charges.intro." + Mode, ("currency", Currency), ("weight", OperationsChargeWords.Weight(WeightUnit)), ("volume", OperationsChargeWords.Volume(DimensionUnit)))</p>
-        @if (Destinations.Count == 0) { <p class="ops-editor__notice">@T["ui.charges.no_destinations"] <a href="/staff/locations">@T["ui.editor.nav.locations"]</a></p> }
-        <section class="ops-editor__panel" aria-labelledby="cards-title">
-            <h2 id="cards-title">@T["ui.charges.cards.title." + Mode]</h2>
-            @if (!Lists.Any()) { <p>@T["ui.charges.cards.none"]</p> }
-            @foreach (OperationsRateCardRow row in Lists)
-            {
-                <PriceListPanel T="T" Row="row" ItemTypes="ItemTypes" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
-            }
-            <details class="ops-prices__list ops-prices__add" open="@(!Lists.Any())">
-                <summary><span class="ops-prices__service">@T["ui.charges.cards.add"]</span></summary>
-                <form method="post" action="/staff/charges/cards" class="ops-prices__form ops-prices__body">
-                    <AntiforgeryToken />
-                    <input type="hidden" name="mode" value="@Mode" />
-                    <input type="hidden" name="active" value="true" />
-                    <fieldset class="ops-prices__group">
-                        <legend>@T["ui.prices.section.route"] <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="zones-and-routes" /></legend>
-                        <div class="ops-prices__grid">
-                            <label class="ops-prices__field">
-                                <span>@T["ui.charges.card.service"]</span>
-                                <select name="service" required>
-                                    @foreach (string serviceCode in ModeServices) { <option value="@serviceCode">@T["ui.services.name." + serviceCode]</option> }
-                                </select>
-                            </label>
-                            <RouteFields T="T" Origins="Origins" Destinations="Destinations" CssClass="ops-prices__field" />
-                        </div>
-                    </fieldset>
-                    <fieldset class="ops-prices__group">
-                        <legend>@T["ui.prices.section.who"]</legend>
-                        <div class="ops-prices__grid">
-                            <div class="ops-prices__field">
-                                <label><span>@T["ui.charges.card.customer"]</span><input name="customer" maxlength="20" placeholder="C00042" autocapitalize="characters" /></label>
-                                <p class="ops-editor__hint">@T["ui.charges.card.for_hint"]</p>
-                            </div>
-                        </div>
-                    </fieldset>
-                    <PriceVersionFields T="T" Mode="Mode" ItemTypes="ItemTypes" Currency="@Currency" Unit="@Unit" />
-                    <div class="ops-prices__checks">
-                        <label class="ops-checkbox-label"><input type="checkbox" name="published" value="true" /> <span>@T["ui.charges.published"]</span></label>
-                        <p class="ops-editor__hint">@T["ui.charges.published_hint"]</p>
-                    </div>
-                    <div class="ops-prices__actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.charges.cards.add"]</button></div>
-                </form>
-            </details>
-        </section>
-        @if (Mode == OperationsTransportMode.Ocean) { <ItemTypesPanel T="T" ItemTypes="ItemTypes" /> }
-        <ExtrasPanel T="T" Mode="Mode" Extras="ModeExtras" Services="ModeServices" Origins="Origins" Destinations="Destinations" UtcNow="UtcNow" Currency="@Currency" />
-        <InsuranceProductsPanel T="T" Mode="Mode" Products="@Insurance.Where(plan => plan.Mode == Mode).ToList()" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
-        <script src="@AssetUrl.Url("/js/ops-bands.js")" defer></script>
         <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-prices.css")" />
+        <div class="ops-prices-page">
+            <div class="ops-prices-topbar">
+                <ChargesTabs T="T" Mode="Mode" />
+                <p class="ops-editor__hint ops-prices-intro">@OperationsChargeWords.Text(T, "ui.charges.intro." + Mode, ("currency", Currency), ("weight", OperationsChargeWords.Weight(WeightUnit)), ("volume", OperationsChargeWords.Volume(DimensionUnit)))</p>
+            </div>
+            @if (Destinations.Count == 0) { <p class="ops-editor__notice">@T["ui.charges.no_destinations"] <a href="/staff/locations">@T["ui.editor.nav.locations"]</a></p> }
+            <section class="ops-editor__panel ops-prices-section" aria-labelledby="cards-title">
+                <div class="ops-prices-section__head">
+                    <h2 id="cards-title">@T["ui.charges.cards.title." + Mode]</h2>
+                    @if (Lists.Any()) { <span class="ops-section-count">@Lists.Count()</span> }
+                </div>
+                @if (!Lists.Any()) { <p class="ops-prices-empty">@T["ui.charges.cards.none"]</p> }
+                @foreach (OperationsRateCardRow row in Lists)
+                {
+                    <PriceListPanel T="T" Row="row" ItemTypes="ItemTypes" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
+                }
+                <details class="ops-prices__list ops-prices__add" open="@(!Lists.Any())">
+                    <summary><span class="ops-prices__service">@T["ui.charges.cards.add"]</span></summary>
+                    <form method="post" action="/staff/charges/cards" class="ops-prices__form ops-prices__body">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="mode" value="@Mode" />
+                        <input type="hidden" name="active" value="true" />
+                        <fieldset class="ops-prices__group">
+                            <legend>@T["ui.prices.section.route"] <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="zones-and-routes" /></legend>
+                            <div class="ops-prices__grid">
+                                <label class="ops-prices__field">
+                                    <span>@T["ui.charges.card.service"]</span>
+                                    <select name="service" required>
+                                        @foreach (string serviceCode in ModeServices) { <option value="@serviceCode">@T["ui.services.name." + serviceCode]</option> }
+                                    </select>
+                                </label>
+                                <RouteFields T="T" Origins="Origins" Destinations="Destinations" CssClass="ops-prices__field" />
+                            </div>
+                        </fieldset>
+                        <fieldset class="ops-prices__group">
+                            <legend>@T["ui.prices.section.who"]</legend>
+                            <div class="ops-prices__grid">
+                                <div class="ops-prices__field">
+                                    <label><span>@T["ui.charges.card.customer"]</span><input name="customer" maxlength="20" placeholder="C00042" autocapitalize="characters" /></label>
+                                    <p class="ops-editor__hint">@T["ui.charges.card.for_hint"]</p>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <PriceVersionFields T="T" Mode="Mode" ItemTypes="ItemTypes" Currency="@Currency" Unit="@Unit" />
+                        <div class="ops-prices__checks">
+                            <label class="ops-checkbox-label"><input type="checkbox" name="published" value="true" /> <span>@T["ui.charges.published"]</span></label>
+                            <p class="ops-editor__hint">@T["ui.charges.published_hint"]</p>
+                        </div>
+                        <div class="ops-prices__actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.charges.cards.add"]</button></div>
+                    </form>
+                </details>
+            </section>
+            @if (Mode == OperationsTransportMode.Ocean) { <ItemTypesPanel T="T" ItemTypes="ItemTypes" /> }
+            <ExtrasPanel T="T" Mode="Mode" Extras="ModeExtras" Services="ModeServices" Origins="Origins" Destinations="Destinations" UtcNow="UtcNow" Currency="@Currency" />
+            <InsuranceProductsPanel T="T" Mode="Mode" Products="@Insurance.Where(plan => plan.Mode == Mode).ToList()" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
+        </div>
+        <script src="@AssetUrl.Url("/js/ops-bands.js")" defer></script>
     }
 </EditorShell>
 

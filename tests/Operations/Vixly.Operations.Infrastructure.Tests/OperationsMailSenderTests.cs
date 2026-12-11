@@ -92,6 +92,53 @@ public sealed class OperationsMailSenderTests
         Assert.Equal(expected, OperationsMailSender.Readable(colour));
     }
 
+    // Owner, 2026-12-03 (email check E-1): the privacy notice link is built on the company's own website, from a link of the email.
+    [Theory]
+    [InlineData("https://galeo.test/customer/shipments/1", "https://galeo.test")]
+    [InlineData("http://galeo.localhost:5000/customer", "http://galeo.localhost:5000")]
+    [InlineData("/customer/shipments/1", null)]
+    [InlineData("mailto:someone@galeo.test", null)]
+    [InlineData(null, null)]
+    public void PrivacyLink_UsesTheWebsiteOfTheEmailsLink(string? link, string? expected)
+    {
+        Assert.Equal(expected, OperationsMailSender.Origin(link));
+    }
+
+    // The footer and Reply-To for a company's customer: its contact email and phone, and its privacy notice when in effect.
+    [Fact]
+    public async Task CustomerEmail_RepliesToTheCompany_AndNamesItsContactAndPrivacyNotice()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "vixly-ops-mail-" + Guid.NewGuid().ToString("N"));
+        ServiceCollection services = new();
+        services.AddLogging();
+        services.AddLocalization();
+        await using ServiceProvider provider = services.BuildServiceProvider();
+
+        try
+        {
+            OperationsMailSender sender = new(provider.GetRequiredService<IStringLocalizer<OperationsText>>(), Options.Create(new OperationsMailOptions
+            {
+                FromAddress = "noreply@mail.test",
+                PickupDirectory = folder
+            }), null, () => new OperationsMailContact("hello@galeo.test", "+1 954 555 0100", true));
+            await sender.SendAsync("marie@mail.test", "Marie", "Galeo Logistics", LanguageCode.Create("en"), _ => ("Subject", "Body https://galeo.test/customer"), CancellationToken.None,
+                customerLink: "https://galeo.test/customer/shipments/1");
+            string message = await File.ReadAllTextAsync(Assert.Single(Directory.GetFiles(folder, "*.eml")));
+            string html = System.Net.WebUtility.HtmlDecode(Decoded(message));
+            Assert.Matches(@"(?im)^Reply-To: .*hello@galeo\.test", message);
+            string footer = System.Text.RegularExpressions.Regex.Replace(html, "<[^>]+>", string.Empty);
+            Assert.Contains("Contact us: hello@galeo.test · +1 954 555 0100", footer, StringComparison.Ordinal);
+            Assert.Contains("Our privacy notice: https://galeo.test/en/privacy", footer, StringComparison.Ordinal);
+        }
+        finally
+        {
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, true);
+            }
+        }
+    }
+
     // The pickup file holds each part base64 or quoted-printable; read the HTML part back.
     private static string Decoded(string message)
     {

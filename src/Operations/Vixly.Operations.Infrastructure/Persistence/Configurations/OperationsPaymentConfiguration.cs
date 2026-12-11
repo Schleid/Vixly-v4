@@ -26,6 +26,9 @@ internal sealed class OperationsPaymentConfiguration : IEntityTypeConfiguration<
         builder.ToTable("Payments");
         builder.HasKey(payment => payment.Id);
         builder.Property<byte[]>("RowVersion").IsRowVersion();
+        // Owner, 2026-12-03 (legal package 7b): the Zelle terms version accepted and the fingerprint of the text shown.
+        builder.Property(payment => payment.ZelleTermsVersion).HasMaxLength(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsLimits.VersionMaxLength);
+        builder.Property(payment => payment.ZelleTermsSha256).HasMaxLength(64).IsUnicode(false);
         builder.Property(payment => payment.Number).HasMaxLength(20).IsUnicode(false).IsRequired();
         builder.Property(payment => payment.CurrencyCode).HasMaxLength(3).IsFixedLength().IsUnicode(false).IsRequired();
         builder.Property(payment => payment.Total).HasPrecision(14, 2);

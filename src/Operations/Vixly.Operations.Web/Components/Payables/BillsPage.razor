@@ -70,16 +70,22 @@ IMPORTANT NOTES:
     }
     @if (CanChangeSettings)
     {
-        <form method="post" action="/staff/bills/settings" class="ops-editor__panel ops-editor__form" aria-labelledby="bill-settings">
+        <form method="post" action="/staff/bills/settings" class="ops-editor__panel ops-bills-approval-card" aria-labelledby="bill-settings">
             <AntiforgeryToken />
-            <h2 id="bill-settings">@T["ui.bills.settings"]</h2>
-            <label class="ops-checkbox-label" style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-size: 0.8125rem;">
-                <input type="checkbox" name="needApproval" value="true" checked="@NeedApproval" />
-                <span>@T["ui.bills.need_approval"]</span>
-            </label>
-            <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-                <button type="submit" class="vx-button vx-button--secondary" style="height: 32px; padding: 0 0.85rem;">@T["ui.bills.save_settings"]</button>
-                <p class="ops-editor__hint" style="margin: 0;">@T["ui.bills.need_approval_hint"]</p>
+            <div class="ops-bills-approval-card__head">
+                <h2 id="bill-settings">@T["ui.bills.settings"]</h2>
+            </div>
+            <div class="ops-bills-approval-card__row">
+                <div class="ops-bills-approval-card__option">
+                    <label class="ops-checkbox-label">
+                        <input type="checkbox" name="needApproval" value="true" checked="@NeedApproval" />
+                        <span>@T["ui.bills.need_approval"]</span>
+                    </label>
+                    <p class="ops-editor__hint">@T["ui.bills.need_approval_hint"]</p>
+                </div>
+                <div class="ops-bills-approval-card__actions">
+                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.bills.save_settings"]</button>
+                </div>
             </div>
         </form>
     }

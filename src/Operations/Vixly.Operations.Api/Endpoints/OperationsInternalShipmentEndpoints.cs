@@ -211,5 +211,6 @@ public static class OperationsInternalShipmentEndpoints
             body?.InsuranceAccepted ?? false, body?.Service, body?.ParcelCount, body?.InsurancePlanId, body?.Collect ?? false);
 
     private static CustomerDriverDto Driver(Vixly.Operations.Application.Delivery.OperationsDriverWhereabouts driver, Vixly.Operations.Infrastructure.Maps.OperationsMapTiles tiles) =>
-        new(driver.ShipmentNumber, driver.Delivered, driver.StopsAway, driver.Latitude, driver.Longitude, driver.TakenUtc, tiles.Enabled ? tiles.Attribution : null);
+        new(driver.ShipmentNumber, driver.Delivered, driver.StopsAway, driver.Latitude, driver.Longitude, driver.TakenUtc, tiles.Enabled ? tiles.Attribution : null, driver.Pickup,
+            driver.MinutesAway);
 }

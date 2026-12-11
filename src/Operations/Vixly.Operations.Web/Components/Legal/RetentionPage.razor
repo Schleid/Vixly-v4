@@ -1,0 +1,132 @@
+﻿@*
+=========================================================
+FILE: RetentionPage.razor
+
+PURPOSE:
+Legal → Keeping data (owner, 2026-12-03): how long each kind of data is kept, what a new period would remove today, and the last clean-ups.
+
+RESPONSIBILITIES:
+- Show the four periods (empty means kept) and the fixed driver positions line
+- Show the counts to confirm before a new or shorter period is saved
+- List the last runs of the nightly clean-up
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+- Read only without the legal manage right
+=========================================================
+*@
+@using Vixly.Operations.Application.Legal
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.legal_tools.keep_title"]" Company="@Company" Section="retention" Error="@Error" Info="@Info">
+    <div class="ops-retention-page">
+        <p class="ops-editor__hint ops-retention-intro">@T["ui.legal_tools.keep_intro"]</p>
+        <form method="post" action="/staff/legal/retention" class="ops-settings-form ops-retention-form" data-retention>
+            <AntiforgeryToken />
+            <section class="ops-editor__panel ops-setting-card ops-retention-card">
+                <div class="ops-retention-card__head">
+                    <h3>@T["ui.legal_tools.keep_periods"]</h3>
+                </div>
+                <div class="ops-retention-grid">
+                    @foreach ((string name, int? months) in Fields)
+                    {
+                        <div class="ops-retention-item">
+                            <label>
+                                <span class="ops-label-text">@T["ui.legal_tools.keep." + name]</span>
+                                <input name="@name" type="number" min="1" max="120" value="@months" placeholder="@T["ui.legal_tools.keep_forever"]" disabled="@(!CanEdit)" />
+                            </label>
+                            <p class="ops-editor__hint">@T["ui.legal_tools.keep." + name + "_hint"]</p>
+                        </div>
+                    }
+                </div>
+                <p class="ops-editor__hint ops-retention-driver-note" data-driver-days="@DriverPositionDays">@VixlyText.Format(T, "ui.legal_tools.keep_driver", "days", DriverPositionDays)</p>
+                @if (CanEdit && Preview is null)
+                {
+                    <div class="ops-retention-actions">
+                        <button type="submit" class="vx-button vx-button--primary">@T["ui.legal_tools.save"]</button>
+                    </div>
+                }
+            </section>
+            @if (Preview is { } preview)
+            {
+                <section class="ops-editor__panel ops-editor__notice ops-retention-preview" data-retention-preview="@preview.Total">
+                    <h3>@T["ui.legal_tools.keep_preview_title"]</h3>
+                    <ul>
+                        <li>@VixlyText.Format(T, "ui.legal_tools.keep_count.accounts", "count", preview.Accounts)</li>
+                        <li>@VixlyText.Format(T, "ui.legal_tools.keep_count.photos", "count", preview.Photos)</li>
+                        <li>@VixlyText.Format(T, "ui.legal_tools.keep_count.conversations", "count", preview.Conversations)</li>
+                        <li>@VixlyText.Format(T, "ui.legal_tools.keep_count.texts", "count", preview.TextLog)</li>
+                    </ul>
+                    <p>@T["ui.legal_tools.keep_preview_hint"]</p>
+                    <input type="hidden" name="confirmed" value="true" />
+                    @if (CanEdit)
+                    {
+                        <div class="ops-retention-actions">
+                            <button type="submit" class="vx-button vx-button--primary">@T["ui.legal_tools.keep_confirm"]</button>
+                        </div>
+                    }
+                </section>
+            }
+        </form>
+        <section class="ops-editor__panel ops-retention-runs" data-retention-runs>
+            <div class="ops-retention-card__head">
+                <h3>@T["ui.legal_tools.keep_runs"]</h3>
+            </div>
+            @if (Runs.Count == 0)
+            {
+                <div class="ops-editor__empty"><p>@T["ui.legal_tools.keep_runs_none"]</p></div>
+            }
+            else
+            {
+                <OperationsTableViewport Label="@T["ui.legal_tools.keep_runs"]">
+                    <table class="ops-editor__table ops-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["ui.legal_tools.keep_run_when"]</th>
+                                <th scope="col" class="ops-editor__number">@T["ui.legal_tools.keep.closedAccounts"]</th>
+                                <th scope="col" class="ops-editor__number">@T["ui.legal_tools.keep.photos"]</th>
+                                <th scope="col" class="ops-editor__number">@T["ui.legal_tools.keep.conversations"]</th>
+                                <th scope="col" class="ops-editor__number">@T["ui.legal_tools.keep.textLog"]</th>
+                                <th scope="col" class="ops-editor__number">@T["ui.legal_tools.keep_waiting"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (OperationsRetentionRunRow run in Runs)
+                            {
+                                <tr>
+                                    <td class="ops-editor__code">@run.RunUtc.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC</td>
+                                    <td class="ops-editor__number">@run.Counts.Accounts</td>
+                                    <td class="ops-editor__number">@run.Counts.Photos</td>
+                                    <td class="ops-editor__number">@run.Counts.Conversations</td>
+                                    <td class="ops-editor__number">@run.Counts.TextLog</td>
+                                    <td class="ops-editor__number">@run.Counts.Waiting</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </OperationsTableViewport>
+            }
+        </section>
+    </div>
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsRetentionPeriods Periods { get; set; } = new(null, null, null, null);
+
+    [Parameter] public OperationsRetentionCounts? Preview { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsRetentionRunRow> Runs { get; set; } = Array.Empty<OperationsRetentionRunRow>();
+
+    [Parameter] public int DriverPositionDays { get; set; } = 7;
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private IEnumerable<(string Name, int? Months)> Fields =>
+        new[] { ("closedAccounts", Periods.ClosedAccounts), ("photos", Periods.Photos), ("conversations", Periods.Conversations), ("textLog", Periods.TextLog) };
+}

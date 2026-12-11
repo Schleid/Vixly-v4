@@ -29,4 +29,7 @@ public interface IOperationsIdentityMailer
 
     // Owner, 2026-11-26: the company data export started, is ready, failed, or (account ended) can be downloaded with a link.
     Task SendDataExportAsync(OperationsDataExportMail mail, CancellationToken cancellationToken);
+
+    // Owner, 2026-12-03: the company's own mail server is not working (always through Vixly's server).
+    Task SendMailProblemAsync(OperationsMailProblemMail mail, CancellationToken cancellationToken);
 }

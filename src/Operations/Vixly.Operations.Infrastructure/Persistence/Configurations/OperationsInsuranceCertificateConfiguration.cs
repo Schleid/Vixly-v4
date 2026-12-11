@@ -24,6 +24,9 @@ internal sealed class OperationsInsuranceCertificateConfiguration : IEntityTypeC
         builder.ToTable("InsuranceCertificates");
         builder.HasKey(item => item.Id);
         builder.Property<byte[]>("RowVersion").IsRowVersion();
+        // Owner, 2026-12-03 (legal package 7b): the insurance version accepted, the language shown and the fingerprint of its terms text.
+        builder.Property(item => item.TermsLanguage).HasMaxLength(8).IsUnicode(false);
+        builder.Property(item => item.TermsSha256).HasMaxLength(64).IsUnicode(false);
         builder.Ignore(item => item.IsLive);
         builder.Property(item => item.Number).HasMaxLength(40).IsUnicode(false).IsRequired();
         builder.Property(item => item.DeclaredValue).HasPrecision(14, 2);

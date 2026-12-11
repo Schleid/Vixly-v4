@@ -65,4 +65,21 @@ public sealed class OperationsMailBrandReader
 
         return (brand.PrimaryColour, logo);
     }
+
+    // Owner, 2026-12-03 (email check E-1): where customers can answer and reach the company, and whether its privacy notice is in effect.
+    public async Task<OperationsMailContact?> ReadContactAsync(DateTimeOffset utcNow, CancellationToken cancellationToken)
+    {
+        if (_scope.TenantId is not Guid tenantId)
+        {
+            return null;
+        }
+
+        string? email = await _db.TenantBrands.AsNoTracking().Where(item => item.TenantId == tenantId).Select(item => item.Published.ContactEmail).FirstOrDefaultAsync(cancellationToken);
+        string? phone = (await _db.CountryContacts.AsNoTracking().Where(item => item.TenantId == tenantId).OrderBy(item => item.CountryCode).ToListAsync(cancellationToken))
+            .SelectMany(item => item.Phones).FirstOrDefault();
+        bool privacy = await _db.CustomerTermsDocuments.AsNoTracking().AnyAsync(item => item.TenantId == tenantId
+            && item.Kind == Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Privacy
+            && item.Status == Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsStatus.Published && item.EffectiveUtc <= utcNow, cancellationToken);
+        return new OperationsMailContact(string.IsNullOrWhiteSpace(email) ? null : email.Trim(), string.IsNullOrWhiteSpace(phone) ? null : phone.Trim(), privacy);
+    }
 }

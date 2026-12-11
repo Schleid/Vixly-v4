@@ -36,6 +36,14 @@ internal sealed class OperationsTenantSettingsConfiguration : IEntityTypeConfigu
         builder.Property(item => item.BoxPrefix).HasMaxLength(OperationsSettingsLimits.PrefixMaxLength).IsUnicode(false).IsRequired().HasDefaultValue("CB");
         builder.Property(item => item.DisabledEventCauses).HasMaxLength(400).IsUnicode(false);
         builder.Property(item => item.DestinationStorageFeePerDay).HasPrecision(12, 2);
+        // Owner, 2026-12-03: the four reminder days, "7,14,21,25".
+        builder.Property(item => item.ReminderDaysText).HasMaxLength(Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderDaysTextMaxLength).IsRequired()
+            .HasDefaultValue(Vixly.Operations.Domain.Holds.OperationsHoldLimits.DefaultReminderDaysText);
+        builder.Ignore(item => item.ReminderDays);
+
+        // Owner, 2026-12-03: an existing company starts with the privacy rule off (no sign-up closed overnight); a new one gets it on (the domain sets it).
+        builder.Property(item => item.PrivacyBeforeSignUp).HasDefaultValue(false);
+        builder.Property(item => item.DataRequestDays).HasDefaultValue(Vixly.Operations.Domain.Legal.OperationsLegalLimits.DefaultAnswerDays);
         builder.Property(item => item.ClaimApprovalLimit).HasPrecision(18, 4);
         builder.Property(item => item.InterestMonthlyRate).HasPrecision(6, 3);
         builder.Property(item => item.InterestMinimum).HasPrecision(14, 2);

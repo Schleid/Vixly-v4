@@ -64,6 +64,7 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<PlatformOutboxWriter>();
         services.AddScoped<PlatformOutboxDispatcher>();
         services.AddScoped<IPlatformOutboxHandler, PlatformTenantNoticeHandler>();
+        services.AddScoped<IPlatformOutboxHandler, PlatformComplianceNoticeHandler>();
         services.AddScoped<PlatformPlanAdministration>();
         services.AddScoped<PlatformSubscriptionAdministration>();
         services.AddScoped<PlatformSubscriptionClock>();
@@ -118,6 +119,11 @@ public static class PlatformApplicationServiceCollectionExtensions
         services.AddScoped<Vixly.Platform.Application.Jobs.PlatformJobRecorder>();
         services.AddScoped<Vixly.Platform.Application.Jobs.PlatformJobRunClock>();
 
+        // Usage counts (owner, 2026-12-09): the daily counts are kept 3 years.
+        services.AddScoped<Vixly.Platform.Application.Usage.PlatformUsageCleanupClock>();
+        services.AddScoped<Vixly.Platform.Application.Usage.PlatformUsageAdministration>();
+        services.AddScoped<Vixly.Platform.Application.Usage.PlatformUsageAlertClock>();
+
         // Maintenance windows (Control backlog 2026-10-22, section 1).
         services.AddScoped<Vixly.Platform.Application.Maintenance.PlatformMaintenanceAdministration>();
         services.AddScoped<Vixly.Platform.Application.Maintenance.PlatformEdgeMaintenance>();
@@ -145,6 +151,7 @@ public static class PlatformApplicationServiceCollectionExtensions
                 provider.GetRequiredService<TimeProvider>()));
         }
         services.AddScoped<PlatformLegalAdministration>();
+        services.AddScoped<Vixly.Platform.Application.UseCases.Compliance.PlatformComplianceAdministration>();
         services.AddScoped<PlatformLegalClock>();
         services.AddScoped<IPlatformOutboxHandler, PlatformLegalNoticeHandler>();
         services.AddScoped<IPlatformOutboxHandler, PlatformLegalRegistrationHandler>();

@@ -43,4 +43,17 @@ public static class PlatformLegalLimits
     public static TimeSpan ManualReminderCooldown { get; } = TimeSpan.FromHours(24);
 
     public const string OwnerRole = "owner";
+
+    // Email catalogue (owner, 2026-12-03): the two apps that send emails, and the review limits.
+    public const string ControlApp = "control";
+
+    public const string OperationsApp = "operations";
+
+    public static readonly string[] CatalogueApps = { ControlApp, OperationsApp };
+
+    public const int AppMaxLength = 20;
+
+    public const int EmailKeyMaxLength = 150;
+
+    public const int ReviewNoteMaxLength = 500;
 }

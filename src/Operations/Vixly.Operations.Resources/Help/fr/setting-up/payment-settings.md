@@ -30,6 +30,8 @@ Rouvrez la page et vérifiez moyens et destinataire. Connexion du compte, accept
 ## Exemple concret
 Activez seulement les moyens réellement acceptés. Pour Zelle ou virement, vérifiez destinataire, référence et conditions client. Configurez les cartes dans leur panneau, sans données de carte dans une note ordinaire. Vérifiez ensuite les choix de caisse et portail.
 
+Les conditions Zelle que le client accepte se rédigent et se publient dans **Conditions et confidentialité**, comme un document versionné ; cette page affiche la version en vigueur. Chaque paiement Zelle enregistre cette version et le texte exact affiché.
+
 ## Si l’action suivante est indisponible
 Activer ne prouve pas la connexion bancaire ou fournisseur. Instructions et confirmation de virement sont distinctes. Une référence client ne confirme pas les fonds. Gardez les identifiants hors descriptions et captures.
 

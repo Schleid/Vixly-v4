@@ -38,7 +38,9 @@ public interface IOperationsPickupRepository
     Task<IReadOnlyList<Vixly.Operations.Domain.Billing.OperationsInvoice>> ListInvoicesAsync(IReadOnlyCollection<Guid> shipmentIds, CancellationToken cancellationToken);
 
     // Shipments waiting at their pickup counter whose next reminder is due, oldest first; tracked (review: due ones only, kept on the shipment).
-    Task<IReadOnlyList<OperationsShipment>> ListRemindableAsync(DateTimeOffset utcNow, int take, CancellationToken cancellationToken);
+    // Owner, 2026-12-03: with the company's own reminder days.
+    Task<IReadOnlyList<OperationsShipment>> ListRemindableAsync(DateTimeOffset utcNow, IReadOnlyList<int> reminderDays, int take, CancellationToken cancellationToken);
 
+    // Companies with a shipment that may be due for a reminder, whatever its days (each company's days are applied afterwards).
     Task<IReadOnlyList<Guid>> ListTenantsWithRemindableAsync(DateTimeOffset utcNow, CancellationToken cancellationToken);
 }

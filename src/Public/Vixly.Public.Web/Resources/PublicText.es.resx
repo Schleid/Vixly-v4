@@ -917,7 +917,7 @@
     <comment>needs-review</comment>
   </data>
   <data name="public.register.accept_link" xml:space="preserve">
-    <value>términos de servicio y la política de privacidad de Vixly</value>
+    <value>términos de servicio de Vixly</value>
     <comment>needs-review</comment>
   </data>
   <data name="public.register.start" xml:space="preserve">
@@ -1217,5 +1217,32 @@
   </data>
   <data name="public.plans.feature.door_pickup" xml:space="preserve">
     <value>Recogida a domicilio: zonas, calendario y solicitudes</value>
+  </data>
+  <data name="public.register.accept_rest" xml:space="preserve">
+    <value>, que incluyen la política de privacidad, el acuerdo de tratamiento de datos, la política de uso aceptable y el acuerdo de nivel de servicio, y estoy autorizado a aceptarlos en nombre de esta empresa.</value>
+  </data>
+  <data name="public.legal.versions_title" xml:space="preserve">
+    <value>Todas las versiones</value>
+  </data>
+  <data name="public.legal.versions_hint" xml:space="preserve">
+    <value>Las versiones anteriores se quedan aquí para que pueda leer los términos que se aplicaban en una fecha determinada.</value>
+  </data>
+  <data name="public.legal.version_from" xml:space="preserve">
+    <value>vigente desde el {date}</value>
+  </data>
+  <data name="public.legal.version_current" xml:space="preserve">
+    <value>Vigente hoy</value>
+  </data>
+  <data name="public.legal.providers_title" xml:space="preserve">
+    <value>Proveedores que tratan datos de las empresas</value>
+  </data>
+  <data name="public.legal.providers_hint" xml:space="preserve">
+    <value>Los servicios externos que tratan hoy los datos de nuestros clientes. Los clientes reciben un correo al menos 30 días antes de que empiece uno nuevo.</value>
+  </data>
+  <data name="public.plans.renewal" xml:space="preserve">
+    <value>Los planes se renuevan automáticamente cada mes o cada año hasta que usted cancele. Una prueba pasa a ser de pago al terminar, salvo que cancele antes. Su propietario puede cancelar en cualquier momento en la aplicación, en Empresa y luego Facturación; la suscripción termina al final del período pagado. Los reembolsos siguen la sección 4.7 de los</value>
+  </data>
+  <data name="public.plans.terms_link" xml:space="preserve">
+    <value>Términos del servicio.</value>
   </data>
 </root>

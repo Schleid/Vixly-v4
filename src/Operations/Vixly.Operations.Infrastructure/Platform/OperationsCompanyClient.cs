@@ -167,6 +167,45 @@ public sealed class OperationsCompanyClient : IOperationsCompanyClient
         return refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(Translate(refused));
     }
 
+    public async Task<OperationsPlatformCall<OperationsCancellation>> CancelSubscriptionAsync(OperationsPlatformActor actor, string? reason, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (PlatformTenantCancelInfo? info, string? refused) = await _sender.SendAsync<PlatformTenantCancelInfo>(HttpMethod.Post, "internal/v1/tenant/subscription/cancel", actor.TenantId, actor,
+            new PlatformTenantCancelBody(string.IsNullOrWhiteSpace(reason) ? null : reason), cancellationToken);
+
+        return refused is not null || info is null
+            ? OperationsPlatformCall<OperationsCancellation>.Refused(Translate(refused ?? string.Empty))
+            : OperationsPlatformCall<OperationsCancellation>.Ok(new OperationsCancellation(info.EndedNow, info.EndsUtc));
+    }
+
+    public Task<OperationsPlatformCall<bool>> ResumeSubscriptionAsync(OperationsPlatformActor actor, CancellationToken cancellationToken) =>
+        CommandAsync(HttpMethod.Post, "internal/v1/tenant/subscription/resume", actor, cancellationToken);
+
+    public async Task<OperationsPayments?> GetPaymentsAsync(OperationsPlatformActor actor, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (PlatformTenantPaymentsInfo? info, _) = await _sender.SendAsync<PlatformTenantPaymentsInfo>(HttpMethod.Get, "internal/v1/tenant/payments", actor.TenantId, actor, null, cancellationToken);
+
+        return info is null
+            ? null
+            : new OperationsPayments(info.AutoCharge, info.ConsentUtc,
+                info.Cards.Select(card => new OperationsSavedCard(card.CardId, card.Brand, card.Last4, card.ExpiryMonth, card.ExpiryYear, card.IsDefault, card.IsExpired)).ToList());
+    }
+
+    public Task<OperationsPlatformCall<bool>> TurnOffAutoChargeAsync(OperationsPlatformActor actor, CancellationToken cancellationToken) =>
+        CommandAsync(HttpMethod.Post, "internal/v1/tenant/payments/auto-charge/off", actor, cancellationToken);
+
+    public Task<OperationsPlatformCall<bool>> RemoveCardAsync(OperationsPlatformActor actor, Guid cardId, CancellationToken cancellationToken) =>
+        CommandAsync(HttpMethod.Delete, "internal/v1/tenant/payments/cards/" + cardId.ToString("D"), actor, cancellationToken);
+
+    private async Task<OperationsPlatformCall<bool>> CommandAsync(HttpMethod method, string path, OperationsPlatformActor actor, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(actor);
+        (_, string? refused) = await _sender.SendAsync<object>(method, path, actor.TenantId, actor, null, cancellationToken);
+
+        return refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(Translate(refused));
+    }
+
     private async Task<OperationsPlatformCall<OperationsPlanQuote>> QuoteAsync(OperationsPlatformActor actor, string path, Guid planId, string term, int licences, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(actor);
@@ -244,6 +283,11 @@ public sealed class OperationsCompanyClient : IOperationsCompanyClient
         "platform.subscriptions.change_awaiting_payment" => OperationsCompanyErrors.PlanChangeWaiting,
         "platform.subscriptions.nothing_to_change" => OperationsCompanyErrors.PlanNothingToChange,
         "platform.subscriptions.no_scheduled_change" => OperationsCompanyErrors.PlanNoScheduledChange,
+        "platform.subscriptions.cancellation_already_requested" => OperationsCompanyErrors.CancelAlreadyRequested,
+        "platform.subscriptions.no_cancellation_requested" => OperationsCompanyErrors.CancelNotRequested,
+        "platform.payments.auto_charge_off" => OperationsCompanyErrors.AutoChargeAlreadyOff,
+        "platform.payments.card_not_found" => OperationsCompanyErrors.CardNotFound,
+        "platform.payments.provider_unavailable" => OperationsCompanyErrors.CardProviderUnavailable,
         "platform.tenant_account.plan_not_offered" or "platform.subscriptions.term_not_offered" or "platform.subscriptions.plan_not_available" => OperationsCompanyErrors.PlanNotOffered,
         "platform.billing.invoice_paid" or "platform.billing.invoice_void" or "platform.billing.invoice_not_found" or "platform.billing.method_not_allowed"
             or "platform.billing.credit_pending" => OperationsCompanyErrors.InvoiceNotPayable,

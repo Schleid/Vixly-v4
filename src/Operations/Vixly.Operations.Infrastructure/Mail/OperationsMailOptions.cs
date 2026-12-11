@@ -30,4 +30,10 @@ public sealed class OperationsMailOptions
     public string? Password { get; set; }
 
     public string? PickupDirectory { get; set; }
+
+    // Owner, 2026-12-03: domains a company may not send from with its own server (comma-separated); Vixly's own sender domain is always refused.
+    public string? RefusedSenderDomains { get; set; }
+
+    // Owner, 2026-12-03: the DNS-over-HTTPS resolver that reads a company domain's sending records (JSON API); empty: not checked.
+    public string? DnsLookupUrl { get; set; }
 }

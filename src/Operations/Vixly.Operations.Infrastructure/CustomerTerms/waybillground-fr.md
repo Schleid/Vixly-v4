@@ -1,0 +1,1 @@
+﻿Les marchandises décrites sont acceptées en bon état apparent pour le transport routier, sous réserve des conditions d’utilisation de {company}. L’expéditeur certifie que la description et la valeur déclarée sont exactes et que les marchandises ne sont ni dangereuses ni interdites. [[ limite de responsabilité par colis ou par envoi ]]

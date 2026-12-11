@@ -27,7 +27,13 @@ public interface IOperationsDriverTrackingRepository
     // The stop of the shipment on a route that is out (tracked), with that route.
     Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindOutStopAsync(Guid shipmentId, CancellationToken cancellationToken);
 
-    // The stop of a private link, with its route (not tracked).
+    // Driver and customer apps (2026-12-10): the pickup stop of a door pickup on a route that is out (tracked), with that route.
+    Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindOutPickupStopAsync(Guid collectionRequestId, CancellationToken cancellationToken);
+
+    // A stop with its route (tracked), for the "driver is N minutes away" notice.
+    Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindStopAsync(Guid stopId, CancellationToken cancellationToken);
+
+    // The stop of a private link (the "out for delivery" or the "N minutes away" one), with its route (not tracked).
     Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindByTrackTokenAsync(string tokenHash, CancellationToken cancellationToken);
 
     // How many stops of the route come before this one and are still to do.

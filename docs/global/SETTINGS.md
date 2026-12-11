@@ -67,6 +67,8 @@
 | `OperationsMail:FromAddress`, `SmtpHost` | R | As Control |
 | `OperationsMail:Password` | W, S | |
 | `OperationsMaps:TileUrl`, `Attribution` | W | The map provider; maps are off without it |
+| `OperationsPush:FirebaseServiceAccount` | W, S | The driver app's push notifications (driver and customer apps design, section 13.4). The whole text of the Firebase service account's JSON key file, as one environment variable `OperationsPush__FirebaseServiceAccount` on **Operations Web** (it sends the outbox). Empty: no push notifications; the app still works |
+| `OperationsMaps:GoogleApiKey` | W, S | Google Maps Platform key with the Geocoding API on (driver and customer apps design 2026-12-10). Finds where stop addresses are for **Order the route** and **Navigate**; places are kept 30 days, then looked up again. From 4.0.329 the same key also gives road travel times for the *Driver nearby* notice: turn on the **Routes API** for it too. Restrict the key to those two APIs and to the server's address in Google Cloud. Empty: only places set by hand on the map, and straight-line estimates only |
 | `Edge:BrandUrl` | | `https://api.vixly.ltd/__edge/brand`, once the Cloudflare Worker is set up. Empty: nothing sent (staging) |
 | `Edge:BrandSecret` | S | 64 hexadecimal characters, the Worker's `EDGE_BRAND_SECRET` |
 | `OperationsPrintHelper:AppName` | | `Vixly Print` |

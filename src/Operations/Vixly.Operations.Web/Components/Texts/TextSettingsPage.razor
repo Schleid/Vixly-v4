@@ -25,8 +25,10 @@ IMPORTANT NOTES:
     }
     else
     {
-        <section class="ops-editor__panel" aria-labelledby="twilio-title" id="twilio">
-            <h2 id="twilio-title">@T["ui.texts.account"]</h2>
+        <section class="ops-editor__panel ops-texts-panel" aria-labelledby="twilio-title" id="twilio">
+            <div class="ops-texts-panel__head">
+                <h2 id="twilio-title">@T["ui.texts.account"]</h2>
+            </div>
             @if (Provider is { } provider)
             {
                 <dl class="ops-facts-grid" data-connected style="margin-bottom: 0.85rem;">
@@ -38,42 +40,44 @@ IMPORTANT NOTES:
             }
             @if (CanEdit)
             {
-                <form method="post" action="/staff/settings/messages/connect" class="ops-editor__form">
+                <form method="post" action="/staff/settings/messages/connect" class="ops-texts-connect-form">
                     <AntiforgeryToken />
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.85rem; margin-bottom: 0.85rem;">
-                        <label>@T["ui.texts.account_sid"] <input name="accountSid" maxlength="34" autocomplete="off" spellcheck="false" value="@Provider?.AccountSid" style="height: 32px; padding: 0.25rem 0.5rem; border: 1px solid var(--vx-color-border-control, #cbd5e1); border-radius: 0.35rem;" /></label>
-                        <label>@T["ui.texts.auth_token"] <input type="password" name="authToken" maxlength="64" autocomplete="off" spellcheck="false" style="height: 32px; padding: 0.25rem 0.5rem; border: 1px solid var(--vx-color-border-control, #cbd5e1); border-radius: 0.35rem;" /></label>
-                        <label>@T["ui.texts.sms_from"] <input name="smsFrom" maxlength="34" placeholder="+13055550123" value="@Provider?.SmsFrom" style="height: 32px; padding: 0.25rem 0.5rem; border: 1px solid var(--vx-color-border-control, #cbd5e1); border-radius: 0.35rem;" /></label>
-                        <label>@T["ui.texts.whatsapp_from"] <input name="whatsAppFrom" maxlength="16" placeholder="+13055550123" value="@Provider?.WhatsAppFrom" style="height: 32px; padding: 0.25rem 0.5rem; border: 1px solid var(--vx-color-border-control, #cbd5e1); border-radius: 0.35rem;" /></label>
+                    <div class="ops-texts-connect-grid">
+                        <label class="ops-texts-field"><span>@T["ui.texts.account_sid"]</span><input name="accountSid" maxlength="34" autocomplete="off" spellcheck="false" value="@Provider?.AccountSid" class="ops-texts-mono" /></label>
+                        <label class="ops-texts-field"><span>@T["ui.texts.auth_token"]</span><input type="password" name="authToken" maxlength="64" autocomplete="off" spellcheck="false" class="ops-texts-mono" /></label>
+                        <label class="ops-texts-field"><span>@T["ui.texts.sms_from"]</span><input name="smsFrom" maxlength="34" placeholder="+13055550123" value="@Provider?.SmsFrom" class="ops-texts-mono" /></label>
+                        <label class="ops-texts-field"><span>@T["ui.texts.whatsapp_from"]</span><input name="whatsAppFrom" maxlength="16" placeholder="+13055550123" value="@Provider?.WhatsAppFrom" class="ops-texts-mono" /></label>
                     </div>
-                    @if (Provider is not null) { <p class="ops-editor__hint" style="margin-bottom: 0.75rem;">@T["ui.texts.token_keep"]</p> }
-                    <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
-                        <button type="submit" class="vx-button vx-button--primary" style="height: 32px; padding: 0 0.85rem;">@T[Provider is null ? "ui.texts.connect" : "ui.texts.save_account"]</button>
+                    @if (Provider is not null) { <p class="ops-editor__hint">@T["ui.texts.token_keep"]</p> }
+                    <div class="ops-texts-connect-actions">
+                        <button type="submit" class="vx-button vx-button--primary">@T[Provider is null ? "ui.texts.connect" : "ui.texts.save_account"]</button>
                     </div>
                 </form>
                 @if (Provider is not null)
                 {
-                    <form method="post" action="/staff/settings/messages/disconnect" class="ops-editor__inline" style="margin-top: 0.5rem;">
+                    <form method="post" action="/staff/settings/messages/disconnect" class="ops-texts-disconnect-form">
                         <AntiforgeryToken />
-                        <button type="submit" class="vx-button vx-button--secondary" style="height: 32px; padding: 0 0.85rem;">@T["ui.texts.disconnect"]</button>
+                        <button type="submit" class="vx-button vx-button--secondary">@T["ui.texts.disconnect"]</button>
                     </form>
                 }
             }
         </section>
-        <form method="post" action="/staff/settings/messages/notices" class="ops-editor__panel ops-editor__form" aria-labelledby="notices-title" id="notices">
+        <form method="post" action="/staff/settings/messages/notices" class="ops-editor__panel ops-texts-panel ops-texts-notices-form" aria-labelledby="notices-title" id="notices">
             <AntiforgeryToken />
-            <h2 id="notices-title">@T["ui.texts.notices"]</h2>
+            <div class="ops-texts-panel__head">
+                <h2 id="notices-title">@T["ui.texts.notices"]</h2>
+            </div>
             <p class="ops-editor__hint">@T["ui.texts.notices_hint"]</p>
             <OperationsTableViewport Label="@T["ui.texts.notices"]">
-                <table class="ops-editor__table">
-                    <thead><tr><th scope="col">@T["ui.texts.notice"]</th><th scope="col" style="text-align: center;">@T["ui.texts.by_text"]</th><th scope="col">@T["ui.texts.template"]</th></tr></thead>
+                <table class="ops-editor__table ops-texts-notices-table">
+                    <thead><tr><th scope="col">@T["ui.texts.notice"]</th><th scope="col" class="ops-texts-col-check">@T["ui.texts.by_text"]</th><th scope="col">@T["ui.texts.template"]</th></tr></thead>
                     <tbody>
                         @foreach (OperationsTextNotices notice in Enum.GetValues<OperationsTextNotices>().Where(item => item != OperationsTextNotices.None))
                         {
                             <tr data-notice="@notice">
-                                <td>@T["ui.texts.notice." + notice]</td>
-                                <td style="text-align: center;"><input type="checkbox" name="notice" value="@notice" checked="@Notices.HasFlag(notice)" disabled="@(!CanEdit)" aria-label="@T["ui.texts.by_text"]" style="width: 1.1rem; height: 1.1rem; cursor: pointer;" /></td>
-                                <td><input name="template_@notice" maxlength="34" size="36" spellcheck="false" placeholder="HX…" value="@Provider?.Template(notice)" disabled="@(!CanEdit || Provider is null)" aria-label="@T["ui.texts.template"]" style="height: 28px; padding: 0.2rem 0.5rem; font-size: 0.8125rem; border: 1px solid var(--vx-color-border-control, #cbd5e1); border-radius: 0.35rem;" /></td>
+                                <td class="ops-texts-notice-name">@T["ui.texts.notice." + notice]</td>
+                                <td class="ops-texts-col-check"><input type="checkbox" name="notice" value="@notice" checked="@Notices.HasFlag(notice)" disabled="@(!CanEdit)" aria-label="@T["ui.texts.by_text"]" /></td>
+                                <td><input name="template_@notice" maxlength="34" size="36" spellcheck="false" placeholder="HX…" value="@Provider?.Template(notice)" disabled="@(!CanEdit || Provider is null)" aria-label="@T["ui.texts.template"]" class="ops-texts-template-input" /></td>
                             </tr>
                         }
                     </tbody>
@@ -81,8 +85,8 @@ IMPORTANT NOTES:
             </OperationsTableViewport>
             @if (CanEdit)
             {
-                <div style="margin-top: 0.75rem;">
-                    <button type="submit" class="vx-button vx-button--primary" style="height: 32px; padding: 0 0.85rem;">@T["ui.texts.save_notices"]</button>
+                <div class="ops-texts-connect-actions">
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.texts.save_notices"]</button>
                 </div>
             }
         </form>

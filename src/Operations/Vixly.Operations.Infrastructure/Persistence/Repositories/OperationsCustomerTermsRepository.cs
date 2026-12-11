@@ -50,10 +50,21 @@ internal sealed class OperationsCustomerTermsRepository : IOperationsCustomerTer
             .ThenByDescending(item => item.PublishedUtc)
             .FirstOrDefaultAsync(cancellationToken);
 
-    public async Task<IReadOnlyDictionary<Guid, int>> CountAcceptancesAsync(CancellationToken cancellationToken) =>
-        await _context.CustomerTermsAcceptances.AsNoTracking().GroupBy(item => item.DocumentId)
+    // Customers' acceptances, and (owner, 2026-12-03) staff who read the notice or accepted the agreement: each version is of one kind only.
+    public async Task<IReadOnlyDictionary<Guid, int>> CountAcceptancesAsync(CancellationToken cancellationToken)
+    {
+        Dictionary<Guid, int> counts = await _context.CustomerTermsAcceptances.AsNoTracking().GroupBy(item => item.DocumentId)
             .Select(group => new { group.Key, Count = group.Count() })
             .ToDictionaryAsync(item => item.Key, item => item.Count, cancellationToken);
+
+        foreach (var staff in await _context.StaffDocumentAcceptances.AsNoTracking().GroupBy(item => item.DocumentId)
+                     .Select(group => new { group.Key, Count = group.Count() }).ToListAsync(cancellationToken))
+        {
+            counts[staff.Key] = staff.Count;
+        }
+
+        return counts;
+    }
 
     public Task<bool> HasAcceptedAsync(Guid customerId, Guid documentId, CancellationToken cancellationToken) =>
         _context.CustomerTermsAcceptances.AnyAsync(item => item.CustomerId == customerId && item.DocumentId == documentId, cancellationToken);

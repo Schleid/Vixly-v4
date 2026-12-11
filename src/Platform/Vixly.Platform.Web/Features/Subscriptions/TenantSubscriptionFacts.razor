@@ -23,7 +23,11 @@ IMPORTANT NOTES:
     <dt>@T["ui.subscriptions.plan"]</dt>
     <dd>
         @Subscription.PlanName (@Subscription.PlanCode, @VixlyText.Format(T, "ui.plans.version_number", "number", Subscription.VersionNumber))
-        @if (Subscription.NewerVersionAtRenewal)
+        @if (Subscription.ModulesVersionNumber is { } modules)
+        {
+            <span class="vx-hint" data-modules-version>@VixlyText.Format(T, "ui.subscriptions.modules_version", "number", modules)</span>
+        }
+        else if (Subscription.NewerVersionAtRenewal)
         {
             <span class="vx-hint">@T["ui.subscriptions.newer_version"]</span>
         }

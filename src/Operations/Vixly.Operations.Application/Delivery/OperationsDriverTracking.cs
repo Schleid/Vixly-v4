@@ -28,8 +28,12 @@ public sealed class OperationsDriverTracking
 
     private readonly TimeProvider _timeProvider;
 
-    public OperationsDriverTracking(IOperationsDriverTrackingRepository tracking, IOperationsSettingsRepository settings, TimeProvider timeProvider)
+    private readonly OperationsArrivalEstimates? _estimates;
+
+    public OperationsDriverTracking(IOperationsDriverTrackingRepository tracking, IOperationsSettingsRepository settings, TimeProvider timeProvider,
+        OperationsArrivalEstimates? estimates = null)
     {
+        _estimates = estimates;
         _tracking = tracking ?? throw new ArgumentNullException(nameof(tracking));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _timeProvider = timeProvider ?? throw new ArgumentNullException(nameof(timeProvider));
@@ -40,7 +44,9 @@ public sealed class OperationsDriverTracking
         return Convert.ToBase64String(RandomNumberGenerator.GetBytes(24)).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     }
 
-    public async Task<OperationsDriverWhereabouts?> WhereAsync(OperationsDeliveryStop stop, OperationsDeliveryRoute route, string shipmentNumber, CancellationToken cancellationToken)
+    // The address is the stop's (delivery address or pickup address), for the minutes away; none leaves them out.
+    public async Task<OperationsDriverWhereabouts?> WhereAsync(OperationsDeliveryStop stop, OperationsDeliveryRoute route, string shipmentNumber, CancellationToken cancellationToken,
+        Vixly.Operations.Domain.Locations.OperationsPostalAddress? address = null)
     {
         ArgumentNullException.ThrowIfNull(stop);
         ArgumentNullException.ThrowIfNull(route);
@@ -54,7 +60,7 @@ public sealed class OperationsDriverTracking
 
         if (stop.Status == OperationsStopStatus.Delivered)
         {
-            return new OperationsDriverWhereabouts(shipmentNumber, true, 0, null, null, null);
+            return new OperationsDriverWhereabouts(shipmentNumber, true, 0, null, null, null, stop.IsPickup);
         }
 
         if (route.Status != OperationsRouteStatus.Out || stop.IsDone)
@@ -65,8 +71,13 @@ public sealed class OperationsDriverTracking
         int before = await _tracking.StopsBeforeAsync(route.Id, stop.Sequence, cancellationToken);
         OperationsDriverPosition? position = before == 0 ? await _tracking.LatestAsync(route.Id, cancellationToken) : null;
 
-        return position is not null && utcNow - position.TakenUtc <= Fresh
-            ? new OperationsDriverWhereabouts(shipmentNumber, false, 0, position.Latitude, position.Longitude, position.TakenUtc)
-            : new OperationsDriverWhereabouts(shipmentNumber, false, before, null, null, null);
+        if (position is null || utcNow - position.TakenUtc > Fresh)
+        {
+            return new OperationsDriverWhereabouts(shipmentNumber, false, before, null, null, null, stop.IsPickup);
+        }
+
+        int? minutes = _estimates is null ? null
+            : await _estimates.MinutesAsync(stop, address, new Vixly.Operations.Application.Ports.OperationsGeoPoint(position.Latitude, position.Longitude), cancellationToken);
+        return new OperationsDriverWhereabouts(shipmentNumber, false, 0, position.Latitude, position.Longitude, position.TakenUtc, stop.IsPickup, minutes);
     }
 }

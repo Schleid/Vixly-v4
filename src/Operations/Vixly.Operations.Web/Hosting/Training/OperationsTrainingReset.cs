@@ -51,8 +51,12 @@ public sealed class OperationsTrainingReset
     // The reset's own login (staging only); none: the site's own database user.
     private readonly string? _resetConnection;
 
-    public OperationsTrainingReset(OperationsDbContext context, Guid tenantId, Guid byUserId, string? resetConnection = null)
+    // Owner, 2026-12-10: the progress bar (tables emptied, tables in all).
+    private readonly Action<int, int>? _progress;
+
+    public OperationsTrainingReset(OperationsDbContext context, Guid tenantId, Guid byUserId, string? resetConnection = null, Action<int, int>? progress = null)
     {
+        _progress = progress;
         _context = context ?? throw new ArgumentNullException(nameof(context));
         _tenantId = tenantId;
         _ = byUserId;
@@ -100,6 +104,25 @@ public sealed class OperationsTrainingReset
         }
 
         return plan;
+    }
+
+    // Owner, 2026-12-10: a load that stopped part way leaves set-up rows (shelves...) in a company that still looks empty;
+    // the next load empties those first instead of meeting them. Read with the site's own user (SELECT only).
+    public async Task<bool> HasLeftoversAsync(CancellationToken cancellationToken)
+    {
+        IEntityType users = _context.Model.GetEntityTypes().Single(item => item.GetTableName() == "Users" && !item.IsOwned());
+        IEnumerable<string> checks = Plan(_context.Model).Select(item => "SELECT TOP (1) 1 AS [Value] FROM " + item.Sql["DELETE FROM ".Length..])
+            .Append("SELECT TOP (1) 1 AS [Value] FROM " + Quote(users.GetSchema()) + ".[Users] WHERE [TenantId] = @tenant AND [Email] LIKE '%@" + OperationsTrainingSteps.Domain + "'");
+
+        foreach (string sql in checks)
+        {
+            if (await _context.Database.SqlQueryRaw<int>(sql, new SqlParameter("@tenant", _tenantId)).AnyAsync(cancellationToken))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -159,9 +182,13 @@ public sealed class OperationsTrainingReset
     }
 
     // Deletes in the order the references allow; a ban on deleting stops the reset, in words.
-    private static async Task DeleteAsync(List<(string Table, string Sql)> pending, Func<string, CancellationToken, Task<int>> run, bool ownLogin,
+    private async Task DeleteAsync(List<(string Table, string Sql)> pending, Func<string, CancellationToken, Task<int>> run, bool ownLogin,
         CancellationToken cancellationToken)
     {
+        int total = pending.Count;
+        int emptied = 0;
+        _progress?.Invoke(0, total);
+
         while (pending.Count > 0)
         {
             List<(string Table, string Sql)> refused = new();
@@ -171,6 +198,7 @@ public sealed class OperationsTrainingReset
                 try
                 {
                     await run(sql, cancellationToken);
+                    _progress?.Invoke(++emptied, total);
                 }
                 catch (SqlException exception) when (exception.Number == 547)
                 {

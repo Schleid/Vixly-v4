@@ -25,8 +25,11 @@ public sealed class OperationsParcelNoticeHandler : IOperationsOutboxHandler
 
     private readonly OperationsCustomerAccounts _accounts;
 
-    public OperationsParcelNoticeHandler(IOperationsCustomerRepository customers, OperationsCustomerAccounts accounts)
+    private readonly IOperationsSettingsRepository? _settings;
+
+    public OperationsParcelNoticeHandler(IOperationsCustomerRepository customers, OperationsCustomerAccounts accounts, IOperationsSettingsRepository? settings = null)
     {
+        _settings = settings;
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
     }
@@ -43,6 +46,10 @@ public sealed class OperationsParcelNoticeHandler : IOperationsOutboxHandler
             return;
         }
 
-        await _accounts.SendAsync(customer, notice.Kind, _accounts.PortalPage(notice.PortalSlug, "/customer/packages/" + notice.ParcelId), cancellationToken);
+        // Owner, 2026-12-03 (email check E-2d): the final notice names the company's own number of days.
+        int finalDay = ((_settings is null ? null : await _settings.FindAsync(cancellationToken))?.ReminderDays ?? Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderDays)[^1];
+        Dictionary<string, string> extra = new(StringComparer.Ordinal) { ["days"] = finalDay.ToString(System.Globalization.CultureInfo.InvariantCulture) };
+        await _accounts.SendAsync(customer, notice.Kind, _accounts.PortalPage(notice.PortalSlug, "/customer/packages/" + notice.ParcelId), extra,
+            new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken);
     }
 }

@@ -13,6 +13,8 @@ namespace Vixly.Operations.Application.CustomerTerms;
 //
 // RESPONSIBILITIES:
 // - Replace {{company}}, {{email}}, {{phone}}, {{website}}, {{storage_days}}, {{claim_days}} with the company's values
+// - Owner, 2026-12-03 (legal package 7c): {{keep_accounts}}, {{keep_photos}}, {{keep_conversations}}, {{keep_texts}} from Keeping data, {{driver_days}}, and
+//   {{request_days}} from the legal settings
 //
 // IMPORTANT NOTES:
 // - A value the company has not set becomes a [[ … ]] point it must fill before publishing
@@ -49,7 +51,13 @@ public sealed partial class OperationsCustomerTermsStarter
             ["phone"] = phone,
             ["website"] = website,
             ["storage_days"] = settings?.StorageFreeDays.ToString(CultureInfo.InvariantCulture),
-            ["claim_days"] = claimDays?.ToString(CultureInfo.InvariantCulture)
+            ["claim_days"] = claimDays?.ToString(CultureInfo.InvariantCulture),
+            ["keep_accounts"] = settings?.KeepClosedAccountsMonths?.ToString(CultureInfo.InvariantCulture),
+            ["keep_photos"] = settings?.KeepPhotosMonths?.ToString(CultureInfo.InvariantCulture),
+            ["keep_conversations"] = settings?.KeepConversationsMonths?.ToString(CultureInfo.InvariantCulture),
+            ["keep_texts"] = settings?.KeepTextLogMonths?.ToString(CultureInfo.InvariantCulture),
+            ["driver_days"] = ((int)Vixly.Operations.Domain.Delivery.OperationsDriverPosition.KeptFor.TotalDays).ToString(CultureInfo.InvariantCulture),
+            ["request_days"] = settings?.DataRequestDays.ToString(CultureInfo.InvariantCulture)
         };
         Dictionary<string, string> texts = new(StringComparer.Ordinal);
 
@@ -63,6 +71,12 @@ public sealed partial class OperationsCustomerTermsStarter
 
         return texts;
     }
+
+    // Every token a starting text may use (owner, 2026-12-03: checked against the shipped texts by a test).
+    public static IReadOnlyList<string> Tokens { get; } = new[]
+    {
+        "company", "email", "phone", "website", "storage_days", "claim_days", "keep_accounts", "keep_photos", "keep_conversations", "keep_texts", "driver_days", "request_days"
+    };
 
     public static string Fill(string template, IReadOnlyDictionary<string, string?> values)
     {

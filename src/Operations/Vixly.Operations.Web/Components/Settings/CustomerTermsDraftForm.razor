@@ -51,9 +51,17 @@ IMPORTANT NOTES:
 </form>
 <form method="post" action="@("/staff/settings/terms/" + Document.Id + "/publish")" class="ops-editor__panel ops-customer-terms__publish">
     <AntiforgeryToken />
-    <p>@(Document.NeedsAcceptance ? VixlyText.Format(T, "ui.customer_terms.publish_ask", "count", CustomersToAsk.ToString(CultureInfo.CurrentCulture)) : T["ui.customer_terms.publish_notice"].Value)</p>
-    <label class="ops-checkbox-label"><input type="checkbox" name="email" value="true" /> @T["ui.customer_terms.email_customers"]</label>
-    <p class="ops-editor__hint">@T["ui.customer_terms.email_hint"]</p>
+    @if (Document.IsForStaff || Document.IsShortText)
+    {
+        @* Owner, 2026-12-03 (legal package 7a): staff read it at their next sign-in; customers are never emailed. *@
+        <p>@T[(Document.IsForStaff ? "ui.customer_terms.publish_staff." : "ui.customer_terms.publish_short.") + Document.Kind]</p>
+    }
+    else
+    {
+        <p>@(Document.NeedsAcceptance ? VixlyText.Format(T, "ui.customer_terms.publish_ask", "count", CustomersToAsk.ToString(CultureInfo.CurrentCulture)) : T["ui.customer_terms.publish_notice"].Value)</p>
+        <label class="ops-checkbox-label"><input type="checkbox" name="email" value="true" /> @T["ui.customer_terms.email_customers"]</label>
+        <p class="ops-editor__hint">@T["ui.customer_terms.email_hint"]</p>
+    }
     <p class="ops-editor__hint">@T["ui.customer_terms.publish_final"]</p>
     <button type="submit" class="vx-button vx-button--primary" disabled="@Document.HasOpenPoints">@T["ui.customer_terms.publish"]</button>
 </form>

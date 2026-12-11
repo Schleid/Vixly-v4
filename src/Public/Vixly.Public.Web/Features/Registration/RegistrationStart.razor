@@ -67,7 +67,7 @@ IMPORTANT NOTES:
     </fieldset>
     <label class="pub-field--full">
         <InputCheckbox @bind-Value="Form!.AcceptedTerms" required />
-        @T["public.register.accept"] <a href="@PublicLanguage.Page(PublicLanguage.Current, "legal")" target="_blank" rel="noopener">@T["public.register.accept_link"]</a>
+        @T["public.register.accept"] <a href="@PublicLanguage.Page(PublicLanguage.Current, "legal")" target="_blank" rel="noopener">@T["public.register.accept_link"]</a>@T["public.register.accept_rest"]
     </label>
     <div class="pub-field--full">
         <BotCheck />
@@ -121,7 +121,7 @@ IMPORTANT NOTES:
 
         PlatformApiResult<Vixly.Contracts.Platform.Legal.PlatformLegalTermsInfo> terms = await Catalog.TermsAsync(CancellationToken.None);
         PlatformApiResult<Vixly.Contracts.Platform.Registration.PlatformRegistrationAccess> result = await Api.StartAsync(RegistrationStartBody.From(Form, terms.Value, PublicLanguage.Current,
-            HttpContext?.Request.HasFormContentType == true ? HttpContext.Request.Form[BotCheck.FieldName].ToString() : null), CancellationToken.None);
+            HttpContext?.Request.HasFormContentType == true ? HttpContext.Request.Form[BotCheck.FieldName].ToString() : null, HttpContext?.Request.Headers.UserAgent.ToString()), CancellationToken.None);
 
         if (result.Value is { } access && HttpContext is not null)
         {

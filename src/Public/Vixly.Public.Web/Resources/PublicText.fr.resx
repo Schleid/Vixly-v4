@@ -917,7 +917,7 @@
     <comment>needs-review</comment>
   </data>
   <data name="public.register.accept_link" xml:space="preserve">
-    <value>conditions d’utilisation et la politique de confidentialité de Vixly</value>
+    <value>conditions d’utilisation de Vixly</value>
     <comment>needs-review</comment>
   </data>
   <data name="public.register.start" xml:space="preserve">
@@ -1217,5 +1217,32 @@
   </data>
   <data name="public.plans.feature.door_pickup" xml:space="preserve">
     <value>Ramassage à domicile : zones, calendrier et demandes</value>
+  </data>
+  <data name="public.register.accept_rest" xml:space="preserve">
+    <value>, qui comprennent la politique de confidentialité, l’accord de traitement des données, la politique d’utilisation acceptable et l’accord de niveau de service, et je suis autorisé à les accepter au nom de cette entreprise.</value>
+  </data>
+  <data name="public.legal.versions_title" xml:space="preserve">
+    <value>Toutes les versions</value>
+  </data>
+  <data name="public.legal.versions_hint" xml:space="preserve">
+    <value>Les versions précédentes restent ici pour que vous puissiez lire les conditions applicables à une date donnée.</value>
+  </data>
+  <data name="public.legal.version_from" xml:space="preserve">
+    <value>en vigueur depuis le {date}</value>
+  </data>
+  <data name="public.legal.version_current" xml:space="preserve">
+    <value>En vigueur aujourd’hui</value>
+  </data>
+  <data name="public.legal.providers_title" xml:space="preserve">
+    <value>Prestataires traitant les données des entreprises</value>
+  </data>
+  <data name="public.legal.providers_hint" xml:space="preserve">
+    <value>Les services extérieurs qui traitent aujourd’hui les données de nos clients. Les clients sont prévenus par courriel au moins 30 jours avant qu’un nouveau ne commence.</value>
+  </data>
+  <data name="public.plans.renewal" xml:space="preserve">
+    <value>Les forfaits se renouvellent automatiquement chaque mois ou chaque année jusqu’à résiliation. Un essai devient payant à sa fin, sauf résiliation avant. Votre propriétaire peut résilier à tout moment dans l’application, sous Entreprise, puis Facturation ; l’abonnement prend fin à la fin de la période payée. Les remboursements suivent l’article 4.7 des</value>
+  </data>
+  <data name="public.plans.terms_link" xml:space="preserve">
+    <value>Conditions d’utilisation.</value>
   </data>
 </root>

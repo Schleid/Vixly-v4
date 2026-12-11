@@ -182,7 +182,7 @@ public sealed class OperationsCustomerAccounts
         SendAsync(customer, kind, link, new Dictionary<string, string>(StringComparer.Ordinal), new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken);
 
     public async Task SendAsync(OperationsCustomer customer, OperationsCustomerMailKind kind, string link, IReadOnlyDictionary<string, string> extra, IReadOnlyDictionary<string, string> worded,
-        CancellationToken cancellationToken, (string Name, string ContentType, byte[] Content)? attachment = null)
+        CancellationToken cancellationToken, (string Name, string ContentType, byte[] Content)? attachment = null, bool alsoByEmail = false)
     {
         ArgumentNullException.ThrowIfNull(customer);
         ArgumentNullException.ThrowIfNull(extra);
@@ -191,7 +191,8 @@ public sealed class OperationsCustomerAccounts
 
         // Slice 9: by SMS or WhatsApp when the customer chose it and the company sends this notice by text; otherwise, or when the text fails, by email.
         // A code goes by email as well (review): a text Twilio accepts can still fail to arrive.
-        if (await _texts.TrySendAsync(customer, kind, company, link, extra, cancellationToken) && !Vixly.Operations.Application.Texts.OperationsTextDesk.AlsoByEmail(kind))
+        // Driver and customer apps (2026-12-10, A-14): the company may ask for both, text and email.
+        if (await _texts.TrySendAsync(customer, kind, company, link, extra, cancellationToken) && !Vixly.Operations.Application.Texts.OperationsTextDesk.AlsoByEmail(kind) && !alsoByEmail)
         {
             return;
         }

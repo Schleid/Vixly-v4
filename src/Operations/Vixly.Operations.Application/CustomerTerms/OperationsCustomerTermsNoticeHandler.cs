@@ -25,8 +25,11 @@ public sealed class OperationsCustomerTermsNoticeHandler : IOperationsOutboxHand
 
     private readonly OperationsCustomerAccounts _accounts;
 
-    public OperationsCustomerTermsNoticeHandler(IOperationsCustomerRepository customers, OperationsCustomerAccounts accounts)
+    private readonly IOperationsCustomerTermsRepository? _terms;
+
+    public OperationsCustomerTermsNoticeHandler(IOperationsCustomerRepository customers, OperationsCustomerAccounts accounts, IOperationsCustomerTermsRepository? terms = null)
     {
+        _terms = terms;
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
     }
@@ -43,6 +46,10 @@ public sealed class OperationsCustomerTermsNoticeHandler : IOperationsOutboxHand
             return;
         }
 
-        await _accounts.SendAsync(customer, OperationsCustomerMailKind.TermsChanged, _accounts.PortalPage(notice.PortalSlug, "/" + customer.PreferredLanguage.Value + "/terms"), cancellationToken);
+        // Owner, 2026-12-03 (email check E-2b): the date the terms apply from, in the customer's language.
+        DateTimeOffset? effective = _terms is null ? null : (await _terms.GetAsync(notice.DocumentId, cancellationToken))?.EffectiveUtc;
+        string date = (effective ?? message.CreatedUtc).UtcDateTime.ToString("D", System.Globalization.CultureInfo.GetCultureInfo(customer.PreferredLanguage.Value));
+        await _accounts.SendAsync(customer, OperationsCustomerMailKind.TermsChanged, _accounts.PortalPage(notice.PortalSlug, "/" + customer.PreferredLanguage.Value + "/terms"),
+            new Dictionary<string, string>(StringComparer.Ordinal) { ["date"] = date }, new Dictionary<string, string>(StringComparer.Ordinal), cancellationToken);
     }
 }

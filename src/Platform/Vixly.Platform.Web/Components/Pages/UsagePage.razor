@@ -1,0 +1,61 @@
+﻿@*
+=========================================================
+FILE: UsagePage.razor
+
+PURPOSE:
+Control's usage counts: overall and per-company figures for a
+range (owner, 2026-12-09).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+- Hidden from the menu without platform.usage.view; the use case refuses as well
+=========================================================
+*@
+@page "/usage"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.usage.title"]</PageTitle>
+
+<h1>@T["ui.usage.title"]</h1>
+<p class="vx-hint">@T["ui.usage.intro"]</p>
+<Vixly.Platform.Web.Features.Usage.UsageView Query="@(new Vixly.Platform.Web.Features.Usage.UsageQuery(Day(From), Day(To), Trial ?? false, Soon ?? false, Plan, Status, Country, Q, Sort, Desc ?? false, Figure))" />
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? From { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? To { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Trial { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Soon { get; set; }
+
+    [SupplyParameterFromQuery]
+    public Guid? Plan { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Status { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Country { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Q { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Sort { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool? Desc { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Figure { get; set; }
+
+    private static DateOnly? Day(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateOnly day) ? day : null;
+}

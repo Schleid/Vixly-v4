@@ -43,6 +43,8 @@ public sealed class PayMyOperationsInvoiceUseCase
 
     private readonly IOperationsUnitOfWork _unitOfWork;
 
+    private readonly Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown _zelleTerms;
+
     public PayMyOperationsInvoiceUseCase(
         OperationsCustomerAccounts accounts,
         IOperationsBillingRepository billing,
@@ -50,8 +52,9 @@ public sealed class PayMyOperationsInvoiceUseCase
         IOperationsSettingsRepository settings,
         OperationsNumbering numbering,
         OperationsAuditTrail audit,
-        IOperationsUnitOfWork unitOfWork)
+        IOperationsUnitOfWork unitOfWork, Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown zelleTerms)
     {
+        _zelleTerms = zelleTerms ?? throw new ArgumentNullException(nameof(zelleTerms));
         _accounts = accounts ?? throw new ArgumentNullException(nameof(accounts));
         _billing = billing ?? throw new ArgumentNullException(nameof(billing));
         _payments = payments ?? throw new ArgumentNullException(nameof(payments));
@@ -124,6 +127,7 @@ public sealed class PayMyOperationsInvoiceUseCase
             return PayMyOperationsInvoiceResponse.Failure(exception.Error);
         }
 
+        await _zelleTerms.RecordAsync(payment, language, cancellationToken);
         _payments.Add(payment);
         _audit.Record(null, "ops.payments.reported_by_customer", nameof(OperationsPayment), payment.Id,
             after: new { invoice = invoice.Number, method = request.Method.ToString(), payment.Total, customer = signedIn.Customer.Code });

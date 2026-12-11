@@ -102,16 +102,18 @@ internal sealed class OperationsPickupRepository : IOperationsPickupRepository
         return found;
     }
 
-    public async Task<IReadOnlyList<OperationsShipment>> ListRemindableAsync(DateTimeOffset utcNow, int take, CancellationToken cancellationToken) =>
-        await Remindable(utcNow).OrderBy(shipment => shipment.PickupReadyUtc).Take(take).ToListAsync(cancellationToken);
+    public async Task<IReadOnlyList<OperationsShipment>> ListRemindableAsync(DateTimeOffset utcNow, IReadOnlyList<int> reminderDays, int take, CancellationToken cancellationToken) =>
+        await Remindable(utcNow, reminderDays).OrderBy(shipment => shipment.PickupReadyUtc).Take(take).ToListAsync(cancellationToken);
 
+    // Owner, 2026-12-03: each company sets its days (from 1), so any shipment ready for a day or more may be due.
     public async Task<IReadOnlyList<Guid>> ListTenantsWithRemindableAsync(DateTimeOffset utcNow, CancellationToken cancellationToken) =>
-        await Remindable(utcNow).AsNoTracking().Select(shipment => shipment.TenantId).Distinct().OrderBy(id => id).Take(10_000).ToListAsync(cancellationToken);
+        await Remindable(utcNow, AnyDay).AsNoTracking().Select(shipment => shipment.TenantId).Distinct().OrderBy(id => id).Take(10_000).ToListAsync(cancellationToken);
 
-    // Waiting at its pickup counter, not collected, with its next step due (7, 14, 21, 25 days).
-    private IQueryable<OperationsShipment> Remindable(DateTimeOffset utcNow)
+    private static readonly IReadOnlyList<int> AnyDay = new[] { 1, 1, 1, 1 };
+
+    // Waiting at its pickup counter, not collected, with its next step due (the company's days; by default 7, 14, 21, 25).
+    private IQueryable<OperationsShipment> Remindable(DateTimeOffset utcNow, IReadOnlyList<int> days)
     {
-        IReadOnlyList<int> days = OperationsHoldLimits.ReminderDays;
         DateTimeOffset first = utcNow.AddDays(-days[0]);
         DateTimeOffset second = utcNow.AddDays(-days[1]);
         DateTimeOffset third = utcNow.AddDays(-days[2]);

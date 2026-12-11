@@ -52,9 +52,9 @@ IMPORTANT NOTES:
     // An item with no permission is open to every signed-in person; otherwise any one of its permissions shows it.
     public static bool Visible(string[] permissions, GetOperationsMenuResponse allowed) => permissions.Length == 0 || allowed.HasAny(permissions);
 
-    // Chapters (owner, 2026-10-22, 2026-10-29, 2026-11-04): Front Office (serving customers), Warehouse Operations (moving packages),
-    // Back Office (running the business: money, catalogue, people, the company), Support, Settings (what is set up once) and
-    // Technical (website, integrations, history).
+    // Chapters (owner, 2026-10-22, 2026-10-29, 2026-11-04, 2026-12-10): Front Office (serving customers at the desk), Warehouse Operations (moving packages),
+    // Back Office (records and money: customers, shipments, invoices, payments, credit, bills, reports), Operations setup (places, services, prices, carriers,
+    // insurance, people, the company), Support, System settings (how things behave), Legal and Technical (website, integrations, history).
     // Billing, Terms and Licences live inside Company (its tabs). Each item names the permissions of its page (the page's use case checks the same ones).
     public static readonly (string Key, (string Section, string Url, string Label, string[] Permissions)[] Items)[] Groups =
     {
@@ -63,12 +63,8 @@ IMPORTANT NOTES:
             ("workspace", "/staff", "workspace", Array.Empty<string>()),
             ("counter", "/staff/counter", "counter", new[] { OperationsPermissions.CounterServe }),
             ("quotes", "/staff/quotes", "quotes", new[] { OperationsPermissions.QuotesCreate }),
-            ("customers", "/staff/customers", "customers", new[] { OperationsPermissions.CustomersView, OperationsPermissions.CustomersLookup }),
             ("cashier", "/staff/cashier", "cashier", new[] { OperationsPermissions.PaymentsTake }),
-            ("verify", "/staff/cashier/verify", "verify", new[] { OperationsPermissions.PaymentsConfirm }),
-            ("invoices", "/staff/invoices", "invoices", new[] { OperationsPermissions.InvoicesView }),
-            ("pickup", "/staff/pickup", "pickup", new[] { OperationsPermissions.PickupRelease }),
-            ("shipments", "/staff/shipments", "shipments", new[] { OperationsPermissions.ShipmentsView })
+            ("pickup", "/staff/pickup", "pickup", new[] { OperationsPermissions.PickupRelease })
         }),
         ("warehouse_operations", new[]
         {
@@ -92,12 +88,21 @@ IMPORTANT NOTES:
         }),
         ("back_office", new[]
         {
+            // Owner, 2026-12-10: customers, shipments, invoices and payments to verify are records and money follow-up, not the front desk.
+            ("customers", "/staff/customers", "customers", new[] { OperationsPermissions.CustomersView, OperationsPermissions.CustomersLookup }),
+            ("shipments", "/staff/shipments", "shipments", new[] { OperationsPermissions.ShipmentsView }),
+            ("invoices", "/staff/invoices", "invoices", new[] { OperationsPermissions.InvoicesView }),
+            ("verify", "/staff/cashier/verify", "verify", new[] { OperationsPermissions.PaymentsConfirm }),
             // Owner, 2026-12-02: credit accounts and credits to approve are back-office work (money owed and given back), not the front desk.
             ("credit", "/staff/credit", "credit", new[] { OperationsPermissions.CustomersCredit }),
             ("credit_requests", "/staff/invoices/credits", "credit_requests", new[] { OperationsPermissions.CreditsApprove, OperationsPermissions.CompanyShipmentsApprove }),
             ("bills", "/staff/bills", "bills", new[] { OperationsPermissions.BillsEnter, OperationsPermissions.BillsApprove, OperationsPermissions.CostsView }),
             ("profit", "/staff/profit", "profit", new[] { OperationsPermissions.CostsView }),
-            ("reports", "/staff/reports", "reports", new[] { OperationsPermissions.ReportsOperations, OperationsPermissions.ReportsFinance }),
+            ("reports", "/staff/reports", "reports", new[] { OperationsPermissions.ReportsOperations, OperationsPermissions.ReportsFinance })
+        }),
+        // Owner, 2026-12-10: what the business is built on (places, services, prices, carriers, insurance, people, the company), out of Back Office.
+        ("operations_setup", new[]
+        {
             ("locations", "/staff/locations", "locations", new[] { OperationsPermissions.BranchesView, OperationsPermissions.WarehousesView }),
             ("services", "/staff/services", "services", new[] { OperationsPermissions.ServicesView }),
             ("item_catalogue", "/staff/settings/items", "item_catalogue", new[] { OperationsPermissions.ServicesView }),
@@ -122,18 +127,18 @@ IMPORTANT NOTES:
             // Slice 5B step 2: claims, for whoever handles them at a warehouse.
             ("claims", "/staff/claims", "claims", new[] { OperationsPermissions.ClaimsHandle })
         }),
-        // Owner, 2026-11-04: what is set up once has its own chapter, just above Technical (Back Office had 23 items).
+        // Owner, 2026-11-04: what is set up once has its own chapter, just above Technical (Back Office had 23 items). Named System settings since 2026-12-10.
         ("settings", new[]
         {
             ("settings", "/staff/settings", "settings", new[] { OperationsPermissions.SettingsView }),
             ("invoice_settings", "/staff/settings/invoices", "invoice_settings", new[] { OperationsPermissions.SettingsView }),
             ("payment_settings", "/staff/settings/payments", "payment_settings", new[] { OperationsPermissions.SettingsView }),
             ("employee_discounts", "/staff/settings/employee-discounts", "employee_discounts", new[] { OperationsPermissions.EmployeeDiscountsManage }),
-            // Owner, 2026-11-25: the company's terms of service and privacy notice for its customers.
-            ("customer_terms", "/staff/settings/terms", "customer_terms", new[] { OperationsPermissions.CustomerTermsManage }),
             ("credit_settings", "/staff/settings/credit", "credit_settings", new[] { OperationsPermissions.SettingsView }),
             ("pickup_settings", "/staff/settings/pickup", "pickup_settings", new[] { OperationsPermissions.SettingsView }),
             ("delivery_settings", "/staff/settings/delivery", "delivery_settings", new[] { OperationsPermissions.SettingsView }),
+            // Owner, 2026-12-03: the company's own mail server.
+            ("email_settings", "/staff/settings/email", "email_settings", new[] { OperationsPermissions.SettingsView }),
             // Owner, 2026-12-01: door pickup areas and calendar (a plan feature; hidden while the plan leaves it out).
             ("door_pickup", "/staff/settings/door-pickup", "door_pickup", new[] { OperationsPermissions.SettingsView }),
             ("bundle_settings", "/staff/settings/bundles", "bundle_settings", new[] { OperationsPermissions.SettingsView }),
@@ -142,6 +147,16 @@ IMPORTANT NOTES:
             ("report_settings", "/staff/settings/reports", "report_settings", new[] { OperationsPermissions.SettingsView }),
             // Owner, 2026-11-06: staging only, for a training company's administrators (hidden otherwise by the menu use case).
             ("training_data", "/staff/settings/training-data", "training_data", new[] { OperationsPermissions.SettingsEdit })
+        }),
+        // Owner, 2026-12-03: the company's legal tools, in every plan (legal duties, not features). Terms and privacy moved here from Settings.
+        ("legal", new[]
+        {
+            ("customer_terms", "/staff/settings/terms", "customer_terms", new[] { OperationsPermissions.CustomerTermsManage }),
+            ("data_requests", "/staff/legal/requests", "data_requests", new[] { OperationsPermissions.LegalView, OperationsPermissions.DataRequestsHandle }),
+            ("legal_settings", "/staff/legal/settings", "legal_settings", new[] { OperationsPermissions.LegalView, OperationsPermissions.CustomerTermsManage }),
+            ("staff_documents", "/staff/legal/staff-documents", "staff_documents", new[] { OperationsPermissions.LegalView, OperationsPermissions.CustomerTermsManage }),
+            ("retention", "/staff/legal/retention", "retention", new[] { OperationsPermissions.LegalView }),
+            ("legal_emails", "/staff/legal/emails", "legal_emails", new[] { OperationsPermissions.LegalView, OperationsPermissions.CustomerTermsManage })
         }),
         ("technical", new[]
         {
@@ -190,6 +205,12 @@ IMPORTANT NOTES:
         "delivery" => "M1 4h13v12H1zM14 8h4l3 4v4h-7M5.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3M17.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3",
         "drive" => "M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12zM12 11.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5",
         "delivery_settings" => "M1 4h13v12H1zM14 8h4l3 4v4h-7M7.5 7v6M4.5 10h6",
+        "email_settings" => "M3 5h18v14H3zM3 6l9 7 9-7",
+        "data_requests" => "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-1a7 7 0 0 1 14 0v1M19 8v6M16 11h6",
+        "legal_settings" => "m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6l9-4ZM9 12l2 2 4-4",
+        "staff_documents" => "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 11l2 2 4-4",
+        "legal_emails" => "M3 5h18v14H3zM3 6l9 7 9-7M8 14h8",
+        "retention" => "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2M4 4l16 16",
         "door_pickup" => "M3 11 12 4l9 7M5 10v10h14V10M10 20v-5h4v5M16 3v4",
         "door_pickups" => "M3 11 12 4l9 7M5 10v10h14V10M3 21h18M9 14h6",
         "arrivals" => "M22 8H9V19h13zM9 12H5l-3 4v3h7M18 22a2 2 0 1 0 0-4M12 3v6M9 6l3 3 3-3",

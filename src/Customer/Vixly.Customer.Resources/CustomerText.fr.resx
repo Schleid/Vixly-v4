@@ -2712,4 +2712,27 @@
   <data name="ops.collections.kinds_invalid" xml:space="preserve">
     <value>Les colis par type doivent totaliser le nombre de colis, dix types au plus, chacun une fois.</value>
   </data>
+  <data name="ops.legal.signup_closed" xml:space="preserve">
+    <value>L’inscription ouvre bientôt. Revenez plus tard ou contactez-nous.</value>
+  </data>
+  <data name="ui.driver.picked_up" xml:space="preserve">
+    <value>Ramassé.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_next" xml:space="preserve">
+    <value>Votre ramassage est le prochain arrêt du chauffeur.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.minutes_away" xml:space="preserve">
+    <value>Le chauffeur est à environ {minutes} minutes.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_title" xml:space="preserve">
+    <value>En route pour votre ramassage aujourd’hui</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_track_title" xml:space="preserve">
+    <value>Ramassage {number}</value>
+    <comment>needs-review</comment>
+  </data>
 </root>

@@ -298,7 +298,9 @@ public sealed class PlatformSubscriptionAdministration
             CanOverrideLimits: overrides,
             CanGrantDiscount: grant && changeable,
             CanDecideDiscount: decide && subscription.PendingDiscount is { } pending && pending.GrantedByUserId != context.PlatformUserId,
-            CanManageCharges: charges && status != PlatformSubscriptionStatus.Ended);
+            CanManageCharges: charges && status != PlatformSubscriptionStatus.Ended,
+            // Owner, 2026-12-10: the use case that reads the plan narrows it to a newer version that takes nothing away.
+            CanMoveToNewestVersion: manage && changeable && status != PlatformSubscriptionStatus.BlockedForNonPayment);
     }
 
     // =====================================================

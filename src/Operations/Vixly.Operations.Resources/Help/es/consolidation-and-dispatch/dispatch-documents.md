@@ -38,6 +38,9 @@ La aerolínea o su agente emite la guía principal; el espacio registra la refer
 ## En esta pantalla
 1. Referencia de declaración de exportación (ITN); 2. Factura comercial; 3. Instrucciones de manejo.
 
+## Condiciones en la guía
+La casilla Condiciones imprime las condiciones de la empresa para el modo de transporte del envío (aéreo, marítimo o terrestre), en la versión vigente en la fecha en que se registró el envío, con su número de versión. Se escriben y publican en **Condiciones y privacidad**. Mientras la empresa no las publique, se imprime la frase estándar.
+
 [![Preparar documentos de despacho](/help/media/operations-v2/es-dispatch-documents.png)](/help/media/operations-v2/es-dispatch-documents.png)
 
 Ejemplo ficticio en los controles reales de la aplicación. Las opciones dependen del registro y de su acceso. Seleccione la imagen para ampliarla.

@@ -38,6 +38,9 @@ La compagnie aérienne ou son agent émet la lettre principale ; l’espace enre
 ## Sur cet écran
 1. Référence de déclaration d’export; 2. Facture commerciale; 3. Instructions de manutention.
 
+## Conditions sur la lettre de transport
+La case Conditions imprime les conditions de l’entreprise pour le mode de transport de l’envoi (aérien, maritime ou routier), dans la version en vigueur à la date d’enregistrement de l’envoi, avec son numéro de version. Elles se rédigent et se publient dans **Conditions et confidentialité**. Tant que l’entreprise ne les publie pas, la phrase standard s’imprime.
+
 [![Préparer les documents de départ](/help/media/operations-v2/fr-dispatch-documents.png)](/help/media/operations-v2/fr-dispatch-documents.png)
 
 Exemple fictif dans les commandes réelles de l’application. Les options dépendent du dossier et de vos accès. Sélectionnez l’image pour l’agrandir.

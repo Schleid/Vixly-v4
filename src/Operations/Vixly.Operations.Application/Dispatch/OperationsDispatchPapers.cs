@@ -29,8 +29,11 @@ public sealed class OperationsDispatchPapers
     private readonly IOperationsCustomerRepository _customers;
     private readonly IOperationsLocationRepository _locations;
 
-    public OperationsDispatchPapers(IOperationsDispatchRepository dispatches, IOperationsCustomerRepository customers, IOperationsLocationRepository locations)
+    private readonly IOperationsCustomerTermsRepository _terms;
+
+    public OperationsDispatchPapers(IOperationsDispatchRepository dispatches, IOperationsCustomerRepository customers, IOperationsLocationRepository locations, IOperationsCustomerTermsRepository terms)
     {
+        _terms = terms ?? throw new ArgumentNullException(nameof(terms));
         _dispatches = dispatches ?? throw new ArgumentNullException(nameof(dispatches));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _locations = locations ?? throw new ArgumentNullException(nameof(locations));
@@ -100,6 +103,7 @@ public sealed class OperationsDispatchPapers
         List<OperationsDispatchLeg> legs = dispatch.Legs.OrderBy(leg => leg.Sequence).ToList();
         List<string> routing = legs.Select(leg => leg.From + " → " + leg.To + (leg.CarrierId is { } id && carriers.GetValueOrDefault(id) is { } carrier ? " · " + carrier.Name : string.Empty)).ToList();
         List<OperationsHouseWaybill> waybills = new();
+        string language = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
 
         foreach (OperationsDispatchShipment row in rows)
         {
@@ -112,12 +116,25 @@ public sealed class OperationsDispatchPapers
                 shipment?.DeliveryAddress is { } home ? Lines(home) : pickup is not null ? new[] { pickup.Name }.Concat(Lines(pickup.Address)).ToArray() : Array.Empty<string>(), shipment?.RecipientPhone);
             string contents = string.Join(", ", contentsOf[row.ShipmentId].Select(parcel => parcel.DeclaredContents)
                 .Where(text => !string.IsNullOrWhiteSpace(text)).Distinct(StringComparer.OrdinalIgnoreCase));
+            // Owner, 2026-12-03 (legal package 7b): the company's conditions for the shipment's transport mode, the version in effect on the shipment's date;
+            // without one, the standard sentence prints.
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument? conditions = await ConditionsAsync(shipment, cancellationToken);
             waybills.Add(new OperationsHouseWaybill(companyName, agent, dispatch.MasterWaybill(carriers), row.HouseNumber, shipper, consignee, airFrom, airTo, routing, row.Pieces, row.WeightKg, row.ChargeableKg, contents.Length == 0 ? contentsFallback : Cut(contents, 200), row.DeclaredValue,
-                row.CurrencyCode, dispatch.ChargesCollect, dispatch.HandlingInstructions, today, origin?.Address.City ?? string.Empty, settings.WeightUnit));
+                row.CurrencyCode, dispatch.ChargesCollect, dispatch.HandlingInstructions, today, origin?.Address.City ?? string.Empty, settings.WeightUnit)
+            {
+                Conditions = conditions?.Body(language),
+                ConditionsVersion = conditions?.Version
+            });
         }
 
         return waybills;
     }
+
+    private async Task<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument?> ConditionsAsync(OperationsShipment? shipment, CancellationToken cancellationToken) =>
+        shipment is null
+            ? null
+            : await _terms.CurrentAsync(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.WaybillFor(Vixly.Operations.Domain.Charges.OperationsTransportModes.Of(shipment.ServiceCode)),
+                shipment.CreatedUtc, cancellationToken);
 
     public async Task<OperationsShipperLetter> LetterAsync(OperationsDispatch dispatch, string companyName, IReadOnlyDictionary<Guid, OperationsCarrier> carriers, OperationsTenantSettings settings,
         DateOnly today, CancellationToken cancellationToken)

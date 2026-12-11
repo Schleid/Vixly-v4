@@ -29,6 +29,15 @@ internal sealed class FakeIdentityMailer : IOperationsIdentityMailer
         return Task.CompletedTask;
     }
 
+    // Owner, 2026-12-03: the company's mail server is not working.
+    public List<OperationsMailProblemMail> MailProblems { get; } = new();
+
+    public Task SendMailProblemAsync(OperationsMailProblemMail mail, CancellationToken cancellationToken)
+    {
+        MailProblems.Add(mail);
+        return Task.CompletedTask;
+    }
+
     public List<OperationsTicketEscalatedMail> Escalated { get; } = new();
 
     public List<OperationsShipmentCapMail> ShipmentCaps { get; } = new();

@@ -30,6 +30,8 @@ Vuelva a abrir la página y compruebe métodos y destinatario. Conectar la cuent
 ## Ejemplo práctico
 Active solo métodos aceptados. Para Zelle o transferencia, revise destinatario, referencia y términos. Configure tarjetas en su panel, sin datos de tarjeta en notas. Revise opciones de caja y portal.
 
+Las condiciones de Zelle que acepta el cliente se escriben y publican en **Condiciones y privacidad**, como un documento con versiones; esta página muestra la versión vigente. Cada pago por Zelle registra esa versión y el texto exacto mostrado.
+
 ## Si la siguiente acción no está disponible
 Activar no prueba conexión bancaria o de proveedor. Instrucciones y confirmación son distintas. Una referencia del cliente no confirma fondos. No incluya credenciales en descripciones ni capturas.
 

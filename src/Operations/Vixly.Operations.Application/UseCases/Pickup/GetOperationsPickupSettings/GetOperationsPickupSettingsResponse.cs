@@ -39,9 +39,12 @@ public sealed class GetOperationsPickupSettingsResponse
 
     public bool CanEdit { get; private init; }
 
-    public static GetOperationsPickupSettingsResponse Success(OperationsPickupProofs proofs, bool destinationCharges, bool destinationStorage, int freeDays, decimal? feePerDay, string currencyCode, bool canEdit)
+    // Owner, 2026-12-03: the four reminder days, as "7, 14, 21, 25".
+    public string ReminderDays { get; private init; } = string.Empty;
+
+    public static GetOperationsPickupSettingsResponse Success(OperationsPickupProofs proofs, bool destinationCharges, bool destinationStorage, int freeDays, decimal? feePerDay, string currencyCode, bool canEdit, string reminderDays = "")
     {
-        return new GetOperationsPickupSettingsResponse { Succeeded = true, Proofs = proofs, DestinationCharges = destinationCharges, DestinationStorage = destinationStorage, FreeDays = freeDays, FeePerDay = feePerDay, CurrencyCode = currencyCode, CanEdit = canEdit };
+        return new GetOperationsPickupSettingsResponse { ReminderDays = reminderDays, Succeeded = true, Proofs = proofs, DestinationCharges = destinationCharges, DestinationStorage = destinationStorage, FreeDays = freeDays, FeePerDay = feePerDay, CurrencyCode = currencyCode, CanEdit = canEdit };
     }
 
     public static GetOperationsPickupSettingsResponse Failure(Error error)

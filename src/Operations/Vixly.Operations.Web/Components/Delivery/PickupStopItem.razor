@@ -6,7 +6,7 @@ PURPOSE:
 A door pickup stop on a route (door pickup design 2026-12-01, section 4.6): where, when, what, and how it went.
 
 RESPONSIBILITIES:
-- Show the sender's address and phone, the hours, the pieces and what is picked up, the shipment it is for
+- Show the sender's address and phone, the way there (Navigate), the hours, the pieces and what is picked up, the shipment it is for
 - Once done: picked up (by whom, how many pieces, proofs) or missed (why)
 - While planned: move it up or down, or take it off the route; while out: the picked-up and missed forms
 
@@ -27,6 +27,7 @@ IMPORTANT NOTES:
 </h3>
 <p>@Stop.AddressLine</p>
 @if (Stop.RecipientPhone is { } phone) { <p><a href="tel:@phone">@Vixly.Shared.Localization.VixlyPhone.International(phone)</a></p> }
+<StopWayLinks RouteId="@RouteId" Stop="@Stop" CanPlace="@CanPlace" />
 <p>
     @if (Stop.Window is { } window) { <span>@window · </span> }
     @VixlyText.Format(T, "ui.delivery.pieces_line", "count", Stop.Parcels) · @Stop.Contents
@@ -161,6 +162,9 @@ else if (Stop.Status == OperationsStopStatus.Failed)
     [Parameter] public bool Last { get; set; }
 
     [Parameter] public bool CanRecord { get; set; }
+
+    // Driver and customer apps (2026-12-10): may put the stop on the map by hand.
+    [Parameter] public bool CanPlace { get; set; }
 
     [Parameter] public bool Sheet { get; set; }
 

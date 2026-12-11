@@ -68,6 +68,7 @@ public sealed class SmtpOperationsCustomerMailer : IOperationsCustomerMailer
             OperationsCustomerMailKind.PickupMissed => "door_pickup_missed",
             OperationsCustomerMailKind.PickupReceived => "door_pickup_received",
             OperationsCustomerMailKind.PickupWithdrawn => "door_pickup_withdrawn",
+            OperationsCustomerMailKind.DriverNearby => "driver_nearby",
             _ => "password_reset"
         };
         Dictionary<string, object> values = new(StringComparer.Ordinal)
@@ -100,6 +101,23 @@ public sealed class SmtpOperationsCustomerMailer : IOperationsCustomerMailer
                 return (VixlyText.Format(text, "email.customer." + kind + ".subject", all), VixlyText.Format(text, "email.customer." + kind + ".body", all));
             },
             cancellationToken,
-            mail.Attachment);
+            mail.Attachment,
+            mail.Link,
+            OperationsMailRoute.Company,
+            KeptFor(mail.Kind),
+            kind);
     }
+
+    // Owner, 2026-12-03: how long a held email is still worth sending (a link or a code expires sooner); at most 7 days.
+    public static TimeSpan KeptFor(OperationsCustomerMailKind kind) => kind switch
+    {
+        OperationsCustomerMailKind.PasswordReset => TimeSpan.FromHours(1),
+        OperationsCustomerMailKind.AccountExists or OperationsCustomerMailKind.EmailNotAllowed => TimeSpan.FromHours(1),
+        OperationsCustomerMailKind.Verification => TimeSpan.FromHours(24),
+        OperationsCustomerMailKind.OutForDelivery or OperationsCustomerMailKind.OutForDeliveryCode or OperationsCustomerMailKind.PickupOnTheWay => TimeSpan.FromHours(12),
+        OperationsCustomerMailKind.PickupCode => TimeSpan.FromDays(2),
+        // A held "driver is N minutes away" email is pointless an hour later.
+        OperationsCustomerMailKind.DriverNearby => TimeSpan.FromHours(1),
+        _ => Vixly.Operations.Domain.Mail.OperationsCompanyMailLimits.KeptAtMost
+    };
 }

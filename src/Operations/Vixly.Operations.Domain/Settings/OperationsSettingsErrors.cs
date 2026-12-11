@@ -39,4 +39,8 @@ public static class OperationsSettingsErrors
 
     public static Error IdleWarnInvalid { get; } = Error.Create("ops.settings.idle_warn_invalid",
         ("min", OperationsSettingsLimits.IdleWarnMinutesMin), ("max", OperationsSettingsLimits.IdleWarnMinutesMax));
+
+    // Owner, 2026-12-03: four days, each later than the one before, from 1 to 365.
+    public static Error ReminderDaysInvalid { get; } = Error.Create("ops.settings.reminder_days_invalid",
+        ("max", Vixly.Operations.Domain.Holds.OperationsHoldLimits.MaxReminderDay));
 }

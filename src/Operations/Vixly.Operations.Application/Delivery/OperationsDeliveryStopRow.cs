@@ -47,6 +47,13 @@ public sealed record OperationsDeliveryStopRow(Guid Id, int Sequence, Guid Shipm
     // Door pickup step 3: a pickup at the sender's address (Number is the pickup's; Parcels the pieces asked for).
     public bool Pickup { get; init; }
 
+    // Driver and customer apps (2026-12-10): where the stop is on the map, when known (Navigate, Order the route).
+    public decimal? Latitude { get; init; }
+
+    public decimal? Longitude { get; init; }
+
+    public bool Located => Latitude is not null && Longitude is not null;
+
     public string? Window { get; init; }
 
     public string? Contents { get; init; }

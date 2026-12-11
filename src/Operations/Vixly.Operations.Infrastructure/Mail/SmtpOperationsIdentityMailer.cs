@@ -175,6 +175,34 @@ public sealed class SmtpOperationsIdentityMailer : IOperationsIdentityMailer
                 };
                 return (VixlyText.Format(text, key + ".subject", values), VixlyText.Format(text, key + ".body", values));
             },
+            cancellationToken,
+            route: OperationsMailRoute.Company,
+            kind: "ticket_escalated");
+    }
+
+    // Owner, 2026-12-03: the company's own mail server is not working; always through Vixly's server.
+    public Task SendMailProblemAsync(OperationsMailProblemMail mail, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(mail);
+
+        return _sender.SendAsync(
+            mail.ToAddress,
+            mail.ToName,
+            mail.CompanyName,
+            mail.Language,
+            text =>
+            {
+                Dictionary<string, object> values = new(StringComparer.Ordinal)
+                {
+                    ["name"] = mail.ToName,
+                    ["company"] = mail.CompanyName,
+                    ["reason"] = mail.Reason,
+                    ["since"] = mail.SinceUtc.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " UTC",
+                    ["held"] = mail.Held,
+                    ["link"] = mail.Link
+                };
+                return (VixlyText.Format(text, "email.mail_problem.subject", values), VixlyText.Format(text, "email.mail_problem.body", values));
+            },
             cancellationToken);
     }
 }

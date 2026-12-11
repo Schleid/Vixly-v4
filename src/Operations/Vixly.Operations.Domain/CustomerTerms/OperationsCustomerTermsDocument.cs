@@ -77,6 +77,22 @@ public sealed class OperationsCustomerTermsDocument : OperationsEntity
 
     public bool IsDraft => Status == OperationsCustomerTermsStatus.Draft;
 
+    // Owner, 2026-12-03: the staff notice and the partner agreement are for the company's own people, never shown on its website or emailed to customers.
+    public bool IsForStaff => Kind is OperationsCustomerTermsKind.StaffNotice or OperationsCustomerTermsKind.PartnerAgreement;
+
+    // Owner, 2026-12-03 (legal package 7b): the waybill conditions, one per transport mode.
+    public bool IsWaybill => Kind is OperationsCustomerTermsKind.WaybillAir or OperationsCustomerTermsKind.WaybillOcean or OperationsCustomerTermsKind.WaybillGround;
+
+    // The Zelle terms and the waybill conditions are short texts, never emailed to customers.
+    public bool IsShortText => Kind == OperationsCustomerTermsKind.ZelleTerms || IsWaybill;
+
+    public static OperationsCustomerTermsKind WaybillFor(Vixly.Operations.Domain.Charges.OperationsTransportMode mode) => mode switch
+    {
+        Vixly.Operations.Domain.Charges.OperationsTransportMode.Ocean => OperationsCustomerTermsKind.WaybillOcean,
+        Vixly.Operations.Domain.Charges.OperationsTransportMode.Air => OperationsCustomerTermsKind.WaybillAir,
+        _ => OperationsCustomerTermsKind.WaybillGround
+    };
+
     public bool NeedsAcceptance => Kind == OperationsCustomerTermsKind.Terms && AcceptanceRequired;
 
     public bool IsInEffect(DateTimeOffset utcNow) => Status == OperationsCustomerTermsStatus.Published && EffectiveUtc is { } effective && effective <= utcNow;
@@ -159,11 +175,19 @@ public sealed class OperationsCustomerTermsDocument : OperationsEntity
             throw new DomainException(OperationsCustomerTermsErrors.MarkersLeft);
         }
 
+        int shortLimit = Kind == OperationsCustomerTermsKind.ZelleTerms ? OperationsCustomerTermsLimits.ZelleBodyMaxLength : OperationsCustomerTermsLimits.WaybillBodyMaxLength;
+
+        if (IsShortText && new[] { BodyEn, BodyFr, BodyEs }.Any(body => body is { } text && text.Length > shortLimit))
+        {
+            throw new DomainException(OperationsCustomerTermsErrors.ShortTextTooLong);
+        }
+
         Status = OperationsCustomerTermsStatus.Published;
-        EffectiveUtc = EffectiveUtc is { } effective && effective > utcNow ? effective : utcNow;
+        // The Zelle terms take effect when published: the payment panels show the terms in effect, never a coming version.
+        EffectiveUtc = Kind != OperationsCustomerTermsKind.ZelleTerms && EffectiveUtc is { } effective && effective > utcNow ? effective : utcNow;
         PublishedUtc = utcNow;
         PublishedByUserId = actorUserId;
-        EmailCustomers = emailCustomers;
+        EmailCustomers = emailCustomers && !IsForStaff && !IsShortText;
         MarkAsModified(utcNow);
     }
 

@@ -97,6 +97,7 @@ public static class PlatformRegistrationEndpoints
                     AcceptedTerms = body.AcceptedTerms,
                     TermsVersion = body.TermsVersion,
                     PrivacyVersion = body.PrivacyVersion,
+                    ConsentUserAgent = body.ConsentUserAgent,
                     BotToken = body.BotToken,
                     OfferToken = body.OfferToken
                 },

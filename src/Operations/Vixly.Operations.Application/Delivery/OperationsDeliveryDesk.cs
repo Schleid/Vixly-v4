@@ -49,10 +49,13 @@ public sealed class OperationsDeliveryDesk
 
     private readonly IOperationsCollectionAreaRepository _areas;
 
+    private readonly Vixly.Operations.Application.Locations.OperationsAddressPoints _points;
+
     public OperationsDeliveryDesk(OperationsBundleDesk bundles, IOperationsDeliveryRepository routes, IOperationsPickupRepository pickups, IOperationsTrackingRepository tracking,
         IOperationsLocationRepository locations, IOperationsUserRepository users, IOperationsRoleRepository roles, OperationsAccess access,
-        IOperationsCollectionRequestRepository collections, IOperationsCollectionAreaRepository areas)
+        IOperationsCollectionRequestRepository collections, IOperationsCollectionAreaRepository areas, Vixly.Operations.Application.Locations.OperationsAddressPoints points)
     {
+        _points = points ?? throw new ArgumentNullException(nameof(points));
         _collections = collections ?? throw new ArgumentNullException(nameof(collections));
         _areas = areas ?? throw new ArgumentNullException(nameof(areas));
         _access = access ?? throw new ArgumentNullException(nameof(access));
@@ -206,6 +209,14 @@ public sealed class OperationsDeliveryDesk
         };
     }
 
+    // Driver and customer apps (2026-12-10): where a stop is, as an address: the sender's for a pickup, the delivery address for a delivery; none when unknown.
+    public static Vixly.Operations.Domain.Locations.OperationsPostalAddress? AddressOf(OperationsDeliveryRouteView view, OperationsDeliveryStop stop)
+    {
+        ArgumentNullException.ThrowIfNull(view);
+        ArgumentNullException.ThrowIfNull(stop);
+        return stop.IsPickup ? view.PickupOf(stop)?.Address : view.Shipments.GetValueOrDefault(stop.ShipmentId)?.DeliveryAddress;
+    }
+
     // The route's stops as a page shows them, with what is owed for each.
     public async Task<IReadOnlyList<OperationsDeliveryStopRow>> StopRowsAsync(OperationsDeliveryRouteView view, OperationsTenantSettings settings, CancellationToken cancellationToken)
     {
@@ -219,7 +230,11 @@ public sealed class OperationsDeliveryDesk
         IReadOnlyDictionary<Guid, OperationsShipment> pickupShipments = view.Pickups.Count == 0
             ? new Dictionary<Guid, OperationsShipment>()
             : (await _routes.ListShipmentsAsync(view.Pickups.Values.Select(request => request.ShipmentId).Distinct().ToList(), cancellationToken)).ToDictionary(shipment => shipment.Id);
-        return view.Stops.Select(stop =>
+        IReadOnlyDictionary<string, OperationsGeoPoint> places = await _points.KnownAsync(view.Stops.Select(stop => AddressOf(view, stop)).Where(address => address is not null)
+            .Select(address => address!), cancellationToken);
+        return view.Stops.Select(stop => Placed(view, stop, places, Row(stop))).ToList();
+
+        OperationsDeliveryStopRow Row(OperationsDeliveryStop stop)
         {
             // Door pickup step 3: the sender's address and phone, the pieces asked for and taken; nothing collected at the door.
             if (stop.IsPickup)
@@ -250,8 +265,15 @@ public sealed class OperationsDeliveryDesk
                 CashCollected = stop.CashCollected, FailureReason = stop.FailureReason, Note = stop.Note, DoneUtc = stop.DoneUtc,
                 Blocked = !stop.IsDone && Blocked(due, waiting, settings, view.Warehouse)
             };
-        }).ToList();
+        }
     }
+
+    // Driver and customer apps (2026-12-10): the stop's place on the map, when known, for Navigate and the map.
+    private static OperationsDeliveryStopRow Placed(OperationsDeliveryRouteView view, OperationsDeliveryStop stop, IReadOnlyDictionary<string, OperationsGeoPoint> places,
+        OperationsDeliveryStopRow row) =>
+        AddressOf(view, stop) is { } address && places.GetValueOrDefault(Vixly.Operations.Domain.Locations.OperationsAddressPoint.KeyOf(address)) is { } place
+            ? row with { Latitude = place.Latitude, Longitude = place.Longitude }
+            : row;
 
     // What is owed at the door now: the unpaid invoices less the cash already collected on routes not settled (review: never collected twice).
     public async Task<(decimal Due, bool Waiting, IReadOnlyList<Guid> Invoices)> DueAsync(Guid shipmentId, CancellationToken cancellationToken)

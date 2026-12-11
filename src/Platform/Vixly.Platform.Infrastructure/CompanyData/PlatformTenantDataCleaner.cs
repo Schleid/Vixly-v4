@@ -43,6 +43,8 @@ internal sealed class PlatformTenantDataCleaner : IPlatformTenantDataCleaner
         removed += await _context.Set<PlatformTenantNote>().Where(item => item.PlatformTenantId == platformTenantId).ExecuteDeleteAsync(cancellationToken);
         removed += await _context.Set<PlatformTenantChangeRequest>().Where(item => item.PlatformTenantId == platformTenantId).ExecuteDeleteAsync(cancellationToken);
         removed += await _context.Set<PlatformTermsReminder>().Where(item => item.PlatformTenantId == platformTenantId).ExecuteDeleteAsync(cancellationToken);
+        removed += await _context.Set<Vixly.Platform.Domain.Usage.PlatformTenantUsageDay>().Where(item => item.PlatformTenantId == platformTenantId).ExecuteDeleteAsync(cancellationToken);
+        removed += await _context.Set<Vixly.Platform.Domain.Usage.PlatformUsageAlert>().Where(item => item.PlatformTenantId == platformTenantId).ExecuteDeleteAsync(cancellationToken);
 
         foreach (PlatformSavedCard card in await _context.Set<PlatformSavedCard>().Where(item => item.PlatformTenantId == platformTenantId && item.Status == PlatformSavedCardStatus.Active)
             .ToListAsync(cancellationToken))

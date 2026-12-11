@@ -11,9 +11,10 @@ related: [workspace-at-a-glance]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DrivePage.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopForms.razor
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/StopWayLinks.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DriveQueueText.razor
   - src/Operations/Vixly.Operations.Web/Endpoints/OperationsDeliveryEndpoints.cs
-updated: 2026-11-11
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -21,7 +22,7 @@ Vos tournées montrent les livraisons affectées par {brandName}. Enregistrez le
 
 ## Étapes
 1. Ouvrez **Mes tournées** puis votre tournée. Vérifiez arrêts et montants à collecter avant départ.
-2. Sur place, comparez destinataire et étiquettes au dossier.
+2. Utilisez **Itinéraire** pour ouvrir l'arrêt dans votre application de cartes. Sur place, comparez destinataire et étiquettes au dossier. Si l'arrêt n'était pas sur la carte, **Placer sur la carte**, puis **Utiliser ma position** devant la porte et **Enregistrer l'emplacement**.
 3. Pour une livraison réussie, renseignez **Reçu par** et les code, identité, photo et signature demandés.
 4. Collectez exactement les espèces affichées si requis. Si le paiement est impossible, enregistrez un échec avec le motif approprié.
 5. Choisissez **Enregistrer comme livré** seulement après livraison effective, ou **Enregistrer comme non livré** avec le motif réel.

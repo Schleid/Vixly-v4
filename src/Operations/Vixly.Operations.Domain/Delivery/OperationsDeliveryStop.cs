@@ -60,6 +60,20 @@ public sealed class OperationsDeliveryStop : OperationsEntity
 
     public string? PhotoKey { get; private set; }
 
+    // Owner, 2026-12-03 (keeping data): the signature and photo files go at the end of the company's period; returns their keys to delete.
+    public IReadOnlyList<string> ForgetProofFiles(DateTimeOffset utcNow)
+    {
+        string[] keys = new[] { SignatureKey, PhotoKey }.OfType<string>().ToArray();
+
+        if (keys.Length > 0)
+        {
+            (SignatureKey, PhotoKey) = (null, null);
+            MarkAsModified(utcNow);
+        }
+
+        return keys;
+    }
+
     public bool CodeChecked { get; private set; }
 
     // Slice 12B: recorded without a signal and the code typed was not accepted when it was sent; the desk follows up.
@@ -93,6 +107,50 @@ public sealed class OperationsDeliveryStop : OperationsEntity
     public void Track(string tokenHash, DateTimeOffset utcNow)
     {
         TrackTokenHash = OperationsTokenLength(tokenHash);
+        MarkAsModified(utcNow);
+    }
+
+    // Driver and customer apps (2026-12-10, section 4.3): the "driver is N minutes away" notice, sent once for this stop with its own private link.
+    public string? NearTokenHash { get; private set; }
+
+    public DateTimeOffset? NearbyUtc { get; private set; }
+
+    public int? NearbyMinutes { get; private set; }
+
+    // The road travel times asked for this stop (paid calls, a few at most), and the latest answer.
+    public int RoadChecks { get; private set; }
+
+    public int? RoadMinutes { get; private set; }
+
+    public DateTimeOffset? RoadCheckedUtc { get; private set; }
+
+    public bool NearbySent => NearbyUtc is not null;
+
+    // The driver is close: remembered once, whatever the notice's channel.
+    public void Nearby(int minutes, DateTimeOffset utcNow)
+    {
+        if (IsDone || NearbySent)
+        {
+            return;
+        }
+
+        NearbyUtc = utcNow;
+        NearbyMinutes = Math.Max(0, minutes);
+        MarkAsModified(utcNow);
+    }
+
+    public void TrackNear(string tokenHash, DateTimeOffset utcNow)
+    {
+        NearTokenHash = OperationsTokenLength(tokenHash);
+        MarkAsModified(utcNow);
+    }
+
+    // A road travel time was asked (minutes when the map service answered).
+    public void RoadChecked(int? minutes, DateTimeOffset utcNow)
+    {
+        RoadChecks++;
+        RoadMinutes = minutes is null ? RoadMinutes : Math.Max(0, minutes.Value);
+        RoadCheckedUtc = utcNow;
         MarkAsModified(utcNow);
     }
 

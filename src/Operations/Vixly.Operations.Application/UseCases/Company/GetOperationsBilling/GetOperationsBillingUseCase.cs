@@ -84,8 +84,11 @@ public sealed class GetOperationsBillingUseCase
             seats = counted.Succeeded ? counted.Value : null;
         }
 
+        // Owner, 2026-12-03 (Terms 9.1): automatic charging and the saved cards, changed by the Owner only.
+        OperationsPayments? payments = subscription is null ? null : await _company.GetPaymentsAsync(actor, cancellationToken);
+
         return GetOperationsBillingResponse.Success(new OperationsBillingView(subscription, invoices, invoiceCount, documents, documentCount,
-            plans, devices, seats, await _stepUp.PasswordConfirmsAsync(access.User, cancellationToken)));
+            plans, devices, seats, await _stepUp.PasswordConfirmsAsync(access.User, cancellationToken), payments, access.IsOwner));
     }
 
     public const int PageSize = 20;

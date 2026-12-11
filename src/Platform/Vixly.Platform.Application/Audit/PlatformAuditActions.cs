@@ -138,6 +138,7 @@ public static class PlatformAuditActions
         "platform.subscriptions.shipments_charged",
         "platform.subscriptions.charge_cancelled",
         "platform.subscriptions.setup_fee_changed",
+        "platform.subscriptions.moved_to_newest_version",
         "platform.subscriptions.activated_nothing_due",
         "platform.promotions.created",
         "platform.promotions.updated",

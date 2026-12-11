@@ -113,7 +113,13 @@
     <comment>needs-review</comment>
   </data>
   <data name="settings" xml:space="preserve">
-    <value>Paramètres</value>
+    <value>Paramètres système</value>
     <comment>needs-review</comment>
+  </data>
+  <data name="legal" xml:space="preserve">
+    <value>Juridique</value>
+  </data>
+  <data name="operations_setup" xml:space="preserve">
+    <value>Configuration des opérations</value>
   </data>
 </root>

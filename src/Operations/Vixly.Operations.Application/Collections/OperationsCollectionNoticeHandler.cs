@@ -19,7 +19,7 @@ namespace Vixly.Operations.Application.Collections;
 //
 // IMPORTANT NOTES:
 // - An inactive customer gets nothing
-// - The link opens the customer’s pickups on the portal
+// - The link opens the customer’s pickups on the portal; "on the way" links to the driver for that day instead (A-9), like a delivery
 // =========================================================
 public sealed class OperationsCollectionNoticeHandler : IOperationsOutboxHandler
 {
@@ -31,9 +31,18 @@ public sealed class OperationsCollectionNoticeHandler : IOperationsOutboxHandler
 
     private readonly OperationsCustomerAccounts _accounts;
 
+    private readonly IOperationsDriverTrackingRepository _tracking;
+
+    private readonly IOperationsSecretGenerator _secrets;
+
+    private readonly IOperationsUnitOfWork _unitOfWork;
+
     public OperationsCollectionNoticeHandler(IOperationsCollectionRequestRepository requests, IOperationsCollectionAreaRepository areas, IOperationsCustomerRepository customers,
-        OperationsCustomerAccounts accounts)
+        OperationsCustomerAccounts accounts, IOperationsDriverTrackingRepository tracking, IOperationsSecretGenerator secrets, IOperationsUnitOfWork unitOfWork)
     {
+        _tracking = tracking ?? throw new ArgumentNullException(nameof(tracking));
+        _secrets = secrets ?? throw new ArgumentNullException(nameof(secrets));
+        _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
         _requests = requests ?? throw new ArgumentNullException(nameof(requests));
         _areas = areas ?? throw new ArgumentNullException(nameof(areas));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
@@ -82,7 +91,20 @@ public sealed class OperationsCollectionNoticeHandler : IOperationsOutboxHandler
             worded["miss"] = "ui.door_pickups.miss." + miss;
         }
 
-        await _accounts.SendAsync(customer, kind, _accounts.PortalPage(notice.PortalSlug, kind is OperationsCustomerMailKind.PickupMissed or OperationsCustomerMailKind.PickupWithdrawn
-            ? "/customer/pickups/new" : "/customer/pickups"), extra, worded, cancellationToken);
+        string page = kind is OperationsCustomerMailKind.PickupMissed or OperationsCustomerMailKind.PickupWithdrawn ? "/customer/pickups/new" : "/customer/pickups";
+
+        // Driver and customer apps (2026-12-10, A-9): the pickup customer follows the driver for that day too; a retry makes a new link.
+        if (kind == OperationsCustomerMailKind.PickupOnTheWay && await _tracking.FindOutPickupStopAsync(request.Id, cancellationToken) is { } stop)
+        {
+            string token = Vixly.Operations.Application.Delivery.OperationsDriverTracking.NewToken();
+            stop.Stop.Track(_secrets.HashToken(token), DateTimeOffset.UtcNow);
+
+            if (await _unitOfWork.SaveChangesAsync(cancellationToken))
+            {
+                page = "/customer/track/" + token;
+            }
+        }
+
+        await _accounts.SendAsync(customer, kind, _accounts.PortalPage(notice.PortalSlug, page), extra, worded, cancellationToken);
     }
 }

@@ -23,11 +23,16 @@ namespace Vixly.Shared.UI.Presenters;
 //   PrepareScope; a plane base uses this to copy the signed-in
 //   identity into the new scope
 // - Owned by the Frontend/UI team (Shared.UI); review with them
+// - The presenter is kept once resolved (Control error 2026-12-09): a load that finishes after
+//   the component was disposed (the person left the page) reads the kept presenter instead of
+//   the disposed scope, so it ends quietly instead of throwing ObjectDisposedException
 // =========================================================
 public abstract class PresenterComponent<TPresenter> : OwningComponentBase<TPresenter>, IHandleEvent
     where TPresenter : PresenterBase
 {
     private bool _attached;
+
+    private TPresenter? _presenter;
 
     private readonly UserActionGate _gate = new();
 
@@ -35,14 +40,16 @@ public abstract class PresenterComponent<TPresenter> : OwningComponentBase<TPres
     {
         get
         {
-            if (!_attached)
+            if (_presenter is not null)
             {
-                PrepareScope(ScopedServices);
-                Service.StateChanged += OnPresenterStateChanged;
-                _attached = true;
+                return _presenter;
             }
 
-            return Service;
+            PrepareScope(ScopedServices);
+            _presenter = Service;
+            _presenter.StateChanged += OnPresenterStateChanged;
+            _attached = true;
+            return _presenter;
         }
     }
 
@@ -62,9 +69,9 @@ public abstract class PresenterComponent<TPresenter> : OwningComponentBase<TPres
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing && _attached)
+        if (disposing && _attached && _presenter is not null)
         {
-            Service.StateChanged -= OnPresenterStateChanged;
+            _presenter.StateChanged -= OnPresenterStateChanged;
         }
 
         base.Dispose(disposing);

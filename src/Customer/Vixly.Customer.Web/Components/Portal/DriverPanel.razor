@@ -19,7 +19,7 @@ IMPORTANT NOTES:
 
 <section class="customer-driver" aria-labelledby="driver-title" data-driver-refresh="@Refresh" data-attribution="@Driver.MapAttribution"
          data-lat="@Driver.Latitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-lng="@Driver.Longitude?.ToString(System.Globalization.CultureInfo.InvariantCulture)">
-    <h2 id="driver-title">@T["ui.driver.title"]</h2>
+    <h2 id="driver-title">@T[Driver.Pickup ? "ui.driver.pickup_title" : "ui.driver.title"]</h2>
     <p class="customer-portal__notice" data-driver-line>@CustomerDriverWords.Line(Driver, T)</p>
     @if (Driver.MapAttribution is not null && !Driver.Delivered)
     {

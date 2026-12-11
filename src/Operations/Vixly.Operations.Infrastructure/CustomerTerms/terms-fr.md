@@ -26,7 +26,8 @@ Les droits, taxes et frais de douane à destination sont à votre charge, sauf m
 
 ## 7. Entreposage et colis abandonnés
 - Les colis sont gardés gratuitement {storage_days} jours après leur mise à disposition. Ensuite, des frais d’entreposage s’appliquent.
-- Un colis ni retiré ni payé après [[ nombre de jours ]] jours peut être considéré comme abandonné et renvoyé, vendu ou détruit dans le respect de la loi.
+[[ Facultatif : gardez le point suivant seulement si vous renvoyez, vendez ou détruisez les colis abandonnés, puis supprimez cette note ]]
+- Un colis ni retiré ni payé après [[ nombre de jours ]] jours peut être considéré comme abandonné et renvoyé, vendu ou détruit dans le respect de la loi. Nous envoyons des rappels et un dernier avis avant cela.
 
 ## 8. Responsabilité et assurance
 - Notre responsabilité en cas de perte ou de dommage est limitée à [[ montant par livre ou kilogramme, ou par colis ]], sauf si vous avez souscrit une assurance pour la valeur déclarée.
@@ -39,10 +40,13 @@ Signalez un article perdu, endommagé ou manquant dans les {claim_days} jours, a
 ## 10. Vos données
 Nous utilisons vos informations pour fournir notre service, comme l’explique notre avis de confidentialité.
 
-## 11. Modification des conditions
+## 11. Avis par courriel, texto et WhatsApp
+Nous envoyons les avis concernant votre compte et vos envois par courriel, ou par texto ou WhatsApp au numéro que vous nous donnez, selon votre choix dans votre compte. Vous pouvez changer ce choix à tout moment. Les tarifs de messages et de données de votre opérateur peuvent s’appliquer. Chaque avis reste aussi dans votre compte.
+
+## 12. Modification des conditions
 Nous pouvons modifier ces conditions. La nouvelle version vous sera présentée à votre prochaine connexion et s’applique aux envois réservés après sa date d’effet.
 
-## 12. Droit applicable et contact
+## 13. Droit applicable et contact
 Ces conditions sont régies par [[ le droit et les tribunaux applicables ]].
 
 Questions : {email} · {phone}

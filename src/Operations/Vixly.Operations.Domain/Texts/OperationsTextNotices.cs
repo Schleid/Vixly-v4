@@ -25,5 +25,8 @@ public enum OperationsTextNotices
     OutForDelivery = 32,
     DeliveryCode = 64,
     ShipmentUpdate = 128,
-    PaymentNotReceived = 256
+    PaymentNotReceived = 256,
+
+    // Driver and customer apps (2026-12-10): the driver is about N minutes away.
+    DriverNearby = 512
 }

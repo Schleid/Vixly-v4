@@ -1,0 +1,47 @@
+﻿@*
+=========================================================
+FILE: MyUsageAlerts.razor
+
+PURPOSE:
+My account: the person's own choice to receive the trial emails (usage counts, owner 2026-12-09).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Shown only to holders of See usage counts (hidden as well as refused); off by default
+=========================================================
+*@
+@inherits PlatformPresenterComponent<MyUsageAlertsPresenter>
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+@if (Presenter.State.Allowed)
+{
+    <VxCard Title="@T["ui.my_usage_alerts.title"]">
+        <div data-my-usage-alerts>
+            @if (Presenter.State.DoneKey is { } done)
+            {
+                <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+            }
+            @if (Presenter.State.Error is not null)
+            {
+                <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+            }
+            <p>@T[Presenter.State.On ? "ui.my_usage_alerts.on" : "ui.my_usage_alerts.off"]</p>
+            <p class="vx-hint">@T["ui.my_usage_alerts.help"]</p>
+            <VxButton Variant="@(Presenter.State.On ? VxButtonVariant.Secondary : VxButtonVariant.Primary)" OnClick="() => Presenter.SetAsync(!Presenter.State.On)">
+                @T[Presenter.State.On ? "ui.my_usage_alerts.turn_off" : "ui.my_usage_alerts.turn_on"]
+            </VxButton>
+        </div>
+    </VxCard>
+}
+
+@code {
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Presenter.State.Loaded)
+        {
+            await Presenter.LoadAsync();
+        }
+    }
+}

@@ -802,3 +802,47 @@ button.vx-button {
 /* Contact: the support phone (owner, 2026-11-10). */
 .pub-contact-phone { margin-block: var(--vx-space-4) var(--vx-space-6); font-size: 1.125rem; }
 .pub-contact-phone a { font-weight: 650; white-space: nowrap; }
+
+
+/* Legal versions & sub-processors list + Plan renewal terms note (2026-12-03) */
+ul.pub-list[data-legal-versions],
+ul.pub-list[data-legal-providers] {
+    gap: var(--vx-space-3);
+    margin-top: var(--vx-space-4);
+}
+
+ul.pub-list[data-legal-versions] > li,
+ul.pub-list[data-legal-providers] > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.75rem;
+    padding: var(--vx-space-3) var(--vx-space-4);
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-sm);
+}
+
+ul.pub-list[data-legal-versions] > li > a {
+    font-weight: 600;
+}
+
+ul.pub-list[data-legal-versions] strong[data-legal-current] {
+    margin-left: auto;
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--vx-radius-full);
+    background: var(--vx-color-primary-soft);
+    color: var(--vx-color-link);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.pub-plan p[data-plan-terms] {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    margin-top: 0.25rem;
+}
+
+.pub-plan p[data-plan-terms] a {
+    font-weight: 600;
+}

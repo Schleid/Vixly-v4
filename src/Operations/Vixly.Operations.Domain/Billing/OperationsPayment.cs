@@ -63,6 +63,22 @@ public sealed class OperationsPayment : OperationsEntity
     // The customer accepted the company's Zelle terms before seeing its details (P-9).
     public bool ZelleTermsAccepted { get; private set; }
 
+    // Owner, 2026-12-03 (legal package 7b): the version of the Zelle terms accepted and the fingerprint of the text shown; empty before 4.0.321 ("version not recorded").
+    public string? ZelleTermsVersion { get; private set; }
+
+    public string? ZelleTermsSha256 { get; private set; }
+
+    public void RecordZelleTerms(string? version, string? sha256)
+    {
+        if (!ZelleTermsAccepted)
+        {
+            return;
+        }
+
+        ZelleTermsVersion = string.IsNullOrWhiteSpace(version) ? null : version.Trim()[..Math.Min(version.Trim().Length, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsLimits.VersionMaxLength)];
+        ZelleTermsSha256 = sha256 is { Length: 64 } ? sha256 : null;
+    }
+
     // The form that took it (ADR-0019): sent twice, one payment.
     public Guid RequestKey { get; private set; }
 

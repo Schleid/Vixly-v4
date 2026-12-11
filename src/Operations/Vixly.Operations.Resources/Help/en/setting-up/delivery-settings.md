@@ -10,7 +10,8 @@ routes: [/staff/settings/delivery]
 related: [pickup-settings, payment-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliverySettingsPage.razor
-updated: 2026-10-25
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/DriverNearbySettingsPanel.razor
+updated: 2026-12-10
 review: ok
 ---
 
@@ -22,6 +23,7 @@ Delivery settings define how {brandName} records home delivery, the proof it ask
 3. Under **Failed deliveries**, review **Tries before giving up** and what should happen after the configured attempts.
 4. Review **Payment**, including **Take cash on delivery**, and read the cash-handling explanation.
 5. Check **Email customers when their shipment goes out for delivery** and choose **Save** if the page provides the button.
+6. Under **Driver nearby**, choose **Tell the customer when the driver is close**, the **Minutes before arrival** (2 to 30) and **By email**, **By text** or **By text and email**, then **Save the driver nearby notice**. The customer is told once per stop, for deliveries and door pickups, when the stop's address is on the map.
 
 ## What happens next
 Read the result and reopen the form to verify the recorded choices. A delivery attempt and a successful handover are different outcomes. Staff must still record the actual result and proof in the delivery workflow. Selecting cash collection here does not itself receive money or settle a customer’s invoice.

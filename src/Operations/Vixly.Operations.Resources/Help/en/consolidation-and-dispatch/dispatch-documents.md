@@ -38,6 +38,9 @@ An airline or its agent issues the master air waybill; the workspace records tha
 ## On this screen
 1. Export filing reference (ITN); 2. Commercial invoice; 3. Handling instructions.
 
+## Conditions on the house waybill
+The Conditions box prints the company's conditions for the shipment's transport mode (air, ocean or ground), in the version in effect on the date the shipment was booked, with its version number. They are written and published under **Terms and privacy**. Until the company publishes them, the standard sentence prints.
+
 [![Prepare dispatch documents](/help/media/operations-v2/en-dispatch-documents.png)](/help/media/operations-v2/en-dispatch-documents.png)
 
 Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.

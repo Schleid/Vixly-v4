@@ -90,7 +90,9 @@ internal static class OperationsWaybillLayout
                             row.RelativeItem().Element(box => Box(box, Word("value_customs"), waybill.DeclaredValue.ToString("N2", CultureInfo.CurrentUICulture) + " " + waybill.CurrencyCode));
                         });
                         column.Item().Element(box => Box(box, Word("handling"), waybill.Handling ?? string.Empty));
-                        column.Item().Element(box => Box(box, Word("terms"), Word("terms_text")));
+                        // Owner, 2026-12-03 (legal package 7b): the company's published conditions for the mode, with their version; else the standard sentence.
+                        column.Item().Element(box => Box(box, Word("terms") + (waybill.ConditionsVersion is { } version ? " · " + version : string.Empty),
+                            waybill.Conditions ?? Word("terms_text")));
                         column.Item().Row(row =>
                         {
                             row.RelativeItem().Element(box => Box(box, Word("issued"), waybill.IssuedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " · " + waybill.IssuedAt));

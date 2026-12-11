@@ -2712,4 +2712,27 @@
   <data name="ops.collections.kinds_invalid" xml:space="preserve">
     <value>Los bultos por tipo deben sumar el número de bultos, como máximo diez tipos, cada uno una vez.</value>
   </data>
+  <data name="ops.legal.signup_closed" xml:space="preserve">
+    <value>El registro abre pronto. Vuelva más tarde o contáctenos.</value>
+  </data>
+  <data name="ui.driver.picked_up" xml:space="preserve">
+    <value>Recogido.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_next" xml:space="preserve">
+    <value>Su recogida es la próxima parada del conductor.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.minutes_away" xml:space="preserve">
+    <value>El conductor está a unos {minutes} minutos.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_title" xml:space="preserve">
+    <value>En camino para su recogida hoy</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.driver.pickup_track_title" xml:space="preserve">
+    <value>Recogida {number}</value>
+    <comment>needs-review</comment>
+  </data>
 </root>

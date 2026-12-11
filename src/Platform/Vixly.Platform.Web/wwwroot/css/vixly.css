@@ -4031,3 +4031,772 @@ a.vx-user-card__name:hover {
         position: static;
     }
 }
+
+
+/* =========================================================
+   USAGE COUNTS & TRIAL EMAILS (Control, 2026-12-09)
+   ========================================================= */
+
+section[data-usage-customers],
+section[data-usage-alerts],
+section[data-usage-chart] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.25rem;
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-workbench);
+    box-shadow: var(--vx-shadow-1);
+    grid-column: auto;
+    order: 0;
+}
+
+section[data-usage-customers] h2,
+section[data-usage-alerts] h2,
+section[data-usage-chart] h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+section[data-usage-customers] p,
+section[data-usage-alerts] > p,
+section[data-usage-chart] > p {
+    margin: 0;
+}
+
+section[data-usage-customers] > .vx-button {
+    align-self: flex-start;
+    margin-top: 0.15rem;
+}
+
+.vx-usage-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: 64rem;
+}
+
+.vx-usage-settings > section {
+    margin-bottom: 0;
+}
+
+/* Trial email settings panel (inside Trial emails tab) */
+section[data-usage-alerts] .vx-usage-alerts-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-width: none;
+    margin: 0.25rem 0 0;
+}
+
+.vx-usage-alerts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.vx-usage-alert-rule {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 1rem;
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-md);
+}
+
+.vx-usage-alert-rule--wide {
+    grid-column: 1 / -1;
+}
+
+.vx-usage-alert-rule .vx-toggle-box {
+    padding: 0.65rem 0.85rem;
+    background: var(--vx-color-surface);
+    margin: 0;
+}
+
+.vx-usage-alert-rule__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem 1rem;
+}
+
+.vx-usage-alert-rule__fields--duo {
+    grid-template-columns: minmax(0, 14rem) minmax(0, 22rem);
+}
+
+.vx-usage-alert-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
+}
+
+.vx-usage-alert-field label {
+    margin: 0;
+    line-height: 1.3;
+}
+
+.vx-usage-alert-field input {
+    height: 32px;
+    min-height: 32px;
+    padding: 0.25rem 0.65rem;
+    width: 100%;
+    max-width: 100%;
+}
+
+.vx-usage-alert-field input[type="number"] {
+    max-width: 9rem;
+    font-family: var(--vx-font-mono, monospace);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+section[data-usage-alerts] .vx-usage-alerts-form > .vx-actions {
+    margin-top: 0;
+}
+
+@media (max-width: 960px) {
+    .vx-usage-alerts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .vx-usage-alerts-grid,
+    .vx-usage-alert-rule__fields--duo {
+        grid-template-columns: 1fr;
+    }
+
+    .vx-usage-alert-field input[type="number"] {
+        max-width: 100%;
+    }
+}
+
+/* Usage filter toolbar & quick range pills */
+form.vx-toolbar[data-usage-filters] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 0.85rem;
+    margin-bottom: 0.75rem;
+}
+
+form.vx-toolbar[data-usage-filters] label:not(:has(input[type="checkbox"])) {
+    margin: 0;
+    white-space: nowrap;
+}
+
+form.vx-toolbar[data-usage-filters] input[type="date"] {
+    width: 9.5rem;
+}
+
+form.vx-toolbar[data-usage-filters] select {
+    max-width: 12rem;
+}
+
+form.vx-toolbar[data-usage-filters] input#usage-search {
+    width: 13rem;
+}
+
+form.vx-toolbar[data-usage-filters] .vx-button--primary {
+    margin-left: 0;
+}
+
+nav[data-usage-ranges] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0.25rem 0 0.5rem;
+    max-width: 100%;
+}
+
+/* Metric cards grid on /usage (overrides display: contents used on dashboard overview) */
+section.vx-control-module[data-usage-totals] {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1rem 0 1.25rem;
+}
+
+section.vx-control-module[data-usage-totals] .vx-metric {
+    height: 100%;
+    border-top: 3px solid var(--vx-color-primary);
+    display: flex;
+    flex-direction: column;
+}
+
+section.vx-control-module[data-usage-totals] .vx-metric__detail {
+    margin-top: auto;
+}
+
+@media (max-width: 1024px) {
+    section.vx-control-module[data-usage-totals] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    section.vx-control-module[data-usage-totals] {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Usage bar chart panel */
+section[data-usage-chart] .vx-jobs-view-switch {
+    align-self: flex-start;
+}
+
+svg.vx-usage-chart {
+    display: block;
+    width: 100%;
+    height: 200px;
+    padding: 0.75rem 0.5rem 0;
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-sm);
+    color: var(--vx-color-primary);
+}
+
+svg.vx-usage-chart rect {
+    transition: opacity 140ms ease;
+}
+
+svg.vx-usage-chart rect:hover {
+    opacity: 0.8;
+}
+
+/* Sortable usage table links & numeric alignment */
+.vx-shell__main table:has(th a[href*="/usage"]) th a {
+    color: var(--vx-color-text-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.vx-shell__main table:has(th a[href*="/usage"]) th a:hover {
+    color: var(--vx-color-primary);
+}
+
+.vx-shell__main table:has(th a[href*="/usage"]) td {
+    font-variant-numeric: tabular-nums;
+}
+
+/* My account: Trial emails card (2026-12-09) */
+div[data-my-usage-alerts] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+div[data-my-usage-alerts] > p {
+    margin: 0;
+}
+
+div[data-my-usage-alerts] > .vx-button {
+    align-self: flex-start;
+    margin-top: 0.2rem;
+}
+
+/* =========================================================
+   LEGAL & COMPLIANCE CONSOLE (Control, 2026-12-03)
+   ========================================================= */
+
+/* Legal Acceptances (/legal/acceptances) */
+.vx-acceptances-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+}
+
+.vx-acceptances-header h1 {
+    margin-bottom: 0;
+}
+
+.vx-acceptances-lead-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+}
+
+.vx-acceptances-lead-bar .vx-hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--vx-color-text-muted);
+}
+
+.vx-acceptances-lead-bar .vx-button {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 0.85rem;
+    font-size: 0.8125rem;
+    flex-shrink: 0;
+}
+
+section[data-acceptances-missing] {
+    margin-bottom: 1rem;
+    padding: 0.85rem 1rem;
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-left: 4px solid var(--vx-color-warning);
+    border-radius: var(--vx-radius-md);
+    box-shadow: var(--vx-shadow-1);
+}
+
+section[data-acceptances-missing] .vx-message {
+    margin-bottom: 0.75rem;
+    font-size: 0.8125rem;
+}
+
+section[data-acceptances-missing] ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16.5rem, 1fr));
+    gap: 0.5rem;
+    max-height: 13.5rem;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+section[data-acceptances-missing] li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.65rem;
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-sm);
+    font-size: 0.8125rem;
+    min-width: 0;
+}
+
+.vx-acceptances-missing-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.vx-acceptances-missing-top a {
+    font-weight: 600;
+    color: var(--vx-color-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vx-acceptances-missing-top a:hover {
+    color: var(--vx-color-primary);
+}
+
+.vx-acceptances-missing-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin: 0;
+    font-size: 0.75rem;
+}
+
+.vx-acceptances-code {
+    font-family: var(--vx-font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--vx-radius-sm);
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    color: var(--vx-color-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.vx-acceptances-toolbar {
+    margin-bottom: 1rem;
+}
+
+.vx-acceptances-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.vx-acceptances-field label {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+}
+
+.vx-acceptances-field--search {
+    flex: 1 1 14rem;
+    max-width: 22rem;
+}
+
+.vx-acceptances-field input,
+.vx-acceptances-field select {
+    width: 100%;
+    min-width: 9rem;
+}
+
+.vx-acceptances-toolbar .vx-button--primary {
+    margin-left: 0;
+}
+
+.vx-toolbar[role="search"] a[data-acceptances-export] {
+    margin-left: auto;
+}
+
+.vx-acceptances-table-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.vx-acceptances-table-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    background: var(--vx-color-surface-sunken);
+    border-bottom: 1px solid var(--vx-color-border);
+}
+
+.vx-acceptances-table-meta .vx-hint {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.vx-acceptances-table-card #legal-acceptances .vx-table-container {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+}
+
+.vx-acceptances-cell-stack {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.vx-acceptances-cell-stack a {
+    font-weight: 600;
+}
+
+.vx-acceptances-version-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.vx-acceptances-version {
+    font-family: var(--vx-font-mono);
+    font-weight: 600;
+}
+
+.vx-acceptances-mono {
+    font-family: var(--vx-font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.vx-acceptances-proof {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.vx-acceptances-hash {
+    font-family: var(--vx-font-mono);
+    font-size: 0.72rem;
+    padding: 0.12rem 0.4rem;
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-sm);
+    color: var(--vx-color-text);
+}
+
+.vx-acceptances-proof-chip {
+    font-size: 0.72rem;
+    color: var(--vx-color-text-muted);
+    padding: 0.1rem 0.38rem;
+    background: var(--vx-color-surface-sunken);
+    border-radius: var(--vx-radius-sm);
+}
+
+.vx-acceptances-proof-chip--paper {
+    color: var(--vx-color-primary);
+    font-weight: 600;
+}
+
+/* Email catalogue (/legal/emails) */
+#email-catalogue {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+details.vx-card[data-email] {
+    padding: 0;
+    overflow: hidden;
+    border-left: 3px solid var(--vx-color-border);
+}
+
+details.vx-card[data-email][data-email-state="not_reviewed"] {
+    border-left-color: var(--vx-color-warning);
+}
+
+details.vx-card[data-email][data-email-state="reviewed"] {
+    border-left-color: var(--vx-color-success);
+}
+
+details.vx-card[data-email][data-email-state="changed"] {
+    border-left-color: var(--vx-color-danger);
+}
+
+details.vx-card[data-email] > summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+details.vx-card[data-email] > summary::-webkit-details-marker {
+    display: none;
+}
+
+details.vx-card[data-email] > summary::before {
+    content: "▸";
+    font-size: 0.75rem;
+    color: var(--vx-color-text-muted);
+    transition: transform 140ms ease;
+}
+
+details.vx-card[data-email][open] > summary::before {
+    transform: rotate(90deg);
+}
+
+details.vx-card[data-email][open] > summary {
+    border-bottom: 1px solid var(--vx-color-border);
+    background: var(--vx-color-surface-sunken);
+}
+
+details.vx-card[data-email] > summary .vx-badge {
+    margin-left: auto;
+}
+
+details.vx-card[data-email] > :not(summary) {
+    margin: 0.85rem 1rem;
+}
+
+details.vx-card[data-email] td {
+    vertical-align: top;
+}
+
+div.vx-toolbar[data-email-review] {
+    margin-top: 0.75rem;
+    background: var(--vx-color-surface-sunken);
+}
+
+div.vx-toolbar[data-email-review] input {
+    flex: 1 1 16rem;
+}
+
+/* Service providers (/legal/providers) */
+#service-providers p[data-objection] {
+    margin: 0.35rem 0 0;
+    padding: 0.35rem 0.6rem;
+    background: var(--vx-color-warning-bg);
+    border-left: 2px solid var(--vx-color-warning);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+}
+
+#service-providers form.vx-toolbar {
+    margin: 0.5rem 0 0;
+    padding: 0.45rem 0.6rem;
+    background: var(--vx-color-surface-sunken);
+    gap: 0.45rem;
+}
+
+#service-providers td > a {
+    display: inline-block;
+    margin-left: 0.35rem;
+    font-size: 0.75rem;
+}
+
+form.vx-form[data-provider-add],
+form.vx-form[data-request-log],
+form.vx-form[data-incident-open],
+form.vx-form[data-entry-add],
+form.vx-form[data-incident-notify],
+form.vx-form[data-compliance-settings] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+    align-items: end;
+}
+
+:is(
+    form.vx-form[data-provider-add],
+    form.vx-form[data-request-log],
+    form.vx-form[data-incident-open],
+    form.vx-form[data-entry-add],
+    form.vx-form[data-incident-notify],
+    form.vx-form[data-compliance-settings]
+) > :is(label, input, select, textarea, .vx-actions) {
+    margin: 0;
+}
+
+:is(
+    form.vx-form[data-provider-add],
+    form.vx-form[data-request-log],
+    form.vx-form[data-incident-open],
+    form.vx-form[data-entry-add],
+    form.vx-form[data-incident-notify],
+    form.vx-form[data-compliance-settings]
+) > :is(label:has(input[type="checkbox"]), textarea, label:has(+ textarea), .vx-actions) {
+    grid-column: 1 / -1;
+}
+
+form.vx-form[data-compliance-settings] input[type="number"] {
+    max-width: 10rem;
+    font-family: var(--vx-font-mono, monospace);
+    text-align: right;
+}
+
+@media (max-width: 720px) {
+    form.vx-form[data-provider-add],
+    form.vx-form[data-request-log],
+    form.vx-form[data-incident-open],
+    form.vx-form[data-entry-add],
+    form.vx-form[data-incident-notify],
+    form.vx-form[data-compliance-settings] {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Compliance filters, incident facts, and audit timeline */
+nav.vx-toolbar[data-requests-filter] {
+    gap: 0.4rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 1rem;
+}
+
+nav.vx-toolbar[data-requests-filter] a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    color: var(--vx-color-text-muted);
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    text-decoration: none;
+}
+
+nav.vx-toolbar[data-requests-filter] a:hover {
+    border-color: var(--vx-color-primary);
+    color: var(--vx-color-primary);
+}
+
+dl.vx-facts[data-request],
+dl.vx-facts[data-incident] {
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-workbench);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--vx-shadow-1);
+}
+
+dl.vx-facts[data-incident] dd[data-clock] {
+    font-family: var(--vx-font-mono, monospace);
+    font-weight: 700;
+    color: var(--vx-color-warning);
+}
+
+ul[data-incident-companies] {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: grid;
+    gap: 0.45rem;
+}
+
+ul[data-incident-companies] li {
+    padding: 0.65rem 0.9rem;
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-sm);
+    font-size: 0.875rem;
+}
+
+form.vx-toolbar[data-incident-company] {
+    margin-bottom: 1rem;
+}
+
+ol.vx-timeline[data-compliance-entries] {
+    list-style: none;
+    margin: 0.5rem 0 1.25rem;
+    padding: 0 0 0 1.25rem;
+    border-left: 2px solid var(--vx-color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+ol.vx-timeline[data-compliance-entries] li {
+    position: relative;
+    padding: 0.85rem 1.1rem;
+    background: var(--vx-color-surface);
+    border: 1px solid var(--vx-color-border);
+    border-radius: var(--vx-radius-md);
+    box-shadow: var(--vx-shadow-1);
+}
+
+ol.vx-timeline[data-compliance-entries] li::before {
+    content: "";
+    position: absolute;
+    left: -1.65rem;
+    top: 1.1rem;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 999px;
+    background: var(--vx-color-primary);
+    border: 2px solid var(--vx-color-app);
+}
+
+ol.vx-timeline[data-compliance-entries] li > p {
+    margin: 0.4rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+ol.vx-timeline[data-compliance-entries] li > a {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: var(--vx-radius-sm);
+    background: var(--vx-color-surface-sunken);
+    border: 1px solid var(--vx-color-border);
+    font-size: 0.75rem;
+    font-weight: 600;
+}

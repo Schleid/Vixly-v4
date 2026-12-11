@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Driver and customer apps design 2026-12-10, section 13: the shared driver app (Vixly Driver). The company's own staff pages in a
+    web view, plus what a browser cannot do: the position while the route is out (screen off), Navigate in the phone's map app,
+    the camera, Bluetooth label printing (Vixly Print merged in) and, once Firebase is set up, push notifications.
+    Needs the .NET MAUI workloads (android; ios on a Mac) and, to publish, the store accounts; it is not part of Vixly.Operations.slnx.
+    A white-label company's own copy: dotnet publish -f net10.0-android -p:DriverAppName="Galeo Driver" -p:DriverAppId=net.galeologistics.driver
+  -->
+  <PropertyGroup>
+    <!-- Directory.Build.props sets one framework for the solutions; this app has its own. -->
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx')) or $([MSBuild]::IsOSPlatform('windows'))">net10.0-android;net10.0-ios</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <RootNamespace>Vixly.DriverApp</RootNamespace>
+    <DriverAppName Condition="'$(DriverAppName)' == ''">Vixly Driver</DriverAppName>
+    <DriverAppId Condition="'$(DriverAppId)' == ''">ltd.techcrafters.vixlydriver</DriverAppId>
+    <ApplicationTitle>$(DriverAppName)</ApplicationTitle>
+    <ApplicationId>$(DriverAppId)</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" Color="#1F4E79" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#1F4E79" BaseSize="128,128" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Vixly.PrintHelper.Core\Vixly.PrintHelper.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Plugin.BLE" />
+    <PackageReference Include="ZXing.Net.Maui.Controls" />
+  </ItemGroup>
+</Project>

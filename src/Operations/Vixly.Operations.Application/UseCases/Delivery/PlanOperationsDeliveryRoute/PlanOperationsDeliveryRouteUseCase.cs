@@ -51,6 +51,8 @@ public sealed class PlanOperationsDeliveryRouteUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Operations.Application.Messaging.OperationsOutboxWriter _outbox;
+
     public PlanOperationsDeliveryRouteUseCase(
         OperationsDeliveryDesk desk,
         IOperationsDeliveryRepository routes,
@@ -58,8 +60,10 @@ public sealed class PlanOperationsDeliveryRouteUseCase
         IOperationsSettingsRepository settings,
         OperationsAuditTrail audit,
         IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        Vixly.Operations.Application.Messaging.OperationsOutboxWriter outbox)
     {
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _routes = routes ?? throw new ArgumentNullException(nameof(routes));
         _numbering = numbering ?? throw new ArgumentNullException(nameof(numbering));
@@ -186,6 +190,13 @@ public sealed class PlanOperationsDeliveryRouteUseCase
 
         _audit.Record(access.User.Id, "ops.delivery.route_planned", nameof(OperationsDeliveryRoute), route.Id, after: new { route.Number, route.ServiceDate, route.DriverName, stops = route.StopCount,
             pickups = pickups.Count });
+
+        // Driver app (2026-12-10, section 13.3): the named driver's phones are told, in the same save.
+        if (route.DriverUserId is { } driverUserId)
+        {
+            _outbox.Write(Vixly.Operations.Application.Notifications.OperationsDriverPushNotice.MessageType, route.TenantId, route.Id,
+                new Vixly.Operations.Application.Notifications.OperationsDriverPushNotice(driverUserId, route.Id, Vixly.Operations.Application.Notifications.OperationsDriverPushNotice.Assigned));
+        }
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))
         {

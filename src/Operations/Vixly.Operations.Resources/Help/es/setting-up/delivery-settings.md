@@ -10,7 +10,8 @@ routes: [/staff/settings/delivery]
 related: [pickup-settings, payment-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliverySettingsPage.razor
-updated: 2026-10-25
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/DriverNearbySettingsPanel.razor
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -22,6 +23,7 @@ Los ajustes definen cómo registra {brandName} la entrega a domicilio, los compr
 3. En **Entregas fallidas**, revise **Intentos antes de desistir** y qué ocurre después de esos intentos.
 4. Compruebe **Pago**, incluido **Aceptar pago contra entrega**, y lea la explicación sobre efectivo.
 5. Revise **Avisar por correo a los clientes cuando su envío sale a reparto** y elija **Guardar** si aparece el botón.
+6. En **Conductor cerca**, marque **Avisar al cliente cuando el conductor esté cerca**, indique los **Minutos antes de la llegada** (2 a 30) y elija **Por correo electrónico**, **Por mensaje de texto** o **Por mensaje de texto y correo electrónico**, luego **Guardar el aviso de conductor cerca**. Se avisa al cliente una vez por parada, para entregas y recogidas, cuando la dirección está en el mapa.
 
 ## Qué ocurre después
 Lea el resultado y vuelva a abrir el formulario para confirmar las opciones. Un intento y una entrega satisfactoria son resultados distintos. El personal debe registrar el resultado real y sus comprobantes en el proceso de entrega. Seleccionar el cobro en efectivo aquí no recibe dinero ni liquida facturas.

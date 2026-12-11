@@ -14,6 +14,7 @@ namespace Vixly.Platform.Application.UseCases.Subscriptions;
 // IMPORTANT NOTES:
 // - Amounts are before tax (D-S9)
 // - NewerVersionAtRenewal is true when the next period moves to a newer version (owner, D-S2)
+// - ModulesVersionNumber: the version whose modules and limits apply, when staff moved the company to it before renewal (owner, 2026-12-10)
 // =========================================================
 public sealed record PlatformTenantSubscriptionDetail(
     Guid PlatformSubscriptionId,
@@ -48,4 +49,10 @@ public sealed record PlatformTenantSubscriptionDetail(
     PlatformDiscountItem? Discount,
     PlatformDiscountItem? PendingDiscount,
     IReadOnlyList<PlatformOneTimeChargeItem> Charges,
-    PlatformScheduledChangeItem? PendingChange = null);
+    PlatformScheduledChangeItem? PendingChange = null)
+{
+    public int? ModulesVersionNumber { get; init; }
+
+    // Why the newest version cannot be given now, as an error code; null when it can (or the reader may not).
+    public string? NewestVersionRefusal { get; init; }
+}

@@ -1,8 +1,10 @@
 ﻿using Vixly.Operations.Application.Delivery;
+using Vixly.Operations.Application.Messaging;
 using Vixly.Operations.Application.Ports;
 using Vixly.Operations.Application.Security;
 using Vixly.Operations.Domain.Common;
 using Vixly.Operations.Domain.Delivery;
+using Vixly.Operations.Domain.Settings;
 using Vixly.Shared.Kernel.Domain;
 using Vixly.Shared.Kernel.Errors;
 
@@ -20,6 +22,7 @@ namespace Vixly.Operations.Application.UseCases.Delivery.RecordOperationsDriverP
 // IMPORTANT NOTES:
 // - Only the route's driver, only while the route is out
 // - No audit entry: positions are kept on their own, 7 days
+// - Driver and customer apps (2026-12-10): each position may tell the next stop's customer the driver is N minutes away (once per stop)
 // =========================================================
 public sealed class RecordOperationsDriverPositionUseCase
 {
@@ -31,12 +34,24 @@ public sealed class RecordOperationsDriverPositionUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly IOperationsSettingsRepository _settings;
+
+    private readonly OperationsArrivalEstimates _estimates;
+
+    private readonly OperationsOutboxWriter _outbox;
+
     public RecordOperationsDriverPositionUseCase(
         OperationsDeliveryDesk desk,
         IOperationsDriverTrackingRepository tracking,
         IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        IOperationsSettingsRepository settings,
+        OperationsArrivalEstimates estimates,
+        OperationsOutboxWriter outbox)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
+        _estimates = estimates ?? throw new ArgumentNullException(nameof(estimates));
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _tracking = tracking ?? throw new ArgumentNullException(nameof(tracking));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
@@ -80,6 +95,13 @@ public sealed class RecordOperationsDriverPositionUseCase
         {
             _unitOfWork.DiscardChanges();
             return RecordOperationsDriverPositionResponse.Failure(exception.Error);
+        }
+
+        // Driver and customer apps (2026-12-10, section 4.3): the next stop's customer is told once, in the same save.
+        if (!string.IsNullOrWhiteSpace(request.PortalSlug) && await _settings.FindAsync(cancellationToken) is { } settings
+            && await _estimates.CheckAsync(view, settings, new OperationsGeoPoint(request.Latitude, request.Longitude), cancellationToken) is { } nearby)
+        {
+            _outbox.Write(OperationsDriverNearbyNotice.MessageType, view.Route.TenantId, nearby.Stop.Id, new OperationsDriverNearbyNotice(nearby.Stop.Id, request.PortalSlug, nearby.Minutes));
         }
 
         return await _unitOfWork.SaveChangesAsync(cancellationToken)

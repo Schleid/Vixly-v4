@@ -43,6 +43,19 @@ public static class OperationsCompanyErrors
 
     public static Error OwnerOrAdministrator { get; } = Error.Create("ops.billing.owner_or_administrator");
 
+    // Owner, 2026-12-03 (Terms 9.1): cancelling, automatic charging and saved cards belong to the Owner.
+    public static Error OwnerOnly { get; } = Error.Create("ops.billing.owner_only");
+
+    public static Error CancelAlreadyRequested { get; } = Error.Create("ops.billing.cancel_already_requested");
+
+    public static Error CancelNotRequested { get; } = Error.Create("ops.billing.cancel_not_requested");
+
+    public static Error AutoChargeAlreadyOff { get; } = Error.Create("ops.billing.auto_charge_already_off");
+
+    public static Error CardNotFound { get; } = Error.Create("ops.billing.card_not_found");
+
+    public static Error CardProviderUnavailable { get; } = Error.Create("ops.billing.card_provider_unavailable");
+
     public static Error InvoiceNotPayable { get; } = Error.Create("ops.billing.invoice_not_payable");
 
     public static Error BillingRefused { get; } = Error.Create("ops.billing.refused");

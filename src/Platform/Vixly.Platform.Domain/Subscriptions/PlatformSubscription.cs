@@ -19,6 +19,8 @@ namespace Vixly.Platform.Domain.Subscriptions;
 // - Aggregate root. Each move returns its history event; the use case saves it with the audit entry and the outbox message (D-2)
 // - One current subscription per tenant: the use case checks, a filtered unique index guarantees (D-S3)
 // - The subscription keeps its plan version for the whole period; renewal moves it to the current version (owner, D-S2)
+// - Owner, 2026-12-10: staff may give it the newest version's modules and limits before renewal (ModulesVersionId); the price stays
+//   the period's (PlanVersionId) until renewal, and only when the newest version takes nothing away
 // - Cancellation is a flag: the subscription stays Active until the period end
 // - One active discount at a time, plus at most one waiting for approval (D-S18, D-S24).
 //   A discount applies to periods that start while it is active
@@ -57,6 +59,12 @@ public sealed class PlatformSubscription : AuditableEntity
     public Guid PlatformPlanId { get; private set; }
 
     public Guid PlanVersionId { get; private set; }
+
+    // Owner, 2026-12-10: the version whose modules and limits apply, when staff moved the company to it before renewal; null: PlanVersionId.
+    public Guid? ModulesVersionId { get; private set; }
+
+    // The version whose modules and limits the company has now (prices always come from PlanVersionId).
+    public Guid EntitledVersionId => ModulesVersionId ?? PlanVersionId;
 
     public PlatformSubscriptionTerm Term { get; private set; }
 
@@ -685,8 +693,7 @@ public sealed class PlatformSubscription : AuditableEntity
             return PlatformSubscriptionEvent.Record(this, PlatformSubscriptionEventCodes.ChangeAwaitingPayment, from, actorUserId, utcNow, arguments: arguments);
         }
 
-        PlatformPlanId = quote.TargetPlanId;
-        PlanVersionId = quote.TargetVersionId;
+        MovePlan(quote.TargetPlanId, quote.TargetVersionId);
         Term = quote.TargetTerm;
         Licences = quote.TargetLicences;
         ScheduledChange = null;
@@ -707,8 +714,7 @@ public sealed class PlatformSubscription : AuditableEntity
         // Owner, 2026-11-27: bought during the trial: the change applies, the trial ends and the paid period starts now.
         if (Status == PlatformSubscriptionStatus.Trialing)
         {
-            PlatformPlanId = pending.TargetPlanId;
-            PlanVersionId = pending.TargetVersionId;
+            MovePlan(pending.TargetPlanId, pending.TargetVersionId);
             Term = pending.TargetTerm;
             Licences = pending.TargetLicences;
             PendingChange = null;
@@ -726,8 +732,7 @@ public sealed class PlatformSubscription : AuditableEntity
         arguments["fromTerm"] = Term.ToString();
         arguments["invoice"] = invoiceNumber;
         arguments["charge"] = "0";
-        PlatformPlanId = pending.TargetPlanId;
-        PlanVersionId = pending.TargetVersionId;
+        MovePlan(pending.TargetPlanId, pending.TargetVersionId);
         Term = pending.TargetTerm;
         Licences = pending.TargetLicences;
         PendingChange = null;
@@ -823,6 +828,7 @@ public sealed class PlatformSubscription : AuditableEntity
                 : throw new DomainException(PlatformSubscriptionErrors.PlanNotAvailable);
             PlatformPlanId = change.TargetPlanId;
             PlanVersionId = (plan.Current ?? plan.Version(change.TargetVersionId)).Id;
+            ModulesVersionId = null;
             Term = change.TargetTerm;
             Licences = change.TargetLicences;
             ScheduledChange = null;
@@ -830,6 +836,7 @@ public sealed class PlatformSubscription : AuditableEntity
         else
         {
             PlanVersionId = (plan.Current ?? plan.Version(PlanVersionId)).Id;
+            ModulesVersionId = null;
         }
 
         // P-11: above the limit (an override ended), the licences not in use are dropped and those in use above the limit are billed.
@@ -1344,6 +1351,89 @@ public sealed class PlatformSubscription : AuditableEntity
         {
             throw new DomainException(PlatformSubscriptionErrors.Ended);
         }
+    }
+
+    // =====================================================
+    // METHOD: NEWEST VERSION NOW (owner, 2026-12-10)
+    // =====================================================
+    // The plan's newest version, when the company may get its modules and limits now: newer than what it has, and taking nothing away.
+    public Vixly.Shared.Kernel.Errors.Error? NewestVersionRefusal(PlatformPlan plan)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+
+        if (plan.Id != PlatformPlanId || plan.Current is not { } newest || newest.Id == EntitledVersionId)
+        {
+            return PlatformSubscriptionErrors.AlreadyNewestVersion;
+        }
+
+        PlatformPlanVersion now = plan.Version(EntitledVersionId);
+
+        if (newest.Number <= now.Number)
+        {
+            return PlatformSubscriptionErrors.AlreadyNewestVersion;
+        }
+
+        return TakesAway(now, newest) ? PlatformSubscriptionErrors.NewestVersionTakesAway : null;
+    }
+
+    public PlatformSubscriptionEvent MoveToNewestVersion(PlatformPlan plan, string? reason, Guid actorUserId, DateTimeOffset utcNow)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        string why = PlatformSubscriptionText.Reason(reason);
+        Guid actor = PlatformSubscriptionText.Actor(actorUserId);
+        RequireChangeable();
+
+        if (NewestVersionRefusal(plan) is { } refused)
+        {
+            throw new DomainException(refused);
+        }
+
+        PlatformPlanVersion from = plan.Version(EntitledVersionId);
+        PlatformPlanVersion newest = plan.Current!;
+        ModulesVersionId = newest.Id == PlanVersionId ? null : newest.Id;
+        MarkAsModified(utcNow);
+
+        return PlatformSubscriptionEvent.Record(
+            this,
+            PlatformSubscriptionEventCodes.MovedToNewestVersion,
+            Status,
+            actor,
+            utcNow,
+            why,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["plan"] = plan.Code,
+                ["fromVersion"] = from.Number.ToString(CultureInfo.InvariantCulture),
+                ["version"] = newest.Number.ToString(CultureInfo.InvariantCulture)
+            });
+    }
+
+    // A module the company has and the newest version lacks, or a limit lowered (0 means no limit).
+    private static bool TakesAway(PlatformPlanVersion now, PlatformPlanVersion newest)
+    {
+        if (now.Features.Any(item => !newest.Includes(item.Feature)))
+        {
+            return true;
+        }
+
+        return Enum.GetValues<PlatformPlanLimitKind>().Any(kind =>
+        {
+            int before = now.Limit(kind);
+            int after = newest.Limit(kind);
+            return after != 0 && (before == 0 || after < before);
+        });
+    }
+
+    // A move to another plan, or to the version the modules already come from, ends the early move.
+    private void MovePlan(Guid planId, Guid versionId)
+    {
+        if (planId != PlatformPlanId || versionId == ModulesVersionId)
+        {
+            ModulesVersionId = null;
+        }
+
+        PlatformPlanId = planId;
+        PlanVersionId = versionId;
     }
 
     private void RequireChangeable()

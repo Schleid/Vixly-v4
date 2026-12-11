@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Vixly.Platform.Application.Security;
 using Vixly.Platform.Application.UseCases.Subscriptions.EndPlatformSubscriptionNow;
+using Vixly.Platform.Application.UseCases.Subscriptions.MovePlatformSubscriptionToNewestVersion;
 using Vixly.Platform.Application.UseCases.Subscriptions.RecordPlatformOfflinePayment;
 using Vixly.Platform.Application.UseCases.Subscriptions.RequestPlatformSubscriptionCancellation;
 using Vixly.Platform.Application.UseCases.Subscriptions.ResumePlatformSubscription;
@@ -12,13 +13,13 @@ namespace Vixly.Platform.Web.Features.Subscriptions;
 // FILE: TenantSubscriptionActionsPresenter.cs
 //
 // PURPOSE:
-// Behaviour of cancellation, resume, ending and offline payment.
+// Behaviour of cancellation, resume, ending, offline payment and moving to the plan's newest version (owner, 2026-12-10).
 //
 // RESPONSIBILITIES:
 // - Ask for a reason, run the action, ask for step-up where needed and retry
 //
 // IMPORTANT NOTES:
-// - Ending at once and recording a payment need step-up
+// - Ending at once, recording a payment and moving to the newest version need step-up
 // =========================================================
 public sealed class TenantSubscriptionActionsPresenter : PlatformPresenter<TenantSubscriptionActionState>
 {
@@ -30,11 +31,14 @@ public sealed class TenantSubscriptionActionsPresenter : PlatformPresenter<Tenan
 
     private readonly RecordPlatformOfflinePaymentUseCase _payment;
 
+    private readonly MovePlatformSubscriptionToNewestVersionUseCase _newest;
+
     public TenantSubscriptionActionsPresenter(
         RequestPlatformSubscriptionCancellationUseCase cancel,
         ResumePlatformSubscriptionUseCase resume,
         EndPlatformSubscriptionNowUseCase endNow,
         RecordPlatformOfflinePaymentUseCase payment,
+        MovePlatformSubscriptionToNewestVersionUseCase newest,
         PlatformUseCaseScope scope,
         ILogger<TenantSubscriptionActionsPresenter> logger)
         : base(scope, TenantSubscriptionActionState.Initial, logger)
@@ -43,6 +47,7 @@ public sealed class TenantSubscriptionActionsPresenter : PlatformPresenter<Tenan
         _resume = resume ?? throw new ArgumentNullException(nameof(resume));
         _endNow = endNow ?? throw new ArgumentNullException(nameof(endNow));
         _payment = payment ?? throw new ArgumentNullException(nameof(payment));
+        _newest = newest ?? throw new ArgumentNullException(nameof(newest));
     }
 
     public void Start(TenantSubscriptionAction action)
@@ -83,6 +88,8 @@ public sealed class TenantSubscriptionActionsPresenter : PlatformPresenter<Tenan
                 context, new RequestPlatformSubscriptionCancellationRequest { PlatformTenantId = platformTenantId, Reason = why }, cancellationToken)).Error,
             TenantSubscriptionAction.EndNow => (await _endNow.ExecuteAsync(
                 context, new EndPlatformSubscriptionNowRequest { PlatformTenantId = platformTenantId, Reason = why }, cancellationToken)).Error,
+            TenantSubscriptionAction.NewestVersion => (await _newest.ExecuteAsync(
+                context, new MovePlatformSubscriptionToNewestVersionRequest { PlatformTenantId = platformTenantId, Reason = why }, cancellationToken)).Error,
             _ => (await _payment.ExecuteAsync(
                 context, new RecordPlatformOfflinePaymentRequest { PlatformTenantId = platformTenantId, Reason = why }, cancellationToken)).Error
         });

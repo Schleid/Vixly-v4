@@ -49,6 +49,19 @@ public sealed class PlatformCatalog
         return CachedAsync("terms:" + language, () => _api.TermsAsync(language, cancellationToken));
     }
 
+    // Owner, 2026-12-03: the Terms in force and the earlier ones, for the legal page.
+    public Task<PlatformApiResult<PlatformLegalVersionInfo[]>> TermsVersionsAsync(CancellationToken cancellationToken)
+    {
+        string language = PublicLanguage.Current;
+        return CachedAsync("terms-versions:" + language, () => _api.TermsVersionsAsync(language, cancellationToken));
+    }
+
+    // Owner, 2026-12-03 (DPA §6): the service providers handling company data today.
+    public Task<PlatformApiResult<PlatformServiceProviderInfo[]>> ServiceProvidersAsync(CancellationToken cancellationToken)
+    {
+        return CachedAsync("providers", () => _api.ServiceProvidersAsync(cancellationToken));
+    }
+
     private async Task<PlatformApiResult<T>> CachedAsync<T>(string key, Func<Task<PlatformApiResult<T>>> load)
     {
         if (_cache.TryGetValue(key, out PlatformApiResult<T>? cached) && cached is not null)

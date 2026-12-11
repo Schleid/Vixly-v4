@@ -136,6 +136,26 @@ public sealed class OperationsClaim : OperationsEntity
 
     public IReadOnlyList<OperationsClaimEntry> Entries => _entries;
 
+    // Owner, 2026-12-03 (keeping data): when the conversation's words were removed by the company's keeping period.
+    public DateTimeOffset? TextsRemovedUtc { get; private set; }
+
+    // Only a closed claim; the amounts, steps and files stay.
+    public void ForgetMessages(DateTimeOffset utcNow)
+    {
+        if (Status != OperationsClaimStatus.Closed || TextsRemovedUtc is not null)
+        {
+            return;
+        }
+
+        foreach (OperationsClaimEntry entry in _entries)
+        {
+            entry.Forget();
+        }
+
+        TextsRemovedUtc = utcNow;
+        MarkAsModified(utcNow);
+    }
+
     public IReadOnlyList<OperationsClaimFile> Files => _files;
 
     public IReadOnlyList<OperationsClaimRecovery> Recoveries => _recoveries;

@@ -14,45 +14,70 @@ IMPORTANT NOTES:
 - Never deleted, taken out of use
 =========================================================
 *@
-<section class="ops-editor__panel" aria-labelledby="extras-title">
-    <h2 id="extras-title">@T["ui.charges.extras.title"]</h2>
-    <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="extras-and-item-types" />
-    @if (Extras.Count == 0) { <p>@T["ui.charges.extras.none"]</p> }
+<section class="ops-editor__panel ops-prices-section" aria-labelledby="extras-title">
+    <div class="ops-prices-section__head">
+        <h2 id="extras-title">@T["ui.charges.extras.title"]</h2>
+        <Vixly.Operations.Web.Components.Help.OperationsHelpArticleLink Slug="extras-and-item-types" />
+        @if (Extras.Count > 0) { <span class="ops-section-count">@Extras.Count</span> }
+    </div>
+    @if (Extras.Count == 0) { <p class="ops-prices-empty">@T["ui.charges.extras.none"]</p> }
     @foreach (OperationsChargeExtra extra in Extras)
     {
-        <details>
-            <summary><strong>@extra.Name</strong> · @(extra.Mode is null ? T["ui.charges.extra.mode.all"].Value : T["ui.charges.mode." + extra.Mode].Value) · @T["ui.charges.extra.trigger." + extra.Trigger] @(extra.IsGovernmentFee ? "· " + T["ui.charges.extra.government_short"].Value : null) @(extra.IsActive ? null : "· " + T["ui.charges.not_in_use"].Value)</summary>
-            @foreach (OperationsExtraVersion later in extra.Versions.Where(version => version.EffectiveFromUtc > UtcNow))
-            {
-                <form method="post" action="/staff/charges/versions/remove" class="ops-editor__inline">
+        OperationsExtraVersion? current = extra.VersionAt(UtcNow) ?? extra.Versions.FirstOrDefault();
+        <details class="ops-prices__list" data-active="@extra.IsActive">
+            <summary>
+                <span class="ops-prices__service"><strong>@extra.Name</strong></span>
+                <span class="ops-prices__meta">
+                    <span class="ops-prices__tag">@(extra.Mode is null ? T["ui.charges.extra.mode.all"].Value : T["ui.charges.mode." + extra.Mode].Value)</span>
+                    <span class="ops-prices__tag">@T["ui.charges.extra.trigger." + extra.Trigger]</span>
+                    @if (extra.IsGovernmentFee) { <span class="ops-prices__tag ops-prices__tag--gov">@T["ui.charges.extra.government_short"]</span> }
+                    @if (!extra.IsActive) { <span class="vx-badge vx-badge--suspended">@T["ui.charges.not_in_use"]</span> }
+                </span>
+                @if (current is not null)
+                {
+                    <span class="ops-prices__first">@OperationsChargeWords.Number(current.Amount) @(current.Calculation == OperationsExtraCalculation.PercentOfFreight ? "%" : Currency)</span>
+                }
+            </summary>
+            <div class="ops-prices__body">
+                @foreach (OperationsExtraVersion later in extra.Versions.Where(version => version.EffectiveFromUtc > UtcNow))
+                {
+                    <form method="post" action="/staff/charges/versions/remove" class="ops-prices__scheduled-bar">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="owner" value="Extra" />
+                        <input type="hidden" name="tab" value="@Mode" />
+                        <input type="hidden" name="owner_id" value="@extra.Id" />
+                        <input type="hidden" name="version" value="@later.Id" />
+                        <span class="vx-badge vx-badge--invited">@T["ui.charges.version.scheduled"]</span>
+                        <span class="ops-prices__scheduled-text">@VixlyText.Format(T, "ui.charges.version.scheduled_amount", "date", later.EffectiveFromUtc.ToString("d", CultureInfo.CurrentCulture)) @OperationsChargeWords.Number(later.Amount)</span>
+                        <button type="submit" class="vx-button vx-button--secondary vx-button--sm">@T["ui.charges.version.remove"]</button>
+                    </form>
+                }
+                <form method="post" action="/staff/charges/extras" class="ops-prices__form">
                     <AntiforgeryToken />
-                    <input type="hidden" name="owner" value="Extra" />
+                    <input type="hidden" name="extra" value="@extra.Id" />
                     <input type="hidden" name="tab" value="@Mode" />
-                    <input type="hidden" name="owner_id" value="@extra.Id" />
-                    <input type="hidden" name="version" value="@later.Id" />
-                    <span>@VixlyText.Format(T, "ui.charges.version.scheduled_amount", "date", later.EffectiveFromUtc.ToString("d", CultureInfo.CurrentCulture)) @OperationsChargeWords.Number(later.Amount)</span>
-                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.charges.version.remove"]</button>
+                    <ChargeExtraFields T="T" Mode="Mode" Extra="extra" Current="current" Services="Services" Origins="Origins"
+                        Destinations="Destinations" Currency="@Currency" />
+                    <div class="ops-prices__checks">
+                        <label class="ops-checkbox-label"><input type="checkbox" name="active" value="true" checked="@extra.IsActive" /> <span>@T["ui.charges.in_use"]</span></label>
+                    </div>
+                    <div class="ops-prices__actions">
+                        <button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button>
+                    </div>
                 </form>
-            }
-            <form method="post" action="/staff/charges/extras" class="ops-editor__form">
-                <AntiforgeryToken />
-                <input type="hidden" name="extra" value="@extra.Id" />
-                <input type="hidden" name="tab" value="@Mode" />
-                <ChargeExtraFields T="T" Mode="Mode" Extra="extra" Current="@(extra.VersionAt(UtcNow) ?? extra.Versions.FirstOrDefault())" Services="Services" Origins="Origins"
-                    Destinations="Destinations" Currency="@Currency" />
-                <label><input type="checkbox" name="active" value="true" checked="@extra.IsActive" /> @T["ui.charges.in_use"]</label>
-                <button type="submit" class="vx-button vx-button--secondary">@T["ui.editor.save"]</button>
-            </form>
+            </div>
         </details>
     }
-    <details>
-        <summary>@T["ui.charges.extras.add"]</summary>
-        <form method="post" action="/staff/charges/extras" class="ops-editor__form">
+    <details class="ops-prices__list ops-prices__add">
+        <summary><span class="ops-prices__service">@T["ui.charges.extras.add"]</span></summary>
+        <form method="post" action="/staff/charges/extras" class="ops-prices__form ops-prices__body">
             <AntiforgeryToken />
             <input type="hidden" name="active" value="true" />
             <input type="hidden" name="tab" value="@Mode" />
             <ChargeExtraFields T="T" Mode="Mode" Services="Services" Origins="Origins" Destinations="Destinations" Currency="@Currency" />
-            <button type="submit" class="vx-button vx-button--primary">@T["ui.charges.extras.add"]</button>
+            <div class="ops-prices__actions">
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.charges.extras.add"]</button>
+            </div>
         </form>
     </details>
 </section>

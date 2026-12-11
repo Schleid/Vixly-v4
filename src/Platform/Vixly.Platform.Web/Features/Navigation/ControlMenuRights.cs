@@ -48,6 +48,15 @@ public static class ControlMenuRights
         ["/sales-feed"] = [PlatformPermissions.BillingView],
         ["/collections/settings"] = [PlatformPermissions.CollectionsView],
         ["/company-data/settings"] = [PlatformPermissions.TenantsDelete],
-        ["/legal"] = [PlatformPermissions.LegalView]
+        ["/legal"] = [PlatformPermissions.LegalView],
+        ["/legal/acceptances"] = [PlatformPermissions.LegalView],
+        ["/legal/emails"] = [PlatformPermissions.ComplianceView],
+        ["/legal/providers"] = [PlatformPermissions.ComplianceView],
+        ["/legal/requests"] = [PlatformPermissions.ComplianceView],
+        ["/legal/incidents"] = [PlatformPermissions.ComplianceView],
+        ["/legal/settings"] = [PlatformPermissions.ComplianceView],
+        ["/usage"] = [PlatformPermissions.UsageView],
+        // Owner, 2026-12-10: the trial emails' settings moved from Usage to Settings.
+        ["/usage/settings"] = [PlatformPermissions.UsageConfigure]
     };
 }

@@ -47,7 +47,9 @@ public sealed class GetTenantSubscriptionUseCase
             return GetTenantSubscriptionResponse.Success(null);
         }
 
-        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(context.PlatformTenantId, version, null, cancellationToken);
+        // Modules and limits: the version moved to early, if any (owner, 2026-12-10); prices: the period's version.
+        PlatformPlanVersion entitled = plan.Versions.FirstOrDefault(item => item.Id == subscription.EntitledVersionId) ?? version;
+        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(context.PlatformTenantId, entitled, null, cancellationToken);
         PlatformScheduledChangeItem? scheduled = null;
 
         if (subscription.ScheduledChange is { } change)
@@ -94,7 +96,7 @@ public sealed class GetTenantSubscriptionUseCase
             subscription.AccessAt(_administration.UtcNow, await _administration.AccessRulesAsync(cancellationToken)),
             scheduled,
             limits.ToDictionary(item => item.Kind, item => item.Effective),
-            version.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray(),
+            entitled.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray(),
             pending));
     }
 }

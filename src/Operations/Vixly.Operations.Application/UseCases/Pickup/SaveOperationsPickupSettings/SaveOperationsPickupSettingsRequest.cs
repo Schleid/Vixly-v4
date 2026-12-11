@@ -25,4 +25,7 @@ public sealed class SaveOperationsPickupSettingsRequest
     public int FreeDays { get; init; }
 
     public decimal? FeePerDay { get; init; }
+
+    // Owner, 2026-12-03: the four reminder days ("7, 14, 21, 25"); null keeps them.
+    public string? ReminderDays { get; init; }
 }

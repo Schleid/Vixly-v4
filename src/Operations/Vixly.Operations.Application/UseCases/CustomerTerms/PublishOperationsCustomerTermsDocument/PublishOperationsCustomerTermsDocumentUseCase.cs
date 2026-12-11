@@ -34,8 +34,11 @@ public sealed class PublishOperationsCustomerTermsDocumentUseCase
 
     private readonly TimeProvider _timeProvider;
 
-    public PublishOperationsCustomerTermsDocumentUseCase(OperationsOwnerCheck owner, IOperationsCustomerTermsRepository terms, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork, TimeProvider timeProvider)
+    private readonly IOperationsSettingsRepository _settings;
+
+    public PublishOperationsCustomerTermsDocumentUseCase(OperationsOwnerCheck owner, IOperationsCustomerTermsRepository terms, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork, TimeProvider timeProvider, IOperationsSettingsRepository settings)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _owner = owner ?? throw new ArgumentNullException(nameof(owner));
         _terms = terms ?? throw new ArgumentNullException(nameof(terms));
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
@@ -71,6 +74,20 @@ public sealed class PublishOperationsCustomerTermsDocumentUseCase
         {
             _unitOfWork.DiscardChanges();
             return PublishOperationsCustomerTermsDocumentResponse.Failure(exception.Error);
+        }
+
+        // Owner, 2026-12-03 (legal package 7b): the Zelle terms in effect are what the payment panels, the screen and the portal show.
+        if (document.Kind == OperationsCustomerTermsKind.ZelleTerms)
+        {
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await _settings.FindAsync(cancellationToken);
+
+            if (settings is null)
+            {
+                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(document.TenantId, _timeProvider.GetUtcNow());
+                _settings.Add(settings);
+            }
+
+            settings.UseZelleTerms(document.BodyEn, document.BodyFr, document.BodyEs, _timeProvider.GetUtcNow());
         }
 
         _audit.Record(access.User.Id, "ops.customer_terms.published", nameof(OperationsCustomerTermsDocument), document.Id,

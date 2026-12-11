@@ -70,10 +70,18 @@ IMPORTANT NOTES:
                     <label><span class="ops-label-text">@T["ui.cashier.zelle_name"]</span><input name="zelleName" value="@settings.ZelleName" maxlength="120" /></label>
                 </div>
             </div>
-            <div class="ops-charges-trio">
-                <div><label><span class="ops-label-text">@T["ui.payment_settings.terms_en"]</span><textarea name="termsEn" rows="3" maxlength="2000">@settings.ZelleTermsEn</textarea></label></div>
-                <div><label><span class="ops-label-text">@T["ui.payment_settings.terms_fr"]</span><textarea name="termsFr" rows="3" maxlength="2000">@settings.ZelleTermsFr</textarea></label></div>
-                <div><label><span class="ops-label-text">@T["ui.payment_settings.terms_es"]</span><textarea name="termsEs" rows="3" maxlength="2000">@settings.ZelleTermsEs</textarea></label></div>
+            @* Owner, 2026-12-03 (legal package 7b): the Zelle terms are versioned under Terms and privacy; the version in effect shows here. *@
+            <div class="ops-zelle-terms" data-zelle-terms="@(settings.ZelleTermsEn is null ? "none" : "set")">
+                <span class="ops-label-text">@T["ui.payment_settings.terms_title"]</span>
+                @if (settings.ZelleTermsEn is { } terms)
+                {
+                    <p class="ops-editor__pre">@terms</p>
+                }
+                else
+                {
+                    <p class="ops-editor__hint">@T["ui.payment_settings.terms_none"]</p>
+                }
+                <p><a href="/staff/settings/terms#terms-ZelleTerms">@T["ui.payment_settings.terms_link"]</a></p>
             </div>
             <p class="ops-editor__hint">@T["ui.payment_settings.zelle_hint"]</p>
         </fieldset>

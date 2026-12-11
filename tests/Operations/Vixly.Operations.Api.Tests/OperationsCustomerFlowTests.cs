@@ -389,7 +389,7 @@ public sealed partial class OperationsCustomerFlowTests : IClassFixture<Operatio
 
             if (settings is null)
             {
-                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_north, now);
+                settings = OpenSettings(_north, now);
                 context.Add(settings);
             }
 
@@ -428,6 +428,14 @@ public sealed partial class OperationsCustomerFlowTests : IClassFixture<Operatio
     }
 
     // The home address asked at the first sign-in (owner, 2026-10-26).
+    // Owner, 2026-12-03: a new company asks for a privacy notice before customers sign up; these flows test other things, so the rule is off here.
+    private static Vixly.Operations.Domain.Settings.OperationsTenantSettings OpenSettings(Guid tenantId, DateTimeOffset utcNow)
+    {
+        Vixly.Operations.Domain.Settings.OperationsTenantSettings settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(tenantId, utcNow);
+        settings.ChangeLegal(false, Vixly.Operations.Domain.Legal.OperationsLegalLimits.DefaultAnswerDays, utcNow);
+        return settings;
+    }
+
     private static async Task GiveAddressAsync(Browser browser)
     {
         HttpResponseMessage saved = await browser.PostAsync("/customer/address", "/customer/address",

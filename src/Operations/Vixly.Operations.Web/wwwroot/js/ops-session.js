@@ -9,6 +9,7 @@
 // - "Stay signed in" calls /session/keepalive and starts again
 // - Several tabs: activity in one tab keeps the others signed in
 // - While the warning shows, a countdown (data-idle-countdown) shows the time left (owner, 2026-10-25)
+// - A page doing long work for the person (the training data's load or reset) sends 'vx:active' to count as activity (owner, 2026-12-10)
 //
 // IMPORTANT NOTES:
 // - The server ends the session on its own as well; this makes the page follow it instead of leaving a half-signed-in screen
@@ -100,6 +101,10 @@
             });
         });
     }
+    document.addEventListener('vx:active', function () {
+        mark();
+        arm(now());
+    });
     mark();
     arm(now());
 }());

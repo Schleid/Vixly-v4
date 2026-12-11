@@ -25,7 +25,7 @@ public sealed class PlatformHelpCatalogue
     public static IReadOnlyList<string> Sections { get; } = Array.AsReadOnly(new[]
     {
         "getting-started", "companies", "commercial", "billing-and-payments",
-        "licences-and-devices", "legal", "team-and-security", "settings"
+        "licences-and-devices", "legal", "insights", "team-and-security", "settings"
     });
 
     public PlatformHelpCatalogue()

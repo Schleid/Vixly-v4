@@ -13,7 +13,7 @@ namespace Vixly.Operations.Application.Tests;
 // Proves every company gets the standard roles (owner, 2026-10-29: branches and roles design, section 5, R-5).
 //
 // RESPONSIBILITIES:
-// - The ten roles (the support agent added 2026-10-29, section 9), named in the company's language, each with its permissions
+// - The eleven roles (the support agent added 2026-10-29, section 9; legal and compliance 2026-12-03), named in the company's language, each with its permissions
 // - Never twice, never over a role the company renamed, never over a name the company uses
 // - Security tasks are in the Security administrator role; a role given for a branch or a warehouse holds no company-only permission of use
 //
@@ -31,11 +31,11 @@ public sealed class OperationsStandardRoleTests
     private readonly FixedTimeProvider _clock = new(new DateTimeOffset(2026, 10, 29, 12, 0, 0, TimeSpan.Zero));
 
     [Fact]
-    public async Task EveryCompany_GetsTheTenRoles_InItsLanguage_Once()
+    public async Task EveryCompany_GetsTheElevenRoles_InItsLanguage_Once()
     {
         _platform.Accounts[Tenant] = new OperationsTenantAccount(Tenant, "galeo", "Galeo Logistics LLC", "Galeo Logistics", "fr", "Owner", null);
 
-        Assert.Equal(10, await Setup().EnsureAsync(Tenant, CancellationToken.None));
+        Assert.Equal(11, await Setup().EnsureAsync(Tenant, CancellationToken.None));
         Assert.Equal(0, await Setup().EnsureAsync(Tenant, CancellationToken.None));
 
         Assert.Equal(OperationsStandardRoles.All.Select(template => template.Key), _roles.Roles.Select(role => role.TemplateKey));
@@ -47,6 +47,8 @@ public sealed class OperationsStandardRoleTests
         Assert.True(_roles.Roles.Single(role => role.TemplateKey == "branch_manager").Holds(OperationsPermissions.DiscountsApprove));
         Assert.False(_roles.Roles.Single(role => role.TemplateKey == "warehouse_manager").Holds(OperationsPermissions.DiscountsApprove));
         Assert.Equal(new[] { OperationsPermissions.SupportLookup }, _roles.Roles.Single(role => role.TemplateKey == "support_agent").Permissions);
+        OperationsRole legal = _roles.Roles.Single(role => role.TemplateKey == "legal");
+        Assert.True(legal.Holds(OperationsPermissions.DataRequestsHandle) && legal.Holds(OperationsPermissions.CustomerTermsManage) && !legal.Holds(OperationsPermissions.PaymentsTake));
     }
 
     [Fact]
@@ -61,7 +63,7 @@ public sealed class OperationsStandardRoleTests
         cashier.Change("Caisse principale", new[] { OperationsPermissions.PaymentsTake }, _clock.GetUtcNow());
         _roles.Roles.Single(role => role.TemplateKey == "driver").SetActive(false, _clock.GetUtcNow());
         Assert.Equal(0, await Setup().EnsureAsync(Tenant, CancellationToken.None));
-        Assert.Equal(11, _roles.Roles.Count);
+        Assert.Equal(12, _roles.Roles.Count);
     }
 
     [Fact]

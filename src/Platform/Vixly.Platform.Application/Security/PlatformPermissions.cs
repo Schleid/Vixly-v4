@@ -171,6 +171,17 @@ public static class PlatformPermissions
 
     public const string LegalRecordAcceptance = "platform.legal.record_acceptance";
 
+    // Owner, 2026-12-03: the legal and compliance workspace (email catalogue now; providers, data requests and incidents next).
+    public const string ComplianceView = "platform.compliance.view";
+
+    public const string ComplianceManage = "platform.compliance.manage";
+
+    // Usage counts (owner, 2026-12-09): marketing and technical figures, apart from the company records.
+    public const string UsageView = "platform.usage.view";
+
+    // Turning customer counts on or off (only once the Terms that disclose them are in force).
+    public const string UsageConfigure = "platform.usage.configure";
+
     public const string LeadsView = "platform.leads.view";
 
     public const string LeadsManage = "platform.leads.manage";
@@ -246,11 +257,15 @@ public static class PlatformPermissions
         LegalPublish,
         LegalRemind,
         LegalRecordAcceptance,
+        ComplianceView,
+        ComplianceManage,
         LeadsView,
         LeadsManage,
         JobsView,
         MaintenanceView,
-        MaintenanceManage
+        MaintenanceManage,
+        UsageView,
+        UsageConfigure
     };
 
     public static IReadOnlyCollection<string> All { get; } = new HashSet<string>(Catalogue, StringComparer.Ordinal);

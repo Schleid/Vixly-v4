@@ -24,7 +24,7 @@ La page **Mentions légales** présente les documents Vixly applicables aux comp
 1. Ouvrez **Mentions légales** depuis le pied de page du site public. Lisez la version des conditions et l’éventuelle date d’application ou le résumé.
 2. Sélectionnez **Télécharger les conditions (PDF)** pour télécharger les conditions. Conservez le document si votre entreprise a besoin d’un exemplaire.
 3. Dans **Documents inclus**, ouvrez les documents proposés. Ils peuvent concerner la confidentialité, le traitement des données, l’utilisation acceptable et le niveau de service. La page indique chaque version incluse.
-4. Revenez au formulaire d’inscription après lecture. Lisez **conditions d’utilisation et la politique de confidentialité de Vixly** et cochez l’acceptation seulement si vous êtes d’accord.
+4. Revenez au formulaire d’inscription après lecture. Lisez **conditions d’utilisation de Vixly** et cochez l’acceptation seulement si vous êtes d’accord.
 
 ## Ce qui se passe ensuite
 L’inscription enregistre l’acceptation des versions actuelles des conditions et de la confidentialité présentées. Télécharger un document ou consulter la page juridique n’envoie pas cette acceptation.

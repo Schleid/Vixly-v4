@@ -77,6 +77,9 @@ public sealed class OperationsTenantSiteHttpTests : IClassFixture<OperationsWebD
         Assert.Contains("href=\"/customer/sign-in\"", html, StringComparison.Ordinal);
         Assert.Contains("href=\"/staff\"", html, StringComparison.Ordinal);
         Assert.Single(Regex.Matches(html, "href=\"/customer/sign-in\""));
+
+        // Owner, 2026-12-10: Alt + L opens the staff sign-in from any page (site-staff-key.js).
+        Assert.Matches("<script src=\"/js/site-staff-key\\.js[^\"]*\" defer>", html);
         Assert.DoesNotContain("Beta", html, StringComparison.Ordinal);
         NoVixly(home, html);
 

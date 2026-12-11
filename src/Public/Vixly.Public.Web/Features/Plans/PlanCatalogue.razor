@@ -10,6 +10,7 @@ IMPORTANT NOTES:
 - Text comes from PublicText (UI-10); Frontend/UI restyles it
 - Prices are before tax, in the plan currency
 - Read through PlatformCatalog (5 minutes per language)
+- Owner, 2026-12-03: each plan says how it renews, how a trial ends, how to cancel and where the refund terms are
 =========================================================
 *@
 @inject IStringLocalizer<PublicText> T
@@ -56,6 +57,8 @@ IMPORTANT NOTES:
                     }
                 </ul>
                 <a class="vx-button vx-button--primary" href="@Choose(plan.Code)">@T[Site.Value.RegistrationOpen ? "public.plans.choose" : "public.cta.talk"]</a>
+                @* Owner, 2026-12-03 (legal audit A2.2): renewal, trial, cancelling and refunds said next to Get started. *@
+                <p class="pub-hint" data-plan-terms>@T["public.plans.renewal"] <a href="@PublicLanguage.Page(PublicLanguage.Current, "legal")">@T["public.plans.terms_link"]</a></p>
             </li>
         }
     </ul>

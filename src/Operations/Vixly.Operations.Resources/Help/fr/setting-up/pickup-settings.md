@@ -10,7 +10,7 @@ routes: [/staff/settings/pickup]
 related: [delivery-settings, event-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Pickup/PickupSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-03
 review: needs-review
 ---
 
@@ -21,7 +21,8 @@ Les paramètres définissent comment {brandName} enregistre la remise au comptoi
 2. Vérifiez **Facturer des frais à destination (droits, taxes et frais locaux)** et son explication.
 3. Dans **Entreposage à destination**, vérifiez si les frais de stockage à destination sont activés.
 4. Consultez **Jours gratuits** et le montant affiché. Utilisez la devise de l’entreprise sans supposer un montant fixe.
-5. Choisissez **Enregistrer** si disponible puis lisez le résultat.
+5. Dans **Rappels pour les colis en attente**, indiquez les **Jours des rappels** : quatre jours séparés par des virgules (par exemple 7, 14, 21, 25). Le quatrième rappel est le dernier avis au client.
+6. Choisissez **Enregistrer** si disponible puis lisez le résultat.
 
 ## Et ensuite
 Rouvrez la page et confirmez les règles avant de les appliquer au comptoir. Les jours gratuits et les frais de stockage sont distincts des justificatifs recueillis à la remise. Modifier cette configuration ne libère aucune expédition, ne règle aucun solde et ne prouve pas qu’un client a reçu ses marchandises.

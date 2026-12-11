@@ -88,6 +88,12 @@
     <value>Support</value>
   </data>
   <data name="settings" xml:space="preserve">
-    <value>Settings</value>
+    <value>System settings</value>
+  </data>
+  <data name="legal" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="operations_setup" xml:space="preserve">
+    <value>Operations setup</value>
   </data>
 </root>

@@ -47,6 +47,12 @@ public static class PlatformJobNames
     // Owner, 2026-11-27: closing companies whose subscription ended, and the deletion of closed companies' data.
     public const string CompanyData = "company_data";
 
+    // Usage counts (owner, 2026-12-09): the daily counts past their 3 years.
+    public const string UsageCleanup = "usage_cleanup";
+
+    // Trial emails (owner, 2026-12-09): the weekly summary and the alerts, every hour.
+    public const string UsageAlerts = "usage_alerts";
+
     public static IReadOnlyList<string> All { get; } = new[]
     {
         Subscriptions,
@@ -61,6 +67,9 @@ public static class PlatformJobNames
         JobRunCleanup,
         EdgeSync,
         SalesFeed,
-        RenewalReminders
+        RenewalReminders,
+        CompanyData,
+        UsageCleanup,
+        UsageAlerts
     };
 }

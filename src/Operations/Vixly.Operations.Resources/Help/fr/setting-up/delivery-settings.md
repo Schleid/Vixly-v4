@@ -10,7 +10,8 @@ routes: [/staff/settings/delivery]
 related: [pickup-settings, payment-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliverySettingsPage.razor
-updated: 2026-10-25
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/DriverNearbySettingsPanel.razor
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -22,6 +23,7 @@ Les paramètres définissent comment {brandName} enregistre la livraison à domi
 3. Dans **Livraisons échouées**, consultez **Tentatives avant d’abandonner** et la suite après ces tentatives.
 4. Vérifiez **Paiement**, notamment **Accepter le paiement à la livraison**, et l’explication sur les espèces.
 5. Consultez **Prévenir les clients par courriel quand leur envoi part en livraison** puis choisissez **Enregistrer** si disponible.
+6. Dans **Chauffeur proche**, cochez **Prévenir le client quand le chauffeur est proche**, réglez les **Minutes avant l'arrivée** (2 à 30) et choisissez **Par e-mail**, **Par texto** ou **Par texto et e-mail**, puis **Enregistrer l'avis chauffeur proche**. Le client est prévenu une fois par arrêt, pour les livraisons et les ramassages, quand l'adresse est sur la carte.
 
 ## Et ensuite
 Lisez le résultat et rouvrez le formulaire pour confirmer les choix. Une tentative et une remise réussie sont des résultats différents. Le personnel doit encore enregistrer le résultat réel et ses justificatifs dans le parcours de livraison. Autoriser les espèces ici ne reçoit pas d’argent et ne règle aucune facture.

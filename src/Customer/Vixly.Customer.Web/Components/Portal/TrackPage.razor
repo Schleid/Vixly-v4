@@ -16,7 +16,7 @@ IMPORTANT NOTES:
 @using Vixly.Contracts.Operations.Packages
 @inject IStringLocalizer<CustomerText> T
 
-<CustomerShell Brand="@Brand" Title="@VixlyText.Format(T, "ui.driver.track_title", "number", Driver.ShipmentNumber)" ReturnHere="@Refresh">
+<CustomerShell Brand="@Brand" Title="@VixlyText.Format(T, Driver.Pickup ? "ui.driver.pickup_track_title" : "ui.driver.track_title", "number", Driver.ShipmentNumber)" ReturnHere="@Refresh">
     <DriverPanel Driver="@Driver" Refresh="@(Refresh + "/now")" />
     <p><a class="vx-button vx-button--secondary" href="/customer/sign-in">@T["ui.driver.sign_in"]</a></p>
 </CustomerShell>

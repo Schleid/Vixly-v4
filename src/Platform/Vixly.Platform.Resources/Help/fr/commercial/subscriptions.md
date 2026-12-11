@@ -12,9 +12,10 @@ sources:
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscription.razor
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscriptionForm.razor
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantLimits.razor
+  - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscriptionActions.razor
   - src/Platform/Vixly.Platform.Domain/Subscriptions/PlatformSubscription.cs
   - src/Platform/Vixly.Platform.Application/Messaging/PlatformSubscriptionBillingHandler.cs
-updated: 2026-11-27
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -35,6 +36,9 @@ Le propriétaire et les administrateurs prévisualisent leurs changements dans F
 Une réduction peut être programmée même si trop d’appareils occupent encore des licences. Il faut réellement les libérer avant le renouvellement; les demandes en attente comptent toujours. Si la cible n’est pas atteinte, la réduction est annulée, le forfait actuel reste et le Propriétaire reçoit un e-mail.
 
 Au-delà de la limite en vigueur, l’ajout de licences et d’appareils est restreint. Au renouvellement, les licences inutilisées dépassant la limite sont retirées, mais celles occupées restent facturables. Par exemple, huit achetées, six occupées et une limite de cinq donnent six licences renouvelées. Vérifiez les limites particulières autorisées avant de conseiller l’entreprise; Operations affiche la limite effective sans son origine interne.
+
+## Une version plus récente du forfait
+Une entreprise garde la version de son forfait jusqu’à son prochain renouvellement, même après la publication d’une version plus récente. Quand la version plus récente ne fait qu’ajouter des modules ou relever des limites, un membre du personnel autorisé à gérer les abonnements peut la donner tout de suite : choisissez **Donner la dernière version maintenant**, saisissez le motif et confirmez votre identité. L’entreprise reçoit aussitôt les nouveaux modules et limites (Operations les voit dans les 5 minutes) ; son prix reste le même jusqu’au renouvellement. Aucune facture ni aucun e-mail ; l’historique de l’abonnement l’enregistre. Quand la version plus récente retire un module ou baisse une limite de l’entreprise, l’action n’est pas proposée et le changement attend le renouvellement.
 
 ## Essais
 La première facture d'une entreprise est émise au début de son essai et est due le dernier jour de l'essai. Rien n'est prélevé avant, et l'entreprise garde l'usage complet d'Operations jusqu'à l'échéance. Prolonger l'essai déplace l'échéance ; y mettre fin plus tôt rend la facture due tout de suite. Un changement fait ici pendant l'essai garde l'essai et émet à nouveau la facture pour le nouveau montant. Annuler pendant l'essai annule la facture. Si l'entreprise paie en avance, sa période payée commence quand même à la fin de l'essai. Si elle ajoute elle-même des licences pendant l'essai, elle les paie tout de suite, et l'essai prend fin quand cette facture est payée.

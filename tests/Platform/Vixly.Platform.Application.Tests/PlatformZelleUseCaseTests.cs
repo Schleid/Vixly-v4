@@ -224,7 +224,8 @@ public sealed class PlatformZelleUseCaseTests
             new Vixly.Platform.Application.UseCases.Tenants.PlatformTenantChanges(kit.Kit.Tenants.Gate(), new PlatformStepUpGuard(kit.Kit.Tenants.Store, kit.Kit.Tenants.Clock), kit.Kit.Tenants.Store, kit.Kit.Tenants.Tenants,
                 new Vixly.Platform.Application.Tests.Fakes.FakeTenantChangeStore(kit.Kit.Tenants.Tenants), kit.Kit.Tenants.Audit(), kit.Kit.Tenants.Outbox(), kit.Kit.Tenants.Store, kit.Kit.Tenants.Clock),
             new Vixly.Platform.Application.UseCases.Leads.PlatformLeadAdministration(kit.Kit.Tenants.Gate(), new Vixly.Platform.Application.Tests.Fakes.FakeLeadStore(), kit.Kit.Tenants.Tenants,
-                kit.Kit.Tenants.Store, kit.Kit.Tenants.Store, kit.Kit.Tenants.Audit(), kit.Kit.Tenants.Outbox(), kit.Kit.Tenants.Clock));
+                kit.Kit.Tenants.Store, kit.Kit.Tenants.Store, kit.Kit.Tenants.Audit(), kit.Kit.Tenants.Outbox(), kit.Kit.Tenants.Clock),
+            new Vixly.Platform.Application.Tests.Fakes.FakeComplianceStore(), new Vixly.Platform.Application.Tests.Fakes.FakeComplianceRecords());
         PlatformAuthorizationContext viewer = kit.Kit.Staff(PlatformPermissions.BillingView, PlatformPermissions.TenantsView, PlatformPermissions.DiscountsApprove);
         Assert.Equal(1, (await attention.ExecuteAsync(viewer, new() { Attention = Vixly.Platform.Application.Queries.PlatformAttention.Zelle }, CancellationToken.None)).Count);
         Assert.Equal(0, (await attention.ExecuteAsync(viewer, new() { Attention = Vixly.Platform.Application.Queries.PlatformAttention.TenantChanges }, CancellationToken.None)).Count);

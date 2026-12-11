@@ -74,7 +74,7 @@ public sealed class PlatformSubscriptionClock
         foreach (PlatformSubscription subscription in await _administration.Subscriptions.ListLicenceNoticeCandidatesAsync(BatchSize * 10, cancellationToken))
         {
             if (await _administration.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken) is not { } plan
-                || plan.Versions.FirstOrDefault(item => item.Id == subscription.PlanVersionId) is not { } version)
+                || plan.Versions.FirstOrDefault(item => item.Id == subscription.EntitledVersionId) is not { } version)
             {
                 continue;
             }

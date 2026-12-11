@@ -629,7 +629,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
 
             if (settings is null)
             {
-                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now);
+                settings = OpenSettings(_tenant, now);
                 context.Add(settings);
             }
 
@@ -709,7 +709,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
 
             if (settings is null)
             {
-                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now);
+                settings = OpenSettings(_tenant, now);
                 context.Add(settings);
             }
 
@@ -854,7 +854,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
 
             if (settings is null)
             {
-                context.Add(Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now));
+                context.Add(OpenSettings(_tenant, now));
             }
 
             context.AddRange(invoice, contract, account, signature);
@@ -906,7 +906,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
 
             if (settings is null)
             {
-                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, now);
+                settings = OpenSettings(_tenant, now);
                 context.Add(settings);
             }
 
@@ -1263,7 +1263,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
 
             if (settings is null)
             {
-                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, DateTimeOffset.UtcNow);
+                settings = OpenSettings(_tenant, DateTimeOffset.UtcNow);
                 context.Add(settings);
             }
 
@@ -1400,7 +1400,7 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
         await WithDatabaseAsync(async context =>
         {
             Vixly.Operations.Domain.Settings.OperationsTenantSettings? saved = await context.Set<Vixly.Operations.Domain.Settings.OperationsTenantSettings>().SingleOrDefaultAsync();
-            Vixly.Operations.Domain.Settings.OperationsTenantSettings settings = saved ?? Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(_tenant, DateTimeOffset.UtcNow);
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings settings = saved ?? OpenSettings(_tenant, DateTimeOffset.UtcNow);
             settings.ChangeClaims(null, null, null, null, null, true, DateTimeOffset.UtcNow);
 
             if (saved is null)
@@ -1506,6 +1506,14 @@ public sealed partial class OperationsCustomerPackageFlowTests : IClassFixture<O
     }
 
     private Browser OpenBrowser() => new(new HttpClient(_portal.GetTestServer().CreateHandler()) { BaseAddress = new Uri($"https://{_slug}.techcrafters.ltd/") });
+
+    // Owner, 2026-12-03: a new company asks for a privacy notice before customers sign up; these flows test other things, so the rule is off here.
+    private static Vixly.Operations.Domain.Settings.OperationsTenantSettings OpenSettings(Guid tenantId, DateTimeOffset utcNow)
+    {
+        Vixly.Operations.Domain.Settings.OperationsTenantSettings settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(tenantId, utcNow);
+        settings.ChangeLegal(false, Vixly.Operations.Domain.Legal.OperationsLegalLimits.DefaultAnswerDays, utcNow);
+        return settings;
+    }
 
     private static Task<string> Read(HttpResponseMessage response) => response.Content.ReadAsStringAsync();
 

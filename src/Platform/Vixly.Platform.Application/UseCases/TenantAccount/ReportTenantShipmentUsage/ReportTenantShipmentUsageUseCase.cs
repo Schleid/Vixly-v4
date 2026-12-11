@@ -89,7 +89,9 @@ public sealed class ReportTenantShipmentUsageUseCase
         PlatformSubscription? subscription = await _administration.Subscriptions.GetCurrentAsync(platformTenantId, cancellationToken);
         PlatformPlan? plan = subscription is null ? null : await _administration.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken);
         PlatformPlanVersion? version = plan?.Versions.FirstOrDefault(item => item.Id == subscription!.PlanVersionId);
-        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(platformTenantId, version, null, cancellationToken);
+        // Modules and limits: the version moved to early, if any (owner, 2026-12-10); prices: the period's version.
+        PlatformPlanVersion? entitled = plan?.Versions.FirstOrDefault(item => item.Id == subscription!.EntitledVersionId);
+        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(platformTenantId, entitled, null, cancellationToken);
         int cap = limits.FirstOrDefault(item => item.Kind == PlatformPlanLimitKind.MaxShipmentsPerMonth)?.Effective ?? 0;
         int extra = cap > 0 ? Math.Max(0, usage.Shipments - cap) : 0;
 

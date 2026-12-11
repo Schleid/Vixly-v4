@@ -11,8 +11,9 @@ related: [workspace-at-a-glance]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveriesPage.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryRoutePage.razor
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopPlacePage.razor
   - src/Operations/Vixly.Operations.Web/Endpoints/OperationsDeliveryEndpoints.cs
-updated: 2026-11-11
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -21,7 +22,7 @@ La planification affecte les expéditions à une tournée pour {brandName}. Pré
 ## Étapes
 1. Ouvrez la livraison, choisissez l’entrepôt et vérifiez expéditions et indications de paiement.
 2. Choisissez jour et livreur, sélectionnez les expéditions puis **Planifier la tournée**. Pour le papier, suivez l’option de livreur nommé.
-3. Ouvrez la tournée et vérifiez, réordonnez ou retirez les arrêts tant que proposé.
+3. Ouvrez la tournée et vérifiez, réordonnez ou retirez les arrêts tant que proposé. **Ordonner la tournée** place les arrêts du plus proche au plus éloigné de l'entrepôt ; un arrêt absent de la carte passe en dernier tant que vous n'utilisez pas **Placer sur la carte** puis **Enregistrer l'emplacement**.
 4. Utilisez **Imprimer la feuille de route** si nécessaire. Choisissez **Démarrer la tournée** au départ réel.
 5. Enregistrez les résultats réels par le parcours proposé. Vérifiez tout avertissement hors ligne ou code non confirmé.
 6. Au retour, vérifiez espèces et paiements de caisse requis. Utilisez **Régler** avec la somme réellement remise et expliquez tout écart.

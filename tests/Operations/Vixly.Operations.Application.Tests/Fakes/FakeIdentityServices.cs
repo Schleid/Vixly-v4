@@ -86,6 +86,9 @@ internal sealed class FakeIdentityServices : IOperationsPasswordHasher, IOperati
 
     public Task SendShipmentCapAsync(OperationsShipmentCapMail mail, CancellationToken cancellationToken) => Task.CompletedTask;
 
+    // Owner, 2026-12-03: the notice that the company's own mail server fails.
+    public Task SendMailProblemAsync(OperationsMailProblemMail mail, CancellationToken cancellationToken) => Task.CompletedTask;
+
     public Task SendOwnerInvitationAsync(OperationsOwnerInvitationMail mail, CancellationToken cancellationToken)
     {
         if (MailFails)

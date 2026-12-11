@@ -11,9 +11,10 @@ related: [workspace-at-a-glance]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DrivePage.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopForms.razor
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/StopWayLinks.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DriveQueueText.razor
   - src/Operations/Vixly.Operations.Web/Endpoints/OperationsDeliveryEndpoints.cs
-updated: 2026-11-11
+updated: 2026-12-10
 review: ok
 ---
 
@@ -21,7 +22,7 @@ Your routes show delivery work assigned to you by {brandName}. Record what happe
 
 ## Steps
 1. Open **My routes** and select your assigned route. Review stops and collection amounts before leaving.
-2. At the address, compare the recipient and parcel labels with the stop record.
+2. Use **Navigate** to open the stop in your map app. At the address, compare the recipient and parcel labels with the stop record. If the stop was not on the map, **Place on map**, then **Use where I stand** at the door and **Save the place**.
 3. For a successful stop, enter **Received by** and the requested delivery code, identity details, photograph and signature where required.
 4. Collect exactly the displayed cash when collection is required. If payment cannot be made, record a failed stop with the appropriate reason.
 5. Choose **Record as delivered** only for completed delivery, or **Record as not delivered** with the actual failure reason.

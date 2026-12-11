@@ -13,6 +13,11 @@ using Vixly.Platform.Application.Security;
 using Vixly.Platform.Application.UseCases.Legal.AcceptPlatformLegalTerms;
 using Vixly.Platform.Application.UseCases.Legal.GetPlatformTenantLegalStatus;
 using Vixly.Platform.Application.UseCases.TenantAccount.CancelTenantScheduledChange;
+using Vixly.Platform.Application.UseCases.TenantAccount.CancelTenantSubscription;
+using Vixly.Platform.Application.UseCases.TenantAccount.GetTenantPayments;
+using Vixly.Platform.Application.UseCases.TenantAccount.RemoveTenantSavedCard;
+using Vixly.Platform.Application.UseCases.TenantAccount.ResumeTenantSubscription;
+using Vixly.Platform.Application.UseCases.TenantAccount.TurnOffTenantAutoCharge;
 using Vixly.Platform.Application.UseCases.TenantAccount.ChangeTenantSubscription;
 using Vixly.Platform.Application.UseCases.TenantAccount.CreateTenantPayLink;
 using Vixly.Platform.Application.UseCases.TenantAccount.GetTenantAccount;
@@ -100,6 +105,30 @@ public static class PlatformInternalTenantEndpoints
             return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
         });
 
+        // Usage counts (owner, 2026-12-09): Operations reports the company's counts per day; the answer says whether customers are counted and which days are missing.
+        tenant.MapPost("/usage/counts", async (PlatformUsageCountsBody body, Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantUsageCounts.ReportTenantUsageCountsUseCase useCase,
+            HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantUsageCounts.ReportTenantUsageCountsResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http),
+                new Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantUsageCounts.ReportTenantUsageCountsRequest
+                {
+                    Days = (body.Days ?? Array.Empty<PlatformUsageDayBody>()).Select(day => new Vixly.Platform.Application.UseCases.TenantAccount.ReportTenantUsageCounts.ReportTenantUsageDayInput
+                    {
+                        Day = day.Day,
+                        Staff = day.Staff,
+                        Invited = day.Invited,
+                        ActiveStaff30 = day.ActiveStaff30,
+                        Agents = day.Agents,
+                        Customers = day.Customers,
+                        PortalCustomers = day.PortalCustomers,
+                        NewCustomers = day.NewCustomers,
+                        Shipments = day.Shipments,
+                        LastStaffSignInUtc = day.LastStaffSignInUtc
+                    }).ToList()
+                }, cancellationToken);
+            return response.Succeeded ? Results.Ok(new PlatformUsageCountsReceipt(response.CountCustomers, response.Missing)) : errors.InternalProblem(response.Error!);
+        });
+
         // Owner, 2026-11-26: Operations reports how the data export Control asked for went (ready: sent to whom and until when; or failed).
         tenant.MapPost("/data-exports/{exportId:guid}/result", async (Guid exportId, PlatformDataExportResultBody body, ReportTenantDataExportUseCase useCase, HttpContext http,
             PlatformApiErrors errors, CancellationToken cancellationToken) =>
@@ -184,6 +213,45 @@ public static class PlatformInternalTenantEndpoints
         tenant.MapPost("/subscription/scheduled-change/cancel", async (CancelTenantScheduledChangeUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
         {
             CancelTenantScheduledChangeResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new CancelTenantScheduledChangeRequest(), cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
+        });
+
+        // Owner, 2026-12-03 (Terms 9.1): the company cancels at the end of the period, or keeps its subscription, by itself.
+        tenant.MapPost("/subscription/cancel", async (PlatformTenantCancelBody body, CancelTenantSubscriptionUseCase useCase, HttpContext http, PlatformApiErrors errors,
+            CancellationToken cancellationToken) =>
+        {
+            CancelTenantSubscriptionResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new CancelTenantSubscriptionRequest { Reason = body.Reason },
+                cancellationToken);
+            return response.Succeeded ? Results.Ok(new PlatformTenantCancelInfo(response.EndedNow, response.EndsUtc)) : errors.InternalProblem(response.Error!);
+        });
+
+        tenant.MapPost("/subscription/resume", async (ResumeTenantSubscriptionUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            ResumeTenantSubscriptionResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new ResumeTenantSubscriptionRequest(), cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
+        });
+
+        // Owner, 2026-12-03: automatic charging and the saved cards, read and changed by the company itself.
+        tenant.MapGet("/payments", async (GetTenantPaymentsUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            GetTenantPaymentsResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new GetTenantPaymentsRequest(), cancellationToken);
+            return response.Succeeded
+                ? Results.Ok(new PlatformTenantPaymentsInfo(response.AutoCharge, response.ConsentUtc, response.Cards
+                    .Select(card => new PlatformTenantCardInfo(card.SavedCardId, card.Brand, card.Last4, card.ExpiryMonth, card.ExpiryYear, card.IsDefault, card.IsExpired)).ToArray()))
+                : errors.InternalProblem(response.Error!);
+        });
+
+        tenant.MapPost("/payments/auto-charge/off", async (TurnOffTenantAutoChargeUseCase useCase, HttpContext http, PlatformApiErrors errors, CancellationToken cancellationToken) =>
+        {
+            TurnOffTenantAutoChargeResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new TurnOffTenantAutoChargeRequest(), cancellationToken);
+            return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
+        });
+
+        tenant.MapDelete("/payments/cards/{cardId:guid}", async (Guid cardId, RemoveTenantSavedCardUseCase useCase, HttpContext http, PlatformApiErrors errors,
+            CancellationToken cancellationToken) =>
+        {
+            RemoveTenantSavedCardResponse response = await useCase.ExecuteAsync(PlatformInternalRequest.Tenant(http), new RemoveTenantSavedCardRequest { SavedCardId = cardId },
+                cancellationToken);
             return response.Succeeded ? Results.NoContent() : errors.InternalProblem(response.Error!);
         });
 

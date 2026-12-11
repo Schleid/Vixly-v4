@@ -45,6 +45,8 @@ public sealed class SignUpOperationsCustomerUseCase
 
     private readonly IOperationsRequestMetadata _metadata;
 
+    private readonly IOperationsSettingsRepository _settings;
+
     public SignUpOperationsCustomerUseCase(
         IOperationsCustomerRepository customers,
         IOperationsUserRepository staff,
@@ -53,8 +55,10 @@ public sealed class SignUpOperationsCustomerUseCase
         OperationsAuditTrail audit,
         IOperationsUnitOfWork unitOfWork,
         IOperationsCustomerTermsRepository terms,
-        IOperationsRequestMetadata metadata)
+        IOperationsRequestMetadata metadata,
+        IOperationsSettingsRepository settings)
     {
+        _settings = settings ?? throw new ArgumentNullException(nameof(settings));
         _terms = terms ?? throw new ArgumentNullException(nameof(terms));
         _metadata = metadata ?? throw new ArgumentNullException(nameof(metadata));
         _customers = customers ?? throw new ArgumentNullException(nameof(customers));
@@ -105,6 +109,13 @@ public sealed class SignUpOperationsCustomerUseCase
         if (terms is { NeedsAcceptance: true } && !string.Equals(terms.Version, request.TermsVersion?.Trim(), StringComparison.Ordinal))
         {
             return SignUpOperationsCustomerResponse.Failure(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsErrors.AcceptAtSignUp);
+        }
+
+        // Owner, 2026-12-03 (company policy, industry standard): no sign-up while the company asks for a privacy notice first and none is published.
+        if ((await _settings.FindAsync(cancellationToken))?.PrivacyBeforeSignUp == true
+            && await _terms.CurrentAsync(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Privacy, _accounts.UtcNow, cancellationToken) is null)
+        {
+            return SignUpOperationsCustomerResponse.Failure(Vixly.Operations.Domain.Legal.OperationsPrivacyErrors.SignUpClosed);
         }
 
         // Hashed first, so a known email takes as long as a new one.

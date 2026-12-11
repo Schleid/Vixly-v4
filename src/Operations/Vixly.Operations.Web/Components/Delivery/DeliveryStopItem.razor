@@ -1,0 +1,87 @@
+﻿@*
+=========================================================
+FILE: DeliveryStopItem.razor
+
+PURPOSE:
+A delivery stop on a route (Slice 7 step 3, R-12 to R-15): who, where, what to collect, and how it went.
+
+RESPONSIBILITIES:
+- Show the recipient, the address and phone, the way there (Navigate), the parcels and what to collect
+- Once done: delivered (to whom, proofs, cash) or failed (why)
+- While planned: move it up or down, or take it off the route; while out: the delivered and failed forms
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Taken out of DeliveryRoutePage (driver and customer apps design 2026-12-10) to keep the page within its budget
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<h3>
+    <span class="ops-delivery__sequence">@Stop.Sequence</span>
+    <span class="ops-editor__code">@Stop.Number</span>
+    <span>· @Stop.RecipientName</span>
+    <span class="ops-editor__status" data-status="@OperationsDeliveryWords.Status(Stop.Status)">@T["ui.delivery.stop_status." + Stop.Status]</span>
+</h3>
+<p>@Stop.AddressLine</p>
+@if (Stop.RecipientPhone is { } phone) { <p><a href="tel:@phone">@Vixly.Shared.Localization.VixlyPhone.International(phone)</a></p> }
+<StopWayLinks RouteId="@RouteId" Stop="@Stop" CanPlace="@CanPlace" />
+<p>
+    @VixlyText.Format(T, "ui.delivery.parcels_line", "count", Stop.Parcels)
+    @if (Stop.Status == OperationsStopStatus.Pending && Stop.Due > 0m) { <strong> · @VixlyText.Format(T, "ui.delivery.collect", new Dictionary<string, object> { ["amount"] = OperationsDeliveryWords.Amount(Stop.Due), ["currency"] = Stop.CurrencyCode ?? CurrencyCode })</strong> }
+    @if (Stop.Blocked) { <span class="ops-editor__status" data-status="unpaid">@T["ui.delivery.pay_first"]</span> }
+</p>
+@if (Stop.Status == OperationsStopStatus.Delivered)
+{
+    <p>@VixlyText.Format(T, "ui.delivery.delivered_line", new Dictionary<string, object> { ["name"] = Stop.ReceiverName ?? string.Empty, ["date"] = OperationsDispatchWords.Time(Stop.DoneUtc, TimeZone) })
+        @if (Stop.IdKind is { } idKind) { <span> · @T["ui.pickup.id_kind." + idKind]</span> }
+        @if (Stop.Signed) { <span> · @T["ui.pickup.signed"]</span> }
+        @if (Stop.FromSheet) { <span> · @T["ui.delivery.from_sheet"]</span> }
+        @if (Stop.Photographed) { <span> · @T["ui.pickup.photographed"]</span> }
+        @if (Stop.CodeChecked) { <span> · @T["ui.pickup.code_checked"]</span> }
+        @if (Stop.CodeUnconfirmed) { <span class="ops-editor__status" data-status="unpaid">@T["ui.delivery.code_unconfirmed"]</span> }
+        @if (Stop.CashCollected > 0m) { <span> · @VixlyText.Format(T, "ui.delivery.collected", new Dictionary<string, object> { ["amount"] = OperationsDeliveryWords.Amount(Stop.CashCollected), ["currency"] = Stop.CurrencyCode ?? CurrencyCode })</span> }
+    </p>
+}
+else if (Stop.Status == OperationsStopStatus.Failed)
+{
+    <p>@VixlyText.Format(T, "ui.delivery.failed_line", new Dictionary<string, object> { ["reason"] = T["ui.delivery.failure." + Stop.FailureReason].Value, ["date"] = OperationsDispatchWords.Time(Stop.DoneUtc, TimeZone) })
+        @if (Stop.Note is not null) { <span> — @Stop.Note</span> }
+    </p>
+}
+@if (Reorder)
+{
+    <form method="post" action="/staff/delivery/routes/@RouteId/stops" class="ops-editor__inline">
+        <AntiforgeryToken />
+        <input type="hidden" name="stop" value="@Stop.Id" />
+        <button type="submit" name="action" value="up" class="vx-button vx-button--secondary" disabled="@(Stop.Sequence == 1)">@T["ui.delivery.up"]</button>
+        <button type="submit" name="action" value="down" class="vx-button vx-button--secondary" disabled="@Last">@T["ui.delivery.down"]</button>
+        <button type="submit" name="action" value="remove" class="vx-button vx-button--secondary">@T["ui.delivery.remove"]</button>
+    </form>
+}
+@if (CanRecord)
+{
+    <DeliveryStopForms RouteId="@RouteId" Stop="@Stop" Proofs="@Proofs" Sheet="@Sheet" CurrencyCode="@CurrencyCode" />
+}
+
+@code {
+    [Parameter] public Guid RouteId { get; set; }
+
+    [Parameter] public OperationsDeliveryStopRow Stop { get; set; } = default!;
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public OperationsDeliveryProofs Proofs { get; set; }
+
+    [Parameter] public bool Reorder { get; set; }
+
+    [Parameter] public bool Last { get; set; }
+
+    [Parameter] public bool CanRecord { get; set; }
+
+    [Parameter] public bool CanPlace { get; set; }
+
+    [Parameter] public bool Sheet { get; set; }
+
+    [Parameter] public string CurrencyCode { get; set; } = string.Empty;
+}

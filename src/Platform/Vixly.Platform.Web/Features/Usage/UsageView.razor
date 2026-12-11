@@ -1,0 +1,190 @@
+﻿@*
+=========================================================
+FILE: UsageView.razor
+
+PURPOSE:
+The Usage page (owner, 2026-12-09): overall and per-company counts for a range, filters, a chart, the CSV export and the customer-count switch.
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- The range, filters, sort and chart figure live in the URL (UI-3)
+- No link to the company page and nothing from the company records beyond what recognises a company (owner, 2026-12-09)
+- The trial emails' settings moved to Settings → Trial emails (owner, 2026-12-10); the page has no tabs any more
+=========================================================
+*@
+@inherits PlatformPresenterComponent<UsagePresenter>
+@using System.Globalization
+@using Vixly.Platform.Application.Queries
+@using Vixly.Platform.Application.Usage
+@using Vixly.Platform.Application.UseCases.Usage.GetPlatformUsage
+@using Vixly.Platform.Domain.Subscriptions
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+@inject NavigationManager Navigation
+
+@if (Presenter.State.Error is not null)
+{
+    <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+}
+@if (Presenter.State.DoneKey is { } done)
+{
+    <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+}
+
+@if (Data is { } usage)
+{
+    PlatformUsageFilter filter = usage.Filter!;
+
+    @if (usage.CanConfigure)
+    {
+        <section class="vx-control-panel" data-usage-customers>
+            <h2>@T["ui.usage.customers_title"]</h2>
+            @if (usage.CountCustomers)
+            {
+                <p>@VixlyText.Format(T, "ui.usage.customers_on", "date", PlatformDisplay.Utc(T, usage.CountCustomersSinceUtc))</p>
+                <VxButton Variant="VxButtonVariant.Secondary" OnClick="() => Presenter.SetCountCustomersAsync(false)">@T["ui.usage.customers_turn_off"]</VxButton>
+            }
+            else
+            {
+                <p>@T["ui.usage.customers_off"]</p>
+                <p class="vx-hint">@T["ui.usage.customers_terms"]</p>
+                <VxButton OnClick="() => Presenter.SetCountCustomersAsync(true)">@T["ui.usage.customers_turn_on"]</VxButton>
+            }
+        </section>
+    }
+    else if (!usage.CountCustomers)
+    {
+        <p class="vx-hint" data-usage-customers-off>@T["ui.usage.customers_off"]</p>
+    }
+
+    <UsageFilters Query="Query" Usage="usage" />
+
+    PlatformUsageTotals totals = usage.Totals!;
+    <section class="vx-control-module" data-usage-totals aria-label="@T["ui.usage.totals"]">
+        <VxMetricCard Label="@T["ui.usage.companies"]" Value="@N(totals.Companies)"
+                      Detail="@F("ui.usage.companies_detail", ("trial", totals.InTrial), ("active", totals.Active), ("started", totals.Started), ("ended", totals.Ended))" />
+        <VxMetricCard Label="@T["ui.usage.staff"]" Value="@N(totals.Staff)" Delta="@Change(totals.StaffChange)"
+                      Detail="@F("ui.usage.staff_detail", ("active", totals.ActiveStaff30), ("agents", totals.Agents), ("invited", totals.Invited))" />
+        <VxMetricCard Label="@T["ui.usage.customers"]" Value="@N(totals.Customers)" Delta="@Change(totals.CustomersChange)"
+                      Detail="@F("ui.usage.customers_detail", ("portal", N(totals.PortalCustomers)), ("new", N(totals.NewCustomers)))" />
+        <VxMetricCard Label="@T["ui.usage.shipments"]" Value="@N(totals.Shipments)" Detail="@T["ui.usage.shipments_detail"]" />
+    </section>
+
+    <UsageChartPanel Query="Query" Usage="usage" />
+
+    <VxDataTable Items="Sorted(usage)" IsLoading="@(!Presenter.State.Loaded)" Caption="@VixlyText.Format(T, "ui.usage.count", "count", usage.Rows.Count)">
+        <HeaderContent>
+            @foreach (string column in Columns)
+            {
+                <th scope="col"><a href="@SortLink(column)">@T["ui.usage.column." + column]@(Query.Sort == column ? (Query.Descending ? " ↓" : " ↑") : string.Empty)</a></th>
+            }
+            <th scope="col">@T["ui.usage.column.notes"]</th>
+        </HeaderContent>
+        <RowTemplate Context="row">
+            <td>@row.TenantName <span class="vx-hint">@row.TenantCode</span></td>
+            <td>@(row.CountryCode.Length == 2 ? PlatformDisplay.CountryName(T, row.CountryCode) : "-")</td>
+            <td>@(row.PlanName ?? "-")</td>
+            <td>
+                @if (row.SubscriptionStatus is { } status)
+                {
+                    <VxStatusBadge Status="SubscriptionDisplay.Badge(status)" Text="@T[SubscriptionDisplay.StatusKey(status)]" />
+                }
+                else
+                {
+                    @("-")
+                }
+            </td>
+            <td>@TrialEnd(row, usage.Today)</td>
+            <td>@N(row.Last?.Staff) <span class="vx-hint">@Change(row.Last is null ? null : row.Last.Staff - row.First!.Staff)</span></td>
+            <td>@N(row.Last?.ActiveStaff30)</td>
+            <td>@N(row.Last?.Customers) <span class="vx-hint">@Change(row.Last?.Customers is { } customers ? customers - (row.First!.Customers ?? customers) : null)</span></td>
+            <td>@N(row.NewCustomers)</td>
+            <td>@N(row.Shipments)</td>
+            <td class="vx-hint">@Notes(row, filter, usage.Today)</td>
+        </RowTemplate>
+        <EmptyContent>
+            <VxEmptyState Title="@T["ui.usage.empty"]" />
+        </EmptyContent>
+    </VxDataTable>
+}
+else if (!Presenter.State.Loaded)
+{
+    <p class="vx-hint">@T["ui.common.loading"]</p>
+}
+
+@code {
+    private static readonly string[] Columns = { "company", "country", "plan", "status", "trial_ends", "staff", "active_staff", "customers", "new_customers", "shipments" };
+
+    [Parameter, EditorRequired]
+    public UsageQuery Query { get; set; } = UsageQuery.Empty;
+
+    private GetPlatformUsageResponse? Data => Presenter.State.Usage;
+
+    protected override Task OnParametersSetAsync() => Presenter.LoadAsync(Query);
+
+    private string SortLink(string column) =>
+        (Query with { Sort = column, Descending = Query.Sort == column && !Query.Descending }).Url(UsageQuery.Address);
+
+    private IReadOnlyList<PlatformUsageRow> Sorted(GetPlatformUsageResponse usage)
+    {
+        Func<PlatformUsageRow, IComparable?> key = Query.Sort switch
+        {
+            "country" => row => row.CountryCode,
+            "plan" => row => row.PlanName,
+            "status" => row => row.SubscriptionStatus is { } status ? T[SubscriptionDisplay.StatusKey(status)].Value : null,
+            "trial_ends" => row => row.SubscriptionStatus == PlatformSubscriptionStatus.Trialing ? row.TrialEndsUtc : null,
+            "staff" => row => row.Last?.Staff,
+            "active_staff" => row => row.Last?.ActiveStaff30,
+            "customers" => row => row.Last?.Customers,
+            "new_customers" => row => row.NewCustomers,
+            "shipments" => row => row.Shipments,
+            _ => row => row.TenantName
+        };
+
+        return Query.Descending
+            ? usage.Rows.OrderByDescending(key, Comparer<IComparable?>.Default).ToList()
+            : usage.Rows.OrderBy(key, Comparer<IComparable?>.Default).ToList();
+    }
+
+    private string TrialEnd(PlatformUsageRow row, DateOnly today)
+    {
+        if (row.SubscriptionStatus != PlatformSubscriptionStatus.Trialing || row.TrialEndsUtc is not { } ends)
+        {
+            return "-";
+        }
+
+        DateOnly day = DateOnly.FromDateTime(ends.UtcDateTime);
+        return F("ui.usage.trial_left", ("date", Day(day)), ("days", Math.Max(0, day.DayNumber - today.DayNumber)));
+    }
+
+    private string Notes(PlatformUsageRow row, PlatformUsageFilter filter, DateOnly today)
+    {
+        if (row.Last is null)
+        {
+            return T["ui.usage.no_counts"];
+        }
+
+        if (row.Last.Day < today.AddDays(-2))
+        {
+            return VixlyText.Format(T, "ui.usage.no_count_since", "date", Day(row.Last.Day));
+        }
+
+        int missing = PlatformUsageFilters.MissingDays(row, filter, today);
+        return missing > 0 ? VixlyText.Format(T, "ui.usage.days_missing", "count", missing) : string.Empty;
+    }
+
+    private string F(string key, params (string Name, object Value)[] values) =>
+        VixlyText.Format(T, key, values.ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal));
+
+    private static string Day(DateOnly day) => day.ToString("d", CultureInfo.CurrentCulture);
+
+    private static string N(int? value) => value?.ToString("N0", CultureInfo.CurrentCulture) ?? "-";
+
+    private static string? Change(int? value) => value switch
+    {
+        null or 0 => null,
+        > 0 => "+" + value.Value.ToString("N0", CultureInfo.CurrentCulture),
+        _ => value.Value.ToString("N0", CultureInfo.CurrentCulture)
+    };
+}

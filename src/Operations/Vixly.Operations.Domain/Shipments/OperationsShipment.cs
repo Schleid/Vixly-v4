@@ -184,7 +184,7 @@ public sealed class OperationsShipment : OperationsEntity
 
     public bool PickupRemind(int sent, DateTimeOffset utcNow)
     {
-        if (PickupRemindersSent != sent - 1 || sent > Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderDays.Count)
+        if (PickupRemindersSent != sent - 1 || sent > Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderSteps)
         {
             return false;
         }

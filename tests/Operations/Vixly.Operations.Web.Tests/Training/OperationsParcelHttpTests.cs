@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Vixly.Operations.Application.Plans;
 using Vixly.Operations.Application.Ports;
 using Vixly.Operations.Infrastructure.Persistence;
 using Vixly.Operations.Web.Hosting.Training;
@@ -20,6 +21,8 @@ namespace Vixly.Operations.Web.Tests;
 // - A company's own branch holding a code the training needs stops the load with words, not a bare code (owner, 2026-11-06)
 // - An unexpected error names the story's own step, not the database helper it went through
 // - The random inspection draw picks every parcel it may: the load still finishes (owner, 2026-11-06)
+// - A plan without every module refuses to start and lists what is missing; the progress answers while it runs (owner, 2026-12-10)
+// - A load into a company a stopped load left half-filled (shelf A-01 already there) empties the leftovers first (owner, 2026-12-10)
 // - The reset uses its own login where the site's database user may not delete the history, as the global script sets it;
 //   without it, it says so in words; a login to another database or that cannot connect touches nothing
 //
@@ -88,18 +91,6 @@ public sealed partial class OperationsParcelHttpTests
             string menu = (await owner.GetAsync("/staff")).Html;
             Assert.Contains(Path, menu, StringComparison.Ordinal);
 
-            foreach (string area in new[]
-            {
-                "/staff/customers", "/staff/invoices", "/staff/invoices/credits", "/staff/cashier/verify", "/staff/credit", "/staff/quotes", "/staff/supplies", "/staff/supplies/stock",
-                "/staff/tickets", "/staff/receiving", "/staff/inspection/queue", "/staff/holds", "/staff/items", "/staff/parcels", "/staff/parcels/on-hand", "/staff/bundles",
-                "/staff/dispatches", "/staff/carriers", "/staff/arrivals", "/staff/forward", "/staff/delivery", "/staff/shipments", "/staff/events", "/staff/insurance",
-                "/staff/bills", "/staff/profit", "/staff/reports", "/staff/activity", "/staff/settings/employee-discounts", "/staff/settings/terms", "/staff/claims"
-            })
-            {
-                HttpResponseMessage response = (await owner.GetAsync(area)).Response;
-                Assert.True(response.StatusCode == HttpStatusCode.OK, area + ": " + response.StatusCode);
-            }
-
             // Today's work waits at each desk: the hub (two flights coming, parcels to forward), Miragoâne's run, the inspection queue, payments to verify.
             Dictionary<string, Guid> places;
 
@@ -108,6 +99,10 @@ public sealed partial class OperationsParcelHttpTests
                 scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
                 places = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Warehouses.AsNoTracking().ToDictionaryAsync(item => item.Code, item => item.Id);
             }
+
+            // Every area of the menu opens with something in it (owner, 2026-12-03): a new area fails here until the story fills it.
+            IReadOnlyList<string> gaps = await OperationsTrainingCoverage.GapsAsync(owner, places.Values.ToList());
+            Assert.True(gaps.Count == 0, "Empty after the training load:\n" + string.Join("\n", gaps));
 
             Assert.Contains("On their way here (2)", WebUtility.HtmlDecode((await owner.GetAsync("/staff/arrivals?warehouse=" + places["CAY"])).Html), StringComparison.Ordinal);
             Assert.Contains("Plan a dispatch to Miragoâne", WebUtility.HtmlDecode((await owner.GetAsync("/staff/forward?warehouse=" + places["CAY"])).Html), StringComparison.Ordinal);
@@ -327,6 +322,83 @@ public sealed partial class OperationsParcelHttpTests
             string done = WebUtility.HtmlDecode((await owner.GetAsync(Path)).Html);
             Assert.Contains("Stopped at warehouse CAY: One of your own branches or warehouses already uses this code", done, StringComparison.Ordinal);
             Assert.DoesNotContain("ops.training.code_in_use", done, StringComparison.Ordinal);
+        }
+        finally
+        {
+            await _host.DisposeAsync();
+            _host = productionHost;
+        }
+    }
+
+    [Fact]
+    public async Task TrainingData_RefusesToStart_WhenThePlanLacksAModule_AndShowsProgressWhileItRuns()
+    {
+        OperationsWebTestHost productionHost = _host;
+        _host = await OperationsWebTestHost.StartAsync(_database.ConnectionString, "Staging");
+        _host.Devices.AutoApprove = true;
+        _host.Draw.Picks = true;
+
+        try
+        {
+            Guid tenant = NewTenant("hdl", "Harbour Demo Logistics");
+            (CookieClient owner, string _) = await OwnerWithKeyAsync("hdl");
+            using CookieClient _owner = owner;
+            _host.Platform.Portals["hdl"] = _host.Platform.Portals["hdl"] with { Training = true };
+            _host.Services.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>().Remove("vixly:training-gate:" + tenant.ToString("N"));
+            const string Path = "/staff/settings/training-data";
+
+            // Door pickup missing from the plan (owner, 2026-12-10): said in words, nothing to press, nothing emptied.
+            _host.Features.Tenants[tenant] = OperationsPlanFeatures.All with { ModulesOff = new HashSet<string>(StringComparer.Ordinal) { OperationsPlanModules.DoorPickup } };
+            (HttpResponseMessage _, string page) = await owner.GetAsync(Path);
+            Assert.Contains("data-training-missing", page, StringComparison.Ordinal);
+            Assert.DoesNotContain(Path + "/load", page, StringComparison.Ordinal);
+            OperationsTrainingDesk desk = _host.Services.GetRequiredService<OperationsTrainingDesk>();
+            Assert.Equal(new[] { OperationsPlanModules.DoorPickup }, await desk.MissingAsync(tenant, CancellationToken.None));
+            Assert.Null(desk.Last(tenant));
+
+            // Nothing running: no progress to show.
+            Assert.Equal(HttpStatusCode.NotFound, (await owner.GetAsync(Path + "/progress")).Response.StatusCode);
+
+            // What a load that stopped part way leaves (owner, 2026-12-10, staging): the branch, the warehouse and its shelf A-01, no customer yet.
+            await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+            {
+                scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+                OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+                Vixly.Operations.Domain.Locations.OperationsBranch branch = Vixly.Operations.Domain.Locations.OperationsBranch.Create(tenant,
+                    new Vixly.Operations.Domain.Locations.OperationsLocationDetails("USA", "United States",
+                        Vixly.Operations.Domain.Locations.OperationsPostalAddress.Create("2100 SW 45th St", null, "Fort Lauderdale", "FL", "33312", "US"), null, null, null, true),
+                    "US", Vixly.Operations.Domain.Locations.OperationsBranchLegal.None, DateTimeOffset.UtcNow);
+                Vixly.Operations.Domain.Locations.OperationsWarehouse fll = Vixly.Operations.Domain.Locations.OperationsWarehouse.Create(tenant, branch.Id,
+                    new Vixly.Operations.Domain.Locations.OperationsLocationDetails("FLL", "Fort Lauderdale warehouse",
+                        Vixly.Operations.Domain.Locations.OperationsPostalAddress.Create("2100 SW 45th St", null, "Fort Lauderdale", "FL", "33312", "US"), null, null, null, true),
+                    Vixly.Operations.Domain.Locations.OperationsWarehouseRoles.Receiving | Vixly.Operations.Domain.Locations.OperationsWarehouseRoles.Storage, true, DateTimeOffset.UtcNow);
+                context.Add(branch);
+                context.Add(fll);
+                context.Add(Vixly.Operations.Domain.Receiving.OperationsStorageLocation.Create(tenant, fll.Id, "A-01", Vixly.Operations.Domain.Receiving.OperationsStorageZone.Storage, DateTimeOffset.UtcNow));
+                await context.SaveChangesAsync();
+            }
+
+            // With every module, the load starts (emptying those leftovers first), and the progress answers in plain JSON until it ends.
+            _host.Features.Tenants.Remove(tenant);
+            (HttpResponseMessage _, string ready) = await owner.GetAsync(Path);
+            Assert.DoesNotContain("data-training-missing", ready, StringComparison.Ordinal);
+            await owner.PostAsync(Path + "/load", ready);
+            (HttpResponseMessage response, string json) = await owner.GetAsync(Path + "/progress");
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            using (System.Text.Json.JsonDocument progress = System.Text.Json.JsonDocument.Parse(json))
+            {
+                Assert.InRange(progress.RootElement.GetProperty("percent").GetInt32(), 0, 100);
+                Assert.False(string.IsNullOrEmpty(progress.RootElement.GetProperty("label").GetString()));
+            }
+
+            await desk.Last(tenant)!.Work;
+            Assert.True(desk.Last(tenant)!.StoppedAt is null, desk.Last(tenant)!.StoppedAt + ": " + desk.Last(tenant)!.StoppedCode);
+            (HttpResponseMessage _, string end) = await owner.GetAsync(Path + "/progress");
+            using (System.Text.Json.JsonDocument finished = System.Text.Json.JsonDocument.Parse(end))
+            {
+                Assert.False(finished.RootElement.GetProperty("running").GetBoolean());
+                Assert.Equal(100, finished.RootElement.GetProperty("percent").GetInt32());
+            }
         }
         finally
         {

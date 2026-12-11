@@ -16,14 +16,16 @@ IMPORTANT NOTES:
 - Styles in ops-prices.css (loaded by ChargesPage)
 =========================================================
 *@
-<details class="ops-prices__list">
+<details class="ops-prices__list" data-active="@Row.Card.IsActive">
     <summary>
         <span class="ops-prices__service">@T["ui.services.name." + Row.Card.ServiceCode]</span>
         <span class="ops-prices__route">@(Row.OriginName ?? T["ui.charges.route.any_origin"].Value) → @(Row.DestinationName ?? T["ui.charges.route.any_destination"].Value)</span>
-        <span class="ops-prices__who">@(Row.CustomerCode is null ? T["ui.charges.standard"].Value : Row.CustomerCode + " " + Row.CustomerName)</span>
-        <span class="ops-prices__tag">@T["ui.charges.customs." + Row.Card.Customs]</span>
-        @if (Row.Card.Published && Row.Card.CustomerId is null) { <span class="vx-badge vx-badge--invited">@T["ui.prices.published"]</span> }
-        @if (!Row.Card.IsActive) { <span class="vx-badge vx-badge--suspended">@T["ui.charges.not_in_use"]</span> }
+        <span class="ops-prices__meta">
+            <span class="ops-prices__who @(Row.CustomerCode is not null ? "ops-prices__who--customer" : null)">@(Row.CustomerCode is null ? T["ui.charges.standard"].Value : Row.CustomerCode + " " + Row.CustomerName)</span>
+            <span class="ops-prices__tag">@T["ui.charges.customs." + Row.Card.Customs]</span>
+            @if (Row.Card.Published && Row.Card.CustomerId is null) { <span class="vx-badge vx-badge--invited">@T["ui.prices.published"]</span> }
+            @if (!Row.Card.IsActive) { <span class="vx-badge vx-badge--suspended">@T["ui.charges.not_in_use"]</span> }
+        </span>
         @if (Today is { } today && today.Bands.Count > 0)
         {
             <span class="ops-prices__first">@OperationsChargeWords.Band(T, today.Bands[0], Unit, Currency)@(today.Bands.Count > 1 ? " …" : null)</span>

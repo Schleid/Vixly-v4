@@ -24,6 +24,9 @@ internal sealed class OperationsCardChargeConfiguration : IEntityTypeConfigurati
         builder.ToTable("CardCharges");
         builder.HasKey(charge => charge.Id);
         builder.Property<byte[]>("RowVersion").IsRowVersion();
+        // Owner, 2026-12-03 (legal package 7b): the Zelle terms version accepted and the fingerprint of the text shown.
+        builder.Property(charge => charge.ZelleTermsVersion).HasMaxLength(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsLimits.VersionMaxLength);
+        builder.Property(charge => charge.ZelleTermsSha256).HasMaxLength(64).IsUnicode(false);
         builder.Property(charge => charge.Amount).HasPrecision(14, 2);
         builder.Property(charge => charge.CurrencyCode).HasMaxLength(3).IsUnicode(false).IsRequired();
         builder.Property(charge => charge.CheckoutSessionId).HasMaxLength(255).IsUnicode(false);

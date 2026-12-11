@@ -42,6 +42,7 @@ public sealed class OperationsTenantSettings : OperationsEntity
     private OperationsTenantSettings(Guid tenantId, DateTimeOffset createdUtc)
         : base(tenantId, createdUtc)
     {
+        PrivacyBeforeSignUp = true;
         CurrencyCode = DefaultCurrency;
         WeightUnit = OperationsWeightUnit.Kilogram;
         DimensionUnit = OperationsDimensionUnit.Centimetre;
@@ -233,7 +234,7 @@ public sealed class OperationsTenantSettings : OperationsEntity
 
     public void ChangeTextNotices(Vixly.Operations.Domain.Texts.OperationsTextNotices notices, DateTimeOffset utcNow)
     {
-        const Vixly.Operations.Domain.Texts.OperationsTextNotices all = (Vixly.Operations.Domain.Texts.OperationsTextNotices)511;
+        const Vixly.Operations.Domain.Texts.OperationsTextNotices all = (Vixly.Operations.Domain.Texts.OperationsTextNotices)1023;
         TextNotices = notices & all;
         MarkAsModified(utcNow);
     }
@@ -438,6 +439,16 @@ public sealed class OperationsTenantSettings : OperationsEntity
         MarkAsModified(utcNow);
     }
 
+    // Owner, 2026-12-03 (legal package 7b): the Zelle terms are written and published under Terms and privacy; the version in effect is copied here,
+    // where the payment panels, the customer screen and the portal read it.
+    public void UseZelleTerms(string? termsEn, string? termsFr, string? termsEs, DateTimeOffset utcNow)
+    {
+        Shared.Kernel.Errors.Error invalid = Vixly.Operations.Domain.Billing.OperationsPaymentErrors.TextInvalid;
+        string? Long(string? value) => Vixly.Operations.Domain.Billing.OperationsBillingLimits.Text(value, Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsLimits.ZelleBodyMaxLength, invalid);
+        (ZelleTermsEn, ZelleTermsFr, ZelleTermsEs) = (Long(termsEn), Long(termsFr), Long(termsEs));
+        MarkAsModified(utcNow);
+    }
+
     public void ChangeZelle(string? tag, string? contact, string? name, string? termsEn, string? termsFr, string? termsEs, DateTimeOffset utcNow)
     {
         Shared.Kernel.Errors.Error invalid = Vixly.Operations.Domain.Billing.OperationsPaymentErrors.TextInvalid;
@@ -629,6 +640,62 @@ public sealed class OperationsTenantSettings : OperationsEntity
 
     public decimal? DestinationStorageFeePerDay { get; private set; }
 
+    // Owner, 2026-12-03 (email check E-2d): the days of the four reminders for packages waiting for the customer's answer
+    // and shipments waiting at the pickup counter, the last one the final notice. Stored as "7,14,21,25".
+    // Owner, 2026-12-03 (company policy, industry standard): customers sign up only once the company's privacy notice is published.
+    // On for a new company; an existing company keeps it off until the Owner turns it on (no sign-up closed overnight).
+    public bool PrivacyBeforeSignUp { get; private set; }
+
+    // Owner, 2026-12-03: days the company gives itself to answer a person's data request (Legal: 30 by default).
+    public int DataRequestDays { get; private set; } = Vixly.Operations.Domain.Legal.OperationsLegalLimits.DefaultAnswerDays;
+
+    public void ChangeLegal(bool privacyBeforeSignUp, int dataRequestDays, DateTimeOffset utcNow)
+    {
+        if (dataRequestDays < 1 || dataRequestDays > Vixly.Operations.Domain.Legal.OperationsLegalLimits.MaxAnswerDays)
+        {
+            throw new DomainException(Vixly.Operations.Domain.Legal.OperationsPrivacyErrors.AnswerDaysInvalid);
+        }
+
+        PrivacyBeforeSignUp = privacyBeforeSignUp;
+        DataRequestDays = dataRequestDays;
+        MarkAsModified(utcNow);
+    }
+
+    // Owner, 2026-12-03 (keeping data): months each kind of data is kept; empty means kept until the company chooses.
+    public int? KeepClosedAccountsMonths { get; private set; }
+
+    public int? KeepPhotosMonths { get; private set; }
+
+    public int? KeepConversationsMonths { get; private set; }
+
+    public int? KeepTextLogMonths { get; private set; }
+
+    public bool KeepsAnyPeriod => KeepClosedAccountsMonths is not null || KeepPhotosMonths is not null || KeepConversationsMonths is not null || KeepTextLogMonths is not null;
+
+    public void ChangeRetention(int? closedAccounts, int? photos, int? conversations, int? textLog, DateTimeOffset utcNow)
+    {
+        if (new[] { closedAccounts, photos, conversations, textLog }.Any(months => months is < 1 or > Vixly.Operations.Domain.Legal.OperationsLegalLimits.MaxKeepMonths))
+        {
+            throw new DomainException(Vixly.Operations.Domain.Legal.OperationsPrivacyErrors.KeepMonthsInvalid);
+        }
+
+        (KeepClosedAccountsMonths, KeepPhotosMonths, KeepConversationsMonths, KeepTextLogMonths) = (closedAccounts, photos, conversations, textLog);
+        MarkAsModified(utcNow);
+    }
+
+    public string ReminderDaysText { get; private set; } = Vixly.Operations.Domain.Holds.OperationsHoldLimits.DefaultReminderDaysText;
+
+    public IReadOnlyList<int> ReminderDays =>
+        Vixly.Operations.Domain.Holds.OperationsHoldLimits.ParseReminderDays(ReminderDaysText) ?? Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderDays;
+
+    public void ChangeReminderDays(string? days, DateTimeOffset utcNow)
+    {
+        int[] parsed = Vixly.Operations.Domain.Holds.OperationsHoldLimits.ParseReminderDays(days)
+            ?? throw new DomainException(OperationsSettingsErrors.ReminderDaysInvalid);
+        ReminderDaysText = string.Join(",", parsed.Select(day => day.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        MarkAsModified(utcNow);
+    }
+
     public void ChangePickup(Vixly.Operations.Domain.Pickup.OperationsPickupProofs proofs, bool charges, bool storage, int freeDays, decimal? feePerDay, DateTimeOffset utcNow)
     {
         if ((proofs & ~Vixly.Operations.Domain.Pickup.OperationsPickupProofs.All) != 0 || freeDays is < 0 or > 365 || feePerDay is < 0m or > 10_000m
@@ -664,6 +731,36 @@ public sealed class OperationsTenantSettings : OperationsEntity
         }
 
         (DeliveryRecording, CashOnDelivery, DeliveryTries, AfterFailedDelivery, DeliveryProofs, DeliveryEmails) = (recording, cashOnDelivery, tries, afterFailed, proofs, emails);
+        MarkAsModified(utcNow);
+    }
+
+    // Driver and customer apps (2026-12-10, A-3, A-13, A-14): the customer is told once when the driver is about N minutes from their stop (deliveries and pickups).
+    public const int DriverNearbyMinutesMin = 2;
+
+    public const int DriverNearbyMinutesMax = 30;
+
+    public bool DriverNearby { get; private set; } = true;
+
+    public int DriverNearbyMinutes { get; private set; } = 5;
+
+    // By text the notice also goes by email (A-14 "both"); whether it goes by text at all is the text notice DriverNearby, under Settings → Text messages.
+    public bool DriverNearbyAlsoEmail { get; private set; }
+
+    public Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel DriverNearbyChannel =>
+        !TextNotices.HasFlag(Vixly.Operations.Domain.Texts.OperationsTextNotices.DriverNearby) ? Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel.Email
+        : DriverNearbyAlsoEmail ? Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel.Both : Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel.Text;
+
+    public void ChangeDriverNearby(bool on, int minutes, Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel channel, DateTimeOffset utcNow)
+    {
+        if (minutes is < DriverNearbyMinutesMin or > DriverNearbyMinutesMax || !Enum.IsDefined(channel))
+        {
+            throw new DomainException(Vixly.Operations.Domain.Delivery.OperationsDeliveryErrors.SettingsInvalid);
+        }
+
+        (DriverNearby, DriverNearbyMinutes, DriverNearbyAlsoEmail) = (on, minutes, channel == Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel.Both);
+        TextNotices = channel == Vixly.Operations.Domain.Delivery.OperationsDriverNearbyChannel.Email
+            ? TextNotices & ~Vixly.Operations.Domain.Texts.OperationsTextNotices.DriverNearby
+            : TextNotices | Vixly.Operations.Domain.Texts.OperationsTextNotices.DriverNearby;
         MarkAsModified(utcNow);
     }
 

@@ -56,6 +56,8 @@ public static class PlatformTenantLimits
 
     public const int IpAddressMaxLength = 45;
 
+    public const int UserAgentMaxLength = 400;
+
     public const int MaxVerificationSendsPerHour = 3;
 
     public static readonly TimeSpan PendingSlugHold = TimeSpan.FromHours(24);

@@ -1,0 +1,30 @@
+﻿@*
+=========================================================
+FILE: ComplianceMessages.razor
+
+PURPOSE:
+The success and refusal messages of the legal workspace pages (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Shared markup; the page passes its state
+=========================================================
+*@
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+@if (DoneKey is { } done)
+{
+    <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+}
+@if (Error is not null)
+{
+    <VxMessage Type="VxMessageType.Error">@Errors.Describe(Error)</VxMessage>
+}
+
+@code {
+    [Parameter]
+    public string? DoneKey { get; set; }
+
+    [Parameter]
+    public Vixly.Shared.Kernel.Errors.Error? Error { get; set; }
+}

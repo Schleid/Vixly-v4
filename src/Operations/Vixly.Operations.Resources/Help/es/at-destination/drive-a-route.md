@@ -11,9 +11,10 @@ related: [workspace-at-a-glance]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DrivePage.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopForms.razor
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/StopWayLinks.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DriveQueueText.razor
   - src/Operations/Vixly.Operations.Web/Endpoints/OperationsDeliveryEndpoints.cs
-updated: 2026-11-11
+updated: 2026-12-10
 review: needs-review
 ---
 
@@ -21,7 +22,7 @@ Sus rutas muestran entregas asignadas por {brandName}. Registre el resultado rea
 
 ## Pasos
 1. Abra **Mis rutas** y su ruta. Revise paradas e importes que cobrar antes de salir.
-2. En el domicilio, compare destinatario y etiquetas con el registro.
+2. Use **Cómo llegar** para abrir la parada en su aplicación de mapas. En el domicilio, compare destinatario y etiquetas con el registro. Si la parada no estaba en el mapa, **Ubicar en el mapa**, luego **Usar mi ubicación** en la puerta y **Guardar la ubicación**.
 3. Para entregar, introduzca **Recibido por** y los códigos, identificación, foto y firma solicitados.
 4. Cobre exactamente el efectivo mostrado cuando corresponda. Si no pueden pagar, registre una visita fallida con el motivo correcto.
 5. Elija **Registrar como entregado** solo después de entregar, o **Registrar como no entregado** con el motivo real.

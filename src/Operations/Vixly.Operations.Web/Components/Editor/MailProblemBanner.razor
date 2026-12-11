@@ -1,0 +1,46 @@
+﻿@*
+=========================================================
+FILE: MailProblemBanner.razor
+
+PURPOSE:
+The notice that the company's own mail server is not working and its emails wait (owner, 2026-12-03), on every staff page.
+
+RESPONSIBILITIES:
+- Say since when, and that customers cannot get sign-up or password emails meanwhile; link to Settings → Email
+
+IMPORTANT NOTES:
+- Only for those who can change settings (hidden for everyone else)
+- The state is kept one minute per company: never a database read per page beyond that
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+@inject IHttpContextAccessor Http
+@using Microsoft.Extensions.Caching.Memory
+@inject IMemoryCache Cache
+@inject Vixly.Operations.Application.Ports.IOperationsCompanyMailRepository Mail
+@inherits OperationsAllowedComponent
+
+@if (_since is { } since && Can(Vixly.Operations.Domain.Access.OperationsPermissions.SettingsEdit))
+{
+    <p class="ops-editor__alert" role="status" data-mail-problem>@VixlyText.Format(T, "ui.email_settings.banner", "since",
+        since.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " UTC") <a href="/staff/settings/email">@T["ui.email_settings.banner_link"]</a></p>
+}
+
+@code {
+    private DateTimeOffset? _since;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (Http.HttpContext is { } http && Vixly.Operations.Web.Tenancy.OperationsTenantMiddleware.Host(http)?.TenantId is { } tenantId)
+        {
+            _since = await Cache.GetOrCreateAsync("ops.mail.problem:" + tenantId, async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
+                return await Mail.GetAsync(http.RequestAborted) is { State: Vixly.Operations.Domain.Mail.OperationsCompanyMailState.Problem } mail ? mail.StateUtc : (DateTimeOffset?)null;
+            });
+        }
+    }
+}

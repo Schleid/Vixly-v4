@@ -58,17 +58,21 @@ IMPORTANT NOTES:
     }
     @if (CanManage)
     {
-        <form method="post" action="/staff/insurance/policies/@Policy.Id/documents" enctype="multipart/form-data" class="ops-inline-action-bar" style="margin-top: 1rem; padding: 0.75rem; background: var(--vx-color-surface-sunken, #f8fafc); border: 1px solid var(--vx-color-border, #e2e8f0); border-radius: 0.375rem;">
+        <form method="post" action="/staff/insurance/policies/@Policy.Id/documents" enctype="multipart/form-data" class="ops-policy-upload-form">
             <AntiforgeryToken />
-            <label class="ops-inline-action-bar__label">
-                <span>@T["ui.insurance_module.document_kind"]</span>
-            </label>
-            <select name="kind" aria-label="@T["ui.insurance_module.document_kind"]" class="ops-inline-action-bar__select" style="min-width: 12rem;">
-                @foreach (string kind in OperationsPolicyDocument.Kinds) { <option value="@kind">@T["ui.insurance_module.document." + kind]</option> }
-            </select>
-            <input type="file" name="document" accept="application/pdf,image/png,image/jpeg" required style="font-size: 0.8125rem;" />
-            <button type="submit" class="vx-button vx-button--primary">@T["ui.insurance_module.upload"]</button>
-            <p class="ops-editor__hint" style="width: 100%; margin: 0.35rem 0 0 0;">@T["ui.insurance_module.upload_hint"]</p>
+            <div class="ops-policy-upload-row">
+                <label class="ops-policy-field">
+                    <span>@T["ui.insurance_module.document_kind"]</span>
+                    <select name="kind" aria-label="@T["ui.insurance_module.document_kind"]">
+                        @foreach (string kind in OperationsPolicyDocument.Kinds) { <option value="@kind">@T["ui.insurance_module.document." + kind]</option> }
+                    </select>
+                </label>
+                <div class="ops-policy-upload-file">
+                    <input type="file" name="document" accept="application/pdf,image/png,image/jpeg" required class="ops-policy-file-input" />
+                </div>
+                <button type="submit" class="vx-button vx-button--primary ops-policy-upload-btn">@T["ui.insurance_module.upload"]</button>
+            </div>
+            <p class="ops-editor__hint">@T["ui.insurance_module.upload_hint"]</p>
         </form>
     }
 </section>

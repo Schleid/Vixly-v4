@@ -31,4 +31,7 @@ public sealed class OperationsTicketMessage
     public string Text { get; private set; }
 
     public DateTimeOffset SentUtc { get; private set; }
+
+    // Owner, 2026-12-03 (keeping data): the words go, the line stays.
+    internal void Forget() => Text = Vixly.Operations.Domain.Legal.OperationsLegalLimits.Removed;
 }

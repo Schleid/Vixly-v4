@@ -69,4 +69,7 @@ public static class OperationsLocationErrors
     public static Error TaxNumberTooLong { get; } = Error.Create("ops.locations.tax_number_too_long", ("maxLength", OperationsBranch.TaxNumberMaxLength));
 
     public static Error LegalNotesTooLong { get; } = Error.Create("ops.locations.legal_notes_too_long", ("maxLength", OperationsBranch.LegalNotesMaxLength));
+
+    // Driver and customer apps (2026-12-10): a place that is not on Earth.
+    public static Error PlaceInvalid { get; } = Error.Create("ops.locations.place_invalid");
 }

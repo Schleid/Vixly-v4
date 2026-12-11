@@ -23,7 +23,9 @@ public sealed record OperationsBillingView(
     IReadOnlyList<OperationsPlanOption>? Plans = null,
     IReadOnlyList<OperationsDevice>? Devices = null,
     OperationsDeviceSeats? Seats = null,
-    bool PasswordConfirms = false)
+    bool PasswordConfirms = false,
+    OperationsPayments? Payments = null,
+    bool IsOwner = false)
 {
     // Owner, 2026-11-19 (P-2): the change invoice to pay while a change waits for payment (the newest unpaid one asked since).
     public OperationsInvoice? WaitingInvoice => Subscription?.Pending is { } pending

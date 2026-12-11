@@ -67,6 +67,6 @@ public sealed class GetOperationsPickupSettingsUseCase
 
         OperationsTenantSettings settings = await _settings.FindAsync(cancellationToken) ?? OperationsTenantSettings.CreateDefault(context.RequiredTenantId, _timeProvider.GetUtcNow());
         return GetOperationsPickupSettingsResponse.Success(settings.PickupProofs, settings.DestinationCharges, settings.DestinationStorage, settings.DestinationStorageFreeDays,
-            settings.DestinationStorageFeePerDay, settings.CurrencyCode, access!.Has(OperationsPermissions.SettingsEdit));
+            settings.DestinationStorageFeePerDay, settings.CurrencyCode, access!.Has(OperationsPermissions.SettingsEdit), string.Join(", ", settings.ReminderDays));
     }
 }

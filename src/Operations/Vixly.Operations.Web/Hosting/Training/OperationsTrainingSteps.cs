@@ -77,17 +77,21 @@ public sealed class OperationsTrainingSteps
 
     private readonly Dictionary<string, Guid> _sessions = new(StringComparer.Ordinal);
 
-    public OperationsTrainingSteps(IServiceScopeFactory scopes, TimeProvider clock, Guid tenantId, string slug)
+    public OperationsTrainingSteps(IServiceScopeFactory scopes, TimeProvider clock, Guid tenantId, string slug, string? website = null)
     {
         _scopes = scopes ?? throw new ArgumentNullException(nameof(scopes));
         _clock = clock ?? throw new ArgumentNullException(nameof(clock));
         Tenant = tenantId;
         Slug = slug ?? throw new ArgumentNullException(nameof(slug));
+        Website = string.IsNullOrWhiteSpace(website) ? null : website.Trim();
     }
 
     public Guid Tenant { get; }
 
     public string Slug { get; }
+
+    // The company's own address, as the administrator who started the load reached it: the starting texts name it (owner, 2026-12-03).
+    public string? Website { get; }
 
     public DateTimeOffset UtcNow => _clock.GetUtcNow();
 
@@ -133,6 +137,26 @@ public sealed class OperationsTrainingSteps
         });
 
     public Guid Person(string key) => _people[key];
+
+    // A partner's agent at the warehouse the partner runs (Slice 7 step 4): no role of the company, the partner's rights only, and no password anybody is told (T-7).
+    public Task<Guid> PartnerAgentAsync(string key, string name, Guid warehouse, CancellationToken ct) =>
+        WithAsync(async services =>
+        {
+            EmailAddress email = EmailAddress.Create(key + "@" + Domain);
+            IOperationsUserRepository users = services.GetRequiredService<IOperationsUserRepository>();
+            DateTimeOffset utcNow = _clock.GetUtcNow();
+
+            if (await users.FindByEmailAsync(email, ct) is { } existing)
+            {
+                return _people[key] = existing.Id;
+            }
+
+            OperationsUser user = OperationsUser.InvitePartnerAgent(Tenant, name, email, LanguageCode.En, warehouse, utcNow);
+            user.AcceptInvitation(services.GetRequiredService<IOperationsPasswordHasher>().Hash(Secret()), utcNow);
+            users.Add(user);
+            Ok(await services.GetRequiredService<IOperationsUnitOfWork>().SaveChangesAsync(ct), null, "partner agent " + key);
+            return _people[key] = user.Id;
+        });
 
     // A company's own role on top of the standard one (for example who may send company shipments).
     public Task ExtraRoleAsync(string key, string name, IReadOnlyList<string> permissions, CancellationToken ct) =>

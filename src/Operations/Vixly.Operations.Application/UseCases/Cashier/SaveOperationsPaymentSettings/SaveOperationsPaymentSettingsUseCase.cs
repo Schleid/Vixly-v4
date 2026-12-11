@@ -114,7 +114,8 @@ public sealed class SaveOperationsPaymentSettingsUseCase
 
         try
         {
-            settings.ChangeZelle(request.ZelleTag, request.ZelleContact, request.ZelleName, request.ZelleTermsEn, request.ZelleTermsFr, request.ZelleTermsEs, utcNow);
+            // Owner, 2026-12-03 (legal package 7b): the Zelle terms are published under Terms and privacy; the version in effect stays as it is.
+            settings.ChangeZelle(request.ZelleTag, request.ZelleContact, request.ZelleName, settings.ZelleTermsEn, settings.ZelleTermsFr, settings.ZelleTermsEs, utcNow);
             settings.ChangePayments(request.Cash, request.Zelle, request.Cheque, request.BankTransfer, request.Other1, request.Other2, request.Other3, utcNow);
             settings.ChangePortal(request.PortalZelle, request.PortalBankTransfer, request.PortalCard, request.BankTransferInstructionsEn, request.BankTransferInstructionsFr,
                 request.BankTransferInstructionsEs, utcNow);

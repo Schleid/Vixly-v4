@@ -131,6 +131,12 @@ public sealed class ProjectDependencyRulesTests
             return reference => reference == "Vixly.PrintHelper.Core";
         }
 
+        // Driver and customer apps design 2026-12-10, section 13: the shared driver app (Vixly Print merged in) adds nothing else of Vixly either.
+        if (project == "Vixly.DriverApp")
+        {
+            return reference => reference == "Vixly.PrintHelper.Core";
+        }
+
         if (project == "Vixly.Public.Web")
         {
             return reference => reference == "Vixly.Contracts.Platform" || reference == SharedUi

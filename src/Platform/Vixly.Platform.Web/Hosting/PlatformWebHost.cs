@@ -149,6 +149,7 @@ public static class PlatformWebHost
         app.MapPlatformAuthEndpoints();
         app.MapPlatformBillingEndpoints();
         app.MapPlatformLegalEndpoints();
+        app.MapPlatformUsageEndpoints();
         app.MapPlatformTenantChangeEndpoints();
         // Any method: a failed form post comes back here as a post (2026-10-18).
         app.MapVixlyErrorPage(

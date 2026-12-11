@@ -38,12 +38,6 @@ public sealed class SaveOperationsPaymentSettingsRequest
 
     public string? ZelleName { get; init; }
 
-    public string? ZelleTermsEn { get; init; }
-
-    public string? ZelleTermsFr { get; init; }
-
-    public string? ZelleTermsEs { get; init; }
-
     // A new QR picture (PNG or JPEG, at most 1 MB); none keeps the current one.
     public byte[]? ZelleQr { get; init; }
 

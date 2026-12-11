@@ -72,6 +72,15 @@ IMPORTANT NOTES:
             </section>
         </div>
 
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="pickup-reminders-title" data-reminder-days>
+            <h3 id="pickup-reminders-title">@T["ui.pickup_settings.reminders_title"]</h3>
+            <label>
+                <span class="ops-label-text">@T["ui.pickup_settings.reminder_days"]</span>
+                <input name="reminderDays" type="text" inputmode="numeric" maxlength="40" value="@ReminderDays" required disabled="@(!CanEdit)" />
+            </label>
+            <p class="ops-editor__hint">@T["ui.pickup_settings.reminder_days_hint"]</p>
+        </section>
+
         @if (CanEdit)
         {
             <div style="margin-top: 1rem; display: flex; justify-content: flex-start;">
@@ -97,6 +106,8 @@ IMPORTANT NOTES:
     [Parameter] public string CurrencyCode { get; set; } = string.Empty;
 
     [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string ReminderDays { get; set; } = string.Empty;
 
     [Parameter] public string? Error { get; set; }
 

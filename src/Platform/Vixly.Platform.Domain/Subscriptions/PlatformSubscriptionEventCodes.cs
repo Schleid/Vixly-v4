@@ -66,6 +66,7 @@ public static class PlatformSubscriptionEventCodes
     public const string ChargeAdded = "platform.subscription_history.charge_added";
     public const string ChargeCancelled = "platform.subscription_history.charge_cancelled";
     public const string SetupFeeChanged = "platform.subscription_history.setup_fee_changed";
+    public const string MovedToNewestVersion = "platform.subscription_history.moved_to_newest_version";
     public const string PastDue = "platform.subscription_history.past_due";
     public const string InvoicePaid = "platform.subscription_history.invoice_paid";
     public const string BlockedForNonPayment = "platform.subscription_history.blocked_for_non_payment";

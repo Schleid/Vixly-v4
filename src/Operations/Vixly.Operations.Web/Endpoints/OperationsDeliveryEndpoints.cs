@@ -9,6 +9,7 @@ using Vixly.Operations.Application.UseCases.Delivery.GetOperationsDeliveries;
 using Vixly.Operations.Application.UseCases.Delivery.GetOperationsDeliveryRoute;
 using Vixly.Operations.Application.UseCases.Delivery.GetOperationsDeliverySettings;
 using Vixly.Operations.Application.UseCases.Delivery.GetOperationsRunSheet;
+using Vixly.Operations.Application.UseCases.Delivery.PlaceOperationsDeliveryStop;
 using Vixly.Operations.Application.UseCases.Delivery.PlanOperationsDeliveryRoute;
 using Vixly.Operations.Application.UseCases.Delivery.RecordOperationsDeliveryStop;
 using Vixly.Operations.Application.UseCases.Delivery.ReturnOperationsDeliveryParcel;
@@ -114,7 +115,7 @@ public static class OperationsDeliveryEndpoints
 
         staff.MapGet("/delivery/routes/{routeId:guid}", async (HttpContext http, Guid routeId, string? done, GetOperationsDeliveryRouteUseCase get, GetOperationsSignInBrandUseCase brand,
             OperationsErrorText errors, IStringLocalizer<OperationsText> texts) =>
-            await RouteAsync(http, routeId, null, done is "planned" or "changed" or "started" or "recorded" or "settled" or "cancelled" ? texts["ui.delivery.done." + done].Value : null, get, brand,
+            await RouteAsync(http, routeId, null, done is "planned" or "changed" or "ordered" or "placed" or "started" or "recorded" or "settled" or "cancelled" ? texts["ui.delivery.done." + done].Value : null, get, brand,
                 errors));
 
         staff.MapGet("/delivery/routes/{routeId:guid}/sheet", async (HttpContext http, Guid routeId, GetOperationsRunSheetUseCase sheet) =>
@@ -136,9 +137,51 @@ public static class OperationsDeliveryEndpoints
                 AddPickupIds = action == "add" ? Ids(form["pickups"]) : Array.Empty<Guid>(),
                 RemoveStopId = action == "remove" ? stop : null,
                 MoveStopId = action is "up" or "down" ? stop : null,
-                Up = action == "up"
+                Up = action == "up",
+                Order = action == "order"
             }, http.RequestAborted);
-            return Step(routeId, "changed", response.Error) ?? await RouteAsync(http, routeId, response.Error, null, get, brand, errors);
+            return Step(routeId, action == "order" ? "ordered" : "changed", response.Error) ?? await RouteAsync(http, routeId, response.Error, null, get, brand, errors);
+        });
+
+        // Driver app (2026-12-10, section 13.3): the phone's push token for the person signed in, and forgetting it at sign-out.
+        staff.MapPost("/app/push", async (HttpContext http, [FromForm] string? token, [FromForm] string? platform,
+            Vixly.Operations.Application.UseCases.Account.RegisterMyOperationsPushToken.RegisterMyOperationsPushTokenUseCase register) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Json(new { ok = (await register.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Account.RegisterMyOperationsPushToken.RegisterMyOperationsPushTokenRequest { Token = token, Platform = platform },
+                http.RequestAborted)).Succeeded });
+        });
+
+        staff.MapPost("/app/push/forget", async (HttpContext http, [FromForm] string? token,
+            Vixly.Operations.Application.UseCases.Account.ForgetMyOperationsPushToken.ForgetMyOperationsPushTokenUseCase forget) =>
+        {
+            http.Response.Headers.CacheControl = "no-store";
+            return Results.Json(new { ok = (await forget.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new Vixly.Operations.Application.UseCases.Account.ForgetMyOperationsPushToken.ForgetMyOperationsPushTokenRequest { Token = token }, http.RequestAborted)).Succeeded });
+        });
+
+        // Driver and customer apps design 2026-12-10, section 4.1: put a stop on the map by hand.
+        staff.MapGet("/delivery/routes/{routeId:guid}/stops/{stopId:guid}/place", async (HttpContext http, Guid routeId, Guid stopId, GetOperationsDeliveryRouteUseCase get,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+            await PlaceAsync(http, routeId, stopId, null, null, null, get, brand, errors));
+
+        staff.MapPost("/delivery/routes/{routeId:guid}/stops/{stopId:guid}/place", async (HttpContext http, Guid routeId, Guid stopId, [FromForm] string? latitude,
+            [FromForm] string? longitude, PlaceOperationsDeliveryStopUseCase place, GetOperationsDeliveryRouteUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            if (!decimal.TryParse(latitude, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out decimal lat)
+                || !decimal.TryParse(longitude, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out decimal lng))
+            {
+                return await PlaceAsync(http, routeId, stopId, Vixly.Operations.Domain.Locations.OperationsLocationErrors.PlaceInvalid, null, null, get, brand, errors);
+            }
+
+            PlaceOperationsDeliveryStopResponse response = await place.ExecuteAsync(OperationsCurrentUser.Context(http), new PlaceOperationsDeliveryStopRequest
+            {
+                RouteId = routeId, StopId = stopId, Latitude = lat, Longitude = lng
+            }, http.RequestAborted);
+            return response.Succeeded
+                ? Results.Redirect("/staff/delivery/routes/" + routeId + "?done=placed#stop-" + stopId.ToString("N"))
+                : await PlaceAsync(http, routeId, stopId, response.Error, lat, lng, get, brand, errors);
         });
 
         staff.MapPost("/delivery/routes/{routeId:guid}/start", async (HttpContext http, Guid routeId, StartOperationsDeliveryRouteUseCase start, GetOperationsDeliveryRouteUseCase get,
@@ -211,7 +254,8 @@ public static class OperationsDeliveryEndpoints
                     Latitude = latitude,
                     Longitude = longitude,
                     AccuracyMeters = int.TryParse(form["accuracy"].ToString(), System.Globalization.NumberStyles.Integer, invariant, out int accuracy) ? accuracy : 0,
-                    TakenUtc = DateTimeOffset.TryParse(form["at"].ToString(), invariant, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTimeOffset at) ? at : null
+                    TakenUtc = DateTimeOffset.TryParse(form["at"].ToString(), invariant, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTimeOffset at) ? at : null,
+                    PortalSlug = OperationsStaffResults.PortalSlug(http)
                 }, http.RequestAborted);
 
             // Not the driver, or the route is back: the phone stops sending.
@@ -263,6 +307,21 @@ public static class OperationsDeliveryEndpoints
         staff.MapGet("/settings/delivery", async (HttpContext http, string? done, GetOperationsDeliverySettingsUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors,
             IStringLocalizer<OperationsText> texts) =>
             await SettingsAsync(http, null, done == "1" ? texts["ui.staff.done.saved"].Value : null, get, brand, errors));
+
+        // Driver and customer apps (2026-12-10, A-13, A-14): the "driver is N minutes away" notice.
+        staff.MapPost("/settings/delivery/nearby", async (HttpContext http, [FromForm] string? on, [FromForm] string? minutes, [FromForm] string? channel,
+            Vixly.Operations.Application.UseCases.Delivery.SaveOperationsDriverNearbySettings.SaveOperationsDriverNearbySettingsUseCase save, GetOperationsDeliverySettingsUseCase get,
+            GetOperationsSignInBrandUseCase brand, OperationsErrorText errors) =>
+        {
+            Vixly.Operations.Application.UseCases.Delivery.SaveOperationsDriverNearbySettings.SaveOperationsDriverNearbySettingsResponse response = await save.ExecuteAsync(
+                OperationsCurrentUser.Context(http), new Vixly.Operations.Application.UseCases.Delivery.SaveOperationsDriverNearbySettings.SaveOperationsDriverNearbySettingsRequest
+                {
+                    On = on == "true",
+                    Minutes = int.TryParse(minutes, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int value) ? value : 0,
+                    Channel = Enum.TryParse(channel, false, out OperationsDriverNearbyChannel way) && Enum.IsDefined(way) ? way : 0
+                }, http.RequestAborted);
+            return response.Succeeded ? Results.Redirect("/staff/settings/delivery?done=1#nearby") : await SettingsAsync(http, response.Error, null, get, brand, errors);
+        });
 
         staff.MapPost("/settings/delivery", async (HttpContext http, SaveOperationsDeliverySettingsUseCase save, GetOperationsDeliverySettingsUseCase get, GetOperationsSignInBrandUseCase brand,
             OperationsErrorText errors) =>
@@ -478,6 +537,37 @@ public static class OperationsDeliveryEndpoints
         });
     }
 
+    private static async Task<IResult> PlaceAsync(HttpContext http, Guid routeId, Guid stopId, Error? error, decimal? latitude, decimal? longitude,
+        GetOperationsDeliveryRouteUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText errors)
+    {
+        GetOperationsDeliveryRouteResponse response = await get.ExecuteAsync(OperationsCurrentUser.Context(http), new GetOperationsDeliveryRouteRequest { RouteId = routeId }, http.RequestAborted);
+
+        // Hidden as well as refused: the planner until the route is settled, or its driver while it is out (the use case checks again).
+        if (!response.Succeeded || response.Stops.FirstOrDefault(item => item.Id == stopId) is not { } stop || stop.Status != OperationsStopStatus.Pending
+            || !(response.Planner ? response.Status is not (OperationsRouteStatus.Settled or OperationsRouteStatus.Cancelled) : response.Status == OperationsRouteStatus.Out))
+        {
+            return Results.NotFound();
+        }
+
+        // The driver's phone may give its own place at the door.
+        http.Items[Vixly.Shared.Hosting.VixlySecurityHeaders.PermissionsPolicyItem] = "camera=(), microphone=(), geolocation=(self), payment=()";
+        Vixly.Operations.Infrastructure.Maps.OperationsMapTiles tiles = http.RequestServices.GetRequiredService<Vixly.Operations.Infrastructure.Maps.OperationsMapTiles>();
+
+        return OperationsStaffResults.Page<DeliveryStopPlacePage>(http, new
+        {
+            Company = await OperationsStaffResults.CompanyAsync(http, brand),
+            MapAttribution = tiles.Enabled ? tiles.Attribution : null,
+            RouteId = routeId,
+            StopId = stopId,
+            stop.Number,
+            stop.AddressLine,
+            Latitude = latitude ?? stop.Latitude,
+            Longitude = longitude ?? stop.Longitude,
+            response.Planner,
+            Error = errors.Describe(error)
+        });
+    }
+
     private static async Task<IResult> SettingsAsync(HttpContext http, Error? error, string? info, GetOperationsDeliverySettingsUseCase get, GetOperationsSignInBrandUseCase brand,
         OperationsErrorText errors)
     {
@@ -492,6 +582,9 @@ public static class OperationsDeliveryEndpoints
             response.Proofs,
             response.Emails,
             response.CanEdit,
+            response.Nearby,
+            response.NearbyMinutes,
+            response.NearbyChannel,
             Error = errors.Describe(error ?? response.Error),
             Info = info
         });

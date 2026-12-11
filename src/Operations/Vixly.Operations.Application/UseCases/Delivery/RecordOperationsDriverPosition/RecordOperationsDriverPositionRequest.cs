@@ -23,4 +23,7 @@ public sealed class RecordOperationsDriverPositionRequest
     public int AccuracyMeters { get; init; }
 
     public DateTimeOffset? TakenUtc { get; init; }
+
+    // Driver and customer apps (2026-12-10): the portal the "driver is N minutes away" notice links to.
+    public string? PortalSlug { get; init; }
 }

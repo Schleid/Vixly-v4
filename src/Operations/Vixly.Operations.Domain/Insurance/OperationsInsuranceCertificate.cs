@@ -44,6 +44,21 @@ public sealed class OperationsInsuranceCertificate : OperationsEntity
 
     public DateTimeOffset AcceptedUtc { get; private set; }
 
+    // Owner, 2026-12-03 (legal package 7b): the insurance version accepted, the language shown and the fingerprint of its terms text.
+    // Certificates issued before 4.0.321 carry the version in effect on the acceptance date, marked inferred, with no language or fingerprint.
+    public Guid? TermsVersionId { get; private set; }
+
+    public string? TermsLanguage { get; private set; }
+
+    public string? TermsSha256 { get; private set; }
+
+    public bool TermsInferred { get; private set; }
+
+    public void RecordTerms(Guid? versionId, string? language, string? sha256)
+    {
+        (TermsVersionId, TermsLanguage, TermsSha256, TermsInferred) = (versionId, versionId is null ? null : language, versionId is null ? null : sha256, false);
+    }
+
     public OperationsCertificateStatus Status { get; private set; }
 
     public decimal? DeclaredValue { get; private set; }

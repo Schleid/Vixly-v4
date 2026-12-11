@@ -26,7 +26,8 @@ Los aranceles, impuestos y gastos de aduana en destino corren por su cuenta, sal
 
 ## 7. Almacenaje y paquetes abandonados
 - Los paquetes se guardan gratis {storage_days} días después de estar disponibles. Después se cobra almacenaje.
-- Un paquete no recogido ni pagado después de [[ número de días ]] días puede considerarse abandonado y devolverse, venderse o destruirse según la ley.
+[[ Opcional: conserve el punto siguiente solo si devuelve, vende o destruye los paquetes abandonados, y luego borre esta nota ]]
+- Un paquete no recogido ni pagado después de [[ número de días ]] días puede considerarse abandonado y devolverse, venderse o destruirse según la ley. Antes enviamos recordatorios y un último aviso.
 
 ## 8. Responsabilidad y seguro
 - Nuestra responsabilidad por pérdida o daño se limita a [[ importe por libra o kilogramo, o por paquete ]], salvo que haya contratado un seguro por el valor declarado.
@@ -39,10 +40,13 @@ Informe de un artículo perdido, dañado o faltante dentro de {claim_days} días
 ## 10. Sus datos
 Usamos su información para prestar nuestro servicio, como explica nuestro aviso de privacidad.
 
-## 11. Cambios en estas condiciones
+## 11. Avisos por correo, mensaje de texto y WhatsApp
+Enviamos avisos sobre su cuenta y sus envíos por correo, o por mensaje de texto o WhatsApp al número que nos da, según lo que elija en su cuenta. Puede cambiar esta elección en cualquier momento. Pueden aplicarse las tarifas de mensajes y datos de su operador. Cada aviso queda también en su cuenta.
+
+## 12. Cambios en estas condiciones
 Podemos cambiar estas condiciones. Le mostraremos la nueva versión en su próximo inicio de sesión y se aplica a los envíos reservados después de su fecha de vigencia.
 
-## 12. Ley aplicable y contacto
+## 13. Ley aplicable y contacto
 Estas condiciones se rigen por [[ la ley y los tribunales aplicables ]].
 
 Preguntas: {email} · {phone}

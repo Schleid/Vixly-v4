@@ -34,8 +34,11 @@ public sealed class OperationsCertificates
 
     private readonly TimeProvider _timeProvider;
 
-    public OperationsCertificates(IOperationsInsuranceRepository insurance, IOperationsChargeRepository charges, OperationsNumbering numbering, TimeProvider timeProvider)
+    private readonly IOperationsCustomerRepository _customers;
+
+    public OperationsCertificates(IOperationsInsuranceRepository insurance, IOperationsChargeRepository charges, OperationsNumbering numbering, TimeProvider timeProvider, IOperationsCustomerRepository customers)
     {
+        _customers = customers ?? throw new ArgumentNullException(nameof(customers));
         _insurance = insurance ?? throw new ArgumentNullException(nameof(insurance));
         _charges = charges ?? throw new ArgumentNullException(nameof(charges));
         _numbering = numbering ?? throw new ArgumentNullException(nameof(numbering));
@@ -62,6 +65,7 @@ public sealed class OperationsCertificates
         {
             // Accepted again (the customer changed the shipment): the cover and policy of that moment.
             live.Renew(plan.Id, plan.PolicyId, plan.Mode, accepted, utcNow);
+            await RecordTermsAsync(live, shipment, plan, accepted, cancellationToken);
         }
     }
 
@@ -97,8 +101,21 @@ public sealed class OperationsCertificates
             return false;
         }
 
-        _insurance.Add(OperationsInsuranceCertificate.Issue(shipment.TenantId, await _numbering.NextAsync(OperationsNumberKind.Certificate, cancellationToken),
-            shipment.Id, shipment.CustomerId, plan.Id, plan.PolicyId, plan.Mode, accepted, utcNow));
+        OperationsInsuranceCertificate certificate = OperationsInsuranceCertificate.Issue(shipment.TenantId, await _numbering.NextAsync(OperationsNumberKind.Certificate, cancellationToken),
+            shipment.Id, shipment.CustomerId, plan.Id, plan.PolicyId, plan.Mode, accepted, utcNow);
+        await RecordTermsAsync(certificate, shipment, plan, accepted, cancellationToken);
+        _insurance.Add(certificate);
         return true;
+    }
+
+    // Owner, 2026-12-03 (legal package 7b): the version in effect when the customer accepted, the language shown and the fingerprint of its terms text.
+    private async Task RecordTermsAsync(OperationsInsuranceCertificate certificate, OperationsShipment shipment, OperationsInsurancePlan plan, DateTimeOffset accepted,
+        CancellationToken cancellationToken)
+    {
+        OperationsInsuranceVersion? version = plan.TermsAt(accepted);
+        string language = (await _customers.GetAsync(shipment.CustomerId, cancellationToken))?.PreferredLanguage.Value ?? "en";
+        string shown = language is "fr" or "es" && version?.Coverage.Terms(language) is not null && version.Coverage.TermsIn(language) != version.Coverage.TermsEn ? language : "en";
+        certificate.RecordTerms(version?.Id, shown,
+            version is null ? null : Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown.Fingerprint(version.Coverage.TermsIn(shown) ?? string.Empty));
     }
 }

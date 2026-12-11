@@ -1,0 +1,25 @@
+﻿@*
+=========================================================
+FILE: IncidentsPage.razor
+
+PURPOSE:
+The legal workspace: ui.compliance.incidents_title (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/legal/incidents"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.compliance.incidents_title"]</PageTitle>
+<h1>@T["ui.compliance.incidents_title"]</h1>
+<p class="vx-hint">@T["ui.compliance.incidents_lead"]</p>
+<IncidentsView Page="@Page" />
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+}

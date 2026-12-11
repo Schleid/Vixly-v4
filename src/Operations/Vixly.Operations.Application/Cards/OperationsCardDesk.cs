@@ -48,10 +48,13 @@ public sealed class OperationsCardDesk
 
     private readonly Vixly.Operations.Application.Messaging.OperationsOutboxWriter _outbox;
 
+    private readonly Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown _zelleTerms;
+
     public OperationsCardDesk(IOperationsCardRepository cards, IOperationsCardGateway gateway, IOperationsSecretProtector protector, IOperationsBillingRepository billing,
         IOperationsPaymentRepository payments, OperationsNumbering numbering, OperationsAuditTrail audit, IOperationsUnitOfWork unitOfWork, TimeProvider timeProvider,
-        Vixly.Operations.Application.Billing.OperationsAccountTaking accountTaking, Vixly.Operations.Application.Messaging.OperationsOutboxWriter outbox)
+        Vixly.Operations.Application.Billing.OperationsAccountTaking accountTaking, Vixly.Operations.Application.Messaging.OperationsOutboxWriter outbox, Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown zelleTerms)
     {
+        _zelleTerms = zelleTerms ?? throw new ArgumentNullException(nameof(zelleTerms));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _accountTaking = accountTaking ?? throw new ArgumentNullException(nameof(accountTaking));
         _cards = cards ?? throw new ArgumentNullException(nameof(cards));
@@ -132,6 +135,7 @@ public sealed class OperationsCardDesk
             return (null, null, exception.Error);
         }
 
+        await _zelleTerms.RecordAsync(charge, invoice.Language, cancellationToken);
         _cards.Add(charge);
 
         if (!await _unitOfWork.SaveChangesAsync(cancellationToken))
@@ -331,6 +335,7 @@ public sealed class OperationsCardDesk
                     // Where the charge was started: a freight-collect invoice at its destination (owner, 2026-11-05).
                     payment = OperationsPayment.Take(charge.TenantId, invoice, await _numbering.NextAsync(OperationsNumberKind.Payment, cancellationToken), charge.OtherTenders, drawer,
                         charge.ZelleTermsAccepted, cashier, charge.Id, utcNow, new OperationsCardPart(state.Amount, intent), charge.WarehouseId);
+                    payment.RecordZelleTerms(charge.ZelleTermsVersion, charge.ZelleTermsSha256);
                 }
                 else
                 {

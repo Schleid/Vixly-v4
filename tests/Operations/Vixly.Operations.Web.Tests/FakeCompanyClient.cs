@@ -1,6 +1,7 @@
 ﻿using Vixly.Operations.Application.Company;
 using Vixly.Operations.Application.Ports;
 using Vixly.Operations.Application.Security;
+using Vixly.Shared.Kernel.Errors;
 
 namespace Vixly.Operations.Web.Tests;
 
@@ -88,7 +89,7 @@ internal sealed class FakeCompanyClient : IOperationsCompanyClient
     }
 
     public Task<OperationsSubscription?> GetSubscriptionAsync(OperationsPlatformActor actor, string language, CancellationToken cancellationToken) =>
-        Task.FromResult<OperationsSubscription?>(new OperationsSubscription("Growth", "past_due", "monthly", 10, 4, 149m, "USD", null, DateTimeOffset.UtcNow.AddDays(12), false,
+        Task.FromResult<OperationsSubscription?>(new OperationsSubscription("Growth", "past_due", "monthly", 10, 4, 149m, "USD", null, DateTimeOffset.UtcNow.AddDays(12), CancelRequested,
             "GROWTH", 14.9m, 149m, 12));
 
     public static readonly Guid GrowthPlanId = Guid.Parse("5d0c1a2b-0000-4000-8000-000000000003");
@@ -113,6 +114,57 @@ internal sealed class FakeCompanyClient : IOperationsCompanyClient
 
         return Task.FromResult(quote);
     }
+
+    // Owner, 2026-12-03 (Terms 9.1): the Owner's own cancellation, automatic charging and saved cards.
+    public bool CancelRequested { get; set; }
+
+    public bool AutoCharge { get; set; } = true;
+
+    public static readonly Guid CardId = Guid.Parse("5d0c1a2b-0000-4000-8000-000000000004");
+
+    public List<OperationsSavedCard> Cards { get; } = new() { new(CardId, "visa", "4242", 12, 2030, true, false) };
+
+    public Task<OperationsPlatformCall<OperationsCancellation>> CancelSubscriptionAsync(OperationsPlatformActor actor, string? reason, CancellationToken cancellationToken)
+    {
+        if (OwnerRefusal(actor) is { } refused)
+        {
+            return Task.FromResult(OperationsPlatformCall<OperationsCancellation>.Refused(refused));
+        }
+
+        if (CancelRequested)
+        {
+            return Task.FromResult(OperationsPlatformCall<OperationsCancellation>.Refused(OperationsCompanyErrors.CancelAlreadyRequested));
+        }
+
+        CancelRequested = true;
+        return Task.FromResult(OperationsPlatformCall<OperationsCancellation>.Ok(new OperationsCancellation(false, DateTimeOffset.UtcNow.AddDays(20))));
+    }
+
+    public Task<OperationsPlatformCall<bool>> ResumeSubscriptionAsync(OperationsPlatformActor actor, CancellationToken cancellationToken)
+    {
+        Error? refused = OwnerRefusal(actor) ?? (CancelRequested ? null : OperationsCompanyErrors.CancelNotRequested);
+        CancelRequested = refused is null ? false : CancelRequested;
+        return Task.FromResult(refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(refused));
+    }
+
+    public Task<OperationsPayments?> GetPaymentsAsync(OperationsPlatformActor actor, CancellationToken cancellationToken) =>
+        Task.FromResult<OperationsPayments?>(new OperationsPayments(AutoCharge, AutoCharge ? DateTimeOffset.UtcNow.AddMonths(-2) : null, Cards.ToList()));
+
+    public Task<OperationsPlatformCall<bool>> TurnOffAutoChargeAsync(OperationsPlatformActor actor, CancellationToken cancellationToken)
+    {
+        Error? refused = OwnerRefusal(actor) ?? (AutoCharge ? null : OperationsCompanyErrors.AutoChargeAlreadyOff);
+        AutoCharge = refused is null ? false : AutoCharge;
+        return Task.FromResult(refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(refused));
+    }
+
+    public Task<OperationsPlatformCall<bool>> RemoveCardAsync(OperationsPlatformActor actor, Guid cardId, CancellationToken cancellationToken)
+    {
+        Error? refused = OwnerRefusal(actor) ?? (Cards.RemoveAll(card => card.CardId == cardId) > 0 ? null : OperationsCompanyErrors.CardNotFound);
+        return Task.FromResult(refused is null ? OperationsPlatformCall<bool>.Ok(true) : OperationsPlatformCall<bool>.Refused(refused));
+    }
+
+    private static Error? OwnerRefusal(OperationsPlatformActor actor) =>
+        actor.Role != "owner" ? OperationsAccessErrors.PermissionRequired : actor.StepUp ? null : OperationsAccessErrors.StepUpRequired;
 
     public Task<OperationsPlatformCall<bool>> CancelScheduledChangeAsync(OperationsPlatformActor actor, CancellationToken cancellationToken) =>
         Task.FromResult(OperationsPlatformCall<bool>.Refused(OperationsCompanyErrors.PlanNoScheduledChange));

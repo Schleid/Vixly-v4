@@ -40,11 +40,14 @@ public sealed class OperationsPickupReminders
     }
 
     // The latest step due for a shipment ready since that time; 0 when none is.
-    public static int DueStep(DateTimeOffset readySince, int sent, DateTimeOffset utcNow)
+    // Owner, 2026-12-03: the company's own reminder days; the default ones when none are given.
+    public static int DueStep(DateTimeOffset readySince, int sent, DateTimeOffset utcNow, IReadOnlyList<int>? reminderDays = null)
     {
-        for (int step = OperationsHoldLimits.ReminderDays.Count; step > sent; step--)
+        IReadOnlyList<int> days = reminderDays ?? OperationsHoldLimits.ReminderDays;
+
+        for (int step = OperationsHoldLimits.ReminderSteps; step > sent; step--)
         {
-            if (readySince <= utcNow.AddDays(-OperationsHoldLimits.ReminderDays[step - 1]))
+            if (readySince <= utcNow.AddDays(-days[step - 1]))
             {
                 return step;
             }
@@ -57,16 +60,18 @@ public sealed class OperationsPickupReminders
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(portalSlug);
 
-        if (await _settings.FindAsync(cancellationToken) is not { DestinationStorage: true })
+        if (await _settings.FindAsync(cancellationToken) is not { DestinationStorage: true } settings)
         {
             return 0;
         }
 
+        IReadOnlyList<int> days = settings.ReminderDays;
+
         int sent = 0;
 
-        foreach (OperationsShipment shipment in await _pickups.ListRemindableAsync(utcNow, Batch, cancellationToken))
+        foreach (OperationsShipment shipment in await _pickups.ListRemindableAsync(utcNow, days, Batch, cancellationToken))
         {
-            int due = DueStep(shipment.PickupReadyUtc!.Value, shipment.PickupRemindersSent, utcNow);
+            int due = DueStep(shipment.PickupReadyUtc!.Value, shipment.PickupRemindersSent, utcNow, days);
 
             // Where its parcels wait: the warehouse of one still ready.
             if (due == 0 || (await _receiving.ListShipmentParcelsAsync(shipment.Id, cancellationToken))
@@ -81,7 +86,7 @@ public sealed class OperationsPickupReminders
             }
 
             _outbox.Write(OperationsPickupReminderNotice.MessageType, tenantId, shipment.Id, new OperationsPickupReminderNotice(shipment.CustomerId, portalSlug, shipment.Number ?? string.Empty,
-                warehouse, due == OperationsHoldLimits.ReminderDays.Count));
+                warehouse, due == OperationsHoldLimits.ReminderSteps));
             sent++;
         }
 

@@ -33,7 +33,7 @@ IMPORTANT NOTES:
             <button type="submit" class="vx-button vx-button--primary">@T["ui.delivery.show"]</button>
         </form>
     }
-    <form method="post" action="/staff/delivery" class="ops-editor__panel ops-editor__form" aria-labelledby="plan-title">
+    <form method="post" action="/staff/delivery" class="ops-editor__panel ops-editor__form ops-delivery-plan-form" aria-labelledby="plan-title">
         <AntiforgeryToken />
         <input type="hidden" name="warehouse" value="@WarehouseId" />
         <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
@@ -124,7 +124,7 @@ IMPORTANT NOTES:
     </form>
     @if (DestinationCharges && Waiting.Count > 0)
     {
-        <form method="post" action="/staff/delivery/bill" class="ops-editor__panel ops-editor__form" aria-labelledby="bill-title">
+        <form method="post" action="/staff/delivery/bill" class="ops-editor__panel ops-editor__form ops-delivery-bill-form" aria-labelledby="bill-title">
             <AntiforgeryToken />
             <input type="hidden" name="warehouse" value="@WarehouseId" />
             <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />

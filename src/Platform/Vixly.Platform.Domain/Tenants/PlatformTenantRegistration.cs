@@ -88,6 +88,9 @@ public sealed class PlatformTenantRegistration : AuditableEntity
 
     public string? ConsentIpAddress { get; private set; }
 
+    // The browser that accepted the Terms (owner, 2026-12-03, audit A2.1), sent by the public site.
+    public string? ConsentUserAgent { get; private set; }
+
     public DateTimeOffset? LastVerificationSentUtc { get; private set; }
 
     public DateTimeOffset? VerificationWindowStartUtc { get; private set; }
@@ -132,7 +135,8 @@ public sealed class PlatformTenantRegistration : AuditableEntity
         string? termsVersion,
         string? privacyVersion,
         string? consentIpAddress,
-        DateTimeOffset utcNow)
+        DateTimeOffset utcNow,
+        string? consentUserAgent = null)
     {
         ArgumentNullException.ThrowIfNull(company);
         ArgumentNullException.ThrowIfNull(ownerEmail);
@@ -164,6 +168,9 @@ public sealed class PlatformTenantRegistration : AuditableEntity
             PrivacyVersion = LegalVersion(privacyVersion),
             ConsentIpAddress = consentIpAddress?.Trim() is { Length: > 0 and <= PlatformTenantLimits.IpAddressMaxLength } address
                 ? address
+                : null,
+            ConsentUserAgent = consentUserAgent?.Trim() is { Length: > 0 } agent
+                ? agent[..Math.Min(agent.Length, PlatformTenantLimits.UserAgentMaxLength)]
                 : null
         };
 
@@ -367,6 +374,7 @@ public sealed class PlatformTenantRegistration : AuditableEntity
         OwnerPhone = PlatformTenantErasure.Phone;
         Company = PlatformTenantErasure.Company(Company);
         ConsentIpAddress = null;
+        ConsentUserAgent = null;
         CancellationReason = null;
         MarkAsModified(utcNow);
         return true;

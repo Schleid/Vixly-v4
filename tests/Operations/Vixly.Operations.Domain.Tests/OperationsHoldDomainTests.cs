@@ -96,4 +96,26 @@ public sealed class OperationsHoldDomainTests
         parcel.Project(new OperationsParcelState(OperationsMilestone.ReceivedAtOrigin, OperationsParcelFlags.OnHold, reason, Now), Now);
         return parcel;
     }
+
+    // Owner, 2026-12-03 (email check E-2d): each company sets its four reminder days.
+    [Fact]
+    public void ReminderDays_AreFourIncreasingDays_SetByTheCompany()
+    {
+        Assert.Equal(new[] { 7, 14, 21, 25 }, OperationsHoldLimits.ParseReminderDays(OperationsHoldLimits.DefaultReminderDaysText));
+        Assert.Equal(new[] { 3, 10, 30, 60 }, OperationsHoldLimits.ParseReminderDays(" 3, 10,30 ,60 "));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays("7, 14, 21"));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays("7, 7, 21, 25"));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays("0, 7, 21, 25"));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays("7, 14, 21, 366"));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays("7, 14, -1, 25"));
+        Assert.Null(OperationsHoldLimits.ParseReminderDays(null));
+
+        OperationsTenantSettings settings = OperationsTenantSettings.CreateDefault(Guid.NewGuid(), DateTimeOffset.UtcNow);
+        Assert.Equal(new[] { 7, 14, 21, 25 }, settings.ReminderDays);
+        settings.ChangeReminderDays("5;10;20;40", DateTimeOffset.UtcNow);
+        Assert.Equal("5,10,20,40", settings.ReminderDaysText);
+        Assert.Equal(new[] { 5, 10, 20, 40 }, settings.ReminderDays);
+        Assert.Equal(OperationsSettingsErrors.ReminderDaysInvalid, Assert.Throws<DomainException>(() => settings.ChangeReminderDays("10, 5, 20, 40", DateTimeOffset.UtcNow)).Error);
+        Assert.Equal(new[] { 5, 10, 20, 40 }, settings.ReminderDays);
+    }
 }

@@ -62,7 +62,7 @@ public sealed class GetMyOperationsShipmentDriverUseCase
 
         // Not out for delivery today: nothing to show (a success without a driver).
         return await _tracking.FindOutStopAsync(shipment.Id, cancellationToken) is { } found
-            ? GetMyOperationsShipmentDriverResponse.Success(await _driver.WhereAsync(found.Stop, found.Route, shipment.Number ?? string.Empty, cancellationToken))
+            ? GetMyOperationsShipmentDriverResponse.Success(await _driver.WhereAsync(found.Stop, found.Route, shipment.Number ?? string.Empty, cancellationToken, shipment.DeliveryAddress))
             : GetMyOperationsShipmentDriverResponse.Success(null);
     }
 }

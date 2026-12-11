@@ -19,7 +19,7 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder
                 .HasDefaultSchema("platform")
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -957,6 +957,331 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.ToTable("TenantDeletions", "platform");
                 });
 
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformComplianceEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("FileContent")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("FileContentType")
+                        .HasMaxLength(40)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("FileName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Record")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RecordId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("Record", "RecordId", "CreatedUtc");
+
+                    b.ToTable("ComplianceEntries", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformComplianceSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("DataRequestDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IncidentAuthorityDays")
+                        .HasColumnType("int");
+
+                    b.Property<int>("IncidentCompanyHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("ProviderNoticeDays")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("ComplianceSettings", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformDataRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Channel")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateOnly>("DueOn")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid?>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateOnly>("ReceivedOn")
+                        .HasColumnType("date");
+
+                    b.Property<string>("RequesterContact")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<string>("RequesterName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("PlatformTenantId");
+
+                    b.HasIndex("Status", "DueOn");
+
+                    b.ToTable("DataRequests", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformIncident", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("AuthorityDays")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("ClosedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("CompanyHours")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DataAffected")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset>("FoundUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("WhatHappened")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("FoundUtc");
+
+                    b.ToTable("Incidents", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformIncidentCompany", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("NoticeText")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTimeOffset?>("NotifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PlatformIncidentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformTenantId");
+
+                    b.HasIndex("PlatformIncidentId", "PlatformTenantId")
+                        .IsUnique();
+
+                    b.ToTable("IncidentCompanies", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformProviderObjection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<Guid>("PlatformServiceProviderId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlatformServiceProviderId");
+
+                    b.HasIndex("PlatformTenantId");
+
+                    b.HasIndex("RecordedByUserId");
+
+                    b.ToTable("ProviderObjections", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformServiceProvider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Account")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ContractLink")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Country")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .IsUnicode(false)
+                        .HasColumnType("char(2)")
+                        .IsFixedLength();
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("DataReceived")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateOnly?>("EndsOn")
+                        .HasColumnType("date");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<DateTimeOffset?>("NoticeSentUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<bool>("ProcessesCompanyData")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("StartsOn");
+
+                    b.ToTable("ServiceProviders", "platform");
+                });
+
             modelBuilder.Entity("Vixly.Platform.Domain.Identity.PlatformAccountToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1507,6 +1832,52 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.HasIndex("Job", "CreatedUtc");
 
                     b.ToTable("JobRuns", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Legal.PlatformEmailReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("App")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("EmailKey")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(150)");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("char(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<Guid>("ReviewedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("App", "EmailKey", "CreatedUtc");
+
+                    b.ToTable("EmailReviews", "platform");
                 });
 
             modelBuilder.Entity("Vixly.Platform.Domain.Legal.PlatformLegalDocument", b =>
@@ -3569,6 +3940,9 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.Property<int>("Licences")
                         .HasColumnType("int");
 
+                    b.Property<Guid?>("ModulesVersionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTimeOffset?>("PaidAheadUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -3627,6 +4001,8 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                         .HasColumnType("datetimeoffset");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ModulesVersionId");
 
                     b.HasIndex("PlanVersionId");
 
@@ -4439,6 +4815,10 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(45)");
 
+                    b.Property<string>("ConsentUserAgent")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)");
+
                     b.Property<DateTimeOffset>("CreatedUtc")
                         .HasColumnType("datetimeoffset");
 
@@ -4595,6 +4975,203 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.HasIndex("Status", "CreatedUtc");
 
                     b.ToTable("TenantRegistrations", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformTenantUsageDay", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("ActiveStaff30")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Agents")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("Customers")
+                        .HasColumnType("int");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Invited")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastStaffSignInUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int?>("NewCustomers")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("PortalCustomers")
+                        .HasColumnType("int");
+
+                    b.Property<DateTimeOffset>("ReportedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("Shipments")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Staff")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "Day" }, "IX_TenantUsageCounts_Day");
+
+                    b.HasIndex(new[] { "PlatformTenantId", "Day" }, "IX_TenantUsageCounts_OnePerDay")
+                        .IsUnique();
+
+                    b.ToTable("TenantUsageCounts", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AlertKey")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PlatformTenantId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Recipients")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "CreatedUtc" }, "IX_UsageAlerts_CreatedUtc");
+
+                    b.HasIndex(new[] { "PlatformTenantId", "Kind", "AlertKey" }, "IX_UsageAlerts_OncePerKey")
+                        .IsUnique();
+
+                    b.ToTable("UsageAlerts", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("PlatformUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "PlatformUserId" }, "IX_UsageAlertRecipients_OnePerUser")
+                        .IsUnique();
+
+                    b.ToTable("UsageAlertRecipients", "platform");
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("CountCustomers")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTimeOffset?>("CountCustomersSinceUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("CreatedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("EndingSoonDays")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("EndingSoonOn")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("GoingColdDays")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("GoingColdOn")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTimeOffset?>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.Property<int>("SummaryHour")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SummaryTimeZone")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(64)");
+
+                    b.Property<int>("TakingOffCustomers")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("TakingOffOn")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("WeeklySummaryOn")
+                        .HasColumnType("bit");
+
+                    b.Property<DateOnly?>("WeeklySummarySentFor")
+                        .HasColumnType("date");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.HasIndex("UpdatedByUserId");
+
+                    b.ToTable("UsageSettings", "platform");
                 });
 
             modelBuilder.Entity("Vixly.Platform.Domain.Billing.PlatformBillingDocument", b =>
@@ -4993,6 +5570,83 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformComplianceEntry", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformDataRequest", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformIncident", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformIncidentCompany", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Compliance.PlatformIncident", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformIncidentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformProviderObjection", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Compliance.PlatformServiceProvider", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformServiceProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("RecordedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Compliance.PlatformServiceProvider", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Vixly.Platform.Domain.Identity.PlatformAccountToken", b =>
                 {
                     b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
@@ -5259,6 +5913,15 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
                         .WithMany()
                         .HasForeignKey("PlatformUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Legal.PlatformEmailReview", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -5911,6 +6574,11 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                 {
                     b.HasOne("Vixly.Platform.Domain.Subscriptions.PlatformPlanVersion", null)
                         .WithMany()
+                        .HasForeignKey("ModulesVersionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Vixly.Platform.Domain.Subscriptions.PlatformPlanVersion", null)
+                        .WithMany()
                         .HasForeignKey("PlanVersionId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -6488,6 +7156,41 @@ namespace Vixly.Platform.Infrastructure.Persistence.Migrations
                     b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
                         .WithMany()
                         .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformTenantUsageDay", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageAlert", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Tenants.PlatformTenant", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformTenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("PlatformUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Vixly.Platform.Domain.Usage.PlatformUsageSettings", b =>
+                {
+                    b.HasOne("Vixly.Platform.Domain.Identity.PlatformUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedByUserId")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

@@ -1,0 +1,67 @@
+﻿@*
+=========================================================
+FILE: PrivacyRuleBanner.razor
+
+PURPOSE:
+The notice about customer sign-up and the privacy notice (owner, 2026-12-03), on every staff page.
+
+RESPONSIBILITIES:
+- While the rule is on and no privacy notice is published: say customers cannot sign up, and link to Terms and privacy
+- While the rule is off: suggest turning it on, and link to the legal settings
+
+IMPORTANT NOTES:
+- Only for those who hold the legal or terms right (hidden for everyone else)
+- The state is kept one minute per company: never a database read per page beyond that
+- Read in its own scope: the page's other banners use the request's database context at the same time
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+@inject IHttpContextAccessor Http
+@using Microsoft.Extensions.Caching.Memory
+@inject IMemoryCache Cache
+@inject IServiceScopeFactory Scopes
+@inherits OperationsAllowedComponent
+
+@if (_state is { } state && (Can(Vixly.Operations.Domain.Access.OperationsPermissions.LegalManage) || Can(Vixly.Operations.Domain.Access.OperationsPermissions.CustomerTermsManage)))
+{
+    @if (state == "closed")
+    {
+        <p class="ops-editor__alert" role="status" data-privacy-rule="closed">@T["ui.legal_tools.banner_closed"] <a href="/staff/settings/terms">@T["ui.legal_tools.banner_closed_link"]</a></p>
+    }
+    else if (state == "off")
+    {
+        <p class="ops-editor__notice" role="status" data-privacy-rule="off">@T["ui.legal_tools.banner_off"] <a href="/staff/legal/settings">@T["ui.legal_tools.banner_off_link"]</a></p>
+    }
+}
+
+@code {
+    private string? _state;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (Http.HttpContext is { } http && Vixly.Operations.Web.Tenancy.OperationsTenantMiddleware.Host(http)?.TenantId is { } tenantId)
+        {
+            _state = await Cache.GetOrCreateAsync("ops.privacy.rule:" + tenantId, async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(1);
+                await using AsyncServiceScope scope = Scopes.CreateAsyncScope();
+                scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsTenantScope>().Enter(tenantId);
+
+                if (await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsSettingsRepository>().FindAsync(http.RequestAborted) is not { } settings)
+                {
+                    return null;
+                }
+
+                if (!settings.PrivacyBeforeSignUp)
+                {
+                    return "off";
+                }
+
+                return await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsCustomerTermsRepository>().CurrentAsync(Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.Privacy, DateTimeOffset.UtcNow, http.RequestAborted) is null ? "closed" : null;
+            });
+        }
+    }
+}

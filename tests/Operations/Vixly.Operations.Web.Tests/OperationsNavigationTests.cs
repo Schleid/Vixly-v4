@@ -20,21 +20,27 @@ public sealed class OperationsNavigationTests
     [Fact]
     public void Settings_IsItsOwnChapter_JustAboveTechnical()
     {
-        Assert.Equal(new[] { "front_office", "warehouse_operations", "back_office", "support", "settings", "technical" },
+        Assert.Equal(new[] { "front_office", "warehouse_operations", "back_office", "operations_setup", "support", "settings", "legal", "technical" },
             OperationsNavigation.Groups.Select(group => group.Key));
+
+        // Owner, 2026-12-03: the legal chapter, with Terms and privacy moved from Settings.
+        Assert.Equal(new[] { "customer_terms", "data_requests", "legal_settings", "staff_documents", "retention", "legal_emails" }, Items("legal"));
 
         Assert.Equal(new[]
             {
-                "settings", "invoice_settings", "payment_settings", "employee_discounts", "customer_terms", "credit_settings", "pickup_settings", "delivery_settings", "door_pickup",
+                "settings", "invoice_settings", "payment_settings", "employee_discounts", "credit_settings", "pickup_settings", "delivery_settings", "email_settings", "door_pickup",
                 "bundle_settings", "event_settings", "inspection_setup", "report_settings", "training_data"
             },
             Items("settings"));
     }
 
     [Fact]
-    public void Staff_Roles_AndCompany_StayInBackOffice_AndEveryPageIsListedOnce()
+    public void FrontOffice_IsTheDesk_BackOfficeTheRecords_AndSetupItsOwnChapter_EveryPageListedOnce()
     {
-        Assert.Equal(new[] { "staff", "roles", "company" }, Items("back_office").TakeLast(3));
+        // Owner, 2026-12-10.
+        Assert.Equal(new[] { "workspace", "counter", "quotes", "cashier", "pickup" }, Items("front_office"));
+        Assert.Equal(new[] { "customers", "shipments", "invoices", "verify", "credit", "credit_requests", "bills", "profit", "reports" }, Items("back_office"));
+        Assert.Equal(new[] { "locations", "services", "item_catalogue", "charges", "supplies", "carriers", "insurance", "staff", "roles", "company" }, Items("operations_setup"));
         Assert.DoesNotContain(Items("back_office"), section => section.EndsWith("_settings", StringComparison.Ordinal) || section is "settings" or "inspection_setup");
 
         string[] urls = OperationsNavigation.Groups.SelectMany(group => group.Items).Select(item => item.Url).ToArray();

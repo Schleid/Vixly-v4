@@ -24,7 +24,7 @@ La página **Legal** presenta los documentos de Vixly aplicables a las cuentas a
 1. Abra **Legal** desde el pie del sitio público. Lea la versión de las condiciones y cualquier fecha de vigencia o resumen mostrado.
 2. Seleccione **Descargar los términos (PDF)** para descargar el documento. Consérvelo si su empresa necesita una copia.
 3. En **Documentos incluidos**, abra los documentos indicados. Pueden incluir privacidad, tratamiento de datos, uso aceptable y nivel de servicio. La página identifica cada versión incluida.
-4. Vuelva al formulario de empresa después de revisar los documentos. Lea **términos de servicio y la política de privacidad de Vixly** y marque la aceptación solo si está de acuerdo.
+4. Vuelva al formulario de empresa después de revisar los documentos. Lea **términos de servicio de Vixly** y marque la aceptación solo si está de acuerdo.
 
 ## Qué ocurre después
 El registro conserva la aceptación de las versiones actuales de condiciones y privacidad presentadas. Descargar un documento o consultar la página legal no envía por sí solo esa aceptación.

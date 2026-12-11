@@ -54,4 +54,10 @@ public static class PlatformLegalErrors
     public static Error ActorRequired { get; } = Error.Create("platform.legal.actor_required");
 
     public static Error TenantNotAsked { get; } = Error.Create("platform.legal.tenant_not_asked");
+
+    public static Error EmailUnknown { get; } = Error.Create("platform.legal.email_unknown");
+
+    public static Error EmailChanged { get; } = Error.Create("platform.legal.email_changed");
+
+    public static Error ReviewNoteTooLong { get; } = Error.Create("platform.legal.review_note_too_long", ("max", PlatformLegalLimits.ReviewNoteMaxLength.ToString(CultureInfo.InvariantCulture)));
 }

@@ -312,6 +312,40 @@ public sealed class OperationsCustomer : OperationsEntity
 
     // Suspend and reactivate an active account; close any account that is not closed. Closed is final.
     // Owner, 2026-10-31: suspend (until a day, or until lifted), reactivate (also reopens a closed account), close, or ban (permanent).
+    // Owner, 2026-12-03: set once the person's data was anonymised at their request; the account can never be used again.
+    public DateTimeOffset? AnonymisedUtc { get; private set; }
+
+    // Owner, 2026-12-03 (data request, delete): names, email, phone and address are replaced; the account is closed. The customer code,
+    // and the shipments, invoices and payments that point to it, stay: the law needs them.
+    public void Anonymise(DateTimeOffset utcNow)
+    {
+        if (AnonymisedUtc is not null)
+        {
+            throw new DomainException(Vixly.Operations.Domain.Legal.OperationsPrivacyErrors.AlreadyAnonymised);
+        }
+
+        if (IsCompanyAccount)
+        {
+            throw new DomainException(Vixly.Operations.Domain.Legal.OperationsPrivacyErrors.CompanyAccount);
+        }
+
+        FirstName = Vixly.Operations.Domain.Legal.OperationsLegalLimits.Removed;
+        LastName = Vixly.Operations.Domain.Legal.OperationsLegalLimits.Removed;
+        CompanyName = null;
+        Email = EmailAddress.Create(Vixly.Operations.Domain.Legal.OperationsLegalLimits.RemovedEmail(Id));
+        Phone = string.Empty;
+        HomeAddress = null;
+        HomeAddressUtc = null;
+        PasswordHash = null;
+        Status = OperationsCustomerStatus.Closed;
+        StatusReason = null;
+        StatusChangedUtc = utcNow;
+        SuspendedUntil = null;
+        CreditAllowed = false;
+        AnonymisedUtc = utcNow;
+        MarkAsModified(utcNow);
+    }
+
     public void ChangeStatus(OperationsCustomerStatus status, string? reason, DateTimeOffset utcNow, DateTimeOffset? suspendedUntil = null)
     {
         EnsureNotCompany();

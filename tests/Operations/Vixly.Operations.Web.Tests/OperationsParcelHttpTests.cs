@@ -2946,13 +2946,16 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             destination = pickup.Id;
         }
 
-        // Settings → Payments: Zelle needs its details and terms; then cash, Zelle, cheque and MonCash.
+        // Settings → Payments: Zelle needs its details and terms (owner, 2026-12-03: published under Terms and privacy); then cash, Zelle, cheque and MonCash.
         (HttpResponseMessage _, string settingsPage) = await owner.GetAsync("/staff/settings/payments");
+        Assert.Contains("data-zelle-terms=\"none\"", settingsPage, StringComparison.Ordinal);
         Assert.Contains("Zelle needs a Zelle tag", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/payments", settingsPage, ("cash", "true"), ("zelle", "true"))).Html),
             StringComparison.Ordinal);
+        await PublishZelleTermsAsync(owner, "Write the shipment number in the memo. Your shipment waits until we see the money.");
+        (HttpResponseMessage _, settingsPage) = await owner.GetAsync("/staff/settings/payments");
+        Assert.Contains("data-zelle-terms=\"set\"", settingsPage, StringComparison.Ordinal);
         Assert.Equal("/staff/settings/payments?done=1", (await owner.PostFilesAsync("/staff/settings/payments", settingsPage, new[] { ("qr", "zelle.png", Png()) }, ("cash", "true"),
-            ("zelle", "true"), ("cheque", "true"), ("other1", "MonCash"), ("zelleTag", "@cashco"), ("zelleName", "Cash Co LLC"),
-            ("termsEn", "Write the shipment number in the memo. Your shipment waits until we see the money."))).Response.Headers.Location?.OriginalString);
+            ("zelle", "true"), ("cheque", "true"), ("other1", "MonCash"), ("zelleTag", "@cashco"), ("zelleName", "Cash Co LLC"))).Response.Headers.Location?.OriginalString);
         Assert.Equal("image/png", (await owner.GetAsync("/staff/settings/payments/zelle-qr")).Response.Content.Headers.ContentType?.MediaType);
 
         // A final shipment and its invoice.
@@ -3082,6 +3085,17 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             ("key", Key()), ("method_1", "Zelle"), ("amount_1", "5.00"))).Html), StringComparison.Ordinal);
         Assert.Matches("^/staff/cashier/payments/", (await owner.PostAsync("/staff/cashier/invoices/" + orderInvoice + "/pay", orderPay, ("key", Key()), ("method_1", "Zelle"),
             ("amount_1", "5.00"), ("reference_1", "ZL-55"), ("zelleTerms", "true"))).Response.Headers.Location?.OriginalString);
+
+        // Owner, 2026-12-03 (legal package 7b): the payment keeps the Zelle terms version accepted and the fingerprint of the text shown.
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.Billing.OperationsPayment zelle = await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().Payments
+                .SingleAsync(payment => payment.ZelleTermsAccepted);
+            Assert.Equal("1", zelle.ZelleTermsVersion);
+            Assert.Equal(Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown.Fingerprint("Write the shipment number in the memo. Your shipment waits until we see the money."),
+                zelle.ZelleTermsSha256);
+        }
         Assert.Contains("Awaiting confirmation", WebUtility.HtmlDecode((await owner.GetAsync("/staff/invoices/" + orderInvoice)).Html), StringComparison.Ordinal);
         (HttpResponseMessage _, string verify) = await finance.GetAsync("/staff/cashier/verify");
         Assert.Contains("ZL-55", verify, StringComparison.Ordinal);
@@ -3224,9 +3238,10 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         }
 
         // The company takes Zelle (with its QR picture and terms) and cards.
+        await PublishZelleTermsAsync(owner, "Write the shipment number in the memo.");
         (HttpResponseMessage _, string settingsPage) = await owner.GetAsync("/staff/settings/payments");
         await owner.PostFilesAsync("/staff/settings/payments", settingsPage, new[] { ("qr", "zelle.png", Png()) }, ("cash", "true"), ("zelle", "true"), ("zelleTag", "@screenco"),
-            ("zelleName", "Screen Co LLC"), ("termsEn", "Write the shipment number in the memo."));
+            ("zelleName", "Screen Co LLC"));
         (HttpResponseMessage _, string cardPage) = await owner.GetAsync("/staff/settings/payments");
         Assert.Equal("/staff/settings/payments?done=connected#cards", (await owner.PostAsync("/staff/settings/payments/card/connect", cardPage, ("secretKey", "sk_test_good51234567890SCRN"),
             ("publishableKey", "pk_test_0123456789abcdefghij"), ("webhookSecret", "whsec_test_0123456789abcdef0123"))).Response.Headers.Location?.OriginalString);
@@ -4291,6 +4306,18 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
     }
 
     // Ada, invited by the Owner with a role that edits the website only.
+    // Owner, 2026-12-03 (legal package 7b): the Zelle terms are a versioned document under Terms and privacy, version "1", in effect when published.
+    private static async Task PublishZelleTermsAsync(CookieClient owner, string text)
+    {
+        (HttpResponseMessage _, string list) = await owner.GetAsync("/staff/settings/terms");
+        string draft = (await owner.PostAsync("/staff/settings/terms/new", list, ("kind", "ZelleTerms"), ("version", "1"), ("from", "Blank"))).Response.Headers.Location!.OriginalString;
+        draft = draft[..draft.IndexOf('?', StringComparison.Ordinal)];
+        (HttpResponseMessage _, string page) = await owner.GetAsync(draft);
+        await owner.PostAsync(draft + "/save", page, ("language", "en"), ("version", "1"), ("acceptance", "false"), ("body", text));
+        (HttpResponseMessage _, page) = await owner.GetAsync(draft);
+        Assert.Equal("/staff/settings/terms?done=published", (await owner.PostAsync(draft + "/publish", page)).Response.Headers.Location?.OriginalString);
+    }
+
     private async Task<CookieClient> StaffAsync(CookieClient owner, string slug)
     {
         (HttpResponseMessage _, string form) = await owner.GetAsync("/staff/roles/new");
@@ -4571,6 +4598,13 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
             ("freeDays", "2"), ("fee", ""))).Html), StringComparison.Ordinal);
         Assert.Equal("/staff/settings/pickup?done=1", (await owner.PostAsync("/staff/settings/pickup", settingsPage, ("proofs", "Id"), ("proofs", "Signature"), ("proofs", "Code"),
             ("charges", "true"), ("storage", "true"), ("freeDays", "2"), ("fee", "1.50"))).Response.Headers.Location?.OriginalString);
+
+        // Owner, 2026-12-03: the reminder days are the company's; four increasing days or nothing is saved.
+        Assert.Contains("value=\"7, 14, 21, 25\"", (await owner.GetAsync("/staff/settings/pickup")).Html, StringComparison.Ordinal);
+        Assert.Contains("Enter four days, each later than the one before", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/pickup", settingsPage, ("proofs", "Id"),
+            ("storage", "true"), ("freeDays", "2"), ("fee", "1.50"), ("reminderDays", "10, 5, 20, 30"))).Html), StringComparison.Ordinal);
+        Assert.Equal("/staff/settings/pickup?done=1", (await owner.PostAsync("/staff/settings/pickup", settingsPage, ("proofs", "Id"), ("proofs", "Signature"), ("proofs", "Code"),
+            ("charges", "true"), ("storage", "true"), ("freeDays", "2"), ("fee", "1.50"), ("reminderDays", "7, 14, 21, 25"))).Response.Headers.Location?.OriginalString);
 
         // Received and ready at the destination; the customer named a cousin; ready for five days.
         string dispatchPath = await SentAsync(owner, origin, destination, bundleNumber);
@@ -6145,6 +6179,28 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
                 .ToDictionaryAsync(item => item.CollectionRequestId!.Value, item => item.Id);
         }
 
+        // Driver and customer apps (2026-12-10, A-9): the "on the way" notice of a pickup links to the driver for that day, as for a delivery.
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            IOperationsOutboxHandler handler = scope.ServiceProvider.GetServices<IOperationsOutboxHandler>()
+                .Single(item => item.MessageType == Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType);
+
+            foreach (OperationsOutboxMessage message in (await context.OutboxMessages.AsNoTracking()
+                .Where(item => item.TenantId == tenant && item.Type == Vixly.Operations.Application.Collections.OperationsCollectionNotice.MessageType).ToListAsync())
+                .Where(item => item.Payload.Contains("on_the_way", StringComparison.Ordinal)))
+            {
+                await handler.HandleAsync(message, CancellationToken.None);
+            }
+
+            string onTheWay = _host.CustomerMailer.Sent.Last(item => item.Kind == OperationsCustomerMailKind.PickupOnTheWay).Link;
+            Assert.Contains("/customer/track/", onTheWay, StringComparison.Ordinal);
+            // The link is kept as a hash on the pickup stop (it shows the driver on the route's day only; this route is on the pickup date).
+            Assert.Contains(await context.DeliveryStops.AsNoTracking().Where(item => item.CollectionRequestId != null).Select(item => item.TrackTokenHash).ToListAsync(),
+                hash => hash is not null);
+        }
+
         (HttpResponseMessage _, string outPage) = await owner.GetAsync(route);
         Assert.Contains("Save as picked up", WebUtility.HtmlDecode(outPage), StringComparison.Ordinal);
         Assert.StartsWith(route + "?done=recorded", (await owner.PostAsync(route + "/stops/" + stops[household], outPage, ("outcome", "picked_up"), ("sender", "Ana Pierre"), ("pieces", "2")))
@@ -6364,6 +6420,290 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Equal(route + "?done=settled", (await owner.PostAsync(route + "/settle", paidIn, ("handedIn", "15.00"))).Response.Headers.Location?.OriginalString);
     }
 
+    // Owner, 2026-12-03 (legal tools, package 5): a customer's data request is logged, exported, refused while money is owed, then anonymised;
+    // the privacy rule closes sign-up until a privacy notice is published.
+    [SqlServerFact]
+    public async Task DataRequest_Exported_ThenAnonymised_AndSignUpWaitsForThePrivacyNotice()
+    {
+        Guid tenant = NewTenant("lawco", "Law Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("lawco");
+        using CookieClient _owner = owner;
+        Guid customerId;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            OperationsCustomer customer = OperationsCustomer.EnteredByStaff(tenant, "Ana", "Pierre", null, EmailAddress.Create("ana.law@example.com"), "+50937120000", LanguageCode.En,
+                "CLAW1", DateTimeOffset.UtcNow);
+            context.Customers.Add(customer);
+            await context.SaveChangesAsync();
+            customerId = customer.Id;
+        }
+
+        (HttpResponseMessage _, string list) = await owner.GetAsync("/staff/legal/requests");
+        Assert.Contains("data-request-log", list, StringComparison.Ordinal);
+        Assert.Contains("No single customer matches", WebUtility.HtmlDecode((await owner.PostAsync("/staff/legal/requests", list, ("customer", "nobody@example.com"), ("kind", "Delete"),
+            ("received", DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)), ("details", "Please delete my data"))).Html), StringComparison.Ordinal);
+        string? logged = (await owner.PostAsync("/staff/legal/requests", list, ("customer", "ana.law@example.com"), ("kind", "Delete"),
+            ("received", DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)), ("details", "Please delete my data"))).Response.Headers.Location?.OriginalString;
+        Assert.StartsWith("/staff/legal/requests/", logged, StringComparison.Ordinal);
+        string address = logged!.Split('?')[0];
+
+        (HttpResponseMessage _, string request) = await owner.GetAsync(address);
+        Assert.Contains("Ana Pierre", request, StringComparison.Ordinal);
+        Assert.Contains("data-anonymise", request, StringComparison.Ordinal);
+        (HttpResponseMessage zip, string _) = await owner.PostAsync(address + "/export", request);
+        Assert.Equal("application/zip", zip.Content.Headers.ContentType?.MediaType);
+
+        // Nothing is open with the customer: no shipment, no money owed, no claim.
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Empty(await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Ports.IOperationsPersonData>().BlockersAsync(customerId, CancellationToken.None));
+        }
+
+        Assert.Equal(address + "?done=anonymised", (await owner.PostAsync(address + "/anonymise", request, ("confirm", "yes"))).Response.Headers.Location?.OriginalString);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            OperationsCustomer anonymised = await context.Customers.SingleAsync(item => item.Id == customerId);
+            Assert.Equal("Removed", anonymised.FirstName);
+            Assert.EndsWith("@removed.invalid", anonymised.Email.Value, StringComparison.Ordinal);
+            Assert.Equal(string.Empty, anonymised.Phone);
+            Assert.Equal(OperationsCustomerStatus.Closed, anonymised.Status);
+            Assert.Equal("CLAW1", anonymised.Code);
+            Assert.Equal(2, await context.DataRequestEntries.CountAsync());
+
+            // A new company asks for a privacy notice first: no notice, no sign-up.
+            Vixly.Operations.Domain.Settings.OperationsTenantSettings? settings = await context.TenantSettings.SingleOrDefaultAsync();
+
+            if (settings is null)
+            {
+                settings = Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(tenant, DateTimeOffset.UtcNow);
+                Assert.True(settings.PrivacyBeforeSignUp);
+                context.TenantSettings.Add(settings);
+            }
+            settings.ChangeLegal(true, 30, DateTimeOffset.UtcNow);
+            await context.SaveChangesAsync();
+            var signUp = await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.UseCases.Customers.SignUpOperationsCustomer.SignUpOperationsCustomerUseCase>()
+                .ExecuteAsync(Vixly.Operations.Application.Security.OperationsAuthorizationContext.ForTenant(tenant),
+                    new Vixly.Operations.Application.UseCases.Customers.SignUpOperationsCustomer.SignUpOperationsCustomerRequest
+                    {
+                        Email = "new.customer@example.com", FirstName = "New", LastName = "Customer", Phone = "+50937129999", Language = "en", Password = "A-strong-pass-2026!", PortalSlug = "lawco"
+                    }, CancellationToken.None);
+            Assert.Equal("ops.legal.signup_closed", signUp.Error?.Code);
+
+            // The staff notice is kept a minute per company; forget it so the next page reads the new rule.
+            scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Caching.Memory.IMemoryCache>().Remove("ops.privacy.rule:" + tenant);
+        }
+
+        (HttpResponseMessage _, string settingsPage) = await owner.GetAsync("/staff/legal/settings");
+        Assert.Contains("data-privacy-published=\"no\"", settingsPage, StringComparison.Ordinal);
+        Assert.Contains("data-privacy-rule=\"closed\"", (await owner.GetAsync("/staff/legal/emails")).Html, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-12-03 (legal package 7a): once a staff notice is published, staff read it before anything else; the Owner does not; the list shows who read it.
+    [SqlServerFact]
+    public async Task StaffNotice_IsReadOnceAtTheNextPage_TheOwnerIsExempt_AndTheListShowsWho()
+    {
+        Guid tenant = NewTenant("noticeco", "Notice Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("noticeco");
+        using CookieClient _owner = owner;
+        using CookieClient staff = await StaffAsync(owner, "noticeco");
+        owner.Header("Accept", "text/html");
+        staff.Header("Accept", "text/html");
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Guid ownerId = (await context.Users.SingleAsync(user => user.IsOwner)).Id;
+            Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument notice = Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsDocument.CreateDraft(tenant,
+                Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsKind.StaffNotice, "2026.12", ownerId, DateTimeOffset.UtcNow);
+            notice.ChangeText("en", "We record your sign-ins and the changes you make.", "What we record.", DateTimeOffset.UtcNow);
+            notice.Publish(ownerId, DateTimeOffset.UtcNow, emailCustomers: true);
+            Assert.False(notice.EmailCustomers);
+            context.CustomerTermsDocuments.Add(notice);
+            await context.SaveChangesAsync();
+        }
+
+        // Staff are sent to the notice from any page; the Owner is not.
+        HttpResponseMessage gated = (await staff.GetAsync("/staff/account")).Response;
+        Assert.Equal(HttpStatusCode.SeeOther, gated.StatusCode);
+        Assert.StartsWith("/staff/notice", gated.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.NotEqual(HttpStatusCode.SeeOther, (await owner.GetAsync("/staff/account")).Response.StatusCode);
+
+        (HttpResponseMessage _, string page) = await staff.GetAsync("/staff/notice?returnUrl=%2Fstaff%2Faccount");
+        Assert.Contains("data-staff-document=\"StaffNotice\"", page, StringComparison.Ordinal);
+        Assert.Contains("We record your sign-ins", page, StringComparison.Ordinal);
+
+        // A link to another site is never followed back.
+        Assert.Equal("/staff/notice?returnUrl=%2Fstaff%2Faccount",
+            (await staff.PostAsync("/staff/notice/accept", page, ("documentId", System.Text.RegularExpressions.Regex.Match(page, "name=\"documentId\" value=\"(?<id>[^\"]+)\"").Groups["id"].Value),
+                ("language", "en"), ("returnUrl", "/staff/account"))).Response.Headers.Location?.OriginalString);
+        Assert.Equal("/staff/account", (await staff.GetAsync("/staff/notice?returnUrl=%2Fstaff%2Faccount")).Response.Headers.Location?.OriginalString);
+        Assert.Equal("/staff", (await staff.GetAsync("/staff/notice?returnUrl=https%3A%2F%2Fexample.com")).Response.Headers.Location?.OriginalString);
+        Assert.NotEqual(HttpStatusCode.SeeOther, (await staff.GetAsync("/staff/account")).Response.StatusCode);
+
+        (HttpResponseMessage _, string list) = await owner.GetAsync("/staff/legal/staff-documents");
+        Assert.Contains("data-staff-document=\"StaffNotice\"", list, StringComparison.Ordinal);
+        Assert.Contains("Read by (1)", list, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-staff-document", (await staff.GetAsync("/staff/legal/staff-documents")).Html, StringComparison.Ordinal);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Domain.CustomerTerms.OperationsStaffDocumentAcceptance read =
+                await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().StaffDocumentAcceptances.SingleAsync();
+            Assert.Equal("2026.12", read.Version);
+            Assert.Equal(64, read.Sha256.Length);
+        }
+    }
+
+    // Owner, 2026-12-03 (keeping data): a new period shows what it removes first; the nightly clean-up anonymises a closed account past it, once a day.
+    [SqlServerFact]
+    public async Task KeepingData_PreviewedThenSaved_AndTheNightlyCleanUpAnonymisesAClosedAccount()
+    {
+        Guid tenant = NewTenant("keepco", "Keep Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("keepco");
+        using CookieClient _owner = owner;
+        Guid customerId;
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            OperationsCustomer customer = OperationsCustomer.EnteredByStaff(tenant, "Lia", "Morel", null, EmailAddress.Create("lia.keep@example.com"), "+50937120001", LanguageCode.En,
+                "CKEEP1", DateTimeOffset.UtcNow.AddYears(-3));
+            customer.ChangeStatus(OperationsCustomerStatus.Closed, "Closed at the customer's request", DateTimeOffset.UtcNow.AddYears(-2));
+            context.Customers.Add(customer);
+
+            if (await context.TenantSettings.SingleOrDefaultAsync() is null)
+            {
+                context.TenantSettings.Add(Vixly.Operations.Domain.Settings.OperationsTenantSettings.CreateDefault(tenant, DateTimeOffset.UtcNow));
+            }
+
+            await context.SaveChangesAsync();
+            customerId = customer.Id;
+        }
+
+        (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/legal/retention");
+        Assert.Contains("data-retention", page, StringComparison.Ordinal);
+        Assert.Contains("data-driver-days=\"7\"", page, StringComparison.Ordinal);
+        Assert.DoesNotContain("data-retention-preview", (await owner.PostAsync("/staff/legal/retention", page, ("closedAccounts", "500"))).Html, StringComparison.Ordinal);
+
+        // A first period: the counts come first, nothing saved.
+        (HttpResponseMessage _, string preview) = await owner.PostAsync("/staff/legal/retention", page, ("closedAccounts", "12"));
+        Assert.Contains("data-retention-preview=\"1\"", preview, StringComparison.Ordinal);
+        Assert.Equal("/staff/legal/retention?done=saved",
+            (await owner.PostAsync("/staff/legal/retention", preview, ("closedAccounts", "12"), ("confirmed", "true"))).Response.Headers.Location?.OriginalString);
+
+        OperationsRetentionWorker worker = _host.Services.GetRequiredService<OperationsRetentionWorker>();
+        Assert.True(await worker.RunAsync(CancellationToken.None) >= 1);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            OperationsCustomer anonymised = await context.Customers.SingleAsync(item => item.Id == customerId);
+            Assert.Equal("Removed", anonymised.FirstName);
+            Assert.NotNull(anonymised.AnonymisedUtc);
+            Assert.Equal("CKEEP1", anonymised.Code);
+            Assert.Equal(1, await context.RetentionRuns.CountAsync());
+        }
+
+        // Once a day per company: the next tick finds nothing to do for it.
+        await worker.RunAsync(CancellationToken.None);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().RetentionRuns.CountAsync());
+        }
+
+        Assert.Contains("data-retention-runs", (await owner.GetAsync("/staff/legal/retention")).Html, StringComparison.Ordinal);
+    }
+
+    // Owner, 2026-12-03 (legal tools, package 2): a company sends from its own mail server; while it fails, its emails wait and its administrators are told.
+    [SqlServerFact]
+    public async Task CompanyMail_TestedThenUsed_HeldWhileFailing_AndSentAgain()
+    {
+        Guid tenant = NewTenant("mailco", "Mail Co");
+        (CookieClient owner, string _) = await OwnerWithKeyAsync("mailco");
+        using CookieClient _owner = owner;
+
+        (HttpResponseMessage _, string page) = await owner.GetAsync("/staff/settings/email");
+        Assert.Contains("default sending address", WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        Assert.Contains("send from your own domain", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/email", page, ("fromAddress", "notices@vixly.ltd"),
+            ("host", "mail.mailco.test"), ("port", "587"), ("useTls", "true"), ("userName", "notices@mailco.test"), ("password", "Secret-123"))).Html), StringComparison.Ordinal);
+        Assert.Equal("/staff/settings/email?done=saved", (await owner.PostAsync("/staff/settings/email", page, ("fromAddress", "notices@mailco.test"), ("fromName", "Mail Co"),
+            ("host", "mail.mailco.test"), ("port", "587"), ("useTls", "true"), ("userName", "notices@mailco.test"), ("password", "Secret-123"))).Response.Headers.Location?.OriginalString);
+
+        (HttpResponseMessage _, string saved) = await owner.GetAsync("/staff/settings/email");
+        Assert.Contains("v=spf1 include:mail.example -all", saved, StringComparison.Ordinal);
+        Assert.DoesNotContain("Secret-123", saved, StringComparison.Ordinal);
+        Assert.Contains("data-email-state=\"Testing\"", saved, StringComparison.Ordinal);
+
+        // A failed test shows the server's answer and changes nothing; a passing one puts the server in use.
+        _host.MailServer.Failure = "5.7.8 Authentication failed";
+        Assert.Contains("5.7.8 Authentication failed", WebUtility.HtmlDecode((await owner.PostAsync("/staff/settings/email/test", saved)).Html), StringComparison.Ordinal);
+        _host.MailServer.Failure = null;
+        Assert.Equal("/staff/settings/email?done=tested", (await owner.PostAsync("/staff/settings/email/test", saved)).Response.Headers.Location?.OriginalString);
+        Assert.Single(_host.MailServer.Tests);
+
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Vixly.Operations.Domain.Mail.OperationsCompanyMail mail = await context.CompanyMails.SingleAsync();
+            Assert.Equal(Vixly.Operations.Domain.Mail.OperationsCompanyMailState.On, mail.State);
+            Assert.DoesNotContain("Secret-123", mail.PasswordProtected, StringComparison.Ordinal);
+
+            // The server fails with an email to send.
+            context.HeldEmails.Add(Vixly.Operations.Domain.Mail.OperationsHeldEmail.Hold(tenant, "ready_for_pickup", "ana@example.com", "Ana", "Mail Co", "en", "Ready", "Body", null,
+                new[] { "Footer" }, null, null, TimeSpan.FromDays(7), DateTimeOffset.UtcNow));
+            Assert.True(mail.Failed("Connection refused", DateTimeOffset.UtcNow));
+            await context.SaveChangesAsync();
+        }
+
+        (HttpResponseMessage _, string failing) = await owner.GetAsync("/staff/settings/email");
+        Assert.Contains("data-email-problem", failing, StringComparison.Ordinal);
+        Assert.Contains("Connection refused", WebUtility.HtmlDecode(failing), StringComparison.Ordinal);
+        Assert.Contains("1 email(s) waiting", WebUtility.HtmlDecode(failing), StringComparison.Ordinal);
+
+        // Still failing: the email waits, the administrators are told once; working again: it goes and the server is in use.
+        _host.MailServer.Failure = "Connection refused";
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Mail.OperationsHeldMailDesk>().RunAsync(tenant, "mailco",
+                DateTimeOffset.UtcNow.AddMinutes(20), CancellationToken.None));
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Assert.Equal(1, await context.OutboxMessages.CountAsync(item => item.TenantId == tenant && item.Type == Vixly.Operations.Application.Mail.OperationsMailProblemNotice.MessageType));
+        }
+
+        _host.MailServer.Failure = null;
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<Vixly.Operations.Application.Mail.OperationsHeldMailDesk>().RunAsync(tenant, "mailco",
+                DateTimeOffset.UtcNow.AddMinutes(40), CancellationToken.None));
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Assert.Equal(Vixly.Operations.Domain.Mail.OperationsCompanyMailState.On, (await context.CompanyMails.AsNoTracking().SingleAsync()).State);
+            Assert.Equal(Vixly.Operations.Domain.Mail.OperationsHeldEmailStatus.Sent, (await context.HeldEmails.AsNoTracking().SingleAsync()).Status);
+        }
+
+        Assert.Equal(("ana@example.com", "mail.mailco.test"), (_host.MailServer.Sent.Single().To, _host.MailServer.Sent.Single().Server));
+
+        // Turned off: the default address again.
+        (HttpResponseMessage _, string on) = await owner.GetAsync("/staff/settings/email");
+        Assert.Equal("/staff/settings/email?done=off", (await owner.PostAsync("/staff/settings/email/off", on)).Response.Headers.Location?.OriginalString);
+        Assert.Contains("data-email-state=\"Off\"", (await owner.GetAsync("/staff/settings/email")).Html, StringComparison.Ordinal);
+    }
+
     private async Task<Vixly.Operations.Domain.Collections.OperationsCollectionRequest> PickupRowAsync(Guid tenant, Guid requestId)
     {
         await using AsyncServiceScope scope = _host.Services.CreateAsyncScope();
@@ -6536,12 +6876,51 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
 
         (HttpResponseMessage _, string settingsPage) = await owner.GetAsync("/staff/settings/delivery");
         await owner.PostAsync("/staff/settings/delivery", settingsPage, ("recording", "Phone"), ("tries", "2"), ("afterFailed", "WaitForPickup"), ("proofs", "Code"), ("emails", "true"));
+        (HttpResponseMessage _, string nearbyPage) = await owner.GetAsync("/staff/settings/delivery");
+        Assert.Contains("data-driver-nearby", nearbyPage, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.OK, (await owner.PostAsync("/staff/settings/delivery/nearby", nearbyPage, ("on", "true"), ("minutes", "1"), ("channel", "Email"))).Response.StatusCode);
+        Assert.Equal("/staff/settings/delivery?done=1#nearby", (await owner.PostAsync("/staff/settings/delivery/nearby", nearbyPage, ("on", "true"), ("minutes", "6"), ("channel", "Email")))
+            .Response.Headers.Location?.OriginalString);
         using CookieClient driver = await PersonAsync(owner, "offlineco", "Driver", "driver.offline", "ops.delivery.drive");
         (HttpResponseMessage _, string deskPage) = await owner.GetAsync("/staff/delivery?warehouse=" + destination);
         string driverId = Regex.Match(deskPage, "<option value=\"(?<id>[0-9a-f-]{36})\">Driver Person</option>").Groups["id"].Value;
         string today = Regex.Match(deskPage, "name=\"date\"[^>]*value=\"(?<day>[0-9-]{10})\"").Groups["day"].Value;
         string route = Regex.Match((await owner.PostAsync("/staff/delivery", deskPage, ("warehouse", destination.ToString()), ("key", Key()), ("date", today), ("driver", driverId),
             ("shipments", first.ToString()), ("shipments", second.ToString()))).Response.Headers.Location?.OriginalString ?? string.Empty, "^/staff/delivery/routes/[0-9a-f-]{36}").Value;
+        // Driver app (2026-12-10, section 13.3): the named driver is told by push (written with the plan); the driver's phone registers and forgets its token.
+        (HttpResponseMessage _, string drivePage) = await driver.GetAsync("/staff/drive");
+        Assert.Contains("\"ok\":true", (await driver.PostAsync("/staff/app/push", drivePage, ("token", "fcm-test-token:1"), ("platform", "android"))).Html, StringComparison.Ordinal);
+        Assert.Contains("\"ok\":false", (await owner.PostAsync("/staff/app/push", (await owner.GetAsync("/staff/drive")).Html, ("token", "has space"))).Html, StringComparison.Ordinal);
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            Assert.Equal(1, await context.PushTokens.CountAsync(item => item.Token == "fcm-test-token:1"));
+            Assert.Equal(1, await context.OutboxMessages.CountAsync(item => item.TenantId == tenant
+                && item.Type == Vixly.Operations.Application.Notifications.OperationsDriverPushNotice.MessageType && item.Payload.Contains("assigned")));
+        }
+
+        Assert.Contains("\"ok\":true", (await driver.PostAsync("/staff/app/push/forget", drivePage, ("token", "fcm-test-token:1"))).Html, StringComparison.Ordinal);
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().PushTokens.CountAsync());
+        }
+
+        // Driver and customer apps (2026-12-10): with no map service key, Order the route keeps the stops; the planner places one by hand, the route uses it.
+        (HttpResponseMessage _, string plannedPage) = await owner.GetAsync(route);
+        Assert.Contains("value=\"order\"", plannedPage, StringComparison.Ordinal);
+        Assert.Contains("Not on the map yet", plannedPage, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, (await owner.PostAsync(route + "/stops", plannedPage, ("action", "order"))).Response.StatusCode);
+        string placeLink = Regex.Match(plannedPage, route + "/stops/(?<id>[0-9a-f-]{36})/place").Value;
+        Assert.NotEmpty(placeLink);
+        Assert.DoesNotContain("/place\"", (await driver.GetAsync(route)).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.NotFound, (await driver.GetAsync(placeLink)).Response.StatusCode);
+        (HttpResponseMessage _, string placePage) = await owner.GetAsync(placeLink);
+        Assert.Contains("name=\"latitude\"", placePage, StringComparison.Ordinal);
+        Assert.Contains("That place is not on the map", (await owner.PostAsync(placeLink, placePage, ("latitude", "95"), ("longitude", "-72.3"))).Html, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, (await owner.PostAsync(placeLink, placePage, ("latitude", "18.5401"), ("longitude", "-72.3361"))).Response.StatusCode);
+        Assert.Contains("destination=18.5401,-72.3361", (await owner.GetAsync(route)).Html, StringComparison.Ordinal);
         (HttpResponseMessage _, string routePage) = await driver.GetAsync(route);
         await driver.PostAsync(route + "/start", routePage);
         await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
@@ -6567,6 +6946,43 @@ public sealed partial class OperationsParcelHttpTests : IClassFixture<Operations
         Assert.Contains("\"stop\":true", (await owner.PostAsync(route + "/position", (await owner.GetAsync(route)).Html, ("lat", "1"), ("lng", "1"))).Html, StringComparison.Ordinal);
         (HttpResponseMessage _, string map) = await owner.GetAsync(route + "/map");
         Assert.Contains("18.5393", map, StringComparison.Ordinal);
+
+        // Driver and customer apps (2026-12-10, section 4.3): the driver's position near the placed stop tells its customer once, with a link that shows the minutes.
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            OperationsDbContext context = scope.ServiceProvider.GetRequiredService<OperationsDbContext>();
+            List<OperationsOutboxMessage> nearby = await context.OutboxMessages.AsNoTracking()
+                .Where(item => item.TenantId == tenant && item.Type == Vixly.Operations.Application.Delivery.OperationsDriverNearbyNotice.MessageType).ToListAsync();
+            Assert.Single(nearby);
+            IOperationsOutboxHandler handler = scope.ServiceProvider.GetServices<IOperationsOutboxHandler>()
+                .Single(item => item.MessageType == Vixly.Operations.Application.Delivery.OperationsDriverNearbyNotice.MessageType);
+            await handler.HandleAsync(nearby[0], CancellationToken.None);
+        }
+
+        string nearLink = Assert.Single(_host.CustomerMailer.Sent, item => item.Kind == OperationsCustomerMailKind.DriverNearby).Link;
+        Assert.Contains("/customer/track/", nearLink, StringComparison.Ordinal);
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Vixly.Operations.Application.UseCases.Customers.GetOperationsTrackedDelivery.GetOperationsTrackedDeliveryResponse near = await scope.ServiceProvider
+                .GetRequiredService<Vixly.Operations.Application.UseCases.Customers.GetOperationsTrackedDelivery.GetOperationsTrackedDeliveryUseCase>()
+                .ExecuteAsync(Vixly.Operations.Application.Security.OperationsAuthorizationContext.ForTenant(tenant),
+                    new Vixly.Operations.Application.UseCases.Customers.GetOperationsTrackedDelivery.GetOperationsTrackedDeliveryRequest { Token = nearLink[(nearLink.IndexOf("/track/", StringComparison.Ordinal) + 7)..] },
+                    CancellationToken.None);
+            Assert.True(near.Succeeded);
+            Assert.InRange(near.Driver!.MinutesAway ?? -1, 0, 5);
+        }
+
+        (HttpResponseMessage _, string again) = await driver.GetAsync(route);
+        await Task.Delay(TimeSpan.FromSeconds(11));
+        await driver.PostAsync(route + "/position", again, ("lat", "18.539400"), ("lng", "-72.335100"), ("accuracy", "10"));
+        await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
+        {
+            scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);
+            Assert.Equal(1, await scope.ServiceProvider.GetRequiredService<OperationsDbContext>().OutboxMessages
+                .CountAsync(item => item.TenantId == tenant && item.Type == Vixly.Operations.Application.Delivery.OperationsDriverNearbyNotice.MessageType));
+        }
         await using (AsyncServiceScope scope = _host.Services.CreateAsyncScope())
         {
             scope.ServiceProvider.GetRequiredService<IOperationsTenantScope>().Enter(tenant);

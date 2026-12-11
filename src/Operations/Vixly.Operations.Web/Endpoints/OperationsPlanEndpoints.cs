@@ -4,6 +4,10 @@ using Microsoft.Extensions.Localization;
 using Vixly.Operations.Application.Platform;
 using Vixly.Operations.Application.Ports;
 using Vixly.Operations.Application.UseCases.Company.CancelOperationsScheduledChange;
+using Vixly.Operations.Application.UseCases.Company.RemoveOperationsSavedCard;
+using Vixly.Operations.Application.UseCases.Company.TurnOffOperationsAutoCharge;
+using Vixly.Operations.Application.UseCases.Company.ResumeOperationsSubscription;
+using Vixly.Operations.Application.UseCases.Company.CancelOperationsSubscription;
 using Vixly.Operations.Application.UseCases.Company.ChangeOperationsPlan;
 using Vixly.Operations.Application.UseCases.Company.GetOperationsBilling;
 using Vixly.Operations.Application.UseCases.SignIn.GetOperationsSignInBrand;
@@ -25,6 +29,7 @@ namespace Vixly.Operations.Web.Endpoints;
 // RESPONSIBILITIES:
 // - Preview a licence purchase or a plan change, then confirm it with a fresh second-factor code
 // - Cancel the change scheduled for the renewal
+// - Owner, 2026-12-03 (Terms 9.1): cancel at the end of the period or keep the subscription, turn off automatic charging, remove a saved card
 // - Render the billing tab (plan, licences, invoices) for these and for /staff/billing
 //
 // IMPORTANT NOTES:
@@ -69,6 +74,44 @@ public static class OperationsPlanEndpoints
                 : await BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
         }).RequireRateLimiting(OperationsRateLimits.SecondFactor);
 
+        staff.MapPost("/cancel", async (HttpContext http, [FromForm] string? reason, [FromForm] string? code,
+            CancelOperationsSubscriptionUseCase cancel, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+        {
+            CancelOperationsSubscriptionResponse response = await Unavailable(() => cancel.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new CancelOperationsSubscriptionRequest { Code = code ?? string.Empty, Reason = reason }, http.RequestAborted));
+
+            return response.Succeeded
+                ? Results.Redirect("/staff/billing?done=" + (response.EndedNow ? "cancel_ended" : "cancel_requested"))
+                : await BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
+        }).RequireRateLimiting(OperationsRateLimits.SecondFactor);
+
+        staff.MapPost("/resume", async (HttpContext http, [FromForm] string? code,
+            ResumeOperationsSubscriptionUseCase resume, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+        {
+            ResumeOperationsSubscriptionResponse response = await Unavailable(() => resume.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new ResumeOperationsSubscriptionRequest { Code = code ?? string.Empty }, http.RequestAborted));
+
+            return response.Succeeded ? Results.Redirect("/staff/billing?done=resumed") : await BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
+        }).RequireRateLimiting(OperationsRateLimits.SecondFactor);
+
+        staff.MapPost("/auto-charge-off", async (HttpContext http, [FromForm] string? code,
+            TurnOffOperationsAutoChargeUseCase turnOff, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+        {
+            TurnOffOperationsAutoChargeResponse response = await Unavailable(() => turnOff.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new TurnOffOperationsAutoChargeRequest { Code = code ?? string.Empty }, http.RequestAborted));
+
+            return response.Succeeded ? Results.Redirect("/staff/billing?done=auto_charge_off") : await BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
+        }).RequireRateLimiting(OperationsRateLimits.SecondFactor);
+
+        staff.MapPost("/cards/{cardId:guid}/remove", async (HttpContext http, Guid cardId, [FromForm] string? code,
+            RemoveOperationsSavedCardUseCase remove, GetOperationsBillingUseCase get, GetOperationsSignInBrandUseCase brand, OperationsErrorText text) =>
+        {
+            RemoveOperationsSavedCardResponse response = await Unavailable(() => remove.ExecuteAsync(OperationsCurrentUser.Context(http),
+                new RemoveOperationsSavedCardRequest { Code = code ?? string.Empty, CardId = cardId }, http.RequestAborted));
+
+            return response.Succeeded ? Results.Redirect("/staff/billing?done=card_removed") : await BillingPageAsync(http, get, brand, text, 1, response.Error, null, null);
+        }).RequireRateLimiting(OperationsRateLimits.SecondFactor);
+
         return endpoints;
     }
 
@@ -83,7 +126,8 @@ public static class OperationsPlanEndpoints
     // Only known messages are shown; anything else is ignored.
     public static string? DoneKey(string? done) => done switch
     {
-        "plan_scheduled" or "plan_waiting" or "plan_changed" or "scheduled_cancelled" => "ui.billing.done." + done,
+        "plan_scheduled" or "plan_waiting" or "plan_changed" or "scheduled_cancelled" or "cancel_requested" or "cancel_ended" or "resumed" or "auto_charge_off"
+            or "card_removed" => "ui.billing.done." + done,
         _ => null
     };
 

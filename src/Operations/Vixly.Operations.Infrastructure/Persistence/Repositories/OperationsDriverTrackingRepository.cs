@@ -39,7 +39,7 @@ internal sealed class OperationsDriverTrackingRepository : IOperationsDriverTrac
     {
         var found = await (from stop in _context.DeliveryStops
                            join route in _context.DeliveryRoutes on stop.RouteId equals route.Id
-                           where stop.ShipmentId == shipmentId && route.Status == OperationsRouteStatus.Out
+                           where stop.ShipmentId == shipmentId && stop.Kind == OperationsStopKind.Delivery && route.Status == OperationsRouteStatus.Out
                            orderby route.StartedUtc descending
                            select new { stop, route }).FirstOrDefaultAsync(cancellationToken);
         return found is null ? null : (found.stop, found.route);
@@ -49,7 +49,26 @@ internal sealed class OperationsDriverTrackingRepository : IOperationsDriverTrac
     {
         var found = await (from stop in _context.DeliveryStops.AsNoTracking()
                            join route in _context.DeliveryRoutes.AsNoTracking() on stop.RouteId equals route.Id
-                           where stop.TrackTokenHash == tokenHash
+                           where stop.TrackTokenHash == tokenHash || stop.NearTokenHash == tokenHash
+                           select new { stop, route }).FirstOrDefaultAsync(cancellationToken);
+        return found is null ? null : (found.stop, found.route);
+    }
+
+    public async Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindOutPickupStopAsync(Guid collectionRequestId, CancellationToken cancellationToken)
+    {
+        var found = await (from stop in _context.DeliveryStops
+                           join route in _context.DeliveryRoutes on stop.RouteId equals route.Id
+                           where stop.CollectionRequestId == collectionRequestId && route.Status == OperationsRouteStatus.Out
+                           orderby route.StartedUtc descending
+                           select new { stop, route }).FirstOrDefaultAsync(cancellationToken);
+        return found is null ? null : (found.stop, found.route);
+    }
+
+    public async Task<(OperationsDeliveryStop Stop, OperationsDeliveryRoute Route)?> FindStopAsync(Guid stopId, CancellationToken cancellationToken)
+    {
+        var found = await (from stop in _context.DeliveryStops
+                           join route in _context.DeliveryRoutes on stop.RouteId equals route.Id
+                           where stop.Id == stopId
                            select new { stop, route }).FirstOrDefaultAsync(cancellationToken);
         return found is null ? null : (found.stop, found.route);
     }

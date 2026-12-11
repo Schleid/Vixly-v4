@@ -66,6 +66,7 @@ public sealed class OperationsTextDesk
         OperationsCustomerMailKind.OutForDeliveryCode => OperationsTextNotices.DeliveryCode,
         OperationsCustomerMailKind.ShipmentUpdate => OperationsTextNotices.ShipmentUpdate,
         OperationsCustomerMailKind.PaymentNotReceived => OperationsTextNotices.PaymentNotReceived,
+        OperationsCustomerMailKind.DriverNearby => OperationsTextNotices.DriverNearby,
         _ => OperationsTextNotices.None
     };
 

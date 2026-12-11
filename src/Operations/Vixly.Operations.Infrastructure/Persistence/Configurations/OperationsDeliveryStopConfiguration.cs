@@ -47,5 +47,10 @@ internal sealed class OperationsDeliveryStopConfiguration : IEntityTypeConfigura
         // Slice 12C: the private link of the "out for delivery" notice.
         builder.Property(row => row.TrackTokenHash).HasMaxLength(64).IsFixedLength().IsUnicode(false);
         builder.HasIndex(row => row.TrackTokenHash).IsUnique().HasFilter("[TrackTokenHash] IS NOT NULL");
+
+        // Driver and customer apps (2026-12-10): the private link of the "driver is N minutes away" notice.
+        builder.Property(row => row.NearTokenHash).HasMaxLength(64).IsFixedLength().IsUnicode(false);
+        builder.HasIndex(row => row.NearTokenHash).IsUnique().HasFilter("[NearTokenHash] IS NOT NULL");
+        builder.Ignore(row => row.NearbySent);
     }
 }

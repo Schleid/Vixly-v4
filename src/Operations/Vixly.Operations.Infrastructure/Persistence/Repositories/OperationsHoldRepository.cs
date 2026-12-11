@@ -58,7 +58,7 @@ internal sealed class OperationsHoldRepository : IOperationsHoldRepository
     }
 
     public async Task<IReadOnlyList<OperationsParcel>> ListWaitingAsync(DateTimeOffset receivedBefore, int take, CancellationToken cancellationToken) =>
-        await WaitingSince(receivedBefore).Where(item => item.CustomerId != null && item.RemindersSent < OperationsHoldLimits.ReminderDays.Count).OrderBy(item => item.CreatedUtc).Take(take).ToListAsync(cancellationToken);
+        await WaitingSince(receivedBefore).Where(item => item.CustomerId != null && item.RemindersSent < OperationsHoldLimits.ReminderSteps).OrderBy(item => item.CreatedUtc).Take(take).ToListAsync(cancellationToken);
 
     public async Task<(IReadOnlyList<OperationsParcel> Items, int TotalCount)> ListUnclaimedAsync(IReadOnlyCollection<Guid> warehouseIds, DateTimeOffset receivedBefore, int page, int pageSize,
         CancellationToken cancellationToken)

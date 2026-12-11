@@ -39,9 +39,17 @@ public sealed class GetOperationsDeliverySettingsResponse
 
     public bool CanEdit { get; private init; }
 
-    public static GetOperationsDeliverySettingsResponse Success(OperationsDeliveryRecording recording, bool cashOnDelivery, int tries, OperationsAfterFailedDelivery afterFailed, OperationsDeliveryProofs proofs, bool emails, bool canEdit)
+    // Driver and customer apps (2026-12-10): the "driver is N minutes away" notice.
+    public bool Nearby { get; private init; }
+
+    public int NearbyMinutes { get; private init; }
+
+    public OperationsDriverNearbyChannel NearbyChannel { get; private init; }
+
+    public static GetOperationsDeliverySettingsResponse Success(OperationsDeliveryRecording recording, bool cashOnDelivery, int tries, OperationsAfterFailedDelivery afterFailed, OperationsDeliveryProofs proofs, bool emails, bool canEdit,
+        bool nearby = true, int nearbyMinutes = 5, OperationsDriverNearbyChannel nearbyChannel = OperationsDriverNearbyChannel.Email)
     {
-        return new GetOperationsDeliverySettingsResponse { Succeeded = true, Recording = recording, CashOnDelivery = cashOnDelivery, Tries = tries, AfterFailed = afterFailed, Proofs = proofs, Emails = emails, CanEdit = canEdit };
+        return new GetOperationsDeliverySettingsResponse { Nearby = nearby, NearbyMinutes = nearbyMinutes, NearbyChannel = nearbyChannel, Succeeded = true, Recording = recording, CashOnDelivery = cashOnDelivery, Tries = tries, AfterFailed = afterFailed, Proofs = proofs, Emails = emails, CanEdit = canEdit };
     }
 
     public static GetOperationsDeliverySettingsResponse Failure(Error error)

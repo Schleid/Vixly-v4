@@ -16,4 +16,4 @@ namespace Vixly.Operations.Application.Dispatch;
 // =========================================================
 public sealed record OperationsHouseWaybill(string CompanyName, OperationsWaybillParty Agent, string? MasterWaybill, string HouseNumber, OperationsWaybillParty Shipper, OperationsWaybillParty Consignee,
     string Departure, string Destination, IReadOnlyList<string> Routing, int Pieces, decimal WeightKg, decimal ChargeableKg, string Contents, decimal DeclaredValue, string CurrencyCode, bool Collect,
-    string? Handling, DateOnly IssuedOn, string IssuedAt, OperationsWeightUnit WeightUnit);
+    string? Handling, DateOnly IssuedOn, string IssuedAt, OperationsWeightUnit WeightUnit, string? Conditions = null, string? ConditionsVersion = null);

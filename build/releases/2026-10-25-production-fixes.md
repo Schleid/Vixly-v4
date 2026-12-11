@@ -1966,3 +1966,530 @@ Design: *Door pickup* (project document `door-pickup-design-2026-12-01.md`), sec
 1. Sign in as the owner: Front Office no longer lists *Credit accounts* or *Credits to approve*; Back Office starts with them.
 2. Open *Credits to approve*: the Back Office chapter is open and the item is highlighted.
 
+## 120. One hundred and fifteenth update (2026-12-03): email wording, reply address and reminder days (legal tools, package 1)
+**Database: yes.** Run the global script in SSMS: it adds `ops.TenantSettings.ReminderDaysText` ("7,14,21,25" for every company, today's days). Copy **Operations Web**, **Operations API** and **Control (Platform Web)**. Version 4.0.313. **Settings:** none.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 4; the email check is `email-compliance-inventory-2026-12-03.md`. Owner, 2026-12-03.
+
+- **Customers can answer:** every email to a company's customers now has a **Reply-To** with the company's contact email (*Your website → contact email*), so replies reach the company and not noreply.
+- **Footer of customer emails:** after "This email was sent by {company}", a line **Contact us: email · phone** (the website's contact email and the first phone of *Locations → contacts*) and **Our privacy notice: link** when the company's privacy notice is in effect.
+- **Wording fixes:**
+  - *Vixly Terms notice* (Control, notice-only versions): no longer says "small corrections… your rights do not change"; it says the version is published, nothing to accept, and what changed.
+  - *Our terms of service have changed* (customers): "They apply to shipments booked from {date}" (the terms' effective date) instead of "from now on".
+  - *Your account is closed* (banned customer): no longer says the company's terms were not respected (sent even when the company has none); "closed and cannot be reopened".
+  - *Final notice for your package*: the number of days is the company's own (no longer "25 days" written in the text); it "may be returned to the sender or disposed of, as the law allows" (no longer "as our terms say").
+- **Reminder days are the company's:** *Settings → Pickup settings → Reminders for waiting packages → Reminder days*: four days separated by commas (default 7, 14, 21, 25). They apply to packages waiting for the customer's answer and shipments waiting at the pickup counter; the fourth is the final notice.
+- **Not done, as designed:** a line on the plan and data-export emails saying they concern the company's Vixly account (white label: company staff never see "Vixly"); package 2 sends them through Vixly's own server instead.
+- Help: *Pickup settings* (en, fr, es).
+
+**Checks:**
+1. Run the global script; `ops.TenantSettings.ReminderDaysText` is `7,14,21,25`.
+2. *Settings → Pickup settings*: **Reminder days** shows 7, 14, 21, 25; saving "10, 5, 20, 30" is refused; saving "7, 14, 21, 30" is kept.
+3. Send a customer email (for example *Send pickup code*): **Reply-To** is the website's contact email; the footer shows the contact line, and the privacy link once a privacy notice is in effect.
+
+## 121. One hundred and sixteenth update (2026-12-03): the company's own mail server (legal tools, package 2)
+**Database: yes.** Run the global script in SSMS: it adds the tables `ops.CompanyMails` (one per company) and `ops.HeldEmails`. Copy **Operations Web** and **Operations API**. Version 4.0.314. **Settings (optional, both appsettings.json):** `OperationsMail:RefusedSenderDomains` (domains a company may not send from, comma-separated; Vixly's own sender domain is always refused) and `OperationsMail:DnsLookupUrl` (the DNS-over-HTTPS resolver that reads a domain's SPF and DMARC; empty: not checked). The shipped files set `vixly.ltd, vixly.freeddns.org` and `https://cloudflare-dns.com/dns-query`.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 3. Owner, 2026-12-03.
+
+- **Settings → Email** (`/staff/settings/email`, new item in the Settings chapter):
+  - a company with its own domain enters **Send from**, **Sender name**, **Replies go to**, **Server**, **Port**, **Use a secure connection (TLS)**, **User name** and **Password**;
+  - saving needs a fresh code; the password is kept protected with the server's key, bound to the company, and never shown again.
+  - Any change goes back to *being tested*: the emails keep the default address until **Send a test email** goes through (the test goes to the person's own email; a failed test shows the server's answer).
+  - The page shows the domain's **SPF** and **DMARC** records (a warning only: missing records mean spam folders).
+  - **Stop using my server** returns to the default address, held emails included (fresh code).
+- **Which emails use it:** the company's emails to its customers (all 39 kinds, sign-up and password reset included), ticket reminders and scheduled reports. **Always the default server:** staff sign-in and security (invitations, password reset, device blocked) and the company's plan and data-export notices.
+- **When the company's server fails** (owner: no fallback):
+  - the email is **held**, the server is marked *not working*, and every email after it waits;
+  - every 5 minutes a job (`ops.mail.held`) tries again each failing server every 15 minutes: when it works, the held emails go out in order;
+  - emails whose link or code has expired (password reset 1 hour, sign-up 24 hours, out-for-delivery the same day, pickup code 2 days) and any email older than 7 days are dropped and listed under **Emails not sent**.
+  - The Owner and administrators get an email (through the default server) when it starts and once a day while it lasts, and a notice on every staff page.
+- **Not done, as designed:** Control does not show the company's mail state yet; checking that the domain is not another company's (a passing test through the company's own server shows it controls that server); port 465 (implicit TLS) is not supported by the mail library in use: 587 or 25 with TLS. Noted for later (owner): *Connect with Microsoft / Google* buttons.
+- Help: new article *Email settings* (en, fr, es).
+
+**Checks:**
+1. Run the global script; `ops.CompanyMails` and `ops.HeldEmails` exist.
+2. *Settings → Email*: saving `notices@vixly.ltd` is refused; save Galeo's SmarterASP mailbox (`mailNNNN.site4now.net`, 587, TLS, the mailbox and its password); the state says *being tested*.
+3. **Send a test email**: it arrives from the company's address; the state says the server is in use. Send a pickup code: it comes from the company's address.
+4. Change the password to a wrong one, save, **Send a test email**: the server's answer shows and the default address stays in use. Put the right one back and test again.
+
+## 122. One hundred and seventeenth update (2026-12-03): Control's legal workspace (legal tools, package 3)
+**Database: yes.** Run the global script in SSMS: it adds the table `platform.EmailReviews` and the column `platform.TenantRegistrations.ConsentUserAgent`. Copy **Control (Platform Web)**, **Platform API** and **Public Web**. Version 4.0.315. No new settings.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 1 (1.1, 1.2, 1.4, 1.7). Owner, 2026-12-03.
+
+- **New system role *Legal*** (cannot be renamed or deleted): it holds only the legal rights (`platform.legal.*`) and the two new rights `platform.compliance.view` and `platform.compliance.manage`. The **Administrator** role gets the two new rights too. Roles are corrected at start-up as usual.
+- **New menu chapter *Legal and compliance*:** **Legal documents** (moved from Settings), **Acceptances** (new) and **Email catalogue** (new). Each item shows only to people whose rights open it; the pages still refuse on their own.
+- **Acceptances** (`/legal/acceptances`, right `platform.legal.view`):
+  - every company's acceptance of the Terms, newest first: company, version and language, how (sign-up, Operations, signed paper), when, who, staff who recorded it, and the proof (file fingerprint, IP address, browser, signed paper kept);
+  - filters by version, how and company; the version opens the exact document;
+  - **Export to CSV** (`/legal/acceptances.csv`, same filters): UTF-8, cells a spreadsheet would read as a formula are neutralised; each export is written to the audit (`platform.legal.acceptances_exported`).
+  - **Missing:** companies that signed up and became active with no acceptance on record are listed at the top, and their number shows next to the menu item (audit A2.1).
+- **Sign-up acceptance never skipped silently:** when the version named at sign-up, or its file, cannot be found, the audit records `platform.legal.registration_acceptance_missing` and the company shows as Missing. The acceptance now keeps the registrant's **browser** as well as the IP address.
+- **Email catalogue** (`/legal/emails`, right `platform.compliance.view`):
+  - every email and text message of **both apps** (Control and Operations), with its wording in English, French and Spanish as released, who receives it and which server sends it (Vixly's, the company's own, or the text provider);
+  - read only: the wording stays in the text files and changes with a release (the files are copied into Control at build time as data; no code link between the apps);
+  - **Mark as reviewed** (right `platform.compliance.manage`, second factor) records the date, the reviewer, a note and a fingerprint of the whole wording; an email whose wording changed since shows **Changed since review**.
+- **Public legal page:** a new list *All versions* shows every published Terms version with its date and file; the one in force is marked (audit A1). New public API call `GET /legal/terms/versions`.
+- **Sign-up wording:** "I accept the Vixly Terms of Service, which include the Privacy Policy, the Data Processing Agreement, the Acceptable Use Policy and the Service Level Agreement, and I am authorised to accept them for this company." Proposed wording, for TechCrafters' lawyer to confirm.
+- Help: new Control articles *Check who accepted the Terms* and *Review the emails Vixly sends* (en, fr, es); the public sign-up articles follow the new wording.
+
+**Checks:**
+1. Run the global script; `platform.EmailReviews` exists and `platform.TenantRegistrations` has `ConsentUserAgent`.
+2. Restart Control; **Roles** lists *Legal*. Give it to a test user: the menu shows only Home, **Legal and compliance** (three items) and My account.
+3. **Acceptances**: the list shows the acceptances; filter by a version; **Export to CSV** opens in a spreadsheet with accents intact; the audit shows the export.
+4. **Email catalogue**: choose *Operations*, open `email.customer.parcel_final_notice` and read the three languages; **Mark as reviewed** asks for the code, then the entry shows *Reviewed*.
+5. Public site → Legal: *All versions* lists the Terms versions with the current one marked. The sign-up form shows the new acceptance sentence.
+
+## 123. One hundred and eighteenth update (2026-12-03): service providers, data requests and incidents in Control (legal tools, package 4)
+**Database: yes.** Run the global script in SSMS: it adds the tables `platform.ServiceProviders`, `platform.ProviderObjections`, `platform.DataRequests`, `platform.ComplianceEntries`, `platform.Incidents`, `platform.IncidentCompanies` and `platform.ComplianceSettings`. Copy **Control (Platform Web)**, **Platform API** and **Public Web**. Version 4.0.316. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 1 (1.3, 1.5, 1.6). Owner, 2026-12-03.
+
+- **Four new pages in *Legal and compliance*** (right `platform.compliance.view` to see them, `platform.compliance.manage` to change them; the Legal and Administrator roles hold both):
+  - **Service providers** (`/legal/providers`): the register of outside services (what each does, the data it receives, the country, whose account, the contract link, start and end dates, objections).
+    - A provider marked *Handles company data* cannot start sooner than the notice period (30 days by default, never less: DPA §6). On adding it, **every active company owner is emailed** in their language (new email `email.legal.provider_change`).
+    - *Already in use before this register*: no email and any start date, for the providers in use today.
+    - Providers are ended on a date, never deleted. A company's objection is recorded against the provider.
+    - The **public legal page** now lists the providers handling company data today (new public API call `GET /legal/providers`).
+  - **Data requests** (`/legal/requests` and one page per request): requests about personal data that reach TechCrafters, about a company's data or TechCrafters' own.
+    - Each has a deadline (answer period, 30 days by default), and a dated record of notes and steps with optional files (PDF, PNG, JPEG up to 10 MB). Lines are added, never changed.
+    - **Forwarded to the company** emails the company's owner the request (new email `email.legal.data_request_forwarded`).
+    - The menu counts the requests past their deadline.
+  - **Incidents** (`/legal/incidents` and one page per incident): when found, what happened, the data affected, and two deadlines kept on the incident: *tell the companies by* (72 hours by default, DPA §8) and *tell the authorities by* (30 days by default, Florida §501.171, Legal to confirm).
+    - Companies affected are added by code; **Tell the companies** emails each owner not yet told the text the legal team wrote (new email `email.legal.incident_notice`) and keeps the exact text and time for each.
+    - Notes, decisions and evidence files; closed and reopened. Opening needs the second factor.
+  - **Legal periods** (`/legal/settings`): the four periods above. The starting values are proposals for TechCrafters' lawyer.
+- The new emails appear in the **Email catalogue** for review.
+- **Not built, as designed:** telling the authorities is done outside Vixly (record it in a note). The register starts empty: the legal team enters the providers the audit found (hosting, network protection, card payments, map tiles, email and support services, uptime monitor), marking them *Already in use*.
+- Help: three new Control articles, *Keep the register of service providers*, *Handle data requests that reach TechCrafters* and *Record a security incident* (en, fr, es).
+
+**Checks:**
+1. Run the global script; the seven tables exist.
+2. As a Legal user: **Legal periods** shows 30, 30, 72, 30.
+3. **Service providers**: add your host with *Already in use* ticked (no email goes out). Add a test provider handling company data starting tomorrow: refused (notice too short). The public legal page lists the host.
+4. **Data requests**: log one with a company code; add *Forwarded to the company*: the company's owner receives the email.
+5. **Incidents**: open one, add a test company, **Tell the companies**: the owner receives your text; telling again is refused.
+
+## 124. One hundred and nineteenth update (2026-12-03): the company's legal tools in Operations (legal tools, package 5)
+**Database: yes.** Run the global script in SSMS: it adds the tables `ops.DataRequests` and `ops.DataRequestEntries`, the columns `ops.TenantSettings.PrivacyBeforeSignUp` (off for existing companies) and `ops.TenantSettings.DataRequestDays` (30), and `ops.Customers.AnonymisedUtc`. Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.317. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 2 (2.1, 2.2, 2.6, 2.8). Owner, 2026-12-03.
+
+- **New rights** `ops.legal.view`, `ops.legal.manage` and `ops.data_requests.handle` (company-wide only; in every plan, Lite included). The Owner and the Administrator hold them.
+- **New standard role *Legal and compliance*** (legal view and manage, data requests, customer terms, customers view), held by no one until the Owner gives it. Existing companies get it the next time **Roles** is opened.
+- **New menu chapter *Legal*:** **Terms and privacy** (moved from Settings, same page), **Data requests**, **Legal settings** and **Emails we send**.
+- **Data requests** (`/staff/legal/requests` and one page per request): a customer's request about their data (see, correct, delete, object), found by customer code, email or phone; deadline from the answer period; a dated record (notes, answered, closed, reopened).
+  - **Export this person's data** (second factor): a ZIP of CSV files with the customer's rows in every table that names the customer, and their child rows, with the same column rules as the company export (no secrets, no files). Recorded in the request and the audit.
+  - **Anonymise this person** (second factor, a tick to confirm): names, email, phone and address replaced by *Removed*, password removed, account closed; portal sessions, sign-in links and the text message log deleted. Kept: customer code, shipment and invoice numbers, amounts, dates, taxes, payments and terms acceptances. **Refused** while the customer has a shipment not delivered or picked up, an invoice not fully paid, or a claim not settled or closed (the page names which).
+- **Legal settings** (`/staff/legal/settings`): **Customers can sign up only once our privacy notice is published** (owner: company policy, industry standard). On for new companies; off for existing companies, with a notice at the top of every staff page for those with the legal or terms right until it is turned on. While it is on and no privacy notice is published, the portal refuses new accounts ("Sign-up opens soon") and the notice says why. Also **Days to answer a data request** (30 by default, at most 90). Saving needs the second factor.
+- **Emails we send** (`/staff/legal/emails`): every email and text message sent in the company's name, in English, French and Spanish, with the server each uses. Read only. The provider's own notices (plan, data export, mail problem) are left out.
+- **Fixed:** the Operations application test project did not compile since 4.0.314 (a test fake lacked the new mail-problem email). Test code only.
+- **Tests:** the Operations API customer flow tests create companies that turn the privacy rule off, since they test other things (a new company has it on).
+- **Not built yet, as designed later:** photos and signatures in the person export; finding a recipient who is not a customer; a menu count of overdue requests; *Keeping data* (package 6); *Other customer terms* and *Staff and partners* (package 7).
+- Help: two new Operations articles, *Answer a customer's data request* and *Legal settings and the emails you send* (en, fr, es).
+
+**Checks:**
+1. Run the global script; `ops.DataRequests` exists; existing companies have `PrivacyBeforeSignUp = 0`.
+2. As the Owner, the menu shows the **Legal** chapter; **Terms and privacy** is no longer under Settings. A notice at the top suggests turning on the privacy rule.
+3. **Data requests**: log one for a test customer by email; **Export this person's data** downloads a ZIP; **Anonymise this person** replaces the customer's name with *Removed* and closes the account.
+4. **Legal settings**: tick the privacy rule with no privacy notice published; the portal's sign-up refuses with "Sign-up opens soon". Publish a privacy notice: sign-up works again.
+
+## 125. One hundred and twentieth update (2026-12-03): keeping data and the nightly clean-up (legal tools, package 6)
+**Database: yes.** Run the global script in SSMS: it adds the table `ops.RetentionRuns`, the columns `ops.TenantSettings.KeepClosedAccountsMonths`, `KeepPhotosMonths`, `KeepConversationsMonths` and `KeepTextLogMonths` (empty: kept), and `TextsRemovedUtc` on `ops.Tickets` and `ops.Claims`. Copy **Operations Web**, **Operations API** and **Customer Web** (they share the database model). Version 4.0.318. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 2.3. Owner, 2026-12-03.
+
+- **New page *Keeping data*** in the Legal chapter (`/staff/legal/retention`, legal view right; changing it needs the legal manage right and the second factor). One period in months (1 to 120) per kind of data; a kind left empty is kept, which is how every company starts. Nothing changes for a company until it sets a period.
+  - **Closed customer accounts:** anonymised as for a data request (package 5), counted from the day the account was closed. An account with a shipment not delivered, an invoice not fully paid or a claim not closed waits and is counted as *Waiting*. The company's own account is never touched.
+  - **Parcel and delivery photos, signatures:** parcel photo files and rows deleted; the photo and signature taken at the door (delivery stops) and at the counter (pickup releases) deleted, the delivery record kept.
+  - **Ticket and claim conversations:** the words of resolved tickets and closed claims replaced by *Removed*, counted from when they ended. Claim steps, amounts and files stay.
+  - **Text message log:** rows deleted.
+  - **Driver positions:** 7 days, shown, fixed (today's rule).
+- **Counts before saving:** when a period is set for the first time or made shorter, the page first shows how many records it would remove today and asks to confirm (**Save and remove at night**). Nothing is removed at that moment.
+- **The nightly clean-up** (new background job `ops.legal.retention`): ticks every hour so a restart on the shared hosting never skips a night, and runs each company at most once in 20 hours. Up to 500 records per kind per run; what is left goes the next night. Each run is listed under **Last clean-ups** with its counts and recorded in the audit (`ops.legal.retention_run`); a change of periods is recorded as `ops.legal.retention_changed`.
+- **Not built yet, as designed later:** the privacy template's retention sentence filled from these periods (with the template changes in package 7).
+- Help: one new Operations article, *Keeping data: how long each kind is kept* (en, fr, es).
+
+**Checks:**
+1. Run the global script; `ops.RetentionRuns` exists and every company's four `Keep…Months` columns are empty.
+2. As the Owner, the Legal chapter shows **Keeping data**. Type 120 for **Closed customer accounts** and **Save**: if an account was closed more than ten years ago, the counts appear first; otherwise it saves at once.
+3. Empty the field again and **Save**: the company keeps everything, and no clean-up runs for it.
+
+## 126. One hundred and twenty-first update (2026-12-03): self-service cancellation, automatic charging and saved cards; plans-page lines (legal tools, package 8)
+**Database: no.** Copy **Platform API**, **Operations Web**, **Operations API**, **Customer Web** and **Public Web**. Version 4.0.319. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), 1.7 #4 and #5, and E-3. Owner, 2026-12-03. Matches Terms §9.1 ("You may cancel your subscription in Vixly or by writing to us").
+
+- **Company → Billing, plan and licences** gets a part **Cancelling and payment** (`#cancel`), below the plan. The Owner only, each action with the second factor (authenticator code, or password where the company allows it); Administrators see the state, read only; other staff never reach the tab.
+  - **Cancel at the end of the period:** the page first says what happens ("Your subscription stays active until {date}, then ends. Nothing more is charged after that date…"); an optional reason. Platform records it as `platform.subscriptions.cancellation_requested` with the Owner as the actor, and the company gets the usual cancellation email. Until the date, **Keep my subscription** undoes it (`platform.subscriptions.resumed`).
+  - **During a trial (or an unpaid start)** the button reads **Cancel the trial now** and says the trial ends at once and nothing is charged: this is the existing rule of the subscription (unchanged), now said before the click.
+  - **Turn off automatic charging:** the saved card is no longer charged; invoices are paid with *Pay online*. Turning it back on stays on the payment page, with the company's consent (D-P4).
+  - **Saved cards:** brand, last four and expiry, default and expired marks; **Remove** detaches the card at the payment provider; the next newest card becomes the default.
+- **New internal calls (Platform API, tenant token):** `POST /internal/v1/tenant/subscription/cancel`, `POST …/subscription/resume`, `GET …/payments`, `POST …/payments/auto-charge/off`, `DELETE …/payments/cards/{id}`. Platform checks the Owner role and the second factor again.
+- **Renewal reminder email (E-3):** the line "To change the card or stop the renewal, contact us…" now tells the Owner to use *Cancel at the end of the period* under Company, then Billing, and keeps the support address for changing the card (en, fr, es).
+- **Plans page (public site):** under each *Get started*, a line saying that plans renew automatically until cancelled, that a trial becomes paid unless cancelled before it ends, how to cancel, and that refunds follow §4.7 of the Terms of Service (link to the legal page). Wording *(Legal)*.
+- **Not changed (for Legal):** the automatic-charging consent text still says it can be turned off "by contacting Vixly billing" (version 2026-10). Changing it means a new consent text version; the page now offers the self-service way as well. Monthly renewals still get no reminder (audit A2.2).
+- Help: one new Operations article, *Cancel your subscription or stop automatic charging* (en, fr, es).
+
+**Checks:**
+1. As the Owner, **Billing, plan and licences** shows **Cancelling and payment**. Open **Cancel at the end of the period**, enter the code and confirm: the plan line says the subscription ends on its date. **Keep my subscription** with a new code: it renews again. In Control, the company's subscription history shows both, by the Owner.
+2. **Turn off automatic charging** with the code: the part says automatic charging is off.
+3. On the public plans page, each plan shows the renewal line with the link to the legal page.
+
+## 127. One hundred and twenty-second update (2026-12-03): staff notice and partner agreement (legal tools, package 7a)
+**Database: yes.** Run the global script in SSMS: it adds the table `ops.StaffDocumentAcceptances`. Copy **Operations Web**, **Operations API** and **Customer Web** (they share the database model). Version 4.0.320. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 2.5. Owner, 2026-12-03, with three answers: staff are **stopped** until they read or accept; the agreement is for **partner agents and support agents**; the **Owner is exempt** from the staff notice.
+
+- **Two new kinds on Terms and privacy** (`/staff/settings/terms`), written, versioned and published exactly like the customer terms (draft, `[[ … ]]` points, English required, a published version never changes):
+  - **Staff notice:** what the company records about its staff (account, sign-ins with IP, device and country, the activity log, paired devices, driver positions kept 7 days, what they write). Starting text in en, fr and es *(Legal)*.
+  - **Partner and support agent agreement:** confidentiality and data use (use only for the work, no copying or sharing, look up a customer only when needed, keep the password and second factor private, report a leak, return or delete on leaving). Starting text in en, fr and es *(Legal)*.
+  - Neither is shown on the company's website nor emailed to customers (the "email customers" choice does not apply).
+- **Before anything else (new gate):** once a version is published, a staff member's next staff page sends them to `/staff/notice`, which shows the version in their language (English when not written in it):
+  - **Partner agents**, and staff who hold the support lookup right without being the Owner or an Administrator, first accept the agreement (tick and **I accept**).
+  - **Everyone except the Owner** then reads the notice (**I have read it**).
+  - Each new version is read or accepted once. **Sign out instead** is offered; access stays closed until they accept.
+  - Only pages are redirected (a form or a background call is never); sign-in, sign-out and the second-factor pages stay open. "Nothing due" is remembered two minutes per person.
+- **Each record keeps** the version, the language, the fingerprint (SHA-256) of the exact text shown, the time, IP address and browser, and is written in the audit (`ops.staff_documents.notice_read`, `ops.staff_documents.agreement_accepted`).
+- **New page *Staff and partners*** in the Legal chapter (`/staff/legal/staff-documents`, legal view right or the customer terms right): each published version, **Read by** / **Accepted by** with time, language and IP, and **Not yet** (the people still expected for the version in effect). The *Terms and privacy* list shows the count and links to it.
+- Help: one new Operations article, *Staff notice and partner agreement* (en, fr, es).
+
+**Checks:**
+1. Run the global script; `ops.StaffDocumentAcceptances` exists and is empty. Nobody is stopped until a staff notice or an agreement is published.
+2. As the Owner, **Terms and privacy** → *Staff notice* → new version from the starting text; complete the points; publish. Sign in as another staff member: the notice opens first; **I have read it** returns to the page.
+3. **Staff and partners** shows that person under **Read by**, and the others under **Not yet**.
+
+## 128. One hundred and twenty-third update (2026-12-03): versioned Zelle terms and waybill conditions; insurance terms on each certificate (legal tools, package 7b)
+**Database: yes.** Run the global script in SSMS. It adds `ZelleTermsVersion` and `ZelleTermsSha256` to `ops.Payments` and `ops.CardCharges`, and `TermsVersionId`, `TermsLanguage`, `TermsSha256` and `TermsInferred` to `ops.InsuranceCertificates`. It also moves data, **adding only, never changing or removing**:
+- each company with Zelle terms today gets **version 1 of its Zelle terms** under Terms and privacy, published by its Owner, dated when the script runs, with the same text;
+- each existing certificate gets the insurance version in effect on its acceptance date, marked **inferred** (no language or fingerprint: what the customer read cannot be known now).
+
+Existing Zelle payments keep "terms accepted" and show no version ("version not recorded"). The old Zelle text columns stay in `ops.TenantSettings`: they now hold the text of the version in effect.
+
+Copy **Operations Web**, **Operations API** and **Customer Web** (they share the database model). Version 4.0.321. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 2.4. Owner, 2026-12-03: old certificates get the version only; each new Zelle terms version is accepted again (as every Zelle payment already asks).
+
+- **Zelle terms, versioned** (new kind on **Terms and privacy**): written, versioned and published like the customer terms, 2,000 characters at most per language. A version **takes effect when published** and replaces the text shown at the counter, on the customer screen and on the portal; customers are not emailed.
+  - **Payment settings** no longer edits the Zelle terms: it shows the version in effect, with a link to Terms and privacy. Zelle can be switched on once terms are published.
+  - **Every new Zelle payment** records the version and the fingerprint (SHA-256) of the exact text shown, in the language shown. This covers the counter, account payments, the portal, and Zelle with a card.
+- **Waybill conditions, per transport mode** (three new kinds: air, ocean, ground; 1,200 characters at most per language): the house waybill's *Conditions* box prints the company's version in effect **on the date the shipment was booked**, with its version number. Until a company publishes one, the standard sentence prints (no change today).
+- **Insurance:** each new certificate records the insurance version accepted, the customer's language and the fingerprint of that version's terms text. Insurance versions were already dated and never changed once in effect.
+- Starting texts in en, fr and es for the Zelle terms and the three waybill conditions *(Legal)*.
+- Help: *Payment settings* and *Dispatch documents* updated (en, fr, es).
+
+**Checks:**
+1. Run the global script; every company that had Zelle terms shows **Zelle terms · 1** on **Terms and privacy**, and Payment settings shows the same text as "Zelle terms in effect".
+2. Take a Zelle payment at the counter: in SSMS, `ops.Payments.ZelleTermsVersion` is `1` and `ZelleTermsSha256` is filled.
+3. Print a house waybill: the Conditions box shows the standard sentence until *Waybill conditions: air* is published; afterwards, shipments booked from that date print the company's text and version.
+
+## 129. One hundred and twenty-fourth update (2026-12-03): the customer starting texts (legal tools, package 7c)
+**Database: no.** Copy **Operations Web**, **Operations API** and **Customer Web**. Version 4.0.322. No new settings in the files.
+
+Design: *Legal tools in Control and Operations, and the company's own email* (project document `legal-tools-and-company-email-design-2026-12-03.md`), Part 2.7 and 2.3 (the retention sentence). Wording *(Legal)*. **Only the starting texts change:** a company's published terms and privacy notice stay as they are until it publishes a new version.
+
+- **Privacy notice (starting text, en, fr, es):**
+  - who receives information now also names the text and WhatsApp providers and the partner and support agents (under a confidentiality agreement);
+  - a sentence on transfers to the destination country;
+  - "we do not sell or rent your personal information, and we do not share it for advertising";
+  - a line asking senders to tell their recipients;
+  - **How long we keep it** is filled from **Keeping data** (closed accounts, photos and signatures, ticket and claim words, the text message log, in months) and the drivers' 7 days. A kind the company keeps (empty) stays a point to complete;
+  - **Your rights** gives the answer time from the legal settings (`{request_days}` days);
+  - new sections **Cookies and the bot check** (Cloudflare Turnstile on sign-up) and **Children** (the age is a point to complete).
+- **Terms (starting text, en, fr, es):**
+  - the abandoned-packages point is **optional**: a note asks the company to keep it only if it returns, sells or disposes of abandoned packages, and to delete the note (a note left in blocks publishing, as for every point);
+  - new section **11. Notices by email, text and WhatsApp** (by the channel the customer chooses in their account; operator rates may apply). Sections 11 and 12 become 12 and 13.
+- The starting-text tokens are checked by a new test against every shipped text.
+- Help: *Keeping data* says the starting privacy notice uses these periods (en, fr, es).
+- **Not changed:** the final-notice email still says "returned to the sender or disposed of, as the law allows" for every company. Tying it to whether the company kept the abandoned-packages point would need a setting *(Legal to say if needed)*.
+
+**Checks:**
+1. **Terms and privacy** → *Privacy notice* → new version from the starting text: the periods set under **Keeping data** and the answer time appear; empty kinds show as points to complete.
+2. *Terms of service* → new version from the starting text: the optional note stands above the abandoned-packages point, and section 11 is about notices.
+
+## 130. One hundred and twenty-fifth update (2026-12-03): training data kept up to date
+**Database: no.** Copy **Operations Web**. Version 4.0.323. No new settings in the files. Staging only: nothing changes on production.
+
+Design: *Training data kept up to date* (project document `training-data-kept-up-to-date-2026-12-03.md`), agreed with the owner on 2026-12-03.
+
+- **The rule (tests):** the training test now reads the staff menu as the Owner sees it after a load, opens every area (at each warehouse when the page is per warehouse) and fails when an area shows its own "nothing here" sentence. The exceptions are named in `OperationsTrainingCoverage` with their reason: the help pages, the Training data page, API keys and webhooks, the company's own mail server, and **Drive** (the routes belong to the fictional drivers). A new menu item fails the build until the story fills it or it is added there with a reason.
+- **From now on,** every package that adds or changes a screen brings its training scenes and a line on the trainer's sheet, like its release notes and UI inventory rows.
+- **New in the story** (each through the real use cases, signed by the fictional person whose job it is):
+  - **Legal:** keeping-data periods; privacy notice before sign-up on; the customer terms (acceptance needed), privacy notice, staff notice, partner and support agent agreement, Zelle terms and waybill conditions for air, ocean and ground, started from the templates with the training company's answers and published (English only, like the company); a second Zelle version two weeks ago; a draft of the next terms version; the three portal customers accept the terms online; the fictional staff have read the staff notice, the support agent and a new partner's agent (Rony Jean-Louis, Jérémie Express Partners) accepted the agreement; two data requests, one answered with an export and closed, one open. **Each real trainee is asked to read the staff notice once after every load or reset** (owner, 2026-12-03); the Owner is exempt.
+  - **Door pickup:** offered with cash at the door; one area (Broward and Miami-Dade, every day); a second driver, Jean-Robert Saint-Fleur; a round ten days ago (one paid at the door and received, one missed, the fee paid in and the round settled); today's round (paid at the door, not paid at the door, missed, still to do) with driver positions; one pickup booked for tomorrow.
+  - **Home delivery and routes:** proof by signature and photo; two runs three weeks ago, settled (cash collected from a collect shipment paid in first); a parcel failed twice that waits at the pickup counter; a run cancelled with its reason; driver positions on today's Miragoâne run; tomorrow's run planned with a local delivery fee billed.
+  - **Events:** event settings (two causes off); a public delay, an exception, a staff note and a voided event.
+  - **Credit accounts:** a cash payment toward Harold's statement; a Zelle payment toward Marc's, waiting for finance.
+  - **Set-up:** a document logo, the Les Cayes office contacts, the inspection list from the standard list.
+- **Load:** the administrator's site address is passed to the load, so the starting texts name the company's website as the Terms page does.
+- The claim settings are saved before the terms are published (the terms name the days to report a claim).
+- Trainer's sheet (`docs/operations/TRAINING-DATA-TRAINER-SHEET.md`) and the help *Training data* (en, fr, es) updated.
+
+**Checks (staging, Harbour Demo Logistics):**
+1. **Reset training data** (or load on an empty company): the run ends with about 25 customers and 60 shipments.
+2. Sign in as a trainee (not the Owner): the staff notice opens first; after **I have read it**, the workspace opens.
+3. **Door pickups** for today shows four pickups on Jean-Robert's round; **Home delivery** at Miragoâne shows today's run, tomorrow's run and the cancelled one; **Data requests** shows one open request and one closed.
+
+## 131. One hundred and twenty-sixth update (2026-12-09): usage counts, package 1 (the counts travel to Control)
+**Database: yes.** Run the global script in SSMS: it adds the tables `platform.TenantUsageCounts` (one row per company and day) and `platform.UsageSettings` (one row: whether customers are counted, **off**). Nothing else changes. Then copy **Control (Platform Web)**, **Platform API** and **Operations Web**, in that order. Version 4.0.324. No new settings in the files.
+
+Design: *Usage counts in Control* (project document `usage-counts-design-2026-12-09.md`), agreed with the owner on 2026-12-09. This package only gathers the counts; the **Usage** page in Control comes with package 2, the trial emails with package 3.
+
+- **Every hour,** Operations sends each company's counts for yesterday and today, in the company's time zone: staff (invitation accepted, the Owner included), invitations not yet accepted, staff who signed in during the last 30 days, partner and support agents among the staff, and shipments created that day. A day sent again replaces the one Control has.
+- **Counts only:** no name, email, phone or any other detail leaves Operations.
+- **Customers are not counted yet** (owner, 2026-12-09: only once the 2026.12 Terms, which disclose it, are in force). Control has the switch, off; it is turned on from the Usage page in package 2. Once it is on, Operations adds the customers, the portal customers and the new customers of the day.
+- **No holes:** Control answers each report with the days of the last 30 it lacks (never before the company existed), and Operations sends them on the same round. A company that was asleep or offline is filled in up to 30 days back. Staff "active in the last 30 days" for such a past day is approximate (only the latest sign-in is kept).
+- **Kept 3 years** (owner, 2026-12-09), then removed by Control's clock (new step **Usage counts clean-up** in **Jobs**). A company whose data is deleted reports nothing more and its counts are removed with the rest.
+- **Jobs (Control):** the **Company data** step, which already ran, now also appears in the list. **Jobs (Operations):** the round is recorded as `ops.usage.counts`; a company Control could not be reached for counts as a failure and is tried again the next hour.
+- A report always lands on the company of the signed internal call: it can never be written on another company.
+- UI inventory: no screen changes in this package.
+
+**Checks (staging):**
+1. After the script, in SSMS: `SELECT TOP 20 * FROM platform.TenantUsageCounts ORDER BY Day DESC;` is empty.
+2. Wait for the next hour after copying Operations Web (or recycle its application pool): the same query shows two days per company (yesterday and today), and earlier days for the last 30 days; `Customers` is empty (NULL).
+3. Control, **Jobs**: **Usage counts clean-up** and **Company data** are listed.
+
+## 132. One hundred and twenty-seventh update (2026-12-09): usage counts, package 2 (the Usage page in Control)
+**Database: no.** Copy **Control (Platform Web)**. Version 4.0.325. No new settings in the files. Package 1 (4.0.324) must be in place first.
+
+Design: *Usage counts in Control* (project document `usage-counts-design-2026-12-09.md`), sections 4 to 6.
+
+- **New page: Insights > Usage** (`/usage`), its own page, apart from the company records (owner, 2026-12-09): nothing is added to the company page, the page has no link to it and shows only what recognises a company (name, code, country, plan, status, trial end).
+- **Range:** *From* and *To*, or quick ranges (last 7 days, last 30 days, this month, last month, this quarter, this year, last year). Default: last 30 days, up to 3 years back.
+- **Overall figures** for the companies listed: companies (in trial, active, started and ended in the range), staff (with the change since the start of the range, active in the last 30 days, agents, invitations open), customers (with the change, portal customers, new in the range) and shipments in the range.
+- **Filters:** in trial, trial ending within 7 days, plan, status, country and search. The overall figures and the chart follow the filters.
+- **Chart** of one figure (shipments, new customers, customers, staff, active staff, companies reporting) by day, by week for ranges over 62 days, by month over a year.
+- **One line per company,** every column sorts; notes *Counts missing for {n} days* and *No count since {date}*.
+- **Export to CSV** of the totals and the lines for the range and filters; every export is written to the audit (*Exported the usage counts*). Viewing is not audited.
+- The range, filters, sort and chart figure are in the page address, so a view can be bookmarked or sent to a colleague who has the right.
+- **Customer counts:** the page shows **Turn customer counts on** to those who hold the new right *Turn customer counts on or off*. It stays off until the 2026.12 Terms are in force (owner, 2026-12-09). Once on, companies add their customer figures within the hour. Each change is audited.
+- **Rights:** *See usage counts* (`platform.usage.view`) and *Turn customer counts on or off* (`platform.usage.configure`), area *Usage* on the roles page. The menu item is hidden from everyone without the first.
+- **Roles:** two new standard roles, **Technical** and **Marketing**, holding *See usage counts* only (created at start-up). **Administrator** gets both rights. TechCrafters' administrator can give *See usage counts* to any other role on the **Roles** page; the rights of the standard roles themselves are set by the code and come back after a change.
+- **Help:** new section *Insights* with the article *Follow usage counts* (en, fr, es).
+- UI inventory: new row *Usage* (Needs styling).
+
+**Checks (staging):**
+1. Sign in as an administrator: **Insights > Usage** is in the menu. Sign in as someone without the right: the item is not there and `/usage` refuses.
+2. The page shows the last 30 days, the overall figures and one line per company; select **This month**, then a company status, then **Apply**: the figures follow.
+3. **Export to CSV** downloads the file; **Audit** shows *Exported the usage counts*.
+4. **Roles** lists **Technical** and **Marketing**.
+5. Do **not** select **Turn customer counts on** before the 2026.12 Terms are published and in force.
+
+## 133. One hundred and twenty-eighth update (2026-12-09): usage counts, package 3 (the trial emails)
+**Database: yes.** Run the global script in SSMS: it adds the tables `platform.UsageAlerts` (which email went about which company, kept one year) and `platform.UsageAlertRecipients` (who chose the emails), the column `LastStaffSignInUtc` (empty) to `platform.TenantUsageCounts`, and the trial email settings to `platform.UsageSettings` (every email on; 5 days, 3 days, 10 customers; Monday 8:00, America/New_York). Then copy **Control (Platform Web)**, **Platform API** and **Operations Web**. Version 4.0.326. No new settings in the files.
+
+Design: *Usage counts in Control*, section 8.1 (agreed 2026-12-09).
+
+- **Who receives them:** only Control staff who hold *See usage counts* **and** chose them on **My account** (new card **Trial emails**, off by default: **Receive the trial emails** / **Stop the trial emails**). Holding the right is checked again at sending time. Nothing is recorded while nobody has chosen them, so an alert still goes once someone does.
+- **Weekly trial summary,** Monday from 8:00 Eastern Time: every company in trial with its figures for the last 7 days (days left, staff and active staff, customers and new ones, shipments); companies that need attention first.
+- **Trial going cold:** no staff sign-in for 5 days (or since the company was created). It goes again only after a new sign-in followed by a new quiet spell.
+- **Trial ending soon:** 3 days before the trial ends, saying whether a card is saved for automatic charging.
+- **Trial taking off:** the first shipment, and 10 customers (customers only once customer counts are on). Once per trial each.
+- **Settings (Administrator, top of Insights > Usage):** each email on or off, the 5/3/10 thresholds, the summary's hour and time zone; changes are audited (*Changed the trial emails*).
+- Numbers only. Each email links to the Usage page, filtered on the company; never to the company records. The emails are listed in **Legal and compliance > Email catalogue** (to Control staff).
+- **To feed "going cold",** Operations now also sends the time of the latest staff sign-in with each day's counts (a time, no name). The Terms note for 2026.12 already covers sign-in counts; the legal drafts note is updated.
+- **Jobs (Control):** new step **Trial emails**, every hour.
+- Help *Follow usage counts* gains a *Trial emails* section (en, fr, es).
+- **UI inventory:** *Usage* (Needs styling, now with the trial emails panel) and *My account* (Changed: new *Trial emails* card). No Operations, portal or company site screen changes.
+
+**Checks (staging):**
+1. **My account** as an administrator: the card **Trial emails** shows; select **Receive the trial emails**. As someone without *See usage counts*, the card is not there.
+2. **Insights > Usage**: the *Trial emails* panel shows the starting values; change a number, **Save the trial emails**, and **Audit** shows *Changed the trial emails*.
+3. With a company in trial that ends within 3 days, wait for the next hour (or recycle Control's application pool): the *Trial ending soon* email arrives once; **Jobs > Trial emails** shows the run.
+4. On Monday after 8:00 Eastern, the weekly summary arrives once.
+
+## 134. One hundred and twenty-ninth update (2026-12-09): no error when a page is left while it loads
+**Database: no.** Copy **Control (Platform Web)**, **Operations Web** and **Customer Web** (they share the component base). Version 4.0.327. No new settings in the files.
+
+- **Fixed (owner report, 2026-12-09):** on **My account**, `ObjectDisposedException` ("Cannot access a disposed object. Object name: MyProfile") when the page was closed or left while a card was still loading. A card that finishes loading after the page is gone now ends quietly.
+- The fix is in the shared component base (`Vixly.Shared.UI/Presenters/PresenterComponent.cs`), so it covers every page of Control, Operations and the portal. It keeps the card's presenter once it is created instead of asking the closed page for it again. To review with the Frontend/UI team, who own the file.
+- No screen changes (UI inventory unchanged).
+
+**Check:** open **My account** and leave it at once (or reload it several times quickly): no error in the log or the debugger.
+
+## 135. One hundred and thirtieth update (2026-12-10): driver and customer apps, step 1, package A (Order the route, Navigate, places on the map)
+**Database: yes.** Run the global script in SSMS: it adds the table `ops.AddressPoints` (where each company's addresses are on the map: a hashed address key, latitude, longitude, where the place came from). Then copy **Operations Web**. Version 4.0.328.
+
+**New setting (optional, environment variable only, never web.config):** `OperationsMaps__GoogleApiKey` on **Operations Web**: a Google Maps Platform key with the **Geocoding API** turned on. In Google Cloud, restrict the key to the Geocoding API and to the server's IP address. Without it everything below works except finding addresses automatically: stops stay *Not on the map yet* until someone places them by hand. The settings check lists it as a warning when empty.
+
+Design: *Driver and customer apps*, sections 4.1 to 4.3 (agreed 2026-12-10, answers A-1 to A-16). This is the server part only; the alerts ("the driver is N minutes away") and the tracking link for pickups come in package B (4.0.329).
+
+- **Order the route** (route page, planned routes, planners only): starts at the warehouse and always goes to the nearest stop not visited yet, as the crow flies (A-2: free, no road times yet). A pickup ready later comes after the stops ready earlier. Stops not on the map go last in their current order. Staff can still move any stop with **Up** / **Down** afterwards. Audited as a route change (*ordered*, *located*).
+- **Places on the map:** the first time a route is ordered, the server asks Google where each address is (at most 60 a time) and keeps the answer for the company for 30 days (Google's terms allow keeping it that long), then asks again. Only a hash of the address is stored with the place, never the address text. A map service that cannot be reached never stops the route: those stops simply stay unplaced.
+- **Place on map** (new page): when an address is not found, or found in the wrong spot, the planner (until the route is settled) or the route's driver (while it is out) puts it on the map: a click on the map, **Use where I stand** at the door on the phone, or the two numbers typed. A place set by hand wins over Google and is kept for that address, so later routes use it too. Audited (*stop placed*, by planner or driver).
+- **Navigate** on each stop still to do (planner's page and the driver's phone): opens the stop in Google Maps, with **Waze** and **Apple Maps** links beside it (A-11: directions outside the app). It uses the stop's place when known, otherwise the address in words, so it works even without the Google key.
+- **Company data:** the places are deleted with the company (the deletion reads its tables from the database model); the company data export leaves the table out (places worked out from the addresses, which are exported).
+- Help *Plan and settle home-delivery routes* and *Drive a route* updated (en, fr, es).
+- **UI inventory:** *Delivery route* (Changed: *Order the route*, the way line on each stop, the stop is its own component with the same markup) and **new** *Place a stop on the map* (Needs styling). No Control, portal or company site screen changes.
+- Not in this package: push notifications (they belong to the apps, step 2); road travel times; the customer's "N minutes away" alert.
+
+**Checks (staging):**
+1. With no Google key: plan a route of two or three home deliveries. Each stop shows **Navigate** and *Not on the map yet*. **Navigate** opens Google Maps on the address.
+2. **Place on map** on one stop, click the map (or type a latitude and longitude), **Save the place**: the route page says the place is saved, the badge is gone, and **Navigate** now opens the exact point.
+3. Set `OperationsMaps__GoogleApiKey` as an environment variable on the Operations Web application pool, recycle it, then on a planned route choose **Order the route**: the stops are renumbered from the closest to the warehouse; addresses Google found lose the badge. If something fails, send me the Event Viewer entry (Google's refusal reason is written there, never the key or the address).
+4. As the driver, once the route is out, **Place on map** on the phone and **Use where I stand**: the browser asks for the location, the numbers fill in, **Save the place** works. As the driver while the route is still planned, the link is not there and the page answers "not found".
+
+## 136. One hundred and thirty-first update (2026-12-10): driver and customer apps, step 1, package B (the driver is N minutes away; pickups followed too)
+**Database: yes.** Run the global script in SSMS: it adds to `ops.TenantSettings` the *Driver nearby* choice (on, 5 minutes, by email for every company) and to `ops.DeliveryStops` when the notice went, its private link (hashed) and the road time checks. Then copy **Operations Web**, **Operations API** and **Customer Web** (the tracking page reads two new fields). Version 4.0.329.
+
+**Setting (optional, same key as 4.0.328):** `OperationsMaps__GoogleApiKey`: in Google Cloud, turn on the **Routes API** for it as well as the Geocoding API. Without it, the minutes are a straight-line estimate (about 30 km/h in town), which is free.
+
+Design: *Driver and customer apps*, section 4.3 (A-3, A-9, A-13, A-14). End of step 1 except push notifications, which come with the apps (step 2).
+
+- **Driver nearby (Settings → Delivery, new panel):** **Tell the customer when the driver is close**, **Minutes before arrival** (2 to 30, default 5), and **By email**, **By text** or **By text and email**; **Save the driver nearby notice**. Audited. *By text* is the same switch as the new *Driver nearby* notice under **Settings → Messages**: texts go only to customers who chose texts, from the company's own text account (one message per stop); otherwise the email goes.
+- **How it works:** each position the driver's phone sends (every 30 seconds while the driver page is open, route out) is compared with the **next** stop, if its address is on the map. The estimate starts from the straight line; under 15 minutes the server asks Google for the road time, at most 3 times per stop, 3 minutes apart. When the estimate reaches the company's minutes, the customer is told **once** for that stop: deliveries (the shipment's customer) and door pickups (the requester).
+- **The message** says "about N minutes away" for the shipment or pickup number, with a private link to follow the driver that day. The out-for-delivery link keeps working.
+- **Pickups followed too (A-9):** the door pickup *on the way* email now links to the same tracking page as deliveries (its button reads **Follow my pickup**). The page says *Pickup {number}*, *On the way for your pickup today*, then *Picked up*.
+- **Tracking page and portal:** once the stop is next and on the map, the line reads "The driver is about N minutes away".
+- **Company data:** the new link hash is left out of the data export, like the out-for-delivery one.
+- Help *Delivery settings* updated (en, fr, es). **UI inventory:** *Delivery settings* (Changed, new panel needs styling), *Messages* (one more checkbox), portal *Driver on the way* (new words, same markup).
+- **Not in this package:** push notifications (apps, step 2).
+
+**Checks (staging):**
+1. **Settings → Delivery**: the *Driver nearby* panel shows on, 5 minutes, by email. Set 2 minutes: refused; set 6: saved, and **Audit** shows it.
+2. Plan a route whose first stop is on the map (Google key, or **Place on map** as in 4.0.328), start it, and open the driver page on a phone near that address (or within 6 minutes' drive). Within a minute the customer gets *the driver is about N minutes away* with a link; the link shows the minutes. Moving on does not send it again.
+3. Book a door pickup for today, put it on a route and start it: the *on the way* email's button opens the tracking page for the pickup.
+4. If the Routes API is refused or off, the Event Viewer shows a warning *The map service gave no travel time just now* (never the key or the places), and the straight-line estimate is used.
+
+## 137. One hundred and thirty-second update (2026-12-10): driver app, server part (push notifications to drivers)
+**Database: yes.** Run the global script in SSMS: it adds the table `ops.PushTokens` (the phones of drivers that receive push notifications). Then copy **Operations Web**. Version 4.0.330.
+
+**New setting (optional, environment variable only, never web.config):** `OperationsPush__FirebaseServiceAccount` on **Operations Web**: the whole text of the Firebase service account's JSON key file. Without it, no push notifications are sent; everything else works. The settings check lists it as a warning when empty.
+
+Design: *Driver and customer apps*, section 13 (owner, 2026-12-10 15:25). The Android app itself (Vixly Driver 1.0) comes as its own package.
+
+- **Push to drivers:** when a route is planned with a named driver, the driver's phones get *New route {number}*; when its stops are added, removed or moved, *Route {number} changed*. In the driver's language; the notification opens the route. Only phones with the driver app, only that driver, only their own company.
+- **Phones:** the app registers its push token after sign-in and forgets it at sign-out (`/staff/app/push`, `/staff/app/push/forget`); a token Google says is gone is forgotten. Tokens are deleted with the company or the person and left out of the company data export.
+- **Background location, prepared:** on the driver's route page, inside the app, the app takes over sending the position (screen off or not); in a browser nothing changes.
+- **Fixed: the last lines of the global script** said *NOT UPDATED* for the `platform` schema after 4.0.326. The database was fine; the check still named an older Platform change (`ComplianceRecords`) instead of the newest (`TrialEmails`). It now names the newest of every schema.
+- No screen changes (UI inventory unchanged). No help change until the app is out.
+
+**Checks (staging):**
+1. Run the script: the last result shows **UP TO DATE** for platform, ops and customer.
+2. Plan a route for a named driver: nothing visible changes; once the app and the Firebase key are in place, the driver's phone shows *New route*.
+
+## 138. One hundred and thirty-third update (2026-12-10): the Operations menu, reorganised
+**Database: no.** Copy **Operations Web**. Version 4.0.331. No new settings in the files.
+
+Owner, 2026-12-10: the front office is the desk; records and money follow-up belong in the back office.
+
+- **Front Office:** Workspace, Counter, Quotes, Cashier, Pickup. (Counter and Cashier each find a customer on their own.)
+- **Back Office:** Customers, Shipments, Invoices, Payments to verify (all four moved from Front Office), then Credit accounts, Credits to approve, Bills, Profit, Reports.
+- **New chapter, Operations setup**, just below Back Office: Locations, Services, Item catalogue, Charges, Supplies, Carriers, Insurance, Staff, Roles, Company (moved out of Back Office, in the same order).
+- **Settings** is now named **System settings** (same items).
+- French: *Configuration des opérations*, *Paramètres système*; Spanish: *Configuración de operaciones*, *Configuración del sistema*.
+- Menu only: nobody gains or loses access; every item stays hidden from people without its right. The addresses of the pages do not change.
+- A chapter someone had closed stays closed; the new chapter starts open.
+- **UI inventory:** the menu (Changed: one more chapter, same markup).
+
+**Check:** sign in as the owner: the menu shows Front Office, Warehouse Operations, Back Office, Operations setup, Support, System settings, Legal, Technical. As a counter clerk: Front Office shows Counter, Cashier and Pickup; Customers appears under Back Office only if they hold a customer right.
+
+## 139. One hundred and thirty-fourth update (2026-12-10): .NET 10 December security update (10.0.16)
+**Database: no.** **Server first:** install the **.NET 10.0.16 Hosting Bundle** on the web server (Microsoft's download page for .NET 10, *ASP.NET Core Runtime 10.0.16, Windows Hosting Bundle*), then restart IIS (`iisreset` from an administrator command prompt, or restart the server). Then copy **every site**: Control (Platform Web), Platform API, Operations Web, Operations API, Customer Web, Public Web. Version 4.0.332. No new settings.
+
+- **Why:** Visual Studio warned *This solution contains packages with vulnerabilities*: advisory GHSA-rqwp-67g9-2w53 (High, ASP.NET Core) in `Microsoft.Extensions.Validation`. In the code it reached only a test project (through bUnit), but the sites themselves run on the ASP.NET Core runtime installed on the server, so the server's runtime must be updated too.
+- **Changed:** every Microsoft package from 10.0.15 to 10.0.16 (`Directory.Packages.props`), and `Microsoft.Extensions.Validation` pinned to 10.0.16 so bUnit cannot bring the old one back. The EF Core tool (`dotnet-ef`) moves to 10.0.16 too.
+- **Result:** `dotnet list package --vulnerable --include-transitive` finds nothing in the Platform, Operations and Public solutions.
+- No screen, database or behaviour change (UI inventory unchanged).
+
+**Checks:**
+1. On the server, `dotnet --list-runtimes` shows `Microsoft.AspNetCore.App 10.0.16`.
+2. In Visual Studio, after a restore, the yellow vulnerability warning is gone.
+3. Each site opens and signs in as before.
+
+## 140. One hundred and thirty-fifth update (2026-12-10): trial emails move to Settings (Control)
+**Database: no.** Copy **Control (Platform Web)**. Version 4.0.333. No new settings in the files.
+
+Owner, 2026-12-10: the trial emails' choices are a setting, not part of the Usage figures.
+
+- **New: Settings → Trial emails** (`/usage/settings`), with the same panel as before: each email on or off, the 5/3/10 thresholds, the weekly summary's hour and time zone, **Save the trial emails**, the same audit entry. Shown in the menu only to holders of *Configure usage counts* (hidden as well as refused for others).
+- **Usage** no longer carries the trial emails' panel; it shows the figures only. The *Turn on customer counts* switch stays on Usage.
+- Each person's own **Receive the trial emails** / **Stop the trial emails** stays on **My account**.
+- Help *Receive the trial emails* points to the new place (en, fr, es).
+- **UI inventory:** *Usage* (Changed: the trial emails panel and its tab leave the page) and **new** *Trial emails* settings page (Needs styling, the same panel as before).
+
+**Check:** as an administrator, **Settings → Trial emails** shows the panel; change a number and save; **Audit** shows *Changed the trial emails*. **Usage** shows no trial emails panel or tab. As someone with *See usage counts* only, the menu item is not there and `/usage/settings` refuses.
+
+## 141. One hundred and thirty-sixth update (2026-12-10): the driver app, Vixly Driver 1.0 for Android (test version)
+**Database: no. Nothing to copy to the servers** (version 4.0.334 for the record; the sites are unchanged since 4.0.333). The app is a separate file: `VixlyDriver-1.0-test.apk`.
+
+Design: *Driver and customer apps*, section 13 (owner, 2026-12-10). New project `src/Operations/Vixly.DriverApp` (not in the solutions; see its README). Vixly Print's printing moves into it (A-4); `Vixly.PrintHelper` is marked replaced and stays until the app is published.
+
+- **Joining:** on a staff computer, **Printers › Add a phone**; the app scans the QR code (or the address and code are typed). The app only ever knows that one company (A-10).
+- **Location notice** once, then the phone asks for the location ("while using the app"), the notifications and the camera.
+- **The driver's pages** are the company's own site in the app: sign-in (badge, PIN or email), **My routes**, the route page, proof, the offline queue. Nothing to update in the app when a page changes.
+- **Position with the screen off:** when the route page shows a route that is out, the app takes over sending the position every 30 seconds (Android foreground service, with its notice in the status bar), so the route map and the *Driver nearby* alert (4.0.329) keep working when the phone is in a pocket. It stops when the route is back, the driver signs out, or *Leave this company*.
+- **Navigate**, phone numbers and other sites open in the phone's own apps (Google Maps, Waze).
+- **Printer** (menu): find the Bluetooth label printer nearby, choose it, print while the screen is open (as Vixly Print).
+- **Not yet:** push notifications (send the Firebase file `google-services.json` and set `OperationsPush__FirebaseServiceAccount`); the iPhone version (step 4, needs a Mac and the Apple account).
+- **Test signing:** the APK is signed with a test key of mine, for installing directly on test phones. The Play Store version will be signed with TechCrafters' own key (to create with the Google Play account).
+- **UI inventory:** the app's three own screens (join, location notice, printer) are listed; the pages inside are the existing ones.
+
+**Test (staging):**
+1. On the phone, open `https://{staging company}/staff` in its browser first: it must load without a certificate warning.
+2. Install the APK (allow *Install unknown apps* for the app you open it with once).
+3. On a computer: **Printers › Add a phone**, scan the code with the app, read the notice, **Continue**, allow the location, notifications and camera.
+4. Sign in as a driver; open a route planned for that driver, **Start the route**: the status bar shows *Your route is out*. Lock the phone and walk or drive a little: the route map on a computer keeps moving, and near a stop on the map the customer gets the *Driver nearby* email.
+5. Tap **Navigate** on a stop: Google Maps opens. Take a proof photo at a stop. If you have a Zebra BLE printer: menu › **Printer**.
+6. Menu › **Leave this company**: the app returns to the join screen; the status bar notice is gone.
+
+## 142. One hundred and thirty-seventh update (2026-12-10): Alt + L opens the staff sign-in from the company website
+**Database: no.** Copy **Operations Web**. Version 4.0.335. No new settings.
+
+Owner, 2026-12-10: the *Staff login* link is at the very bottom of the website; a shortcut is faster.
+
+- On every page of every company's website, **Alt + L** opens the staff sign-in (`/staff`). Free in Chrome, Edge and Firefox (they use Alt + F, E, D, not L).
+- It does nothing while someone types in a field (tracking box, contact form), or with Ctrl, Shift or Cmd held (so AltGr never triggers it). On a Mac, Option + L types a symbol: Mac users use the footer link.
+- The **Staff login** link in the footer stays (phones, and anyone who does not know the shortcut). The shortcut is a convenience, not a protection: the sign-in protects the staff pages.
+- A small script (`/js/site-staff-key.js`) on the website pages; nothing visible changes (UI inventory unchanged).
+
+**Check:** open the company's website on a computer, press **Alt + L**: the staff sign-in opens. Click in the tracking box and press Alt + L: nothing happens.
+
+## 143. One hundred and thirty-eighth update (2026-12-10): training data, a progress bar and the plan check
+**Database: no.** Copy **Operations Web**. Version 4.0.336. No new settings.
+
+Owner, 2026-12-10: a progress bar for loading and resetting; staging still shows empty routes and home deliveries after several resets; leaving the page seemed to stop the work.
+
+- **Progress bar:** while a load or reset runs, the page shows how far it is (*Emptying the company*, then each part of the story: *People*, *Setup*, *Customers*, *Week one*…), the percentage and, from the second run on, about how long is left. It opens the result by itself when it ends. The parts are weighed by how long each one took on a real load.
+- **Stays signed in, asks before leaving:** while it runs, the page counts as activity, so the inactivity sign-out waits, and leaving the page or closing the tab asks first (the browser's own *Leave site?* question; browsers do not allow more than that).
+- **The work itself runs on the server, not in the page:** it was already started on its own, so closing the page does not stop it. If it seemed to stop, the likely cause is below, or the site restarting during the run (copying a new version, the application pool recycling).
+- **The plan check (the likely cause of the empty areas):** the training uses every module (customer portal, insurance, credit accounts, supplies, home delivery, support desk, payables, door pickup). Door pickup came on 2026-12-02 (update 109) and, as its notes said, no plan has it until it is ticked: without it the load stopped in the setup, right after a reset had emptied the company, which left routes, home deliveries and most areas empty. Now the page lists the modules missing from the company's plan and offers no *Load* or *Reset* until they are added; nothing is emptied.
+- Each part's time is written to the log ("Training data: chapter … took … s").
+- Help *Training data* updated (en, fr, es).
+
+**Fix staging:** in Control, **Plans**, open the training company's plan and tick every module (above all **Door pickup** and **Home delivery**); wait 5 minutes (the plan is kept that long by Operations); open **Training data**: no list of missing modules; **Reset training data**.
+
+**Check:** the bar moves and the step changes; try to click another menu item: the browser asks first; at the end the result opens with the portal sign-ins; **Delivery › Routes** and the home deliveries have data.
+
+## 144. One hundred and thirty-ninth update (2026-12-10): give a company its plan's newest version now (Control)
+**Database: yes.** Run the global script `build/scripts/sql/vixly-v4-database.sql` in SSMS first (new column `platform.Subscriptions.ModulesVersionId`, empty for everyone), then copy **Control** (Platform Web). Version 4.0.337. No new settings.
+
+Owner, 2026-12-10: a published plan version cannot change, and a company keeps its version until renewal, so a company on Business could not get Door pickup (added to plans on 2026-12-02) before its renewal.
+
+- **Companies › a company › Subscription actions: Give the newest version now.** Offered when the company's plan has a newer published version that only adds modules or raises limits. The company gets the newer modules and limits at once; Operations sees them within 5 minutes (its plan cache).
+- **Price:** unchanged until renewal; at renewal the company moves to the newest version and its price, as for every subscriber. No invoice, no credit, no email.
+- **Never takes anything away:** when the newer version removes a module the company has or lowers one of its limits, the action is not offered and the actions panel says why; the change waits for renewal.
+- **Who:** the right *Manage subscriptions*, with a fresh sign-in (step-up) and a reason. Written to the subscription history and the audit log.
+- The subscription shows *Modules and limits of version N now; the price moves at renewal* next to the plan.
+- A change to another plan, or the renewal, ends the early move (the company then has that plan's version).
+- Help *Change a company's plan and licence quantity* has a new section (en, fr, es).
+
+**Fix the training company:**
+1. Run the global SQL script in SSMS; the check at the end says *UP TO DATE* for platform (`20261211012932_SubscriptionModulesVersion`).
+2. Copy Control.
+3. In Control, **Plans › Business**: start a draft, tick **Door pickup** (keep everything else as it is), submit and publish it (as usual, the publisher is not the person who submitted).
+4. **Companies ›** the training company **› Subscription**: **Give the newest version now**, reason "Training data needs every module", confirm your identity.
+5. Wait 5 minutes, then in Operations **Training data**: no list of missing modules; **Reset training data**.
+
+**Check:** the company's subscription shows *Modules and limits of version 2 now*; the price per licence is unchanged; the history has the line; **Give the newest version now** is no longer offered.
+
+## 145. One hundred and fortieth update (2026-12-10): training data, a load after a stopped load
+**Database: no.** Copy **Operations Web**. Version 4.0.338. No new settings.
+
+Owner, 2026-12-10 (staging): "Stopped at shelf A-01: This warehouse already has a shelf with this code." A load that stopped part way (here, on door pickup) had already made the Fort Lauderdale shelves; the company still had no customer or shipment, so the page offered **Load** (not **Reset**), and the load met its own leftovers.
+
+- **Load training data** now first checks for anything a stopped load left (any row the reset would remove, or the fictional staff). If there is, it empties those first, exactly as a reset does (the bar shows *Emptying the company*), then loads. A company that is truly empty is loaded as before.
+- The log says why: "Training data: emptying company … first (left by a load that stopped)".
+
+**Then on staging:** open **Training data**, **Load training data**.

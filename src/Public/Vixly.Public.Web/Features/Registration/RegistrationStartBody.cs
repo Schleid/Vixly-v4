@@ -17,7 +17,7 @@ namespace Vixly.Public.Web.Features.Registration;
 // =========================================================
 public static class RegistrationStartBody
 {
-    public static StartPlatformRegistrationBody From(StartFormModel form, PlatformLegalTermsInfo? terms, string language, string? botToken)
+    public static StartPlatformRegistrationBody From(StartFormModel form, PlatformLegalTermsInfo? terms, string language, string? botToken, string? userAgent = null)
     {
         ArgumentNullException.ThrowIfNull(form);
 
@@ -42,6 +42,7 @@ public static class RegistrationStartBody
             TermsVersion = terms?.Version ?? string.Empty,
             PrivacyVersion = terms?.Parts.FirstOrDefault(part => part.Kind == "privacy")?.Version ?? string.Empty,
             TimeZone = string.IsNullOrWhiteSpace(form.TimeZone) ? null : form.TimeZone.Trim(),
+            ConsentUserAgent = string.IsNullOrWhiteSpace(userAgent) ? null : userAgent.Trim()[..Math.Min(userAgent.Trim().Length, 400)],
             BotToken = botToken,
             OfferToken = string.IsNullOrWhiteSpace(form.OfferToken) ? null : form.OfferToken.Trim()
         };

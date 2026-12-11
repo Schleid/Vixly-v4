@@ -23,6 +23,9 @@ public static class OperationsSecretPurposes
 
     public const string CardWebhookSecret = "Vixly.Operations.CardWebhookSecret.v1";
 
+    // The company's own mail server password (owner, 2026-12-03), bound to the company.
+    public const string MailPassword = "Vixly.Operations.MailPassword.v1";
+
     public static string ForTenant(string purpose, Guid tenantId)
     {
         System.ArgumentException.ThrowIfNullOrWhiteSpace(purpose);

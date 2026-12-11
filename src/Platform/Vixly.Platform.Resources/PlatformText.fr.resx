@@ -10127,7 +10127,7 @@ Des questions ? Écrivez-nous à {support}.</value>
   <data name="email.legal.notice.body" xml:space="preserve">
     <value>Bonjour {name},
 
-Nous avons apporté de petites corrections aux conditions d’utilisation de Vixly (version {version}). Rien à accepter ; vos droits ne changent pas. Vous pouvez les lire ici :
+Nous avons publié la version {version} des conditions d’utilisation de Vixly. Vous n’avez rien à accepter. Vous pouvez la lire ici :
 {link}
 
 Ce qui change :
@@ -11691,7 +11691,7 @@ Si personne chez {company} ne l’a demandé, contactez-nous immédiatement à {
 
 L'abonnement annuel {plan} de {company} se renouvelle le {date}. Nous débiterons la carte {brand} enregistrée se terminant par {last4}.
 
-Pour changer de carte ou arrêter le renouvellement, écrivez-nous à {support} avant cette date.
+Pour arrêter le renouvellement, votre propriétaire peut choisir Résilier à la fin de la période sous Entreprise, puis Facturation, dans votre espace avant cette date ; rien de plus n’est facturé ensuite. Pour changer de carte, écrivez-nous à {support}.
 
 Vixly</value>
     <comment>needs-review</comment>
@@ -12427,5 +12427,1304 @@ Vixly</value>
   </data>
   <data name="ui.plans.feature.door_pickup" xml:space="preserve">
     <value>Ramassage à domicile : zones, calendrier et demandes</value>
+  </data>
+  <data name="ui.control.legal" xml:space="preserve">
+    <value>Juridique et conformité</value>
+  </data>
+  <data name="ui.acceptances.title" xml:space="preserve">
+    <value>Acceptations</value>
+  </data>
+  <data name="ui.acceptances.lead" xml:space="preserve">
+    <value>Chaque acceptation des conditions d’utilisation par une entreprise, la plus récente d’abord. Les entreprises qui doivent encore accepter la version en vigueur :</value>
+  </data>
+  <data name="ui.acceptances.missing_intro" xml:space="preserve">
+    <value>{count} entreprises se sont inscrites et sont actives, mais aucune acceptation des conditions n’est enregistrée pour elles. Demandez à chaque propriétaire d’accepter les conditions, ou enregistrez un document signé sur la page de l’entreprise.</value>
+  </data>
+  <data name="ui.acceptances.all_versions" xml:space="preserve">
+    <value>Toutes les versions</value>
+  </data>
+  <data name="ui.acceptances.source" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="ui.acceptances.all_sources" xml:space="preserve">
+    <value>Toutes les façons</value>
+  </data>
+  <data name="ui.acceptances.export" xml:space="preserve">
+    <value>Exporter en CSV</value>
+  </data>
+  <data name="ui.acceptances.count" xml:space="preserve">
+    <value>{count} acceptations</value>
+  </data>
+  <data name="ui.acceptances.proof" xml:space="preserve">
+    <value>Preuve</value>
+  </data>
+  <data name="ui.acceptances.browser" xml:space="preserve">
+    <value>navigateur conservé</value>
+  </data>
+  <data name="ui.acceptances.evidence_kept" xml:space="preserve">
+    <value>document signé conservé</value>
+  </data>
+  <data name="ui.acceptances.column.company" xml:space="preserve">
+    <value>Entreprise</value>
+  </data>
+  <data name="ui.acceptances.column.code" xml:space="preserve">
+    <value>Code</value>
+  </data>
+  <data name="ui.acceptances.column.version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="ui.acceptances.column.language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="ui.acceptances.column.source" xml:space="preserve">
+    <value>Comment</value>
+  </data>
+  <data name="ui.acceptances.column.accepted_utc" xml:space="preserve">
+    <value>Acceptée (UTC)</value>
+  </data>
+  <data name="ui.acceptances.column.accepted_by" xml:space="preserve">
+    <value>Acceptée par</value>
+  </data>
+  <data name="ui.acceptances.column.recorded_by" xml:space="preserve">
+    <value>Enregistrée par</value>
+  </data>
+  <data name="ui.acceptances.column.ip" xml:space="preserve">
+    <value>Adresse IP</value>
+  </data>
+  <data name="ui.acceptances.column.browser" xml:space="preserve">
+    <value>Navigateur</value>
+  </data>
+  <data name="ui.acceptances.column.evidence" xml:space="preserve">
+    <value>Document signé</value>
+  </data>
+  <data name="ui.acceptances.column.sha256" xml:space="preserve">
+    <value>Empreinte du fichier (SHA-256)</value>
+  </data>
+  <data name="ui.acceptances.column.document" xml:space="preserve">
+    <value>Document</value>
+  </data>
+  <data name="ui.email_catalogue.title" xml:space="preserve">
+    <value>Catalogue des courriels</value>
+  </data>
+  <data name="ui.email_catalogue.lead" xml:space="preserve">
+    <value>Chaque courriel et chaque texto envoyés par Vixly, depuis Control et depuis Operations, avec leur texte en anglais, en français et en espagnol tel que publié. Le texte ne change qu’avec une nouvelle version ; marquez un courriel comme relu une fois lu. Un courriel dont le texte a changé depuis sa relecture apparaît comme modifié.</value>
+  </data>
+  <data name="ui.email_catalogue.app" xml:space="preserve">
+    <value>Application</value>
+  </data>
+  <data name="ui.email_catalogue.app.all" xml:space="preserve">
+    <value>Les deux applications</value>
+  </data>
+  <data name="ui.email_catalogue.app.control" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="ui.email_catalogue.app.operations" xml:space="preserve">
+    <value>Operations</value>
+  </data>
+  <data name="ui.email_catalogue.state" xml:space="preserve">
+    <value>Relecture</value>
+  </data>
+  <data name="ui.email_catalogue.state.all" xml:space="preserve">
+    <value>Toutes</value>
+  </data>
+  <data name="ui.email_catalogue.state.not_reviewed" xml:space="preserve">
+    <value>Non relu</value>
+  </data>
+  <data name="ui.email_catalogue.state.reviewed" xml:space="preserve">
+    <value>Relu</value>
+  </data>
+  <data name="ui.email_catalogue.state.changed" xml:space="preserve">
+    <value>Modifié depuis la relecture</value>
+  </data>
+  <data name="ui.email_catalogue.count" xml:space="preserve">
+    <value>{count} courriels et textos</value>
+  </data>
+  <data name="ui.email_catalogue.channel.email" xml:space="preserve">
+    <value>Courriel</value>
+  </data>
+  <data name="ui.email_catalogue.channel.text" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="ui.email_catalogue.audience.company" xml:space="preserve">
+    <value>À l’entreprise (propriétaire ou contact de facturation)</value>
+  </data>
+  <data name="ui.email_catalogue.audience.control_staff" xml:space="preserve">
+    <value>Au personnel de TechCrafters</value>
+  </data>
+  <data name="ui.email_catalogue.audience.customers" xml:space="preserve">
+    <value>Aux clients de l’entreprise</value>
+  </data>
+  <data name="ui.email_catalogue.audience.company_staff" xml:space="preserve">
+    <value>Au personnel de l’entreprise</value>
+  </data>
+  <data name="ui.email_catalogue.audience.company_admins" xml:space="preserve">
+    <value>Au propriétaire et aux administrateurs de l’entreprise</value>
+  </data>
+  <data name="ui.email_catalogue.audience.shared" xml:space="preserve">
+    <value>Lignes communes à plusieurs courriels</value>
+  </data>
+  <data name="ui.email_catalogue.server.vixly" xml:space="preserve">
+    <value>Envoyé par le serveur de courriel de Vixly</value>
+  </data>
+  <data name="ui.email_catalogue.server.company" xml:space="preserve">
+    <value>Envoyé par le serveur de courriel de l’entreprise si elle en a un</value>
+  </data>
+  <data name="ui.email_catalogue.server.text" xml:space="preserve">
+    <value>Envoyé par le fournisseur de textos</value>
+  </data>
+  <data name="ui.email_catalogue.reviewed_by" xml:space="preserve">
+    <value>Relu le {date} par {name}</value>
+  </data>
+  <data name="ui.email_catalogue.part" xml:space="preserve">
+    <value>Partie</value>
+  </data>
+  <data name="ui.email_catalogue.note" xml:space="preserve">
+    <value>Note de relecture</value>
+  </data>
+  <data name="ui.email_catalogue.mark_reviewed" xml:space="preserve">
+    <value>Marquer comme relu</value>
+  </data>
+  <data name="ui.email_catalogue.reviewed_done" xml:space="preserve">
+    <value>La relecture est enregistrée.</value>
+  </data>
+  <data name="ui.permission.platform.compliance.view" xml:space="preserve">
+    <value>Voir les pages juridiques et de conformité</value>
+  </data>
+  <data name="ui.permission.platform.compliance.manage" xml:space="preserve">
+    <value>Enregistrer le travail de conformité (relectures des courriels)</value>
+  </data>
+  <data name="ui.permission_area.compliance" xml:space="preserve">
+    <value>Conformité</value>
+  </data>
+  <data name="ui.roles.system.legal" xml:space="preserve">
+    <value>Juridique</value>
+  </data>
+  <data name="ui.audit.action.platform.legal.acceptances_exported" xml:space="preserve">
+    <value>Acceptations des conditions exportées</value>
+  </data>
+  <data name="ui.audit.action.platform.legal.registration_acceptance_missing" xml:space="preserve">
+    <value>L’acceptation à l’inscription n’a pas pu être enregistrée</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.email_reviewed" xml:space="preserve">
+    <value>Texte de courriel relu</value>
+  </data>
+  <data name="platform.legal.email_unknown" xml:space="preserve">
+    <value>Ce courriel n’est pas dans le catalogue.</value>
+  </data>
+  <data name="platform.legal.email_changed" xml:space="preserve">
+    <value>Le texte de ce courriel a changé depuis l’ouverture de la page. Relisez-le, puis marquez-le comme relu.</value>
+  </data>
+  <data name="platform.legal.review_note_too_long" xml:space="preserve">
+    <value>La note de relecture peut contenir au plus {max} caractères.</value>
+  </data>
+  <data name="ui.compliance.about" xml:space="preserve">
+    <value>Concerne</value>
+  </data>
+  <data name="ui.compliance.account" xml:space="preserve">
+    <value>Compte utilisé</value>
+  </data>
+  <data name="ui.compliance.account.vixly" xml:space="preserve">
+    <value>Compte de TechCrafters</value>
+  </data>
+  <data name="ui.compliance.account.company" xml:space="preserve">
+    <value>Compte de l’entreprise</value>
+  </data>
+  <data name="ui.compliance.add_company" xml:space="preserve">
+    <value>Ajouter l’entreprise</value>
+  </data>
+  <data name="ui.compliance.add_line" xml:space="preserve">
+    <value>Ajouter au dossier</value>
+  </data>
+  <data name="ui.compliance.add_provider" xml:space="preserve">
+    <value>Ajouter un prestataire</value>
+  </data>
+  <data name="ui.compliance.all_requests" xml:space="preserve">
+    <value>Toutes les demandes</value>
+  </data>
+  <data name="ui.compliance.already_in_use" xml:space="preserve">
+    <value>Déjà utilisé avant ce registre (aucun avis envoyé)</value>
+  </data>
+  <data name="ui.compliance.answer_rule" xml:space="preserve">
+    <value>La réponse est due {days} jours après l’arrivée de la demande.</value>
+  </data>
+  <data name="ui.compliance.channel" xml:space="preserve">
+    <value>Reçue par</value>
+  </data>
+  <data name="ui.compliance.channel.email" xml:space="preserve">
+    <value>Courriel</value>
+  </data>
+  <data name="ui.compliance.channel.phone" xml:space="preserve">
+    <value>Téléphone</value>
+  </data>
+  <data name="ui.compliance.channel.letter" xml:space="preserve">
+    <value>Lettre</value>
+  </data>
+  <data name="ui.compliance.channel.form" xml:space="preserve">
+    <value>Formulaire du site</value>
+  </data>
+  <data name="ui.compliance.channel.other" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="ui.compliance.companies_affected" xml:space="preserve">
+    <value>Entreprises concernées</value>
+  </data>
+  <data name="ui.compliance.companies_notified" xml:space="preserve">
+    <value>Les entreprises sont prévenues par courriel.</value>
+  </data>
+  <data name="ui.compliance.companies_told" xml:space="preserve">
+    <value>Entreprises prévenues</value>
+  </data>
+  <data name="ui.compliance.company_added" xml:space="preserve">
+    <value>L’entreprise est ajoutée.</value>
+  </data>
+  <data name="ui.compliance.company_code" xml:space="preserve">
+    <value>Code de l’entreprise</value>
+  </data>
+  <data name="ui.compliance.company_code_optional" xml:space="preserve">
+    <value>Code de l’entreprise (vide : données de TechCrafters)</value>
+  </data>
+  <data name="ui.compliance.company_data" xml:space="preserve">
+    <value>Traite des données des entreprises</value>
+  </data>
+  <data name="ui.compliance.no_company_data" xml:space="preserve">
+    <value>Aucune donnée d’entreprise</value>
+  </data>
+  <data name="ui.compliance.contract" xml:space="preserve">
+    <value>Contrat</value>
+  </data>
+  <data name="ui.compliance.contract_link" xml:space="preserve">
+    <value>Lien du contrat ou de l’accord de traitement</value>
+  </data>
+  <data name="ui.compliance.country_code" xml:space="preserve">
+    <value>Pays (deux lettres, par exemple US)</value>
+  </data>
+  <data name="ui.compliance.data_affected" xml:space="preserve">
+    <value>Données touchées</value>
+  </data>
+  <data name="ui.compliance.data_received" xml:space="preserve">
+    <value>Données reçues</value>
+  </data>
+  <data name="ui.compliance.dates" xml:space="preserve">
+    <value>Dates</value>
+  </data>
+  <data name="ui.compliance.details" xml:space="preserve">
+    <value>Ce qui est demandé</value>
+  </data>
+  <data name="ui.compliance.due" xml:space="preserve">
+    <value>Réponse due</value>
+  </data>
+  <data name="ui.compliance.end" xml:space="preserve">
+    <value>Terminer</value>
+  </data>
+  <data name="ui.compliance.ends_on" xml:space="preserve">
+    <value>Fin le</value>
+  </data>
+  <data name="ui.compliance.entry.note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ui.compliance.entry.forwarded" xml:space="preserve">
+    <value>Transmise à l’entreprise</value>
+  </data>
+  <data name="ui.compliance.entry.answered" xml:space="preserve">
+    <value>Répondue</value>
+  </data>
+  <data name="ui.compliance.entry.closed" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ui.compliance.entry.decision" xml:space="preserve">
+    <value>Décision</value>
+  </data>
+  <data name="ui.compliance.entry.evidence" xml:space="preserve">
+    <value>Preuve</value>
+  </data>
+  <data name="ui.compliance.entry.notified" xml:space="preserve">
+    <value>Entreprises prévenues</value>
+  </data>
+  <data name="ui.compliance.entry.reopened" xml:space="preserve">
+    <value>Rouverte</value>
+  </data>
+  <data name="ui.compliance.file" xml:space="preserve">
+    <value>Fichier (PDF, PNG ou JPEG)</value>
+  </data>
+  <data name="ui.compliance.found" xml:space="preserve">
+    <value>Découvert</value>
+  </data>
+  <data name="ui.compliance.found_utc" xml:space="preserve">
+    <value>Découvert (UTC)</value>
+  </data>
+  <data name="ui.compliance.incident" xml:space="preserve">
+    <value>Incident</value>
+  </data>
+  <data name="ui.compliance.incident_authority_days" xml:space="preserve">
+    <value>Jours pour prévenir les autorités après la découverte d’un incident</value>
+  </data>
+  <data name="ui.compliance.incident_closed" xml:space="preserve">
+    <value>Clos</value>
+  </data>
+  <data name="ui.compliance.incident_company_hours" xml:space="preserve">
+    <value>Heures pour prévenir les entreprises après la découverte d’un incident</value>
+  </data>
+  <data name="ui.compliance.incident_lead" xml:space="preserve">
+    <value>Ce qui s’est passé, les délais, les entreprises concernées et tout ce qui a été fait, dans l’ordre. Les lignes s’ajoutent, elles ne se modifient jamais.</value>
+  </data>
+  <data name="ui.compliance.incident_open" xml:space="preserve">
+    <value>Ouvert</value>
+  </data>
+  <data name="ui.compliance.incident_opened" xml:space="preserve">
+    <value>L’incident est ouvert.</value>
+  </data>
+  <data name="ui.compliance.incident_title" xml:space="preserve">
+    <value>Incident</value>
+  </data>
+  <data name="ui.compliance.incidents_lead" xml:space="preserve">
+    <value>Les incidents de sécurité, avec le temps restant pour prévenir les entreprises (accord de traitement des données §8) et les autorités.</value>
+  </data>
+  <data name="ui.compliance.incidents_title" xml:space="preserve">
+    <value>Incidents</value>
+  </data>
+  <data name="ui.compliance.line_added" xml:space="preserve">
+    <value>La ligne est ajoutée au dossier.</value>
+  </data>
+  <data name="ui.compliance.log_request" xml:space="preserve">
+    <value>Enregistrer une demande</value>
+  </data>
+  <data name="ui.compliance.not_told" xml:space="preserve">
+    <value>pas encore prévenue</value>
+  </data>
+  <data name="ui.compliance.note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ui.compliance.notice_rule" xml:space="preserve">
+    <value>Un prestataire qui traite des données d’entreprise commence au moins {days} jours après son ajout. Chaque propriétaire d’entreprise reçoit un courriel lors de l’ajout.</value>
+  </data>
+  <data name="ui.compliance.notice_text" xml:space="preserve">
+    <value>Texte de l’avis</value>
+  </data>
+  <data name="ui.compliance.notify_companies" xml:space="preserve">
+    <value>Prévenir les entreprises</value>
+  </data>
+  <data name="ui.compliance.objection" xml:space="preserve">
+    <value>Opposition</value>
+  </data>
+  <data name="ui.compliance.objection_recorded" xml:space="preserve">
+    <value>L’opposition est enregistrée.</value>
+  </data>
+  <data name="ui.compliance.open_ended" xml:space="preserve">
+    <value>sans date de fin</value>
+  </data>
+  <data name="ui.compliance.open_incident" xml:space="preserve">
+    <value>Ouvrir un incident</value>
+  </data>
+  <data name="ui.compliance.overdue" xml:space="preserve">
+    <value>En retard</value>
+  </data>
+  <data name="ui.compliance.provider" xml:space="preserve">
+    <value>Prestataire</value>
+  </data>
+  <data name="ui.compliance.provider_added" xml:space="preserve">
+    <value>Le prestataire est ajouté.</value>
+  </data>
+  <data name="ui.compliance.provider_ended" xml:space="preserve">
+    <value>Le prestataire prend fin à cette date.</value>
+  </data>
+  <data name="ui.compliance.provider_notice_days" xml:space="preserve">
+    <value>Jours de préavis avant qu’un nouveau prestataire de données d’entreprise commence</value>
+  </data>
+  <data name="ui.compliance.providers_lead" xml:space="preserve">
+    <value>Les services extérieurs utilisés par Vixly : ce que fait chacun, les données qu’il reçoit, où, et par quel compte. Un prestataire prend fin, il n’est jamais supprimé.</value>
+  </data>
+  <data name="ui.compliance.providers_title" xml:space="preserve">
+    <value>Prestataires</value>
+  </data>
+  <data name="ui.compliance.purpose" xml:space="preserve">
+    <value>Ce qu’il fait</value>
+  </data>
+  <data name="ui.compliance.received" xml:space="preserve">
+    <value>Reçue</value>
+  </data>
+  <data name="ui.compliance.record" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="ui.compliance.record_objection" xml:space="preserve">
+    <value>Enregistrer une opposition</value>
+  </data>
+  <data name="ui.compliance.request_days" xml:space="preserve">
+    <value>Jours pour répondre à une demande sur les données</value>
+  </data>
+  <data name="ui.compliance.request_kind" xml:space="preserve">
+    <value>Ce qui est demandé</value>
+  </data>
+  <data name="ui.compliance.request_kind.see" xml:space="preserve">
+    <value>Voir ses données</value>
+  </data>
+  <data name="ui.compliance.request_kind.correct" xml:space="preserve">
+    <value>Corriger ses données</value>
+  </data>
+  <data name="ui.compliance.request_kind.delete" xml:space="preserve">
+    <value>Supprimer ses données</value>
+  </data>
+  <data name="ui.compliance.request_kind.object" xml:space="preserve">
+    <value>S’opposer à un usage</value>
+  </data>
+  <data name="ui.compliance.request_kind.other" xml:space="preserve">
+    <value>Autre</value>
+  </data>
+  <data name="ui.compliance.request_lead" xml:space="preserve">
+    <value>Qui a demandé quoi, pour quelle entreprise, le délai et tout ce qui a été fait. Les lignes s’ajoutent, elles ne se modifient jamais.</value>
+  </data>
+  <data name="ui.compliance.request_logged" xml:space="preserve">
+    <value>La demande est enregistrée.</value>
+  </data>
+  <data name="ui.compliance.request_status.open" xml:space="preserve">
+    <value>Ouverte</value>
+  </data>
+  <data name="ui.compliance.request_status.forwarded" xml:space="preserve">
+    <value>Transmise</value>
+  </data>
+  <data name="ui.compliance.request_status.answered" xml:space="preserve">
+    <value>Répondue</value>
+  </data>
+  <data name="ui.compliance.request_status.closed" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="ui.compliance.request_title" xml:space="preserve">
+    <value>Demande sur les données</value>
+  </data>
+  <data name="ui.compliance.requester" xml:space="preserve">
+    <value>Demandeur</value>
+  </data>
+  <data name="ui.compliance.requester_contact" xml:space="preserve">
+    <value>Comment le joindre</value>
+  </data>
+  <data name="ui.compliance.requests_lead" xml:space="preserve">
+    <value>Les demandes sur des données personnelles qui arrivent chez TechCrafters. Une demande sur les données d’une entreprise est transmise à son propriétaire ; une demande sur les données de TechCrafters est traitée ici.</value>
+  </data>
+  <data name="ui.compliance.requests_title" xml:space="preserve">
+    <value>Demandes sur les données</value>
+  </data>
+  <data name="ui.compliance.save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ui.compliance.settings_lead" xml:space="preserve">
+    <value>Les délais utilisés par les pages juridiques et de conformité. Les valeurs de départ sont des propositions à faire confirmer par l’avocat de TechCrafters. Un changement s’applique aux dossiers ouverts ensuite.</value>
+  </data>
+  <data name="ui.compliance.settings_saved" xml:space="preserve">
+    <value>Les délais sont enregistrés.</value>
+  </data>
+  <data name="ui.compliance.settings_title" xml:space="preserve">
+    <value>Délais légaux</value>
+  </data>
+  <data name="ui.compliance.starts_on" xml:space="preserve">
+    <value>Début le</value>
+  </data>
+  <data name="ui.compliance.status" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="ui.compliance.techcrafters_data" xml:space="preserve">
+    <value>Données de TechCrafters</value>
+  </data>
+  <data name="ui.compliance.tell_authorities_by" xml:space="preserve">
+    <value>Prévenir les autorités avant le</value>
+  </data>
+  <data name="ui.compliance.tell_companies_by" xml:space="preserve">
+    <value>Prévenir les entreprises avant le</value>
+  </data>
+  <data name="ui.compliance.told" xml:space="preserve">
+    <value>prévenue</value>
+  </data>
+  <data name="ui.compliance.what" xml:space="preserve">
+    <value>Quoi</value>
+  </data>
+  <data name="ui.compliance.what_happened" xml:space="preserve">
+    <value>Ce qui s’est passé</value>
+  </data>
+  <data name="ui.compliance.where" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="platform.compliance.already_ended" xml:space="preserve">
+    <value>Ce prestataire a déjà une date de fin.</value>
+  </data>
+  <data name="platform.compliance.closed" xml:space="preserve">
+    <value>Ce dossier est clos. Rouvrez-le d’abord.</value>
+  </data>
+  <data name="platform.compliance.company_already_listed" xml:space="preserve">
+    <value>Cette entreprise est déjà dans la liste.</value>
+  </data>
+  <data name="platform.compliance.company_required" xml:space="preserve">
+    <value>Aucune entreprise n’a ce code.</value>
+  </data>
+  <data name="platform.compliance.country_invalid" xml:space="preserve">
+    <value>Saisissez le pays en deux lettres, par exemple US.</value>
+  </data>
+  <data name="platform.compliance.end_date_invalid" xml:space="preserve">
+    <value>La date de fin ne peut pas être passée ni avant le début.</value>
+  </data>
+  <data name="platform.compliance.file_invalid" xml:space="preserve">
+    <value>Le fichier doit être un PDF, PNG ou JPEG de {max} Mo au plus.</value>
+  </data>
+  <data name="platform.compliance.found_in_future" xml:space="preserve">
+    <value>La date ne peut pas être dans le futur.</value>
+  </data>
+  <data name="platform.compliance.link_invalid" xml:space="preserve">
+    <value>Saisissez une adresse web complète commençant par https://.</value>
+  </data>
+  <data name="platform.compliance.name_required" xml:space="preserve">
+    <value>Saisissez le nom et ce qu’il fait.</value>
+  </data>
+  <data name="platform.compliance.nobody_to_notify" xml:space="preserve">
+    <value>Toutes les entreprises de la liste ont déjà été prévenues. Ajoutez d’abord une entreprise.</value>
+  </data>
+  <data name="platform.compliance.not_found" xml:space="preserve">
+    <value>Ce dossier n’existe plus.</value>
+  </data>
+  <data name="platform.compliance.note_required" xml:space="preserve">
+    <value>Écrivez le texte.</value>
+  </data>
+  <data name="platform.compliance.notice_required" xml:space="preserve">
+    <value>Écrivez le texte de l’avis.</value>
+  </data>
+  <data name="platform.compliance.notice_too_short" xml:space="preserve">
+    <value>Un nouveau prestataire de données d’entreprise doit commencer au moins après le délai de préavis, pour que les entreprises soient prévenues d’abord.</value>
+  </data>
+  <data name="platform.compliance.period_invalid" xml:space="preserve">
+    <value>Un des délais est hors des limites permises.</value>
+  </data>
+  <data name="platform.compliance.requester_required" xml:space="preserve">
+    <value>Indiquez qui a fait la demande.</value>
+  </data>
+  <data name="platform.compliance.step_invalid" xml:space="preserve">
+    <value>Cette étape ne correspond pas à l’état du dossier.</value>
+  </data>
+  <data name="platform.compliance.text_too_long" xml:space="preserve">
+    <value>Le texte peut contenir au plus {max} caractères.</value>
+  </data>
+  <data name="platform.compliance.title_required" xml:space="preserve">
+    <value>Donnez un titre court à l’incident.</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.provider_added" xml:space="preserve">
+    <value>Prestataire ajouté</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.provider_described" xml:space="preserve">
+    <value>Prestataire corrigé</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.provider_ended" xml:space="preserve">
+    <value>Prestataire terminé</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.objection_recorded" xml:space="preserve">
+    <value>Opposition à un prestataire enregistrée</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.request_logged" xml:space="preserve">
+    <value>Demande sur les données enregistrée</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.request_step" xml:space="preserve">
+    <value>Demande sur les données mise à jour</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.incident_opened" xml:space="preserve">
+    <value>Incident ouvert</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.incident_entry" xml:space="preserve">
+    <value>Dossier d’incident mis à jour</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.incident_company" xml:space="preserve">
+    <value>Entreprise ajoutée à un incident</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.incident_notified" xml:space="preserve">
+    <value>Entreprises prévenues d’un incident</value>
+  </data>
+  <data name="ui.audit.action.platform.compliance.settings_changed" xml:space="preserve">
+    <value>Délais légaux modifiés</value>
+  </data>
+  <data name="email.legal.provider_change.subject" xml:space="preserve">
+    <value>Un nouveau prestataire pour vos données Vixly : {provider}</value>
+  </data>
+  <data name="email.legal.provider_change.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Conformément à l’accord de traitement des données, nous vous prévenons avant qu’un nouveau prestataire ne traite les données de {company} dans Vixly.
+
+Prestataire : {provider}
+Ce qu’il fait : {purpose}
+Données reçues : {data}
+Où : {country}
+Début : {date}
+
+Si vous vous y opposez, répondez à ce courriel ou écrivez à {support} avant cette date. L’accord de traitement des données explique vos options.</value>
+  </data>
+  <data name="email.legal.incident_notice.subject" xml:space="preserve">
+    <value>Avis de sécurité concernant votre compte Vixly : {title}</value>
+  </data>
+  <data name="email.legal.incident_notice.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+{text}
+
+Pour toute question sur cet avis, écrivez à {support}.</value>
+  </data>
+  <data name="email.legal.data_request_forwarded.subject" xml:space="preserve">
+    <value>Une demande sur des données personnelles détenues pour {company}</value>
+  </data>
+  <data name="email.legal.data_request_forwarded.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Le {date}, TechCrafters a reçu une demande sur des données personnelles que {company} détient dans Vixly. Conformément à l’accord de traitement des données, nous vous la transmettons : en tant que responsable de ces données, merci de répondre directement à la personne.
+
+De : {requester}
+Demande : {kind}
+Détails : {details}
+
+Dans Vixly, vous pouvez retrouver, exporter ou supprimer les données de cette personne. Si vous avez besoin d’aide, écrivez à {support}.</value>
+  </data>
+  <data name="ui.jobs.job.usage_cleanup" xml:space="preserve">
+    <value>Nettoyage des comptages d’utilisation</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.tenant_required" xml:space="preserve">
+    <value>L’entreprise est requise.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.days_invalid" xml:space="preserve">
+    <value>Envoyez entre 1 et {max} jours différents.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.day_invalid" xml:space="preserve">
+    <value>Un jour est dans le futur ou trop ancien.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.count_invalid" xml:space="preserve">
+    <value>Un comptage doit être compris entre 0 et {max}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.control.insights" xml:space="preserve">
+    <value>Analyse</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.title" xml:space="preserve">
+    <value>Utilisation</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.intro" xml:space="preserve">
+    <value>Nombre d’employés, de clients et d’envois de chaque entreprise, envoyés par Operations toutes les heures. Des chiffres seulement : aucun nom ni autre détail.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_title" xml:space="preserve">
+    <value>Comptage des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_on" xml:space="preserve">
+    <value>Les clients sont comptés depuis le {date}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_off" xml:space="preserve">
+    <value>Les clients ne sont pas encore comptés.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_terms" xml:space="preserve">
+    <value>Activez-le seulement quand les conditions qui annoncent ces comptages (version 2026.12) sont en vigueur. Les entreprises envoient leurs nombres de clients dans l’heure.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_turn_on" xml:space="preserve">
+    <value>Activer le comptage des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_turn_off" xml:space="preserve">
+    <value>Désactiver le comptage des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_on_done" xml:space="preserve">
+    <value>Le comptage des clients est activé.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_off_done" xml:space="preserve">
+    <value>Le comptage des clients est désactivé.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.from" xml:space="preserve">
+    <value>Du</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.to" xml:space="preserve">
+    <value>Au</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.plan" xml:space="preserve">
+    <value>Forfait</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.all_plans" xml:space="preserve">
+    <value>Tous les forfaits</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.status" xml:space="preserve">
+    <value>Statut</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.all_statuses" xml:space="preserve">
+    <value>Tous les statuts</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.country" xml:space="preserve">
+    <value>Pays</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.all_countries" xml:space="preserve">
+    <value>Tous les pays</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.search" xml:space="preserve">
+    <value>Rechercher</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.in_trial" xml:space="preserve">
+    <value>En essai</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.trial_ends_soon" xml:space="preserve">
+    <value>Essai qui finit dans {days} jours</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.apply" xml:space="preserve">
+    <value>Appliquer</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.export" xml:space="preserve">
+    <value>Exporter en CSV</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.quick_ranges" xml:space="preserve">
+    <value>Périodes rapides</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.last_7" xml:space="preserve">
+    <value>7 derniers jours</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.last_30" xml:space="preserve">
+    <value>30 derniers jours</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.this_month" xml:space="preserve">
+    <value>Ce mois-ci</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.last_month" xml:space="preserve">
+    <value>Le mois dernier</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.this_quarter" xml:space="preserve">
+    <value>Ce trimestre</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.this_year" xml:space="preserve">
+    <value>Cette année</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range.last_year" xml:space="preserve">
+    <value>L’année dernière</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.range_shown" xml:space="preserve">
+    <value>Du {from} au {to}.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.totals" xml:space="preserve">
+    <value>Totaux</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.companies" xml:space="preserve">
+    <value>Entreprises</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.companies_detail" xml:space="preserve">
+    <value>{trial} en essai, {active} actives ; {started} commencées et {ended} terminées dans la période</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.staff" xml:space="preserve">
+    <value>Employés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.staff_detail" xml:space="preserve">
+    <value>{active} actifs ces 30 derniers jours, {agents} agents partenaires ou de soutien, {invited} invitations en attente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers" xml:space="preserve">
+    <value>Clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.customers_detail" xml:space="preserve">
+    <value>{portal} peuvent se connecter au portail, {new} nouveaux dans la période</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.shipments" xml:space="preserve">
+    <value>Envois</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.shipments_detail" xml:space="preserve">
+    <value>Créés dans la période, sans les envois annulés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.chart" xml:space="preserve">
+    <value>Graphique</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.chart_empty" xml:space="preserve">
+    <value>Aucun comptage dans cette période.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.chart_max" xml:space="preserve">
+    <value>Barre la plus haute : {value}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.shipments" xml:space="preserve">
+    <value>Envois</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.new_customers" xml:space="preserve">
+    <value>Nouveaux clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.customers" xml:space="preserve">
+    <value>Clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.staff" xml:space="preserve">
+    <value>Employés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.active_staff" xml:space="preserve">
+    <value>Employés actifs</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.figure.companies" xml:space="preserve">
+    <value>Entreprises comptées</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.step.day" xml:space="preserve">
+    <value>Une barre par jour.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.step.week" xml:space="preserve">
+    <value>Une barre par semaine, à partir du lundi.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.step.month" xml:space="preserve">
+    <value>Une barre par mois.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.count" xml:space="preserve">
+    <value>{count} entreprises</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.company" xml:space="preserve">
+    <value>Entreprise</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.country" xml:space="preserve">
+    <value>Pays</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.plan" xml:space="preserve">
+    <value>Forfait</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.status" xml:space="preserve">
+    <value>Statut</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.trial_ends" xml:space="preserve">
+    <value>Fin de l’essai</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.staff" xml:space="preserve">
+    <value>Employés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.active_staff" xml:space="preserve">
+    <value>Employés actifs</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.customers" xml:space="preserve">
+    <value>Clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.new_customers" xml:space="preserve">
+    <value>Nouveaux clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.shipments" xml:space="preserve">
+    <value>Envois</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.column.notes" xml:space="preserve">
+    <value>Remarques</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.trial_left" xml:space="preserve">
+    <value>{date} ({days} jours restants)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.no_counts" xml:space="preserve">
+    <value>Aucun comptage dans cette période</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.no_count_since" xml:space="preserve">
+    <value>Aucun comptage depuis le {date}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.days_missing" xml:space="preserve">
+    <value>Comptages manquants pour {count} jours</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.empty" xml:space="preserve">
+    <value>Aucune entreprise ne correspond.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.all_companies" xml:space="preserve">
+    <value>Toutes les entreprises</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.company" xml:space="preserve">
+    <value>Entreprise</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.code" xml:space="preserve">
+    <value>Code</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.country" xml:space="preserve">
+    <value>Pays</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.plan" xml:space="preserve">
+    <value>Forfait</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.status" xml:space="preserve">
+    <value>Statut</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.trial_ends" xml:space="preserve">
+    <value>Fin de l’essai</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.staff" xml:space="preserve">
+    <value>Employés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.staff_change" xml:space="preserve">
+    <value>Variation des employés</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.active_staff" xml:space="preserve">
+    <value>Employés actifs (30 jours)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.agents" xml:space="preserve">
+    <value>Agents partenaires et de soutien</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.invited" xml:space="preserve">
+    <value>Invitations en attente</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.customers" xml:space="preserve">
+    <value>Clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.customers_change" xml:space="preserve">
+    <value>Variation des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.portal_customers" xml:space="preserve">
+    <value>Clients du portail</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.new_customers" xml:space="preserve">
+    <value>Nouveaux clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.shipments" xml:space="preserve">
+    <value>Envois</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.days_missing" xml:space="preserve">
+    <value>Jours manquants</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage.csv.last_day" xml:space="preserve">
+    <value>Dernier jour compté</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permission.platform.usage.view" xml:space="preserve">
+    <value>Voir les comptages d’utilisation</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permission.platform.usage.configure" xml:space="preserve">
+    <value>Activer ou désactiver le comptage des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.permission_area.usage" xml:space="preserve">
+    <value>Utilisation</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.roles.system.technical" xml:space="preserve">
+    <value>Technique</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.roles.system.marketing" xml:space="preserve">
+    <value>Marketing</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.help.section.insights" xml:space="preserve">
+    <value>Analyse</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.audit.action.platform.usage.exported" xml:space="preserve">
+    <value>A exporté les comptages d’utilisation</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.audit.action.platform.usage.settings_changed" xml:space="preserve">
+    <value>A modifié le comptage des clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.range_invalid" xml:space="preserve">
+    <value>Choisissez une période qui commence avant de finir, n’est pas dans le futur et reste dans les {years} dernières années.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.jobs.job.usage_alerts" xml:space="preserve">
+    <value>E-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.alert_days_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} jours.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.alert_customers_invalid" xml:space="preserve">
+    <value>Choisissez entre {min} et {max} clients.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.usage.summary_hour_invalid" xml:space="preserve">
+    <value>Choisissez une heure de 0 à 23.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.audit.action.platform.usage.alerts_changed" xml:space="preserve">
+    <value>A modifié les e-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.title" xml:space="preserve">
+    <value>E-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.intro" xml:space="preserve">
+    <value>E-mails sur les entreprises en essai, envoyés au personnel qui les a choisis dans Mon compte. Des chiffres seulement.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.weekly" xml:space="preserve">
+    <value>Résumé hebdomadaire des essais, le lundi</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.hour" xml:space="preserve">
+    <value>Heure du résumé (0 à 23)</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.time_zone" xml:space="preserve">
+    <value>Fuseau horaire du résumé</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.going_cold" xml:space="preserve">
+    <value>Essai qui se refroidit</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.going_cold_days" xml:space="preserve">
+    <value>Jours sans connexion du personnel</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.ending_soon" xml:space="preserve">
+    <value>Essai qui finit bientôt</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.ending_soon_days" xml:space="preserve">
+    <value>Jours avant la fin de l’essai</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.taking_off" xml:space="preserve">
+    <value>Essai qui décolle</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.taking_off_customers" xml:space="preserve">
+    <value>Clients atteints</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.save" xml:space="preserve">
+    <value>Enregistrer les e-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.usage_alerts.saved" xml:space="preserve">
+    <value>Les e-mails sur les essais sont enregistrés.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.title" xml:space="preserve">
+    <value>E-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.on" xml:space="preserve">
+    <value>Vous recevez les e-mails sur les essais.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.off" xml:space="preserve">
+    <value>Vous ne recevez pas les e-mails sur les essais.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.help" xml:space="preserve">
+    <value>Un résumé hebdomadaire des entreprises en essai et un e-mail quand l’une se refroidit, finit bientôt ou décolle. Des chiffres seulement.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.turn_on" xml:space="preserve">
+    <value>Recevoir les e-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.turn_off" xml:space="preserve">
+    <value>Arrêter les e-mails sur les essais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.on_done" xml:space="preserve">
+    <value>Vous recevrez les e-mails sur les essais.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.my_usage_alerts.off_done" xml:space="preserve">
+    <value>Vous ne recevrez plus les e-mails sur les essais.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_line.company" xml:space="preserve">
+    <value>{company} ({code}) {flag}
+{days} jours restants · personnel {staff}, actifs {active} · clients {customers}, nouveaux {new} · envois {shipments}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_line.flag" xml:space="preserve">
+    <value>— à suivre</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_line.never" xml:space="preserve">
+    <value>jamais</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_line.card_saved" xml:space="preserve">
+    <value>Une carte est enregistrée pour le prélèvement automatique.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_line.no_card" xml:space="preserve">
+    <value>Aucune carte n’est enregistrée : le paiement ne sera pas automatique.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_weekly.subject" xml:space="preserve">
+    <value>Essais Vixly cette semaine : {count} entreprises</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_weekly.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Voici les {count} entreprises en essai, avec leurs chiffres des 7 derniers jours. Celles à suivre viennent en premier.
+
+{companies}
+
+Voir les chiffres : {link}
+
+Vous recevez cet e-mail parce que vous avez choisi les e-mails sur les essais dans Mon compte de Vixly Control.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_going_cold.subject" xml:space="preserve">
+    <value>Essai qui se refroidit : {company}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_going_cold.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+Aucun membre du personnel de {company} ({code}) ne s’est connecté depuis {threshold} jours ou plus. Dernière connexion : {last}. L’essai finit le {date} ({days} jours restants).
+
+{counts}
+
+Un appel maintenant peut relancer l’essai : {link}
+
+Vous recevez cet e-mail parce que vous avez choisi les e-mails sur les essais dans Mon compte de Vixly Control.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_ending_soon.subject" xml:space="preserve">
+    <value>Essai qui finit bientôt : {company}</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_ending_soon.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+L’essai de {company} ({code}) finit le {date} ({days} jours restants). {card}
+
+{counts}
+
+Voir les chiffres : {link}
+
+Vous recevez cet e-mail parce que vous avez choisi les e-mails sur les essais dans Mon compte de Vixly Control.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_first_shipment.subject" xml:space="preserve">
+    <value>Essai qui décolle : {company} a fait son premier envoi</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_first_shipment.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+{company} ({code}) a créé son premier envoi pendant son essai, qui finit le {date} ({days} jours restants). Un bon moment pour proposer le forfait payant.
+
+{counts}
+
+Voir les chiffres : {link}
+
+Vous recevez cet e-mail parce que vous avez choisi les e-mails sur les essais dans Mon compte de Vixly Control.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_customers.subject" xml:space="preserve">
+    <value>Essai qui décolle : {company} a atteint {threshold} clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="email.usage_customers.body" xml:space="preserve">
+    <value>Bonjour {name},
+
+{company} ({code}) compte {threshold} clients ou plus pendant son essai, qui finit le {date} ({days} jours restants). Un bon moment pour proposer le forfait payant.
+
+{counts}
+
+Voir les chiffres : {link}
+
+Vous recevez cet e-mail parce que vous avez choisi les e-mails sur les essais dans Mon compte de Vixly Control.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.subscriptions.action.newestversion" xml:space="preserve">
+    <value>Donner la dernière version maintenant</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.subscriptions.help.newestversion" xml:space="preserve">
+    <value>L'entreprise reçoit maintenant les modules et les limites de la dernière version de son forfait. Son prix reste le même jusqu'au renouvellement, où elle passe à la dernière version comme d'habitude. Aucune facture et aucun e-mail. Operations voit le changement dans les 5 minutes.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.subscriptions.done.newestversion" xml:space="preserve">
+    <value>L'entreprise a maintenant les modules et les limites de la dernière version de son forfait.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.subscriptions.modules_version" xml:space="preserve">
+    <value>Modules et limites de la version {number} dès maintenant ; le prix change au renouvellement.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.subscriptions.already_newest_version" xml:space="preserve">
+    <value>L'entreprise a déjà les modules et les limites de la dernière version de son forfait.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="platform.subscriptions.newest_version_takes_away" xml:space="preserve">
+    <value>La dernière version du forfait retire un module ou baisse une limite de cette entreprise : elle ne peut y passer qu'au renouvellement.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.audit.action.platform.subscriptions.moved_to_newest_version" xml:space="preserve">
+    <value>Passée à la dernière version du forfait</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.subscription_history.moved_to_newest_version" xml:space="preserve">
+    <value>Modules et limites de {plan} version {version} donnés maintenant (avant : version {fromVersion}) ; le prix change au renouvellement</value>
+    <comment>needs-review</comment>
   </data>
 </root>

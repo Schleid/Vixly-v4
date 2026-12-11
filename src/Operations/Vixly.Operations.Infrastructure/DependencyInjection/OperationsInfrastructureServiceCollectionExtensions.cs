@@ -149,6 +149,15 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddOptions<Vixly.Operations.Infrastructure.Maps.OperationsMapOptions>().Bind(configuration.GetSection(Vixly.Operations.Infrastructure.Maps.OperationsMapOptions.SectionName));
         services.AddSingleton<Vixly.Operations.Infrastructure.Maps.OperationsMapTiles>();
         services.AddHttpClient(Vixly.Operations.Infrastructure.Maps.OperationsMapTiles.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddHttpClient(Vixly.Operations.Infrastructure.Maps.GoogleOperationsGeocoder.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IOperationsGeocoder, Vixly.Operations.Infrastructure.Maps.GoogleOperationsGeocoder>();
+        services.AddHttpClient(Vixly.Operations.Infrastructure.Maps.GoogleOperationsTravelTimes.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(8));
+        services.AddSingleton<IOperationsTravelTimes, Vixly.Operations.Infrastructure.Maps.GoogleOperationsTravelTimes>();
+        services.AddScoped<Vixly.Operations.Application.Delivery.OperationsArrivalEstimates>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.SaveOperationsDriverNearbySettings.SaveOperationsDriverNearbySettingsUseCase>();
+        services.AddScoped<IOperationsAddressPointRepository, OperationsAddressPointRepository>();
+        services.AddScoped<Vixly.Operations.Application.Locations.OperationsAddressPoints>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Delivery.PlaceOperationsDeliveryStop.PlaceOperationsDeliveryStopUseCase>();
         services.AddScoped<Vixly.Operations.Application.Identity.OperationsDeviceBlocking>();
         services.AddScoped<IOperationsSignInChallengeRepository, OperationsSignInChallengeRepository>();
         services.AddScoped<IOperationsAccountTokenRepository, OperationsAccountTokenRepository>();
@@ -175,7 +184,40 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddOptions<OperationsMailOptions>().Bind(configuration.GetSection(OperationsMailOptions.SectionName));
         // Scoped: the company's email look comes from the tenant scope (owner, 2026-10-25).
         services.AddScoped<OperationsMailBrandReader>();
+        // Owner, 2026-12-03: the company's own mail server, its held emails and its domain's records.
+        services.AddScoped<OperationsCompanyMailStore>();
         services.AddScoped<OperationsMailSender>();
+        services.AddScoped<IOperationsCompanyMailRepository, Vixly.Operations.Infrastructure.Persistence.Repositories.OperationsCompanyMailRepository>();
+        services.AddScoped<IOperationsCompanyMailServer, OperationsCompanyMailServer>();
+        services.AddSingleton<IOperationsMailPolicy, OperationsMailPolicy>();
+        services.AddSingleton<IOperationsDomainRecords, OperationsDomainRecords>();
+        services.AddHttpClient(OperationsDomainRecords.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(5));
+        services.AddScoped<Vixly.Operations.Application.Mail.OperationsHeldMailDesk>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Mail.OperationsMailProblemHandler>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Mail.GetOperationsCompanyMail.GetOperationsCompanyMailUseCase>();
+
+        // Owner, 2026-12-03: the company's legal tools (data requests, the person's data, legal settings, email catalogue).
+        services.AddScoped<IOperationsDataRequestRepository, Vixly.Operations.Infrastructure.Persistence.Repositories.OperationsDataRequestRepository>();
+        services.AddScoped<IOperationsPersonData, Vixly.Operations.Infrastructure.Legal.OperationsPersonData>();
+        services.AddSingleton<IOperationsEmailCatalogue, Vixly.Operations.Infrastructure.Legal.OperationsEmailCatalogue>();
+        services.AddScoped<Vixly.Operations.Application.Legal.OperationsLegalDesk>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.ListOperationsDataRequests.ListOperationsDataRequestsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.LogOperationsDataRequest.LogOperationsDataRequestUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.GetOperationsDataRequest.GetOperationsDataRequestUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.AddOperationsDataRequestStep.AddOperationsDataRequestStepUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.ExportOperationsPersonData.ExportOperationsPersonDataUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.AnonymiseOperationsPerson.AnonymiseOperationsPersonUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.GetOperationsLegalSettings.GetOperationsLegalSettingsUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.SaveOperationsLegalSettings.SaveOperationsLegalSettingsUseCase>();
+
+        // Owner, 2026-12-03: keeping data (periods per kind, the nightly clean-up).
+        services.AddScoped<IOperationsRetentionStore, Vixly.Operations.Infrastructure.Legal.OperationsRetentionStore>();
+        services.AddScoped<Vixly.Operations.Application.Legal.OperationsRetentionCleanup>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.GetOperationsRetention.GetOperationsRetentionUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Legal.SaveOperationsRetention.SaveOperationsRetentionUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Mail.SaveOperationsCompanyMail.SaveOperationsCompanyMailUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Mail.TestOperationsCompanyMail.TestOperationsCompanyMailUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Mail.TurnOffOperationsCompanyMail.TurnOffOperationsCompanyMailUseCase>();
         services.AddScoped<IOperationsIdentityMailer, SmtpOperationsIdentityMailer>();
         services.AddScoped<IOperationsCustomerMailer, SmtpOperationsCustomerMailer>();
         services.AddOptions<OperationsLinkOptions>().Bind(configuration.GetSection(OperationsLinkOptions.SectionName));
@@ -299,6 +341,7 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsTicketRepository, OperationsTicketRepository>();
         services.AddScoped<IOperationsClaimRepository, OperationsClaimRepository>();
         services.AddScoped<IOperationsShipmentCounter, OperationsShipmentCounter>();
+        services.AddScoped<IOperationsUsageCounter, OperationsUsageCounter>();
         services.AddScoped<IOperationsInsuranceRepository, OperationsInsuranceRepository>();
         services.AddScoped<IOperationsChargeRepository, OperationsChargeRepository>();
         services.AddScoped<IOperationsCollectionAreaRepository, OperationsCollectionAreaRepository>();
@@ -320,6 +363,16 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsCustomerTermsRepository, OperationsCustomerTermsRepository>();
         services.AddSingleton<IOperationsCustomerTermsTemplates, Vixly.Operations.Infrastructure.CustomerTerms.OperationsCustomerTermsTemplates>();
         services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsStarter>();
+
+        // Owner, 2026-12-03 (legal package 7a): the staff notice and the partner agreement.
+        services.AddScoped<IOperationsStaffDocumentStore, Vixly.Operations.Infrastructure.CustomerTerms.OperationsStaffDocumentStore>();
+        services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsStaffDocuments>();
+
+        // Owner, 2026-12-03 (legal package 7b): the Zelle terms version and fingerprint on each Zelle payment.
+        services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.GetMyOperationsStaffDocument.GetMyOperationsStaffDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.AcceptMyOperationsStaffDocument.AcceptMyOperationsStaffDocumentUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.CustomerTerms.ListOperationsStaffDocumentAcceptances.ListOperationsStaffDocumentAcceptancesUseCase>();
         services.AddScoped<IOperationsCustomerTermsGate, Vixly.Operations.Infrastructure.CustomerTerms.OperationsCustomerTermsGate>();
         services.AddScoped<Vixly.Operations.Application.CustomerTerms.OperationsCustomerTermsNotices>();
         // Owner, 2026-11-26: the company data export.
@@ -762,6 +815,16 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Arrivals.OperationsPickupNoticeHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Pickup.OperationsPickupReminderHandler>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Delivery.OperationsOutForDeliveryNoticeHandler>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Delivery.OperationsDriverNearbyNoticeHandler>();
+
+        // Driver app (2026-12-10, section 13.4): push notifications to drivers' phones.
+        services.AddOptions<Vixly.Operations.Infrastructure.Push.OperationsPushOptions>().Bind(configuration.GetSection(Vixly.Operations.Infrastructure.Push.OperationsPushOptions.SectionName));
+        services.AddHttpClient(Vixly.Operations.Infrastructure.Push.FirebaseOperationsPushSender.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddSingleton<IOperationsPushSender, Vixly.Operations.Infrastructure.Push.FirebaseOperationsPushSender>();
+        services.AddScoped<IOperationsPushTokenRepository, OperationsPushTokenRepository>();
+        services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Notifications.OperationsDriverPushNoticeHandler>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Account.RegisterMyOperationsPushToken.RegisterMyOperationsPushTokenUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Account.ForgetMyOperationsPushToken.ForgetMyOperationsPushTokenUseCase>();
         services.AddScoped<IOperationsOutboxHandler, Vixly.Operations.Application.Collections.OperationsCollectionNoticeHandler>();
         // Operations.Web writes the files and Operations.Api reads them for the portal: both must name the same folder.
         services.AddOptions<Vixly.Operations.Infrastructure.Files.OperationsFileOptions>()
@@ -901,6 +964,10 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         // Owner, 2026-10-29: the plan's monthly shipment cap.
         services.AddScoped<Vixly.Operations.Application.Plans.OperationsShipmentCap>();
         services.AddScoped<Vixly.Operations.Application.Plans.OperationsShipmentCapReport>();
+
+        // Usage counts (owner, 2026-12-09): each company's daily counts to Control.
+        services.AddSingleton<Vixly.Operations.Application.Usage.OperationsUsageCountsState>();
+        services.AddScoped<Vixly.Operations.Application.Usage.OperationsUsageCountsReport>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Plans.GetOperationsShipmentCap.GetOperationsShipmentCapUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Tickets.TakeOperationsTicket.TakeOperationsTicketUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Tickets.MoveOperationsTicket.MoveOperationsTicketUseCase>();
@@ -934,6 +1001,10 @@ public static class OperationsInfrastructureServiceCollectionExtensions
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.CreateOperationsPayLink.CreateOperationsPayLinkUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.ChangeOperationsPlan.ChangeOperationsPlanUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.CancelOperationsScheduledChange.CancelOperationsScheduledChangeUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.CancelOperationsSubscription.CancelOperationsSubscriptionUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.ResumeOperationsSubscription.ResumeOperationsSubscriptionUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.TurnOffOperationsAutoCharge.TurnOffOperationsAutoChargeUseCase>();
+        services.AddScoped<Vixly.Operations.Application.UseCases.Company.RemoveOperationsSavedCard.RemoveOperationsSavedCardUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Devices.WithdrawOperationsDeviceRelease.WithdrawOperationsDeviceReleaseUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Company.GetOperationsBillingDocument.GetOperationsBillingDocumentUseCase>();
         services.AddScoped<Vixly.Operations.Application.UseCases.Audit.ListOperationsAuditEntries.ListOperationsAuditEntriesUseCase>();

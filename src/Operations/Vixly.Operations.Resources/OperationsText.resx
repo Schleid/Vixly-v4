@@ -88,7 +88,7 @@ Thank you,
   <data name="email.customer.parcel_final_notice.body" xml:space="preserve">
     <value>Hello {name},
 
-This is our final notice: a package of yours has waited at our warehouse for 25 days. Without your answer it will be returned to the sender or disposed of, as our terms say. Open it here:
+This is our final notice: a package of yours has waited at our warehouse for {days} days. Without your answer it may be returned to the sender or disposed of, as the law allows. Open it here:
 
 {link}
 
@@ -1601,7 +1601,7 @@ The scheduled report "{report}" ({period}) is attached.
     <value>This text is too long or has characters that are not allowed.</value>
   </data>
   <data name="ops.payments.zelle_incomplete" xml:space="preserve">
-    <value>Zelle needs a Zelle tag or an email or phone, and the terms in English.</value>
+    <value>Zelle needs a Zelle tag or an email or phone, and Zelle terms published under Terms and privacy.</value>
   </data>
   <data name="ops.payments.zelle_terms_required" xml:space="preserve">
     <value>The customer must accept the Zelle terms first.</value>
@@ -15704,7 +15704,7 @@ If you think this is a mistake, contact us.</value>
   <data name="email.customer.account_banned.body" xml:space="preserve">
     <value>Hello {name},
 
-Your {company} account has been closed because our terms of service were not respected. It cannot be reopened. Packages already in our care will be released once any amount due is paid; please contact us about them.</value>
+Your {company} account has been closed and cannot be reopened. Packages already in our care will be released once any amount due is paid; please contact us about them.</value>
   </data>
   <data name="ui.services.label_code" xml:space="preserve">
     <value>Label code</value>
@@ -18341,7 +18341,7 @@ Thank you,
 {company} has new terms of service. You can read them here:
 {link}
 
-They apply to shipments booked from now on.
+They apply to shipments booked from {date}.
 
 Thank you,
 {company}</value>
@@ -19324,7 +19324,7 @@ Thank you,
 {company}</value>
   </data>
   <data name="email.customer.door_pickup_on_the_way.button" xml:space="preserve">
-    <value>See my pickups</value>
+    <value>Follow my pickup</value>
   </data>
   <data name="email.customer.door_pickup_collected.subject" xml:space="preserve">
     <value>{company}: pickup {number} done</value>
@@ -19469,5 +19469,971 @@ Thank you,
   </data>
   <data name="ops.collections.kinds_invalid" xml:space="preserve">
     <value>The pieces by kind must add up to the number of pieces, at most ten kinds, each once.</value>
+  </data>
+  <data name="email.layout.footer_contact" xml:space="preserve">
+    <value>Contact us: {contact}</value>
+  </data>
+  <data name="email.layout.footer_privacy" xml:space="preserve">
+    <value>Our privacy notice: {link}</value>
+  </data>
+  <data name="ui.pickup_settings.reminders_title" xml:space="preserve">
+    <value>Reminders for waiting packages</value>
+  </data>
+  <data name="ui.pickup_settings.reminder_days" xml:space="preserve">
+    <value>Reminder days</value>
+  </data>
+  <data name="ui.pickup_settings.reminder_days_hint" xml:space="preserve">
+    <value>Four days, separated by commas, for example 7, 14, 21, 25. Customers are reminded on these days about a package waiting for their answer and a shipment waiting at the pickup counter. The fourth reminder is the final notice.</value>
+  </data>
+  <data name="ops.settings.reminder_days_invalid" xml:space="preserve">
+    <value>Enter four days, each later than the one before, from 1 to {max}.</value>
+  </data>
+  <data name="ui.editor.nav.email_settings" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ui.email_settings.title" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ui.email_settings.state_title" xml:space="preserve">
+    <value>Sending</value>
+  </data>
+  <data name="ui.email_settings.state.Off" xml:space="preserve">
+    <value>Your emails leave from the default sending address. Fill in your own mail server below to send from your own address.</value>
+  </data>
+  <data name="ui.email_settings.state.Testing" xml:space="preserve">
+    <value>Your server is saved but not tested. Until a test email goes through, your emails leave from the default sending address.</value>
+  </data>
+  <data name="ui.email_settings.state.On" xml:space="preserve">
+    <value>Your emails to customers leave from your own address, through your mail server.</value>
+  </data>
+  <data name="ui.email_settings.state.Problem" xml:space="preserve">
+    <value>Your mail server is not working. Your emails wait and are sent once it works again.</value>
+  </data>
+  <data name="ui.email_settings.problem" xml:space="preserve">
+    <value>Not working since {since}: {reason}. {held} email(s) waiting. Meanwhile, customers do not get sign-up or password emails. Fix the server, then send a test.</value>
+  </data>
+  <data name="ui.email_settings.held" xml:space="preserve">
+    <value>{held} email(s) waiting to be sent.</value>
+  </data>
+  <data name="ui.email_settings.intro" xml:space="preserve">
+    <value>Emails to your customers and your team's work emails use this server. Sign-in emails for your staff always leave from the default sending address, so your team can still sign in if your server fails.</value>
+  </data>
+  <data name="ui.email_settings.test" xml:space="preserve">
+    <value>Send a test email</value>
+  </data>
+  <data name="ui.email_settings.turn_off" xml:space="preserve">
+    <value>Stop using my server</value>
+  </data>
+  <data name="ui.email_settings.sender_title" xml:space="preserve">
+    <value>Sender</value>
+  </data>
+  <data name="ui.email_settings.from_address" xml:space="preserve">
+    <value>Send from</value>
+  </data>
+  <data name="ui.email_settings.from_name" xml:space="preserve">
+    <value>Sender name</value>
+  </data>
+  <data name="ui.email_settings.reply_to" xml:space="preserve">
+    <value>Replies go to</value>
+  </data>
+  <data name="ui.email_settings.sender_hint" xml:space="preserve">
+    <value>An address on your own domain, for example notices@yourcompany.com. Leave the name empty to use your company's name.</value>
+  </data>
+  <data name="ui.email_settings.server_title" xml:space="preserve">
+    <value>Mail server</value>
+  </data>
+  <data name="ui.email_settings.host" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="ui.email_settings.port" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="ui.email_settings.user_name" xml:space="preserve">
+    <value>User name</value>
+  </data>
+  <data name="ui.email_settings.password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="ui.email_settings.password_kept" xml:space="preserve">
+    <value>Saved; leave empty to keep it</value>
+  </data>
+  <data name="ui.email_settings.use_tls" xml:space="preserve">
+    <value>Use a secure connection (TLS)</value>
+  </data>
+  <data name="ui.email_settings.server_hint" xml:space="preserve">
+    <value>Your mail host gives these (often port 587 with TLS). Port 465 is not supported: use 587 or 25 with TLS. Microsoft 365 and Gmail need an app password. Saving needs a fresh code, and your emails keep the default address until a test passes.</value>
+  </data>
+  <data name="ui.email_settings.save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ui.email_settings.records_title" xml:space="preserve">
+    <value>Sending records of your domain</value>
+  </data>
+  <data name="ui.email_settings.records_unknown" xml:space="preserve">
+    <value>The records could not be checked right now.</value>
+  </data>
+  <data name="ui.email_settings.records_missing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="ui.email_settings.records_hint" xml:space="preserve">
+    <value>These DNS records tell other mail servers that your server may send for your domain. Without them, your emails may land in spam. Ask your domain host to add your mail server to SPF and to set up DKIM and DMARC.</value>
+  </data>
+  <data name="ui.email_settings.dropped_title" xml:space="preserve">
+    <value>Emails not sent</value>
+  </data>
+  <data name="ui.email_settings.dropped_to" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="ui.email_settings.dropped_subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="ui.email_settings.dropped_held" xml:space="preserve">
+    <value>Waiting since</value>
+  </data>
+  <data name="ui.email_settings.done.saved" xml:space="preserve">
+    <value>Saved. Send a test email to start using your server.</value>
+  </data>
+  <data name="ui.email_settings.done.tested" xml:space="preserve">
+    <value>The test email went through: your emails now leave from your own address.</value>
+  </data>
+  <data name="ui.email_settings.done.off" xml:space="preserve">
+    <value>Your server is no longer used: your emails leave from the default sending address.</value>
+  </data>
+  <data name="ui.email_settings.banner" xml:space="preserve">
+    <value>Your mail server is not working since {since}: emails to your customers are waiting.</value>
+  </data>
+  <data name="ui.email_settings.banner_link" xml:space="preserve">
+    <value>Email settings</value>
+  </data>
+  <data name="ops.company_mail.address_invalid" xml:space="preserve">
+    <value>Enter a valid email address.</value>
+  </data>
+  <data name="ops.company_mail.server_invalid" xml:space="preserve">
+    <value>Check the server, the port and the user name.</value>
+  </data>
+  <data name="ops.company_mail.domain_not_allowed" xml:space="preserve">
+    <value>This address cannot be used: send from your own domain.</value>
+  </data>
+  <data name="ops.company_mail.password_required" xml:space="preserve">
+    <value>Enter the password of the mail account.</value>
+  </data>
+  <data name="ops.company_mail.not_set" xml:space="preserve">
+    <value>Save your mail server first.</value>
+  </data>
+  <data name="ops.company_mail.test_failed" xml:space="preserve">
+    <value>The test email did not go through. The server answered:</value>
+  </data>
+  <data name="email.company_mail_test.subject" xml:space="preserve">
+    <value>{company}: test email</value>
+  </data>
+  <data name="email.company_mail_test.body" xml:space="preserve">
+    <value>Hello {name},
+
+This test email left from {address} through {server}. Your emails to customers will now leave from this address.</value>
+  </data>
+  <data name="email.mail_problem.subject" xml:space="preserve">
+    <value>{company}: your mail server is not working</value>
+  </data>
+  <data name="email.mail_problem.body" xml:space="preserve">
+    <value>Hello {name},
+
+The mail server of {company} is not working since {since}.
+
+Its answer: {reason}
+
+{held} email(s) to your customers are waiting and will be sent once it works again. Meanwhile, customers do not get sign-up or password emails. Check the server with your mail host, then send a test from the email settings:
+
+{link}</value>
+  </data>
+  <data name="email.mail_problem.button" xml:space="preserve">
+    <value>Open the email settings</value>
+  </data>
+  <data name="ui.legal_tools.add_line" xml:space="preserve">
+    <value>Add to the record</value>
+  </data>
+  <data name="ui.legal_tools.all" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="ui.legal_tools.anonymise" xml:space="preserve">
+    <value>Anonymise this person</value>
+  </data>
+  <data name="ui.legal_tools.anonymise_confirm" xml:space="preserve">
+    <value>I understand this cannot be undone.</value>
+  </data>
+  <data name="ui.legal_tools.anonymise_hint" xml:space="preserve">
+    <value>Anonymising replaces the customer's names, email, phone and address, removes their sign-ins, links and text message log, and closes the account. Shipment and invoice numbers, amounts, dates, taxes, payments and terms acceptances stay, because the law needs them.</value>
+  </data>
+  <data name="ui.legal_tools.anonymised_already" xml:space="preserve">
+    <value>This customer's data was anonymised.</value>
+  </data>
+  <data name="ui.legal_tools.answer_days" xml:space="preserve">
+    <value>Days to answer a data request</value>
+  </data>
+  <data name="ui.legal_tools.back" xml:space="preserve">
+    <value>Back to data requests</value>
+  </data>
+  <data name="ui.legal_tools.banner_closed" xml:space="preserve">
+    <value>Customers cannot sign up on your portal: your rule asks for a privacy notice first, and none is published.</value>
+  </data>
+  <data name="ui.legal_tools.banner_closed_link" xml:space="preserve">
+    <value>Publish your privacy notice</value>
+  </data>
+  <data name="ui.legal_tools.banner_off" xml:space="preserve">
+    <value>Customers can sign up before your privacy notice is published. The usual practice is to publish it first.</value>
+  </data>
+  <data name="ui.legal_tools.banner_off_link" xml:space="preserve">
+    <value>Review the legal settings</value>
+  </data>
+  <data name="ui.legal_tools.channel.email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ui.legal_tools.channel.text" xml:space="preserve">
+    <value>Text message</value>
+  </data>
+  <data name="ui.legal_tools.customer" xml:space="preserve">
+    <value>Customer</value>
+  </data>
+  <data name="ui.legal_tools.customer_find" xml:space="preserve">
+    <value>Customer code, email or phone</value>
+  </data>
+  <data name="ui.legal_tools.details" xml:space="preserve">
+    <value>What was asked</value>
+  </data>
+  <data name="ui.legal_tools.done.logged" xml:space="preserve">
+    <value>The request is logged.</value>
+  </data>
+  <data name="ui.legal_tools.done.step" xml:space="preserve">
+    <value>The line is added to the record.</value>
+  </data>
+  <data name="ui.legal_tools.done.anonymised" xml:space="preserve">
+    <value>The customer's data is anonymised.</value>
+  </data>
+  <data name="ui.legal_tools.done.saved" xml:space="preserve">
+    <value>The legal settings are saved.</value>
+  </data>
+  <data name="ui.legal_tools.due" xml:space="preserve">
+    <value>Answer due</value>
+  </data>
+  <data name="ui.legal_tools.emails_intro" xml:space="preserve">
+    <value>Every email and text message sent to your customers and staff in your company's name, with its wording in English, French and Spanish. Words in braces are filled in when it is sent. You cannot change this wording; ask your provider if something must change.</value>
+  </data>
+  <data name="ui.legal_tools.emails_title" xml:space="preserve">
+    <value>Emails we send</value>
+  </data>
+  <data name="ui.legal_tools.export" xml:space="preserve">
+    <value>Export this person's data</value>
+  </data>
+  <data name="ui.legal_tools.export_hint" xml:space="preserve">
+    <value>The export is a ZIP of CSV files with the customer's rows: their account, shipments, invoices, payments, tickets, claims, acceptances and more. Photos and signatures are not included.</value>
+  </data>
+  <data name="ui.legal_tools.kind" xml:space="preserve">
+    <value>What they ask</value>
+  </data>
+  <data name="ui.legal_tools.kind.see" xml:space="preserve">
+    <value>See their data</value>
+  </data>
+  <data name="ui.legal_tools.kind.correct" xml:space="preserve">
+    <value>Correct their data</value>
+  </data>
+  <data name="ui.legal_tools.kind.delete" xml:space="preserve">
+    <value>Delete their data</value>
+  </data>
+  <data name="ui.legal_tools.kind.object" xml:space="preserve">
+    <value>Object to a use</value>
+  </data>
+  <data name="ui.legal_tools.kind.other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="ui.legal_tools.language.en" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="ui.legal_tools.language.fr" xml:space="preserve">
+    <value>French</value>
+  </data>
+  <data name="ui.legal_tools.language.es" xml:space="preserve">
+    <value>Spanish</value>
+  </data>
+  <data name="ui.legal_tools.log" xml:space="preserve">
+    <value>Log the request</value>
+  </data>
+  <data name="ui.legal_tools.log_hint" xml:space="preserve">
+    <value>The answer is due {days} days after the request arrives.</value>
+  </data>
+  <data name="ui.legal_tools.log_title" xml:space="preserve">
+    <value>Log a request</value>
+  </data>
+  <data name="ui.legal_tools.more" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="ui.legal_tools.none" xml:space="preserve">
+    <value>No data requests yet.</value>
+  </data>
+  <data name="ui.legal_tools.note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ui.legal_tools.overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="ui.legal_tools.part" xml:space="preserve">
+    <value>Part</value>
+  </data>
+  <data name="ui.legal_tools.person_title" xml:space="preserve">
+    <value>The person's data</value>
+  </data>
+  <data name="ui.legal_tools.privacy_first" xml:space="preserve">
+    <value>Customers can sign up only once our privacy notice is published</value>
+  </data>
+  <data name="ui.legal_tools.privacy_first_hint" xml:space="preserve">
+    <value>The usual practice, and expected by law in many places: tell people how you use their data before you collect it. While no notice is published, the portal's sign-up page refuses new accounts.</value>
+  </data>
+  <data name="ui.legal_tools.privacy_missing" xml:space="preserve">
+    <value>No privacy notice is published yet.</value>
+  </data>
+  <data name="ui.legal_tools.privacy_published" xml:space="preserve">
+    <value>Your privacy notice is published.</value>
+  </data>
+  <data name="ui.legal_tools.privacy_title" xml:space="preserve">
+    <value>Privacy notice and sign-up</value>
+  </data>
+  <data name="ui.legal_tools.received" xml:space="preserve">
+    <value>Received</value>
+  </data>
+  <data name="ui.legal_tools.record" xml:space="preserve">
+    <value>Record</value>
+  </data>
+  <data name="ui.legal_tools.request_title" xml:space="preserve">
+    <value>Data request</value>
+  </data>
+  <data name="ui.legal_tools.requests_intro" xml:space="preserve">
+    <value>Requests from your customers about their personal data: to see it, correct it, delete it or object to a use. You answer them as the business responsible for the data; these tools help you export or anonymise one person's data.</value>
+  </data>
+  <data name="ui.legal_tools.requests_title" xml:space="preserve">
+    <value>Data requests</value>
+  </data>
+  <data name="ui.legal_tools.save" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ui.legal_tools.server.company" xml:space="preserve">
+    <value>Sent from your mail server when you set one up</value>
+  </data>
+  <data name="ui.legal_tools.server.default" xml:space="preserve">
+    <value>Always sent by our default server</value>
+  </data>
+  <data name="ui.legal_tools.server.text" xml:space="preserve">
+    <value>Sent by your text message provider</value>
+  </data>
+  <data name="ui.legal_tools.settings_title" xml:space="preserve">
+    <value>Legal settings</value>
+  </data>
+  <data name="ui.legal_tools.status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="ui.legal_tools.status.open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="ui.legal_tools.status.answered" xml:space="preserve">
+    <value>Answered</value>
+  </data>
+  <data name="ui.legal_tools.status.closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="ui.legal_tools.step.note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="ui.legal_tools.step.exported" xml:space="preserve">
+    <value>Data exported</value>
+  </data>
+  <data name="ui.legal_tools.step.anonymised" xml:space="preserve">
+    <value>Data anonymised</value>
+  </data>
+  <data name="ui.legal_tools.step.answered" xml:space="preserve">
+    <value>Answered</value>
+  </data>
+  <data name="ui.legal_tools.step.closed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="ui.legal_tools.step.reopened" xml:space="preserve">
+    <value>Reopened</value>
+  </data>
+  <data name="ui.legal_tools.what" xml:space="preserve">
+    <value>What</value>
+  </data>
+  <data name="ui.editor.nav.data_requests" xml:space="preserve">
+    <value>Data requests</value>
+  </data>
+  <data name="ui.editor.nav.legal_settings" xml:space="preserve">
+    <value>Legal settings</value>
+  </data>
+  <data name="ui.editor.nav.legal_emails" xml:space="preserve">
+    <value>Emails we send</value>
+  </data>
+  <data name="ui.roles.standard.legal" xml:space="preserve">
+    <value>Legal and compliance</value>
+  </data>
+  <data name="ui.permissions.area.legal" xml:space="preserve">
+    <value>Legal</value>
+  </data>
+  <data name="ui.permissions.area.data_requests" xml:space="preserve">
+    <value>Data requests</value>
+  </data>
+  <data name="ui.permissions.ops.legal.view" xml:space="preserve">
+    <value>See the legal pages</value>
+  </data>
+  <data name="ui.permissions.ops.legal.manage" xml:space="preserve">
+    <value>Change the legal settings</value>
+  </data>
+  <data name="ui.permissions.ops.data_requests.handle" xml:space="preserve">
+    <value>Answer data requests (export or anonymise one person)</value>
+  </data>
+  <data name="ops.legal.customer_not_found" xml:space="preserve">
+    <value>No single customer matches. Enter their customer code or email.</value>
+  </data>
+  <data name="ops.legal.details_required" xml:space="preserve">
+    <value>Write what was asked.</value>
+  </data>
+  <data name="ops.legal.text_too_long" xml:space="preserve">
+    <value>The text can have at most {max} characters.</value>
+  </data>
+  <data name="ops.legal.received_in_future" xml:space="preserve">
+    <value>The date received cannot be in the future.</value>
+  </data>
+  <data name="ops.legal.step_invalid" xml:space="preserve">
+    <value>This step does not fit where the request stands.</value>
+  </data>
+  <data name="ops.legal.request_not_found" xml:space="preserve">
+    <value>This request no longer exists.</value>
+  </data>
+  <data name="ops.legal.answer_days_invalid" xml:space="preserve">
+    <value>Choose between 1 and {max} days.</value>
+  </data>
+  <data name="ops.legal.already_anonymised" xml:space="preserve">
+    <value>This customer's data was already anonymised.</value>
+  </data>
+  <data name="ops.legal.blocked_open_shipment" xml:space="preserve">
+    <value>The customer has a shipment not yet delivered or picked up.</value>
+  </data>
+  <data name="ops.legal.blocked_amount_owed" xml:space="preserve">
+    <value>The customer still owes money on an invoice.</value>
+  </data>
+  <data name="ops.legal.blocked_open_claim" xml:space="preserve">
+    <value>The customer has a claim not yet settled or closed.</value>
+  </data>
+  <data name="ops.legal.blocked_company_account" xml:space="preserve">
+    <value>Your company's own account cannot be anonymised.</value>
+  </data>
+  <data name="ops.legal.signup_closed" xml:space="preserve">
+    <value>Sign-up opens soon. Please come back later or contact us.</value>
+  </data>
+  <data name="ui.editor.nav.retention" xml:space="preserve">
+    <value>Keeping data</value>
+  </data>
+  <data name="ui.legal_tools.keep_title" xml:space="preserve">
+    <value>Keeping data</value>
+  </data>
+  <data name="ui.legal_tools.keep_intro" xml:space="preserve">
+    <value>Choose how long each kind of data is kept. A kind left empty is kept until you choose. Each night, data past its period is removed or anonymised, and the run is listed below. Your lawyer confirms the periods for your customers' countries and for your tax and transport records.</value>
+  </data>
+  <data name="ui.legal_tools.keep_periods" xml:space="preserve">
+    <value>Periods, in months</value>
+  </data>
+  <data name="ui.legal_tools.keep_forever" xml:space="preserve">
+    <value>Kept</value>
+  </data>
+  <data name="ui.legal_tools.keep.closedAccounts" xml:space="preserve">
+    <value>Closed customer accounts</value>
+  </data>
+  <data name="ui.legal_tools.keep.closedAccounts_hint" xml:space="preserve">
+    <value>Anonymised as for a data request, counted from the day the account was closed. An account with a shipment on its way, money owed or an open claim waits until it ends.</value>
+  </data>
+  <data name="ui.legal_tools.keep.photos" xml:space="preserve">
+    <value>Parcel and delivery photos, signatures</value>
+  </data>
+  <data name="ui.legal_tools.keep.photos_hint" xml:space="preserve">
+    <value>Photos of parcels, and the photo and signature taken at the door or at the counter, are deleted. The parcel and the delivery record stay.</value>
+  </data>
+  <data name="ui.legal_tools.keep.conversations" xml:space="preserve">
+    <value>Ticket and claim conversations</value>
+  </data>
+  <data name="ui.legal_tools.keep.conversations_hint" xml:space="preserve">
+    <value>The words of resolved tickets and closed claims are removed, counted from when they ended. The ticket or claim, its steps and its amounts stay.</value>
+  </data>
+  <data name="ui.legal_tools.keep.textLog" xml:space="preserve">
+    <value>Text message log</value>
+  </data>
+  <data name="ui.legal_tools.keep.textLog_hint" xml:space="preserve">
+    <value>The log of text and WhatsApp messages sent to customers is deleted.</value>
+  </data>
+  <data name="ui.legal_tools.keep_driver" xml:space="preserve">
+    <value>Driver positions are kept {days} days, then deleted. This period is fixed.</value>
+  </data>
+  <data name="ui.legal_tools.keep_preview_title" xml:space="preserve">
+    <value>What these periods remove today</value>
+  </data>
+  <data name="ui.legal_tools.keep_count.accounts" xml:space="preserve">
+    <value>{count} closed customer accounts anonymised</value>
+  </data>
+  <data name="ui.legal_tools.keep_count.photos" xml:space="preserve">
+    <value>{count} photos and signatures deleted</value>
+  </data>
+  <data name="ui.legal_tools.keep_count.conversations" xml:space="preserve">
+    <value>{count} tickets and claims lose their messages</value>
+  </data>
+  <data name="ui.legal_tools.keep_count.texts" xml:space="preserve">
+    <value>{count} text messages deleted from the log</value>
+  </data>
+  <data name="ui.legal_tools.keep_preview_hint" xml:space="preserve">
+    <value>Nothing is removed now: the clean-up runs at night. Confirm to save these periods.</value>
+  </data>
+  <data name="ui.legal_tools.keep_confirm" xml:space="preserve">
+    <value>Save and remove at night</value>
+  </data>
+  <data name="ui.legal_tools.keep_runs" xml:space="preserve">
+    <value>Last clean-ups</value>
+  </data>
+  <data name="ui.legal_tools.keep_runs_none" xml:space="preserve">
+    <value>No clean-up has run yet.</value>
+  </data>
+  <data name="ui.legal_tools.keep_run_when" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="ui.legal_tools.keep_waiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="ui.legal_tools.done.kept" xml:space="preserve">
+    <value>The keeping periods are saved.</value>
+  </data>
+  <data name="ops.legal.keep_months_invalid" xml:space="preserve">
+    <value>A period is a whole number of months from 1 to {max}, or empty to keep the data.</value>
+  </data>
+  <data name="ui.billing.self_title" xml:space="preserve">
+    <value>Cancelling and payment</value>
+  </data>
+  <data name="ui.billing.self_owner_only" xml:space="preserve">
+    <value>Only the Owner can cancel the subscription, turn off automatic charging or remove a card.</value>
+  </data>
+  <data name="ui.billing.cancel" xml:space="preserve">
+    <value>Cancel at the end of the period</value>
+  </data>
+  <data name="ui.billing.cancel_trial" xml:space="preserve">
+    <value>Cancel the trial now</value>
+  </data>
+  <data name="ui.billing.cancel_what" xml:space="preserve">
+    <value>Your subscription stays active until {date}, then ends. Nothing more is charged after that date, and you can change your mind until then. Your data stays available as your terms describe.</value>
+  </data>
+  <data name="ui.billing.cancel_trial_what" xml:space="preserve">
+    <value>The trial ends now and nothing is charged. Your workspace closes at once; your data stays available as your terms describe.</value>
+  </data>
+  <data name="ui.billing.cancel_reason" xml:space="preserve">
+    <value>Why are you leaving? (optional)</value>
+  </data>
+  <data name="ui.billing.cancel_requested" xml:space="preserve">
+    <value>Your subscription ends on {date}. Until then everything keeps working, and nothing more is charged.</value>
+  </data>
+  <data name="ui.billing.resume" xml:space="preserve">
+    <value>Keep my subscription</value>
+  </data>
+  <data name="ui.billing.auto_title" xml:space="preserve">
+    <value>Automatic charging</value>
+  </data>
+  <data name="ui.billing.auto_on" xml:space="preserve">
+    <value>Your saved card is charged automatically when an invoice is due (agreed on {date}).</value>
+  </data>
+  <data name="ui.billing.auto_off" xml:space="preserve">
+    <value>Automatic charging is off: each invoice is paid with Pay online.</value>
+  </data>
+  <data name="ui.billing.auto_turn_off" xml:space="preserve">
+    <value>Turn off automatic charging</value>
+  </data>
+  <data name="ui.billing.auto_on_how" xml:space="preserve">
+    <value>To turn it back on, pay an invoice online and agree to automatic charging on the payment page.</value>
+  </data>
+  <data name="ui.billing.cards_title" xml:space="preserve">
+    <value>Saved cards</value>
+  </data>
+  <data name="ui.billing.cards_none" xml:space="preserve">
+    <value>No saved card.</value>
+  </data>
+  <data name="ui.billing.card" xml:space="preserve">
+    <value>{brand} ending in {last4}, expires {expiry}</value>
+  </data>
+  <data name="ui.billing.card_default" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="ui.billing.card_expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="ui.billing.card_remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="ui.billing.done.cancel_requested" xml:space="preserve">
+    <value>Your subscription will end at the end of the period. You can keep it until then.</value>
+  </data>
+  <data name="ui.billing.done.cancel_ended" xml:space="preserve">
+    <value>The trial is cancelled. Nothing is charged.</value>
+  </data>
+  <data name="ui.billing.done.resumed" xml:space="preserve">
+    <value>Your subscription continues; it renews as before.</value>
+  </data>
+  <data name="ui.billing.done.auto_charge_off" xml:space="preserve">
+    <value>Automatic charging is off.</value>
+  </data>
+  <data name="ui.billing.done.card_removed" xml:space="preserve">
+    <value>The card is removed.</value>
+  </data>
+  <data name="ops.billing.owner_only" xml:space="preserve">
+    <value>Only the Owner can do this.</value>
+  </data>
+  <data name="ops.billing.cancel_already_requested" xml:space="preserve">
+    <value>The subscription is already set to end at the end of the period.</value>
+  </data>
+  <data name="ops.billing.cancel_not_requested" xml:space="preserve">
+    <value>The subscription is not set to end.</value>
+  </data>
+  <data name="ops.billing.auto_charge_already_off" xml:space="preserve">
+    <value>Automatic charging is already off.</value>
+  </data>
+  <data name="ops.billing.card_not_found" xml:space="preserve">
+    <value>This card is no longer saved.</value>
+  </data>
+  <data name="ops.billing.card_provider_unavailable" xml:space="preserve">
+    <value>The payment provider did not answer. Try again in a few minutes.</value>
+  </data>
+  <data name="ui.editor.nav.staff_documents" xml:space="preserve">
+    <value>Staff and partners</value>
+  </data>
+  <data name="ui.customer_terms.kind.StaffNotice" xml:space="preserve">
+    <value>Staff notice</value>
+  </data>
+  <data name="ui.customer_terms.kind.PartnerAgreement" xml:space="preserve">
+    <value>Partner and support agent agreement</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.StaffNotice" xml:space="preserve">
+    <value>What the company records about its staff. Every staff member except the Owner reads each new version once, at their next sign-in.</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.PartnerAgreement" xml:space="preserve">
+    <value>Confidentiality and data use for partner agents and support agents. They accept each new version before going further.</value>
+  </data>
+  <data name="ui.customer_terms.publish_staff.StaffNotice" xml:space="preserve">
+    <value>Staff read this version at their next sign-in, once. Customers never see it.</value>
+  </data>
+  <data name="ui.customer_terms.publish_staff.PartnerAgreement" xml:space="preserve">
+    <value>Partner agents and support agents accept this version at their next sign-in, before going further. Customers never see it.</value>
+  </data>
+  <data name="ui.staff_documents.title" xml:space="preserve">
+    <value>Staff and partners</value>
+  </data>
+  <data name="ui.staff_documents.intro" xml:space="preserve">
+    <value>Who read each version of the staff notice, who accepted each version of the agreement, and who has not yet. The versions are written and published under</value>
+  </data>
+  <data name="ui.staff_documents.write_link" xml:space="preserve">
+    <value>Terms and privacy.</value>
+  </data>
+  <data name="ui.staff_documents.none" xml:space="preserve">
+    <value>Nothing published yet.</value>
+  </data>
+  <data name="ui.staff_documents.versions" xml:space="preserve">
+    <value>Versions</value>
+  </data>
+  <data name="ui.staff_documents.read_by" xml:space="preserve">
+    <value>Read by</value>
+  </data>
+  <data name="ui.staff_documents.accepted_by" xml:space="preserve">
+    <value>Accepted by</value>
+  </data>
+  <data name="ui.staff_documents.read_count" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="ui.staff_documents.person" xml:space="preserve">
+    <value>Person</value>
+  </data>
+  <data name="ui.staff_documents.when" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="ui.staff_documents.language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="ui.staff_documents.from" xml:space="preserve">
+    <value>From (IP address)</value>
+  </data>
+  <data name="ui.staff_documents.waiting" xml:space="preserve">
+    <value>Not yet</value>
+  </data>
+  <data name="ui.staff_documents.waiting_none" xml:space="preserve">
+    <value>Everyone expected has done it.</value>
+  </data>
+  <data name="ui.staff_documents.notice_title" xml:space="preserve">
+    <value>Before you continue</value>
+  </data>
+  <data name="ui.staff_documents.notice_intro" xml:space="preserve">
+    <value>Please read the staff notice. It explains what the company records about you at work.</value>
+  </data>
+  <data name="ui.staff_documents.agreement_title" xml:space="preserve">
+    <value>Agreement to accept</value>
+  </data>
+  <data name="ui.staff_documents.agreement_intro" xml:space="preserve">
+    <value>Please read and accept this agreement before your access opens.</value>
+  </data>
+  <data name="ui.staff_documents.version" xml:space="preserve">
+    <value>Version {version}</value>
+  </data>
+  <data name="ui.staff_documents.agree" xml:space="preserve">
+    <value>I have read this agreement and I accept it.</value>
+  </data>
+  <data name="ui.staff_documents.accept" xml:space="preserve">
+    <value>I accept</value>
+  </data>
+  <data name="ui.staff_documents.read" xml:space="preserve">
+    <value>I have read it</value>
+  </data>
+  <data name="ui.staff_documents.sign_out" xml:space="preserve">
+    <value>Sign out instead</value>
+  </data>
+  <data name="ui.customer_terms.kind.ZelleTerms" xml:space="preserve">
+    <value>Zelle terms</value>
+  </data>
+  <data name="ui.customer_terms.kind.WaybillAir" xml:space="preserve">
+    <value>Waybill conditions: air</value>
+  </data>
+  <data name="ui.customer_terms.kind.WaybillOcean" xml:space="preserve">
+    <value>Waybill conditions: ocean</value>
+  </data>
+  <data name="ui.customer_terms.kind.WaybillGround" xml:space="preserve">
+    <value>Waybill conditions: ground</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.ZelleTerms" xml:space="preserve">
+    <value>What a customer accepts before seeing your Zelle details. Each Zelle payment records the version and the exact text shown. A version takes effect when published; 2,000 characters at most per language.</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.WaybillAir" xml:space="preserve">
+    <value>Printed in the Conditions box of the house waybill for air shipments: the version in effect on the shipment's date. Without one, the standard sentence prints. 1,200 characters at most per language.</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.WaybillOcean" xml:space="preserve">
+    <value>Printed in the Conditions box of the house waybill for ocean shipments: the version in effect on the shipment's date. Without one, the standard sentence prints. 1,200 characters at most per language.</value>
+  </data>
+  <data name="ui.customer_terms.kind_hint.WaybillGround" xml:space="preserve">
+    <value>Printed in the Conditions box of the house waybill for ground shipments: the version in effect on the shipment's date. Without one, the standard sentence prints. 1,200 characters at most per language.</value>
+  </data>
+  <data name="ui.customer_terms.publish_short.ZelleTerms" xml:space="preserve">
+    <value>This version replaces the Zelle terms shown at the counter, on the customer screen and on the portal now. Customers are not emailed.</value>
+  </data>
+  <data name="ui.customer_terms.publish_short.WaybillAir" xml:space="preserve">
+    <value>Waybills of shipments booked from its date print this version. Customers are not emailed.</value>
+  </data>
+  <data name="ui.customer_terms.publish_short.WaybillOcean" xml:space="preserve">
+    <value>Waybills of shipments booked from its date print this version. Customers are not emailed.</value>
+  </data>
+  <data name="ui.customer_terms.publish_short.WaybillGround" xml:space="preserve">
+    <value>Waybills of shipments booked from its date print this version. Customers are not emailed.</value>
+  </data>
+  <data name="ui.payment_settings.terms_title" xml:space="preserve">
+    <value>Zelle terms in effect</value>
+  </data>
+  <data name="ui.payment_settings.terms_none" xml:space="preserve">
+    <value>No Zelle terms published yet. Zelle can be offered once they are.</value>
+  </data>
+  <data name="ui.payment_settings.terms_link" xml:space="preserve">
+    <value>Write or change them under Terms and privacy</value>
+  </data>
+  <data name="ops.customer_terms.short_text_too_long" xml:space="preserve">
+    <value>This text is too long: 2,000 characters at most for the Zelle terms, 1,200 for the waybill conditions, in each language.</value>
+  </data>
+  <data name="ui.delivery.order_route" xml:space="preserve">
+    <value>Order the route</value>
+  </data>
+  <data name="ui.delivery.order_hint" xml:space="preserve">
+    <value>Puts the stops from the closest to the farthest, starting at the warehouse. A pickup ready later comes after the stops ready earlier. Stops not on the map go last.</value>
+  </data>
+  <data name="ui.delivery.done.ordered" xml:space="preserve">
+    <value>Route ordered from the closest stop to the farthest.</value>
+  </data>
+  <data name="ui.delivery.done.placed" xml:space="preserve">
+    <value>Place saved. Later routes to this address use it too.</value>
+  </data>
+  <data name="ui.delivery.navigate" xml:space="preserve">
+    <value>Navigate</value>
+  </data>
+  <data name="ui.delivery.navigate_waze" xml:space="preserve">
+    <value>Waze</value>
+  </data>
+  <data name="ui.delivery.navigate_apple" xml:space="preserve">
+    <value>Apple Maps</value>
+  </data>
+  <data name="ui.delivery.not_located" xml:space="preserve">
+    <value>Not on the map yet</value>
+  </data>
+  <data name="ui.delivery.place_on_map" xml:space="preserve">
+    <value>Place on map</value>
+  </data>
+  <data name="ui.delivery.place_title" xml:space="preserve">
+    <value>Place stop {number} on the map</value>
+  </data>
+  <data name="ui.delivery.place_hint" xml:space="preserve">
+    <value>Click the map where the door is, use where you stand, or type the two numbers. The place is kept for this address, so later routes to it use it too.</value>
+  </data>
+  <data name="ui.delivery.latitude" xml:space="preserve">
+    <value>Latitude</value>
+  </data>
+  <data name="ui.delivery.longitude" xml:space="preserve">
+    <value>Longitude</value>
+  </data>
+  <data name="ui.delivery.place_here" xml:space="preserve">
+    <value>Use where I stand</value>
+  </data>
+  <data name="ui.delivery.place_here_failed" xml:space="preserve">
+    <value>The phone did not give its place. Allow location for this site, or click the map.</value>
+  </data>
+  <data name="ui.delivery.place_save" xml:space="preserve">
+    <value>Save the place</value>
+  </data>
+  <data name="ui.delivery.back_route" xml:space="preserve">
+    <value>Back to the route</value>
+  </data>
+  <data name="ops.locations.place_invalid" xml:space="preserve">
+    <value>That place is not on the map. Latitude goes from -90 to 90 and longitude from -180 to 180.</value>
+  </data>
+  <data name="email.customer.driver_nearby.subject" xml:space="preserve">
+    <value>{company}: the driver is about {minutes} minutes away</value>
+  </data>
+  <data name="email.customer.driver_nearby.body" xml:space="preserve">
+    <value>Hello {name},
+
+Our driver is about {minutes} minutes away for {number}. Please make sure someone is at the address.
+
+You can follow the driver here today:
+{link}
+
+Thank you,
+{company}</value>
+  </data>
+  <data name="email.customer.driver_nearby.button" xml:space="preserve">
+    <value>Follow the driver</value>
+  </data>
+  <data name="text.notice.DriverNearby" xml:space="preserve">
+    <value>The driver is about {minutes} minutes away for {number}.</value>
+  </data>
+  <data name="ui.texts.notice.DriverNearby" xml:space="preserve">
+    <value>Driver nearby</value>
+  </data>
+  <data name="ui.delivery_settings.nearby" xml:space="preserve">
+    <value>Driver nearby</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_hint" xml:space="preserve">
+    <value>When the driver's phone shows they are about this many minutes from a customer's stop, the customer is told once, with a link to follow the driver. For deliveries and door pickups. The stop's address must be on the map.</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_on" xml:space="preserve">
+    <value>Tell the customer when the driver is close</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_minutes" xml:space="preserve">
+    <value>Minutes before arrival</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_channel.Email" xml:space="preserve">
+    <value>By email</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_channel.Text" xml:space="preserve">
+    <value>By text</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_channel.Both" xml:space="preserve">
+    <value>By text and email</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_text_hint" xml:space="preserve">
+    <value>Texts go only to customers who chose them, from your text message account, and each one costs a message; otherwise the email goes.</value>
+  </data>
+  <data name="ui.delivery_settings.nearby_save" xml:space="preserve">
+    <value>Save the driver nearby notice</value>
+  </data>
+  <data name="push.driver.assigned.title" xml:space="preserve">
+    <value>New route {number}</value>
+  </data>
+  <data name="push.driver.assigned.body" xml:space="preserve">
+    <value>Route {number} on {date} is yours. Open it to see the stops.</value>
+  </data>
+  <data name="push.driver.changed.title" xml:space="preserve">
+    <value>Route {number} changed</value>
+  </data>
+  <data name="push.driver.changed.body" xml:space="preserve">
+    <value>Stops of your route {number} on {date} were added, removed or moved.</value>
+  </data>
+  <data name="ui.training.module.customer_portal" xml:space="preserve">
+    <value>Customer portal and mailbox</value>
+  </data>
+  <data name="ui.training.module.insurance" xml:space="preserve">
+    <value>Insurance</value>
+  </data>
+  <data name="ui.training.module.credit_accounts" xml:space="preserve">
+    <value>Customer credit accounts</value>
+  </data>
+  <data name="ui.training.module.supplies" xml:space="preserve">
+    <value>Supplies and stock</value>
+  </data>
+  <data name="ui.training.module.home_delivery" xml:space="preserve">
+    <value>Home delivery and drivers</value>
+  </data>
+  <data name="ui.training.module.support_desk" xml:space="preserve">
+    <value>Support agents and ticket desk</value>
+  </data>
+  <data name="ui.training.module.payables" xml:space="preserve">
+    <value>Bills and profit per shipment</value>
+  </data>
+  <data name="ui.training.module.door_pickup" xml:space="preserve">
+    <value>Door pickup: pickup areas, calendar and requests</value>
+  </data>
+  <data name="ui.training.chapter.people" xml:space="preserve">
+    <value>The staff</value>
+  </data>
+  <data name="ui.training.chapter.setup" xml:space="preserve">
+    <value>The company's set-up</value>
+  </data>
+  <data name="ui.training.chapter.legal" xml:space="preserve">
+    <value>Terms and notices</value>
+  </data>
+  <data name="ui.training.chapter.customers" xml:space="preserve">
+    <value>Customers</value>
+  </data>
+  <data name="ui.training.chapter.terms" xml:space="preserve">
+    <value>Terms accepted</value>
+  </data>
+  <data name="ui.training.chapter.accounts" xml:space="preserve">
+    <value>Credit accounts</value>
+  </data>
+  <data name="ui.training.chapter.week_one" xml:space="preserve">
+    <value>Week one</value>
+  </data>
+  <data name="ui.training.chapter.week_two" xml:space="preserve">
+    <value>Week two</value>
+  </data>
+  <data name="ui.training.chapter.week_three" xml:space="preserve">
+    <value>Week three</value>
+  </data>
+  <data name="ui.training.chapter.this_week" xml:space="preserve">
+    <value>This week</value>
+  </data>
+  <data name="ui.training.chapter.today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ui.training.chapter.finishing" xml:space="preserve">
+    <value>Finishing</value>
+  </data>
+  <data name="ui.training.progress_emptying" xml:space="preserve">
+    <value>Emptying the tables: {step} of {steps}</value>
+  </data>
+  <data name="ui.training.progress_loading" xml:space="preserve">
+    <value>Loading {chapter}: {step} of {steps}</value>
+  </data>
+  <data name="ui.training.progress_starting" xml:space="preserve">
+    <value>Starting…</value>
+  </data>
+  <data name="ui.training.progress_left" xml:space="preserve">
+    <value>About {minutes} min left</value>
+  </data>
+  <data name="ui.training.plan_missing_title" xml:space="preserve">
+    <value>The company's plan leaves out parts the training data fills</value>
+  </data>
+  <data name="ui.training.plan_missing_hint" xml:space="preserve">
+    <value>Loading would stop halfway and leave most areas empty. Add these to the company's plan in Control (Plans), wait five minutes, then load or reset.</value>
+  </data>
+  <data name="ops.training.plan_missing" xml:space="preserve">
+    <value>The company's plan leaves out parts the training data fills: nothing was emptied or loaded.</value>
+  </data>
+  <data name="ui.training.progress_stay" xml:space="preserve">
+    <value>Please keep this page open until it ends. You stay signed in meanwhile.</value>
   </data>
 </root>

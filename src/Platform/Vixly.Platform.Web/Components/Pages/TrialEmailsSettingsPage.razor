@@ -1,0 +1,29 @@
+﻿@*
+=========================================================
+FILE: TrialEmailsSettingsPage.razor
+
+PURPOSE:
+Settings → Trial emails (owner, 2026-12-10): the trial emails' settings, moved out of the Usage page.
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+- Menu item only for holders of platform.usage.configure (ControlMenuRights); the panel's use cases refuse everyone else
+- Each person's own choice to receive the emails stays on My account
+=========================================================
+*@
+@page "/usage/settings"
+@attribute [Authorize]
+@using Vixly.Platform.Web.Features.Usage
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.usage_alerts.title"]</PageTitle>
+<div class="vx-summary-strip">
+    <div class="vx-summary-strip__main">
+        <h1 class="vx-summary-strip__title">@T["ui.usage_alerts.title"]</h1>
+    </div>
+    <div class="vx-summary-strip__actions">
+        <a href="/usage" class="vx-button vx-button--secondary">@T["ui.usage.title"]</a>
+    </div>
+</div>
+<UsageAlertSettingsPanel />

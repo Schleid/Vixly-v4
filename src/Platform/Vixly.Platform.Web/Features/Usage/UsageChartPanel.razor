@@ -1,0 +1,66 @@
+﻿@*
+=========================================================
+FILE: UsageChartPanel.razor
+
+PURPOSE:
+The Usage chart: one figure of the listed companies by day, week or month (usage counts, owner 2026-12-09).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): markup and UI glue only; the Usage page's presenter loads the figures
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Platform.Application.Usage
+@using Vixly.Platform.Application.UseCases.Usage.GetPlatformUsage
+@inject IStringLocalizer<PlatformText> T
+
+@{
+    PlatformUsageFilter filter = Usage.Filter!;
+}
+<section class="vx-control-panel" data-usage-chart>
+    <h2>@T["ui.usage.chart"]</h2>
+    <nav class="vx-jobs-view-switch" aria-label="@T["ui.usage.chart"]">
+        @foreach (string figure in UsageChart.Figures)
+        {
+            <a href="@((Query with { Figure = figure }).Url(UsageQuery.Address))" class="vx-jobs-view-btn @(Figure == figure ? "is-active" : null)">@T["ui.usage.figure." + figure]</a>
+        }
+    </nav>
+    @{
+        IReadOnlyList<UsageBar> bars = UsageChart.Bars(Usage.Days, Figure, filter.From, filter.To);
+        int max = Math.Max(1, bars.Count == 0 ? 1 : bars.Max(bar => bar.Value ?? 0));
+        double width = bars.Count == 0 ? 0 : 100.0 / bars.Count;
+    }
+    @if (bars.Count == 0)
+    {
+        <VxEmptyState Title="@T["ui.usage.chart_empty"]" />
+    }
+    else
+    {
+        <p class="vx-hint">@T["ui.usage.step." + UsageChart.Step(filter.From, filter.To)]</p>
+        <svg class="vx-usage-chart" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="@T["ui.usage.figure." + Figure]" width="100%" height="200">
+            @for (int index = 0; index < bars.Count; index++)
+            {
+                UsageBar bar = bars[index];
+                double height = 38.0 * (bar.Value ?? 0) / max;
+                <rect x="@((index * width + width * 0.1).ToString("0.###", CultureInfo.InvariantCulture))" y="@((40 - height).ToString("0.###", CultureInfo.InvariantCulture))"
+                      width="@((width * 0.8).ToString("0.###", CultureInfo.InvariantCulture))" height="@height.ToString("0.###", CultureInfo.InvariantCulture)" fill="currentColor">
+                    <title>@bar.Label: @N(bar.Value)</title>
+                </rect>
+            }
+        </svg>
+        <p class="vx-hint">@bars[0].Label – @bars[^1].Label · @VixlyText.Format(T, "ui.usage.chart_max", "value", N(max))</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public UsageQuery Query { get; set; } = UsageQuery.Empty;
+
+    [Parameter, EditorRequired]
+    public GetPlatformUsageResponse Usage { get; set; } = default!;
+
+    private string Figure => UsageChart.Figure(Query.Figure);
+
+    private static string N(int? value) => value?.ToString("N0", CultureInfo.CurrentCulture) ?? "-";
+}

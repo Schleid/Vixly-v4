@@ -39,4 +39,7 @@ public static class OperationsTrainingErrors
     public static Error ResetLoginFailed { get; } = Error.Create("ops.training.reset_login_failed");
 
     public static Error ResetOtherDatabase { get; } = Error.Create("ops.training.reset_other_database");
+
+    // Owner, 2026-12-10: the company's plan leaves out a module the story fills; nothing is emptied or loaded.
+    public static Error PlanMissing { get; } = Error.Create("ops.training.plan_missing");
 }

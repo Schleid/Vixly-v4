@@ -116,6 +116,14 @@ public static class OperationsPermissions
     // Owner, 2026-11-25: write and publish the company's terms of service and privacy notice for its customers. Company-wide only.
     public const string CustomerTermsManage = "ops.customer_terms.manage";
 
+    // Owner, 2026-12-03: the company's lawyer or compliance person. Read everything legal, change it, and answer one person's data request
+    // (export or anonymise). Company-wide only; in every plan (legal duties, not features).
+    public const string LegalView = "ops.legal.view";
+
+    public const string LegalManage = "ops.legal.manage";
+
+    public const string DataRequestsHandle = "ops.data_requests.handle";
+
     // Slice 5E: receive, adjust, transfer and count the supplies stock. Given per warehouse.
     public const string SuppliesStock = "ops.supplies.stock";
 
@@ -200,6 +208,7 @@ public static class OperationsPermissions
         CounterServe,
         CompanyShipmentsSend, CompanyShipmentsApprove, EmployeeDiscountsManage,
         CustomerTermsManage,
+        LegalView, LegalManage, DataRequestsHandle,
         SuppliesStock,
         DiscountsApprove,
         InvoicesView, CreditsRequest, CreditsApprove,
@@ -229,7 +238,8 @@ public static class OperationsPermissions
         SettingsEdit, CompanyEditContacts, CompanyRequestChange,
         BranchesManage, WarehousesManage, ServicesManage, ChargesConfigure, CarriersManage, InspectionConfigure,
         BrandEdit, BrandPublish, AuditView,
-        CustomersView, SupportLookup, CompanyShipmentsApprove, EmployeeDiscountsManage, ClaimsApprove, CustomerTermsManage
+        CustomersView, SupportLookup, CompanyShipmentsApprove, EmployeeDiscountsManage, ClaimsApprove, CustomerTermsManage,
+        LegalView, LegalManage, DataRequestsHandle
     };
 
     // Owner, 2026-10-29 (S-5): an outside account holds nothing but the support lookup, whatever its roles say.

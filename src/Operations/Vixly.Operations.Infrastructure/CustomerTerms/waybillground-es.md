@@ -1,0 +1,1 @@
+﻿Las mercancías descritas se aceptan en aparente buen estado para el transporte por carretera, sujetas a las condiciones del servicio de {company}. El remitente certifica que la descripción y el valor declarado son correctos y que las mercancías no son peligrosas ni prohibidas. [[ límite de responsabilidad por bulto o por envío ]]

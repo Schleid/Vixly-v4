@@ -74,7 +74,7 @@ internal static class OperationsHelpTestCatalogue
         "/staff/locations/warehouse/{warehouseId:guid}/storage", "/staff/locations/warehouse/{warehouseId:guid}/printers/",
         "/staff/insurance/", "/staff/inspection/setup", "/staff/settings/invoices", "/staff/settings/payments",
         "/staff/settings/credit", "/staff/settings/bundles", "/staff/settings/events", "/staff/settings/pickup",
-        "/staff/settings/delivery", "/staff/settings/door-pickup", "/staff/pickups/", "/staff/pickups/new", "/staff/supplies", "/staff/supplies/{supplyId:guid}",
+        "/staff/settings/delivery", "/staff/settings/email", "/staff/legal/requests", "/staff/legal/requests/{requestId:guid}", "/staff/legal/settings", "/staff/legal/retention", "/staff/legal/staff-documents", "/staff/notice", "/staff/legal/emails", "/staff/settings/door-pickup", "/staff/pickups/", "/staff/pickups/new", "/staff/supplies", "/staff/supplies/{supplyId:guid}",
         "/staff/carriers", "/staff/carriers/{carrierId:guid}",
         "/staff/billing", "/staff/customers", "/staff/customers/new", "/staff/items", "/staff/settings/items",
         "/staff/site", "/staff/site/testimonials", "/staff/support", "/staff/support/requests", "/staff/tickets/", "/staff/claims/",

@@ -30,8 +30,11 @@ public sealed class OperationsUnclaimedReminders
 
     private readonly IOperationsUnitOfWork _unitOfWork;
 
-    public OperationsUnclaimedReminders(IOperationsHoldRepository holds, OperationsOutboxWriter outbox, IOperationsUnitOfWork unitOfWork)
+    private readonly IOperationsSettingsRepository? _settings;
+
+    public OperationsUnclaimedReminders(IOperationsHoldRepository holds, OperationsOutboxWriter outbox, IOperationsUnitOfWork unitOfWork, IOperationsSettingsRepository? settings = null)
     {
+        _settings = settings;
         _holds = holds ?? throw new ArgumentNullException(nameof(holds));
         _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
         _unitOfWork = unitOfWork ?? throw new ArgumentNullException(nameof(unitOfWork));
@@ -42,9 +45,12 @@ public sealed class OperationsUnclaimedReminders
         ArgumentException.ThrowIfNullOrWhiteSpace(portalSlug);
         int sent = 0;
 
-        foreach (OperationsParcel parcel in await _holds.ListWaitingAsync(utcNow.AddDays(-OperationsHoldLimits.ReminderDays[0]), Batch, cancellationToken))
+        // Owner, 2026-12-03: the company's own reminder days.
+        IReadOnlyList<int> days = (_settings is null ? null : await _settings.FindAsync(cancellationToken))?.ReminderDays ?? OperationsHoldLimits.ReminderDays;
+
+        foreach (OperationsParcel parcel in await _holds.ListWaitingAsync(utcNow.AddDays(-days[0]), Batch, cancellationToken))
         {
-            int due = OperationsUnclaimed.DueReminder(parcel, utcNow);
+            int due = OperationsUnclaimed.DueReminder(parcel, utcNow, days);
 
             // Skipped steps (the job did not run for a while) are counted as sent: the customer gets one email, the latest.
             while (due > parcel.RemindersSent + 1 && parcel.Remind(parcel.RemindersSent + 1, utcNow))
@@ -53,7 +59,7 @@ public sealed class OperationsUnclaimedReminders
 
             if (due > 0 && parcel.Remind(due, utcNow))
             {
-                OperationsCustomerMailKind kind = due == OperationsHoldLimits.ReminderDays.Count ? OperationsCustomerMailKind.ParcelFinalNotice : OperationsCustomerMailKind.ParcelReminder;
+                OperationsCustomerMailKind kind = due == OperationsHoldLimits.ReminderSteps ? OperationsCustomerMailKind.ParcelFinalNotice : OperationsCustomerMailKind.ParcelReminder;
                 _outbox.Write(OperationsReceivingMessages.ParcelNotice, tenantId, parcel.Id, new OperationsParcelNotice(parcel.CustomerId!.Value, parcel.Id, kind, portalSlug));
                 sent++;
             }

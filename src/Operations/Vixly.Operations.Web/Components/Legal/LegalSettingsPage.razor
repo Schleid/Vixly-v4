@@ -1,0 +1,55 @@
+﻿@*
+=========================================================
+FILE: LegalSettingsPage.razor
+
+PURPOSE:
+Legal → Legal settings (owner, 2026-12-03): privacy notice before customer sign-up, and the days to answer a data request.
+
+RESPONSIBILITIES:
+- Show whether a privacy notice is published, and the two settings
+- Save them (legal right, second factor)
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+- Read only without the legal right
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.legal_tools.settings_title"]" Company="@Company" Section="legal_settings" Error="@Error" Info="@Info">
+    <form method="post" action="/staff/legal/settings" class="ops-settings-form" data-legal-settings>
+        <AntiforgeryToken />
+        <section class="ops-editor__panel ops-setting-card">
+            <h3>@T["ui.legal_tools.privacy_title"]</h3>
+            <p class="@(PrivacyPublished ? "ops-editor__hint" : "ops-editor__notice")" data-privacy-published="@(PrivacyPublished ? "yes" : "no")">
+                @(PrivacyPublished ? T["ui.legal_tools.privacy_published"] : T["ui.legal_tools.privacy_missing"])</p>
+            <label><input type="checkbox" name="privacyFirst" value="true" checked="@PrivacyBeforeSignUp" disabled="@(!CanEdit)" /> @T["ui.legal_tools.privacy_first"]</label>
+            <p class="ops-editor__hint">@T["ui.legal_tools.privacy_first_hint"]</p>
+        </section>
+        <section class="ops-editor__panel ops-setting-card">
+            <h3>@T["ui.legal_tools.requests_title"]</h3>
+            <label><span class="ops-label-text">@T["ui.legal_tools.answer_days"]</span>
+                <input name="days" type="number" min="1" max="90" value="@DataRequestDays" disabled="@(!CanEdit)" /></label>
+        </section>
+        @if (CanEdit)
+        {
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.legal_tools.save"]</button>
+        }
+    </form>
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool PrivacyBeforeSignUp { get; set; }
+
+    [Parameter] public int DataRequestDays { get; set; } = 30;
+
+    [Parameter] public bool PrivacyPublished { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

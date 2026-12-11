@@ -64,7 +64,13 @@ public static class OperationsStandardRoles
             OperationsPermissions.ArrivalsReceive, OperationsPermissions.EventsAdd, OperationsPermissions.PickupRelease
         }),
         ("driver", new[] { OperationsPermissions.DeliveryDrive, OperationsPermissions.PickupRelease, OperationsPermissions.EventsAdd }),
-        ("support_agent", new[] { OperationsPermissions.SupportLookup })
+        ("support_agent", new[] { OperationsPermissions.SupportLookup }),
+        // Owner, 2026-12-03: held by no one until the Owner gives it to the company's lawyer or compliance person.
+        ("legal", new[]
+        {
+            OperationsPermissions.LegalView, OperationsPermissions.LegalManage, OperationsPermissions.DataRequestsHandle, OperationsPermissions.CustomerTermsManage,
+            OperationsPermissions.CustomersView
+        })
     };
 
     private static IReadOnlyList<string> Manager(bool withDiscounts)

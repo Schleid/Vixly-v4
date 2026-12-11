@@ -17,6 +17,10 @@ Events.PlatformTermsAcceptedEvent: tenantId:Guid, documentId:Guid, version:strin
 Internal.Billing.PlatformBillingDocumentInfo: kind:string, documentId:Guid, number:string, invoiceId:Guid, invoiceNumber:string, language:string, createdUtc:DateTimeOffset, fileUrl:string
 Internal.Billing.PlatformInvoiceInfo: invoiceId:Guid, number:string, kind:string, status:string, currencyCode:string, total:decimal, balance:decimal, paidTotal:decimal, issuedUtc:DateTimeOffset, dueUtc:DateTimeOffset, overdue:bool, creditPending:bool
 Internal.Billing.PlatformPayLinkInfo: url:string, expiresUtc:DateTimeOffset
+Internal.Billing.PlatformTenantCancelBody: reason:string?
+Internal.Billing.PlatformTenantCancelInfo: endedNow:bool, endsUtc:DateTimeOffset?
+Internal.Billing.PlatformTenantCardInfo: cardId:Guid, brand:string, last4:string, expiryMonth:int, expiryYear:int, isDefault:bool, isExpired:bool
+Internal.Billing.PlatformTenantPaymentsInfo: autoCharge:bool, consentUtc:DateTimeOffset?, cards:IReadOnlyList<PlatformTenantCardInfo>
 Internal.Devices.CompletePlatformDeviceLinkBody: token:string, name:string?, kind:string, publicKey:string?, replaceDeviceId:Guid?, ip:string?, userAgent:string?, country:string?
 Internal.Devices.CompletePlatformSecondFactorResetBody: token:string
 Internal.Devices.EnrolPlatformDeviceBody: name:string?, kind:string, publicKey:string?, ip:string?, userAgent:string?, country:string?
@@ -35,6 +39,9 @@ Internal.Entitlements.PlatformEntitlementsLegalInfo: status:string, deadlineUtc:
 Internal.Entitlements.PlatformMoneyInfo: currencyCode:string, amount:decimal
 Internal.Entitlements.PlatformNonPaymentPartInfo: blockedUtc:DateTimeOffset?, amountDue:IReadOnlyList<PlatformMoneyInfo>, cardPaymentsAvailable:bool, sinceUtc:DateTimeOffset?, paymentRequiredFromUtc:DateTimeOffset?
 Internal.Entitlements.PlatformShipmentUsageBody: month:string, shipments:int, isFinal:bool
+Internal.Entitlements.PlatformUsageCountsBody: days:IReadOnlyList<PlatformUsageDayBody>
+Internal.Entitlements.PlatformUsageCountsReceipt: countCustomers:bool, missing:IReadOnlyList<DateOnly>
+Internal.Entitlements.PlatformUsageDayBody: day:DateOnly, staff:int, invited:int, activeStaff30:int, agents:int, customers:int?, portalCustomers:int?, newCustomers:int?, shipments:int, lastStaffSignInUtc:DateTimeOffset?
 Internal.Legal.AcceptPlatformLegalTermsBody: documentId:Guid, sha256:string, language:string
 Internal.Legal.PlatformLegalStatusInfo: status:string, deadlineUtc:DateTimeOffset?, readOnly:bool, terms:PlatformLegalTermsInfo?
 Internal.Portal.PlatformPortalAccessBatchBody: slugs:IReadOnlyList<string>

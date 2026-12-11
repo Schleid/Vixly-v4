@@ -6,7 +6,8 @@ PURPOSE:
 A delivery route (Slice 7 step 3, R-7, R-12 to R-15): its stops in order, what to collect, how each went.
 
 RESPONSIBILITIES:
-- Planned: add shipments waiting, move or take off stops, start it, cancel it
+- Planned: add shipments waiting, move or take off stops, order them from the closest, start it, cancel it
+- Each stop to do: Navigate in the driver's map app; place it on the map when the map service did not find it
 - Out: record each stop delivered (with the proof asked) or failed (with a reason); on the phone or from the run sheet
 - Back: settle the cash once it is paid in at the cashier
 
@@ -60,6 +61,14 @@ IMPORTANT NOTES:
     }
     <section class="ops-editor__panel" aria-labelledby="stops-title">
         <h2 id="stops-title" class="ops-section-title">@T["ui.delivery.stops"] (@Stops.Count)</h2>
+        @if (Planner && Status == OperationsRouteStatus.Planned && Stops.Count > 1)
+        {
+            <form method="post" action="/staff/delivery/routes/@RouteId/stops" class="ops-editor__inline">
+                <AntiforgeryToken />
+                <button type="submit" name="action" value="order" class="vx-button vx-button--secondary">@T["ui.delivery.order_route"]</button>
+                <span class="ops-editor__hint">@T["ui.delivery.order_hint"]</span>
+            </form>
+        }
         @if (Stops.Count == 0)
         {
             <div class="ops-editor__empty"><p>@T["ui.delivery.no_stops"]</p></div>
@@ -71,56 +80,14 @@ IMPORTANT NOTES:
                     @if (stop.Pickup)
                     {
                         <PickupStopItem RouteId="@RouteId" Stop="@stop" TimeZone="@TimeZone" Proofs="@Proofs" Reorder="@(Planner && Status == OperationsRouteStatus.Planned)" Last="@(stop.Sequence == Stops.Count)"
-                            CanRecord="@(CanRecord && Status == OperationsRouteStatus.Out && stop.Status == OperationsStopStatus.Pending)"
+                            CanRecord="@(CanRecord && Status == OperationsRouteStatus.Out && stop.Status == OperationsStopStatus.Pending)" CanPlace="@CanPlace"
                             Sheet="@(Planner && Recording == OperationsDeliveryRecording.Sheet)" />
                     }
                     else
                     {
-                    <h3>
-                        <span class="ops-delivery__sequence">@stop.Sequence</span>
-                        <span class="ops-editor__code">@stop.Number</span>
-                        <span>· @stop.RecipientName</span>
-                        <span class="ops-editor__status" data-status="@OperationsDeliveryWords.Status(stop.Status)">@T["ui.delivery.stop_status." + stop.Status]</span>
-                    </h3>
-                    <p>@stop.AddressLine</p>
-                    @if (stop.RecipientPhone is { } phone) { <p><a href="tel:@phone">@Vixly.Shared.Localization.VixlyPhone.International(phone)</a></p> }
-                    <p>
-                        @VixlyText.Format(T, "ui.delivery.parcels_line", "count", stop.Parcels)
-                        @if (stop.Status == OperationsStopStatus.Pending && stop.Due > 0m) { <strong> · @VixlyText.Format(T, "ui.delivery.collect", new Dictionary<string, object> { ["amount"] = OperationsDeliveryWords.Amount(stop.Due), ["currency"] = stop.CurrencyCode ?? CurrencyCode })</strong> }
-                        @if (stop.Blocked) { <span class="ops-editor__status" data-status="unpaid">@T["ui.delivery.pay_first"]</span> }
-                    </p>
-                    @if (stop.Status == OperationsStopStatus.Delivered)
-                    {
-                        <p>@VixlyText.Format(T, "ui.delivery.delivered_line", new Dictionary<string, object> { ["name"] = stop.ReceiverName ?? string.Empty, ["date"] = OperationsDispatchWords.Time(stop.DoneUtc, TimeZone) })
-                            @if (stop.IdKind is { } idKind) { <span> · @T["ui.pickup.id_kind." + idKind]</span> }
-                            @if (stop.Signed) { <span> · @T["ui.pickup.signed"]</span> }
-                            @if (stop.FromSheet) { <span> · @T["ui.delivery.from_sheet"]</span> }
-                            @if (stop.Photographed) { <span> · @T["ui.pickup.photographed"]</span> }
-                            @if (stop.CodeChecked) { <span> · @T["ui.pickup.code_checked"]</span> }
-                            @if (stop.CodeUnconfirmed) { <span class="ops-editor__status" data-status="unpaid">@T["ui.delivery.code_unconfirmed"]</span> }
-                            @if (stop.CashCollected > 0m) { <span> · @VixlyText.Format(T, "ui.delivery.collected", new Dictionary<string, object> { ["amount"] = OperationsDeliveryWords.Amount(stop.CashCollected), ["currency"] = stop.CurrencyCode ?? CurrencyCode })</span> }
-                        </p>
-                    }
-                    else if (stop.Status == OperationsStopStatus.Failed)
-                    {
-                        <p>@VixlyText.Format(T, "ui.delivery.failed_line", new Dictionary<string, object> { ["reason"] = T["ui.delivery.failure." + stop.FailureReason].Value, ["date"] = OperationsDispatchWords.Time(stop.DoneUtc, TimeZone) })
-                            @if (stop.Note is not null) { <span> — @stop.Note</span> }
-                        </p>
-                    }
-                    @if (Planner && Status == OperationsRouteStatus.Planned)
-                    {
-                        <form method="post" action="/staff/delivery/routes/@RouteId/stops" class="ops-editor__inline">
-                            <AntiforgeryToken />
-                            <input type="hidden" name="stop" value="@stop.Id" />
-                            <button type="submit" name="action" value="up" class="vx-button vx-button--secondary" disabled="@(stop.Sequence == 1)">@T["ui.delivery.up"]</button>
-                            <button type="submit" name="action" value="down" class="vx-button vx-button--secondary" disabled="@(stop.Sequence == Stops.Count)">@T["ui.delivery.down"]</button>
-                            <button type="submit" name="action" value="remove" class="vx-button vx-button--secondary">@T["ui.delivery.remove"]</button>
-                        </form>
-                    }
-                    @if (CanRecord && Status == OperationsRouteStatus.Out && stop.Status == OperationsStopStatus.Pending)
-                    {
-                        <DeliveryStopForms RouteId="@RouteId" Stop="@stop" Proofs="@Proofs" Sheet="@(Planner && Recording == OperationsDeliveryRecording.Sheet)" CurrencyCode="@CurrencyCode" />
-                    }
+                        <DeliveryStopItem RouteId="@RouteId" Stop="@stop" TimeZone="@TimeZone" Proofs="@Proofs" Reorder="@(Planner && Status == OperationsRouteStatus.Planned)" Last="@(stop.Sequence == Stops.Count)"
+                            CanRecord="@(CanRecord && Status == OperationsRouteStatus.Out && stop.Status == OperationsStopStatus.Pending)" CanPlace="@CanPlace"
+                            Sheet="@(Planner && Recording == OperationsDeliveryRecording.Sheet)" CurrencyCode="@CurrencyCode" />
                     }
                 </li>
             }
@@ -202,6 +169,9 @@ IMPORTANT NOTES:
     [Parameter] public bool Planner { get; set; }
 
     [Parameter] public bool CanRecord { get; set; }
+
+    // Driver and customer apps (2026-12-10): the planner until the route is settled, or its driver while it is out.
+    private bool CanPlace => Planner ? Status is not (OperationsRouteStatus.Settled or OperationsRouteStatus.Cancelled) : Status == OperationsRouteStatus.Out;
 
     [Parameter] public IReadOnlyList<OperationsDeliveryStopRow> Stops { get; set; } = Array.Empty<OperationsDeliveryStopRow>();
 

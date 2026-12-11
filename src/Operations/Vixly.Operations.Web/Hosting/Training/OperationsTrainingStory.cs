@@ -61,6 +61,11 @@ public sealed class OperationsTrainingStory
 
     private const string Driver = "wilson";
 
+    // Owner, 2026-12-03: door pickup in Florida has its own driver, so each route has its driver on the same day.
+    private const string PickupDriver = "jeanrobert";
+
+    private const string Partner = "rony";
+
     private const string Finance = "patrick";
 
     private const string Service = "lucie";
@@ -72,6 +77,8 @@ public sealed class OperationsTrainingStory
     private readonly OperationsTrainingSteps _steps;
 
     private readonly OperationsTrainingSetup _setup;
+
+    private readonly OperationsTrainingLegal _legal;
 
     private readonly Dictionary<string, (Guid Id, string Code)> _customers = new(StringComparer.Ordinal);
 
@@ -85,6 +92,7 @@ public sealed class OperationsTrainingStory
     {
         _steps = steps ?? throw new ArgumentNullException(nameof(steps));
         _setup = new OperationsTrainingSetup(steps);
+        _legal = new OperationsTrainingLegal(steps);
         _today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(steps.UtcNow, Florida).DateTime);
     }
 
@@ -94,21 +102,36 @@ public sealed class OperationsTrainingStory
 
     public int Shipments => _shipments;
 
+    // Owner, 2026-12-10: the progress bar. Each chapter's key (its words are ui.training.chapter.{key}) and its share of a load, in seconds measured on a full run (2026-12-10).
+    public static IReadOnlyList<(string Key, double Weight)> Chapters { get; } = new[]
+    {
+        ("people", 3.5), ("setup", 3.5), ("legal", 1.2), ("customers", 7.4), ("terms", 0.2), ("accounts", 0.8),
+        ("week_one", 8.4), ("week_two", 6.4), ("week_three", 2.4), ("this_week", 1.5), ("today", 3.4), ("finishing", 0.3)
+    };
+
+    // Called before each chapter: its key, its number (from 1), how many there are, and the share of the story already loaded.
+    public Action<string, int, int, double>? Progress { get; init; }
+
     public async Task RunAsync(CancellationToken ct)
     {
         try
         {
             await Day(28, 9);
-            await PeopleAsync(ct);
-            await _setup.RunAsync(ct);
-            await CustomersAsync(ct);
-            await AccountsAsync(ct);
-            await WeekOneAsync(ct);
-            await WeekTwoAsync(ct);
-            await WeekThreeAsync(ct);
-            await ThisWeekAsync(ct);
-            await TodayAsync(ct);
-            await _setup.RestoreInspectionShareAsync(ct);
+            Func<Task>[] work =
+            {
+                () => PeopleAsync(ct), () => _setup.RunAsync(ct), () => LegalAsync(ct), () => CustomersAsync(ct), () => TermsAcceptedAsync(ct), () => AccountsAsync(ct),
+                () => WeekOneAsync(ct), () => WeekTwoAsync(ct), () => WeekThreeAsync(ct), () => ThisWeekAsync(ct), () => TodayAsync(ct),
+                () => _setup.RestoreInspectionShareAsync(ct)
+            };
+            double total = Chapters.Sum(chapter => chapter.Weight);
+            double done = 0;
+
+            for (int index = 0; index < work.Length; index++)
+            {
+                Progress?.Invoke(Chapters[index].Key, index + 1, work.Length, done / total);
+                await work[index]();
+                done += Chapters[index].Weight;
+            }
         }
         finally
         {
@@ -128,6 +151,7 @@ public sealed class OperationsTrainingStory
         await _steps.StaffAsync(Shipping, "Sandra Michel", "warehouse_manager", ct);
         await _steps.StaffAsync(Hub, "Junior Baptiste", "warehouse_manager", ct);
         await _steps.StaffAsync(Driver, "Wilson Désir", "driver", ct);
+        await _steps.StaffAsync(PickupDriver, "Jean-Robert Saint-Fleur", "driver", ct);
         await _steps.StaffAsync("natacha", "Natacha Louis", "support_agent", ct);
         await _steps.StaffAsync(Finance, "Patrick Noël", "finance", ct);
         await _steps.StaffAsync(Service, "Lucie Remy", "customer_service", ct);
@@ -215,6 +239,29 @@ public sealed class OperationsTrainingStory
             CustomerId = _customers[key].Id, Status = status, Reason = reason, PortalSlug = _steps.Slug
         }, ct), "status " + key));
 
+    // Owner, 2026-12-03: the documents the company publishes, read by its staff and partner before anything else.
+    private async Task LegalAsync(CancellationToken ct)
+    {
+        await _steps.PartnerAgentAsync(Partner, "Rony Jean-Louis", _setup.Jer, ct);
+        await ClaimSettingsAsync(ct);
+        await _legal.SetUpAsync(ct);
+        await _legal.StaffReadAsync(new[] { Manager, Clerk, Cashier, Dock, Shipping, Hub, Driver, PickupDriver, "natacha", Finance, Service }, new[] { "natacha", Partner }, ct);
+    }
+
+    // The terms need acceptance: the three portal customers accept them online.
+    private async Task TermsAcceptedAsync(CancellationToken ct)
+    {
+        await Day(19, 15);
+        List<string> sessions = new();
+
+        foreach (string key in new[] { "ana", "lucie.jean", "marc" })
+        {
+            sessions.Add(await _steps.SessionAsync(_customers[key].Id, ct));
+        }
+
+        await _legal.AcceptancesAsync(sessions, ct);
+    }
+
     // =====================================================
     // WEEK ONE: the first hub bundle, end to end
     // =====================================================
@@ -234,6 +281,10 @@ public sealed class OperationsTrainingStory
         Shipped a5 = await ShipAsync("marie", _setup.Jer, Pay.Cash, ct, ("Clothes", 6m, 90m));
         Shipped a6 = await ShipAsync("ricardo", _setup.Cay, Pay.Cash, ct, insured: true, parcels: new[] { ("Laptop", 6m, 650m) });
         Shipped a7 = await ShipAsync("sabine", _setup.Mir, Pay.Cash, ct, ("Shoes", 5m, 120m));
+
+        // Owner, 2026-12-03: two more for home delivery at Miragoâne. Jacques pays the driver (collect); Wesley's is never found at home.
+        Shipped a8 = await ShipAsync("jacques", _setup.Mir, Pay.Collect, ct, home: true, parcels: new[] { ("Books and school bags", 11m, 95m) });
+        Shipped a9 = await ShipAsync("wesley", _setup.Mir, Pay.Cash, ct, home: true, parcels: new[] { ("Bicycle parts", 8m, 110m) });
         Shipped[] regularsA = await RegularsAsync(4, ct);
         await Day(23, 17);
         await CloseDrawerAsync(_setup.Fll, ct);
@@ -241,7 +292,7 @@ public sealed class OperationsTrainingStory
         // Day 22: the bundles. Jérémie and Miragoâne each get their own, closed and carried inside the Les Cayes hub bundle with the Les Cayes parcels.
         await Day(22, 10);
         Guid jer = await TownBundleAsync(_setup.Jer, ct, a2, a5);
-        Guid mir = await TownBundleAsync(_setup.Mir, ct, a3, a7);
+        Guid mir = await TownBundleAsync(_setup.Mir, ct, a3, a7, a8, a9);
         Guid hub = await _steps.BundleAsync(Shipping, _setup.Fll, _setup.Cay, true, ct);
         await IntoAsync(hub, ct, new[] { a1, a4, a6 }.Concat(regularsA).ToArray());
         await _steps.IntoBundleAsync(Dock, hub, await _steps.BundleNumberAsync(jer, ct), ct);
@@ -261,7 +312,7 @@ public sealed class OperationsTrainingStory
         await _steps.CustomsAsync(Hub, dispatch, _setup.Cay, "cleared", null, ct);
         await Day(19, 8);
         await OnwardAsync(_setup.Jer, jer, ct, a2, a5);
-        await OnwardAsync(_setup.Mir, mir, ct, a3, a7);
+        await OnwardAsync(_setup.Mir, mir, ct, a3, a7, a8, a9);
 
         // Picked up over the next days; Guerda's goes out on the Miragoâne delivery run.
         await Day(18, 10);
@@ -286,8 +337,14 @@ public sealed class OperationsTrainingStory
         await _steps.ReleaseAsync(Hub, a4.Id, _setup.Cay, OperationsPickupCollector.Named, ct);
         await _steps.ReleaseAsync(Hub, a5.Id, _setup.Jer, OperationsPickupCollector.Recipient, ct);
         await _steps.ReleaseAsync(Hub, a7.Id, _setup.Mir, OperationsPickupCollector.Recipient, ct);
+        // Two runs at Miragoâne, each settled: the cash Jacques paid the driver is paid in at the cashier first.
+        // Wesley is out both times: after the company's two tries his parcel waits at the pickup counter.
         await Day(17, 9);
-        await RouteAsync(new[] { a3 }, delivered: 1, failed: 0, ct);
+        Guid first = await DeliveryRunAsync(Driver, _setup.Mir, new[] { a3, a8, a9 }, delivered: 2, failed: 1, ct);
+        await SettleAsync(first, _setup.Mir, new[] { a8 }, ct);
+        await Day(16, 9);
+        Guid second = await DeliveryRunAsync(Driver, _setup.Mir, new[] { a9 }, delivered: 0, failed: 1, ct);
+        await SettleAsync(second, _setup.Mir, Array.Empty<Shipped>(), ct);
 
         // The carrier's bill for the flight, approved and paid; the month's rent.
         await Day(16, 10);
@@ -345,6 +402,7 @@ public sealed class OperationsTrainingStory
         Shipped b4 = await ShipAsync("emmanuel", _setup.Mir, Pay.Cash, ct, home: true, parcels: new[] { ("Television 32 in", 21m, 240m) });
         Shipped b5 = await ShipAsync("farah", _setup.Mir, Pay.Cash, ct, home: true, parcels: new[] { ("Kitchen things", 13m, 95m) });
         Shipped b6 = await ShipAsync("guerda", _setup.Mir, Pay.Cash, ct, home: true, parcels: new[] { ("Mattress topper", 10m, 80m) });
+        Shipped b7 = await ShipAsync("ricardo", _setup.Mir, Pay.Cash, ct, home: true, parcels: new[] { ("Ceiling fan", 9m, 85m) });
         Shipped[] regularsB = await RegularsAsync(5, ct);
         await SupplyOrderAsync("louis", ct);
         await Day(15, 17);
@@ -358,10 +416,14 @@ public sealed class OperationsTrainingStory
         Guid nadege = await _steps.CreditAsync(Cashier, b3.Invoice, false, "Charged for a box she brought herself.", ct, 5m);
         await _steps.DecideCreditAsync(Manager, nadege, true, ct);
 
+        // Owner, 2026-12-03: the Zelle wording changed this day; payments before and after show their own version.
+        await Day(14, 16);
+        await _legal.NewZelleTermsAsync(ct);
+
         // Day 13: the second hub bundle and flight.
         await Day(13, 10);
         Guid jer = await TownBundleAsync(_setup.Jer, ct, lucieBox, collect);
-        Guid mir = await TownBundleAsync(_setup.Mir, ct, b4, b5, b6);
+        Guid mir = await TownBundleAsync(_setup.Mir, ct, b4, b5, b6, b7);
         Guid hub = await _steps.BundleAsync(Shipping, _setup.Fll, _setup.Cay, true, ct);
         await IntoAsync(hub, ct, new[] { anaBox, own, b3, printer }.Concat(regularsB).ToArray());
         await _steps.IntoBundleAsync(Dock, hub, await _steps.BundleNumberAsync(jer, ct), ct);
@@ -370,6 +432,10 @@ public sealed class OperationsTrainingStory
         await Day(13, 16);
         (Guid dispatch, Guid leg) = await _steps.DispatchAsync(Shipping, _setup.Fll, _setup.Cay, _setup.Carriers["Sunline Air Freight"], "922-30118562", new[] { hub }, ct);
         await _steps.DepartAsync(Shipping, dispatch, leg, ct);
+
+        // The flight left late because of the weather: a public event customers see on Lucie's shipment.
+        await Day(13, 19);
+        await EventAsync(Hub, lucieBox.Id, Vixly.Operations.Domain.Events.OperationsEventKind.Delay, "weather", "Flight delayed by weather: it lands tomorrow morning.", null, ct);
         await Day(12, 7);
         await _steps.LandAsync(Shipping, dispatch, leg, ct);
         await Day(12, 9);
@@ -379,7 +445,25 @@ public sealed class OperationsTrainingStory
         await _steps.CustomsAsync(Hub, dispatch, _setup.Cay, "cleared", null, ct);
         await Day(11, 8);
         await OnwardAsync(_setup.Jer, jer, ct, lucieBox, collect);
-        await OnwardAsync(_setup.Mir, mir, ct, b4, b5, b6);
+        await OnwardAsync(_setup.Mir, mir, ct, b4, b5, b6, b7);
+
+        // A run planned for the afternoon is cancelled: the truck went in for repair (the parcels wait for the next run).
+        await Day(11, 13);
+        Guid cancelled = await PlanRunAsync(Driver, _setup.Mir, _steps.Today, new[] { b4 }, Array.Empty<Guid>(), ct);
+        await _steps.Use<Vixly.Operations.Application.UseCases.Delivery.CancelOperationsDeliveryRoute.CancelOperationsDeliveryRouteUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Hub), new Vixly.Operations.Application.UseCases.Delivery.CancelOperationsDeliveryRoute.CancelOperationsDeliveryRouteRequest { RouteId = cancelled, Reason = "Truck in for repair: moved to the next run." }, ct), "cancel route"));
+
+        // Door pickup (owner, 2026-12-03): two booked for tomorrow; Stéphanie's is picked up and paid at the door, Claudette's goods were not ready.
+        await Day(11, 15);
+        Shipped stephaniePickup = await OpenForPickupAsync("stephanie", 2, ct);
+        Shipped claudettePickup = await OpenForPickupAsync("claudette", 1, ct);
+        Guid stephanieRequest = await BookPickupAsync("stephanie", stephaniePickup, _today.AddDays(-10), 2, "Household goods", "14 Palm Street", "Hollywood", "33020", ct);
+        Guid claudetteRequest = await BookPickupAsync("claudette", claudettePickup, _today.AddDays(-10), 1, "Barrel", "220 NW 7th Ave", "Miami", "33136", ct);
+        await Day(10, 9);
+        Guid pickups = await PlanRunAsync(PickupDriver, _setup.Fll, _steps.Today, Array.Empty<Shipped>(), new[] { stephanieRequest, claudetteRequest }, ct);
+        await StartRunAsync(PickupDriver, pickups, ct);
+        await PickupStopAsync(pickups, stephanieRequest, true, false, "Stéphanie Jean-Louis", 2, null, ct);
+        await PickupStopAsync(pickups, claudetteRequest, false, false, null, 0, "not_ready", ct);
 
         // Some collected; Ana's and the collect shipment still wait (storage at the destination after seven free days).
         await Day(10, 11);
@@ -394,10 +478,31 @@ public sealed class OperationsTrainingStory
         await _steps.ReleaseAsync(Hub, lucieBox.Id, _setup.Jer, OperationsPickupCollector.Recipient, ct);
         Guid second = await BillAsync(OperationsBillParty.Carrier, _setup.Carriers["Sunline Air Freight"], "SAF-77310", OperationsBillCategory.Freight, 287.15m, ct);
         await DecideBillAsync(second, ct);
+
+        // Back at Fort Lauderdale: the pickup fee is paid in, the round settled, Stéphanie's goods received and her shipment completed at the counter.
+        await Day(10, 16);
+        await _steps.DrawerAsync(Cashier, _setup.Fll, 150m, ct);
+        await PayPickupFeesAsync(new[] { stephanieRequest }, ct);
+        await SettleRouteAsync(pickups, ct);
+        await _steps.Use<Vixly.Operations.Application.UseCases.Collections.ReceiveOperationsDoorPickup.ReceiveOperationsDoorPickupUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Collections.ReceiveOperationsDoorPickup.ReceiveOperationsDoorPickupRequest
+            {
+                RequestId = stephanieRequest, PortalSlug = _steps.Slug
+            }, ct), "receive pickup"));
+        await _steps.CounterParcelAsync(Clerk, stephaniePickup.Id, 12m, 18m, 14m, 12m, "Household goods: pots and dishes", 90m, ct);
+        await _steps.CounterParcelAsync(Clerk, stephaniePickup.Id, 9m, 16m, 12m, 10m, "Household goods: bedding", 60m, ct);
+        Guid stephanieInvoice = await _steps.Query(context => context.Invoices.AsNoTracking()
+            .Where(item => item.ShipmentId == stephaniePickup.Id && item.Kind == OperationsInvoiceKind.Shipment).Select(item => item.Id).SingleAsync(ct));
+        await PayInvoiceAsync(new Shipped(stephaniePickup.Id, stephanieInvoice, await _steps.ParcelsOfAsync(stephaniePickup.Id, ct)), Pay.Cash, ct);
+        await Day(10, 17);
+        await CloseDrawerAsync(_setup.Fll, ct);
         _secondWeek = (b4, b5, b6);
+        _tomorrow = b7;
     }
 
     private (Shipped Television, Shipped Kitchen, Shipped Topper) _secondWeek;
+
+    private Shipped? _tomorrow;
 
     // =====================================================
     // WEEK THREE: customs holds one bundle; parcels wait to be forwarded
@@ -438,6 +543,11 @@ public sealed class OperationsTrainingStory
         await ArriveAsync(dispatch, _setup.Cay, ct, new[] { hub, mir }, new[] { c1, c2, c3, c5 }.Concat(regularsC).ToArray());
         await _steps.CustomsAsync(Hub, dispatch, _setup.Cay, "in_customs", null, ct);
         await _steps.CustomsAsync(Hub, dispatch, _setup.Cay, "held", "Customs asks for the commercial invoice of the hardware.", ct);
+
+        // Events (owner, 2026-12-03): the problem on Harold's shipment, and a note only staff see.
+        await EventAsync(Hub, c5.Id, Vixly.Operations.Domain.Events.OperationsEventKind.Exception, "documents_missing", "Held by customs until the commercial invoice arrives.", null, ct);
+        await Day(5, 11);
+        await EventAsync(Service, c5.Id, Vixly.Operations.Domain.Events.OperationsEventKind.Note, null, null, "Harold called: he emailed the commercial invoice to customs this morning.", ct);
         await Day(4, 15);
         await _steps.CustomsAsync(Hub, dispatch, _setup.Cay, "cleared", null, ct);
         await _steps.ReleaseAsync(Hub, c1.Id, _setup.Cay, OperationsPickupCollector.Recipient, ct);
@@ -461,6 +571,13 @@ public sealed class OperationsTrainingStory
         Shipped d2 = await ShipAsync("frantz", _setup.Jer, Pay.Cash, ct, ("Generator parts", 19m, 260m));
         Shipped own = await ShipAsync("daniel.own", _setup.Cay, Pay.Cash, ct, clerk: Shipping, parcels: new[] { ("Furniture: a wardrobe in pieces", 130m, 420m) });
         Shipped d4 = await ShipAsync("marie", _setup.Cay, Pay.Cash, ct, ("Rice and oil", 30m, 90m));
+
+        // Credit accounts (owner, 2026-12-03): Harold pays part of his statement in cash at the counter.
+        await AccountPaymentAsync("harold", new OperationsTenderDraft(OperationsPaymentMethod.Cash, 50m, 50m, null), ct);
+
+        // An event entered on the wrong shipment, then voided with its reason: the timeline keeps both.
+        await EventAsync(Hub, d1.Id, Vixly.Operations.Domain.Events.OperationsEventKind.Delay, "carrier_delay", "Waiting for space on the next flight.", null, ct);
+        await VoidLatestEventAsync(Hub, d1.Id, "Entered on the wrong shipment.", ct);
         await Day(3, 17);
         await CloseDrawerAsync(_setup.Fll, ct);
 
@@ -484,6 +601,9 @@ public sealed class OperationsTrainingStory
         await Day(1, 14);
         await _steps.DrawerAsync(Cashier, _setup.Fll, 150m, ct);
         Shipped zelle = await ShipAsync("sabine", _setup.Cay, Pay.Zelle, ct, ("Phone accessories", 3m, 60m));
+
+        // Marc pays toward his statement by Zelle: it waits for finance like any Zelle payment.
+        await AccountPaymentAsync("marc", new OperationsTenderDraft(OperationsPaymentMethod.Zelle, 50m, null, "ZL-MARC-" + _today.ToString("MMdd", System.Globalization.CultureInfo.InvariantCulture)), ct);
         Shipped wrong = await ShipAsync("jacques", _setup.Mir, Pay.None, ct, ("Books", 9m, 50m));
         await _steps.CreditAsync(Cashier, d4.Invoice, false, "Weighed with the pallet: charged too much.", ct, 6m);
         await _steps.CreditAsync(Cashier, wrong.Invoice, true, "Entered for the wrong customer; started again.", ct);
@@ -502,12 +622,38 @@ public sealed class OperationsTrainingStory
     // =====================================================
     private async Task TodayAsync(CancellationToken ct)
     {
+        // Door pickup (owner, 2026-12-03): four booked yesterday for today, one for tomorrow that is on no route yet.
+        await Day(1, 18);
+        List<(Guid Request, Shipped Shipment)> today = new();
+
+        foreach ((string key, int pieces, string contents, string street, string city, string postal) in new[]
+        {
+            ("yves", 2, "Car parts", "410 SW 3rd St", "Fort Lauderdale", "33312"), ("mackenson", 1, "Barrel", "98 NE 12th Ave", "Hallandale Beach", "33009"),
+            ("emmanuel", 3, "Household goods", "1520 Pembroke Rd", "Hollywood", "33020"), ("farah", 2, "Clothes and shoes", "77 NW 54th St", "Miami", "33127")
+        })
+        {
+            Shipped opened = await OpenForPickupAsync(key, pieces, ct);
+            today.Add((await BookPickupAsync(key, opened, _today, pieces, contents, street, city, postal, ct), opened));
+        }
+
+        Shipped louis = await OpenForPickupAsync("louis", 1, ct);
+        await BookPickupAsync("louis", louis, _today.AddDays(1), 1, "Barrel", "301 SE 1st Ave", "Fort Lauderdale", "33301", ct);
+
         await Day(0, 7);
         await _steps.LandAsync(Shipping, _landing.Dispatch, _landing.Leg, ct);
 
-        // Miragoâne's run this morning: one delivered, one failed (nobody home), one still to do.
+        // Miragoâne's run this morning: one delivered, one failed (nobody home), one still to do; the map shows where Wilson has been.
         await Day(0, 8);
-        await RouteAsync(new[] { _secondWeek.Television, _secondWeek.Kitchen, _secondWeek.Topper }, delivered: 1, failed: 1, ct);
+        Guid run = await DeliveryRunAsync(Driver, _setup.Mir, new[] { _secondWeek.Television, _secondWeek.Kitchen, _secondWeek.Topper }, delivered: 1, failed: 1, ct);
+        await PositionsAsync(Driver, run, 18.4422m, -73.0875m, ct);
+
+        // The Florida pickup round: Yves pays the fee at the door, Mackenson's fee goes on his invoice, Emmanuel is out, Farah is still to do.
+        Guid round = await PlanRunAsync(PickupDriver, _setup.Fll, _steps.Today, Array.Empty<Shipped>(), today.Select(item => item.Request).ToList(), ct);
+        await StartRunAsync(PickupDriver, round, ct);
+        await PositionsAsync(PickupDriver, round, 26.0112m, -80.1495m, ct);
+        await PickupStopAsync(round, today[0].Request, true, false, "Yves Lamothe", 2, null, ct);
+        await PickupStopAsync(round, today[1].Request, true, true, "Mackenson Fleury", 1, null, ct);
+        await PickupStopAsync(round, today[2].Request, false, false, null, 0, "no_one_there", ct);
 
         // The dock this morning: Lucie's and Marc's packages announced for today; one overdue; one that nobody announced; a phone held at inspection.
         await Day(0, 8);
@@ -545,12 +691,25 @@ public sealed class OperationsTrainingStory
         await Day(0, 10);
         await TicketsAsync(ct);
         await ClaimsAsync(open1, open2, ct);
+
+        // Tomorrow's Miragoâne run (owner, 2026-12-03): Ricardo's fan gets the local delivery fee on its own invoice, and the run is planned, not started.
+        await Day(0, 15);
+        await _steps.Use<Vixly.Operations.Application.UseCases.Delivery.BillOperationsDelivery.BillOperationsDeliveryUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Hub), new Vixly.Operations.Application.UseCases.Delivery.BillOperationsDelivery.BillOperationsDeliveryRequest
+        {
+            WarehouseId = _setup.Mir, ShipmentId = _tomorrow!.Id, LocalFee = 5m, RequestKey = Guid.NewGuid()
+        }, ct), "delivery fee"));
+        await PlanRunAsync(Driver, _setup.Mir, _steps.Today.AddDays(1), new[] { _tomorrow! }, Array.Empty<Guid>(), ct);
+
+        // The legal desk (owner, 2026-12-03): the next version of the terms waits as a draft; Ana's request answered, Tony's open.
+        await Day(0, 16);
+        await _legal.DraftAsync(ct);
+        await _legal.DataRequestsAsync(_customers["ana"].Code, _customers["tony"].Code, _today.AddDays(-6), _today.AddDays(-1), ct);
     }
 
-    // Claims (Slice 5B step 2): one under review, one decided above the approval amount waiting for the administrator, one settled, recovered and closed.
-    private async Task ClaimsAsync(Shipped reviewed, Shipped waiting, CancellationToken ct)
-    {
-        await _steps.Use<Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsUseCase>(async useCase =>
+    // The claim settings: saved at the start (the terms name the days to report a claim), with the approval amount the story relies on.
+    private Task ClaimSettingsAsync(CancellationToken ct) =>
+        _steps.Use<Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsUseCase>(async useCase =>
         {
             await _steps.SteppedUpAsync(Manager, ct);
             OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Claims.SaveOperationsClaimSettings.SaveOperationsClaimSettingsRequest
@@ -559,6 +718,9 @@ public sealed class OperationsTrainingStory
             }, ct), "claim settings");
         });
 
+    // Claims (Slice 5B step 2): one under review, one decided above the approval amount waiting for the administrator, one settled, recovered and closed.
+    private async Task ClaimsAsync(Shipped reviewed, Shipped waiting, CancellationToken ct)
+    {
         Guid review = await OpenClaimAsync(reviewed.Parcels[0].Number, Vixly.Operations.Domain.Claims.OperationsClaimKind.Damage, 65m, "The shoes arrived with the box crushed and one heel broken.", ct);
         await ChangeClaimAsync(review, "assess", Vixly.Operations.Domain.Claims.OperationsClaimResponsibility.OurWarehouse, 60m, ct);
         await ChangeClaimAsync(review, "review", Vixly.Operations.Domain.Claims.OperationsClaimResponsibility.NotKnown, null, ct);
@@ -772,33 +934,184 @@ public sealed class OperationsTrainingStory
         await ArriveAsync(dispatch, town, ct, new[] { bundle }, shipments);
     }
 
-    private async Task RouteAsync(IReadOnlyList<Shipped> shipments, int delivered, int failed, CancellationToken ct)
-    {
-        Guid route = await _steps.Use<PlanOperationsDeliveryRouteUseCase, Guid>(async useCase =>
+    // =====================================================
+    // ROUTES (owner, 2026-12-03): delivery runs, door pickup rounds, the cash paid in and the round settled
+    // =====================================================
+    private Task<Guid> PlanRunAsync(string driver, Guid warehouse, DateOnly date, IReadOnlyList<Shipped> shipments, IReadOnlyList<Guid> pickups, CancellationToken ct) =>
+        _steps.Use<PlanOperationsDeliveryRouteUseCase, Guid>(async useCase =>
         {
             PlanOperationsDeliveryRouteResponse response = await useCase.ExecuteAsync(_steps.As(Hub), new PlanOperationsDeliveryRouteRequest
             {
-                WarehouseId = _setup.Mir, ServiceDate = _steps.Today, DriverUserId = _steps.Person(Driver), ShipmentIds = shipments.Select(item => item.Id).ToList(), RequestKey = Guid.NewGuid()
+                WarehouseId = warehouse, ServiceDate = date, DriverUserId = _steps.Person(driver), ShipmentIds = shipments.Select(item => item.Id).ToList(), PickupIds = pickups,
+                RequestKey = Guid.NewGuid()
             }, ct);
-            OperationsTrainingSteps.Ok(response.Succeeded, response.Error, "delivery route");
+            OperationsTrainingSteps.Ok(response.Succeeded, response.Error, "plan route");
             return response.RouteId;
         });
-        await _steps.Use<StartOperationsDeliveryRouteUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(Driver),
-            new StartOperationsDeliveryRouteRequest { RouteId = route, PortalSlug = _steps.Slug }, ct), "start route"));
-        List<Guid> stops = await _steps.Query(context => context.DeliveryStops.AsNoTracking().Where(item => item.RouteId == route).OrderBy(item => item.Sequence)
-            .Select(item => item.Id).ToListAsync(ct));
 
-        for (int index = 0; index < Math.Min(stops.Count, delivered + failed); index++)
+    private Task StartRunAsync(string driver, Guid route, CancellationToken ct) =>
+        _steps.Use<StartOperationsDeliveryRouteUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(driver),
+            new StartOperationsDeliveryRouteRequest { RouteId = route, PortalSlug = _steps.Slug }, ct), "start route"));
+
+    // Today's date at that warehouse; the first shipments delivered (the driver collects exactly what is owed), the next ones failed, the rest still to do.
+    private async Task<Guid> DeliveryRunAsync(string driver, Guid warehouse, IReadOnlyList<Shipped> shipments, int delivered, int failed, CancellationToken ct)
+    {
+        Guid route = await PlanRunAsync(driver, warehouse, _steps.Today, shipments, Array.Empty<Guid>(), ct);
+        await StartRunAsync(driver, route, ct);
+        Dictionary<Guid, Guid> stops = await _steps.Query(context => context.DeliveryStops.AsNoTracking().Where(item => item.RouteId == route)
+            .ToDictionaryAsync(item => item.ShipmentId, item => item.Id, ct));
+
+        for (int index = 0; index < Math.Min(shipments.Count, delivered + failed); index++)
         {
             bool done = index < delivered;
-            Guid stop = stops[index];
-            await _steps.Use<RecordOperationsDeliveryStopUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(Driver), new RecordOperationsDeliveryStopRequest
+            Guid stop = stops[shipments[index].Id];
+            decimal cash = done ? await _steps.WithAsync(async services => (await services.GetRequiredService<Vixly.Operations.Application.Delivery.OperationsDeliveryDesk>()
+                .DueAsync(shipments[index].Id, ct)).Due) : 0m;
+            await _steps.Use<RecordOperationsDeliveryStopUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(driver), new RecordOperationsDeliveryStopRequest
             {
                 RouteId = route, StopId = stop, Delivered = done, ReceiverName = done ? "Marie Joseph" : null, Signature = done ? OperationsDemoScenario.Png(0xFF, 0xFF, 0xFF) : null,
+                Photo = done ? OperationsDemoScenario.Png(0xC9, 0xB0, 0x8C) : null, Cash = done ? cash : null,
                 Failure = done ? null : "not_home", Note = done ? null : "Gate closed, neighbours say the family is away until evening.", PortalSlug = _steps.Slug
             }, ct), "delivery stop"));
         }
+
+        return route;
     }
+
+    // The cash the driver collected is paid in at that warehouse's cashier, then the route is settled with what was handed in.
+    private async Task SettleAsync(Guid route, Guid warehouse, IReadOnlyList<Shipped> paidToDriver, CancellationToken ct)
+    {
+        if (paidToDriver.Count > 0)
+        {
+            await _steps.DrawerAsync(Cashier, warehouse, 0m, ct);
+
+            foreach (Shipped shipped in paidToDriver)
+            {
+                List<Guid> invoices = await _steps.Query(context => context.Invoices.AsNoTracking().Where(item => item.ShipmentId == shipped.Id).Select(item => item.Id).ToListAsync(ct));
+
+                foreach (Guid invoice in invoices)
+                {
+                    decimal owed = (await _steps.InvoiceAsync(invoice, ct)).Owed;
+
+                    if (owed > 0m)
+                    {
+                        await _steps.PayAsync(Cashier, invoice, ct, new OperationsTenderDraft(OperationsPaymentMethod.Cash, owed, owed, null));
+                    }
+                }
+            }
+
+            await CloseDrawerAsync(warehouse, ct);
+        }
+
+        await SettleRouteAsync(route, ct);
+    }
+
+    private async Task SettleRouteAsync(Guid route, CancellationToken ct)
+    {
+        decimal collected = await _steps.Query(context => context.DeliveryRoutes.AsNoTracking().Where(item => item.Id == route).Select(item => item.CashCollected).SingleAsync(ct));
+        await _steps.Use<Vixly.Operations.Application.UseCases.Delivery.SettleOperationsDeliveryRoute.SettleOperationsDeliveryRouteUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Hub), new Vixly.Operations.Application.UseCases.Delivery.SettleOperationsDeliveryRoute.SettleOperationsDeliveryRouteRequest
+            {
+                RouteId = route, HandedIn = collected, Note = null
+            }, ct), "settle route"));
+    }
+
+    // A few positions from the driver's phone, the last one a few minutes ago: the route map draws where the driver has been.
+    private async Task PositionsAsync(string driver, Guid route, decimal latitude, decimal longitude, CancellationToken ct)
+    {
+        for (int index = 0; index < 4; index++)
+        {
+            int step = index;
+            await _steps.Use<Vixly.Operations.Application.UseCases.Delivery.RecordOperationsDriverPosition.RecordOperationsDriverPositionUseCase>(async useCase => OperationsTrainingSteps.Ok(
+                await useCase.ExecuteAsync(_steps.As(driver), new Vixly.Operations.Application.UseCases.Delivery.RecordOperationsDriverPosition.RecordOperationsDriverPositionRequest
+                {
+                    RouteId = route, Latitude = latitude + step * 0.0021m, Longitude = longitude + step * 0.0017m, AccuracyMeters = 12, TakenUtc = _steps.UtcNow.AddMinutes((step - 3) * 9)
+                }, ct), "driver position"));
+        }
+    }
+
+    // A shipment opened at the counter for goods the driver will pick up at the customer's door (no parcel yet).
+    private async Task<Shipped> OpenForPickupAsync(string customer, int pieces, CancellationToken ct)
+    {
+        int index = _customers.Keys.ToList().IndexOf(customer) + 1;
+        Guid shipment = await _steps.CounterShipmentAsync(Clerk, _customers[customer].Id, _setup.Fll, Pickup("Recipient of " + customer, index, _setup.Cay) with { ParcelCount = pieces },
+            pieces, ct);
+        _shipments++;
+        return new Shipped(shipment, Guid.Empty, Array.Empty<(Guid, string)>());
+    }
+
+    private Task<Guid> BookPickupAsync(string customer, Shipped shipment, DateOnly date, int pieces, string contents, string street, string city, string postal, CancellationToken ct) =>
+        _steps.Use<Vixly.Operations.Application.UseCases.Collections.BookOperationsDoorPickup.BookOperationsDoorPickupUseCase, Guid>(async useCase =>
+        {
+            int index = _customers.Keys.ToList().IndexOf(customer) + 1;
+            Vixly.Operations.Application.UseCases.Collections.BookOperationsDoorPickup.BookOperationsDoorPickupResponse response = await useCase.ExecuteAsync(_steps.As(Manager),
+                new Vixly.Operations.Application.UseCases.Collections.BookOperationsDoorPickup.BookOperationsDoorPickupRequest
+                {
+                    CustomerId = _customers[customer].Id, ShipmentId = shipment.Id, Line1 = street, City = city, Region = "FL", PostalCode = postal, CountryCode = "US", Date = date,
+                    ReadyFrom = new TimeOnly(9, 0), Phone = Phone(index), Pieces = pieces, Contents = contents, RequestKey = Guid.NewGuid(), PortalSlug = _steps.Slug
+                }, ct);
+            OperationsTrainingSteps.Ok(response.Succeeded, response.Error, "book door pickup");
+            return response.RequestId;
+        });
+
+    private async Task PickupStopAsync(Guid route, Guid request, bool pickedUp, bool notPaid, string? sender, int pieces, string? reason, CancellationToken ct)
+    {
+        Guid stop = await _steps.Query(context => context.DeliveryStops.AsNoTracking().Where(item => item.RouteId == route && item.CollectionRequestId == request).Select(item => item.Id)
+            .SingleAsync(ct));
+        await _steps.Use<Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(PickupDriver), new Vixly.Operations.Application.UseCases.Delivery.RecordOperationsPickupStop.RecordOperationsPickupStopRequest
+            {
+                RouteId = route, StopId = stop, PickedUp = pickedUp, SenderName = sender, Pieces = pieces, Signature = pickedUp ? OperationsDemoScenario.Png(0xFF, 0xFF, 0xFF) : null,
+                Photo = pickedUp ? OperationsDemoScenario.Png(0xB8, 0x8B, 0x5A) : null, Reason = reason, NotPaid = notPaid, PortalSlug = _steps.Slug,
+                Note = pickedUp ? null : "Called twice from the street: no answer."
+            }, ct), pickedUp ? "picked up" : "pickup missed"));
+    }
+
+    // The fee each driver took at the door is paid in at the cashier, so the round can be settled.
+    private async Task PayPickupFeesAsync(IEnumerable<Guid> requests, CancellationToken ct)
+    {
+        foreach (Guid request in requests)
+        {
+            Guid invoice = await _steps.Query(context => context.CollectionRequests.AsNoTracking().Where(item => item.Id == request).Select(item => item.InvoiceId!.Value).SingleAsync(ct));
+            decimal owed = (await _steps.InvoiceAsync(invoice, ct)).Owed;
+
+            if (owed > 0m)
+            {
+                await _steps.PayAsync(Cashier, invoice, ct, new OperationsTenderDraft(OperationsPaymentMethod.Cash, owed, owed, null));
+            }
+        }
+    }
+
+    // =====================================================
+    // EVENTS AND ACCOUNTS (owner, 2026-12-03)
+    // =====================================================
+    private Task EventAsync(string person, Guid shipment, Vixly.Operations.Domain.Events.OperationsEventKind kind, string? cause, string? message, string? note, CancellationToken ct) =>
+        _steps.Use<Vixly.Operations.Application.UseCases.Events.AddOperationsEvent.AddOperationsEventUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(person), new Vixly.Operations.Application.UseCases.Events.AddOperationsEvent.AddOperationsEventRequest
+            {
+                Kind = Vixly.Operations.Domain.Tracking.OperationsTrackingSubject.Shipment, Id = shipment, EventKind = kind, Cause = cause, Message = message, Note = note,
+                RequestKey = Guid.NewGuid(), PortalSlug = _steps.Slug
+            }, ct), "event " + kind));
+
+    private async Task VoidLatestEventAsync(string person, Guid shipment, string reason, CancellationToken ct)
+    {
+        Guid latest = await _steps.Query(context => context.TrackingEvents.AsNoTracking()
+            .Where(item => item.SubjectId == shipment && item.Code == Vixly.Operations.Domain.Tracking.OperationsTrackingCodes.Delayed)
+            .OrderByDescending(item => item.OccurredUtc).Select(item => item.Id).FirstAsync(ct));
+        await _steps.Use<Vixly.Operations.Application.UseCases.Events.VoidOperationsEvent.VoidOperationsEventUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(person), new Vixly.Operations.Application.UseCases.Events.VoidOperationsEvent.VoidOperationsEventRequest
+            {
+                EventId = latest, Reason = reason
+            }, ct), "void event"));
+    }
+
+    private Task AccountPaymentAsync(string customer, OperationsTenderDraft tender, CancellationToken ct) =>
+        _steps.Use<Vixly.Operations.Application.UseCases.Credit.ReceiveOperationsAccountPayment.ReceiveOperationsAccountPaymentUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Cashier), new Vixly.Operations.Application.UseCases.Credit.ReceiveOperationsAccountPayment.ReceiveOperationsAccountPaymentRequest
+            {
+                CustomerId = _customers[customer].Id, WarehouseId = _setup.Fll, Tenders = new[] { tender }, ZelleTermsAccepted = tender.Method == OperationsPaymentMethod.Zelle,
+                RequestKey = Guid.NewGuid(), PortalSlug = _steps.Slug
+            }, ct), "account payment " + customer));
 
     private async Task SupplyOrderAsync(string customer, CancellationToken ct)
     {

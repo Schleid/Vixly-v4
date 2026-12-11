@@ -190,6 +190,18 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     // Slice 5F step 4: the company's Stripe account, its card readers, and card charges.
     public DbSet<Vixly.Operations.Domain.Billing.OperationsCardProvider> CardProviders => Set<Vixly.Operations.Domain.Billing.OperationsCardProvider>();
 
+    // Owner, 2026-12-03: the company's own mail server and the emails held for it.
+    public DbSet<Vixly.Operations.Domain.Mail.OperationsCompanyMail> CompanyMails => Set<Vixly.Operations.Domain.Mail.OperationsCompanyMail>();
+
+    public DbSet<Vixly.Operations.Domain.Mail.OperationsHeldEmail> HeldEmails => Set<Vixly.Operations.Domain.Mail.OperationsHeldEmail>();
+
+    // Owner, 2026-12-03: a person's request about their data, and its record.
+    public DbSet<Vixly.Operations.Domain.Legal.OperationsDataRequest> DataRequests => Set<Vixly.Operations.Domain.Legal.OperationsDataRequest>();
+
+    public DbSet<Vixly.Operations.Domain.Legal.OperationsDataRequestEntry> DataRequestEntries => Set<Vixly.Operations.Domain.Legal.OperationsDataRequestEntry>();
+
+    public DbSet<Vixly.Operations.Domain.Legal.OperationsRetentionRun> RetentionRuns => Set<Vixly.Operations.Domain.Legal.OperationsRetentionRun>();
+
     public DbSet<Vixly.Operations.Domain.Billing.OperationsCardReader> CardReaders => Set<Vixly.Operations.Domain.Billing.OperationsCardReader>();
 
     public DbSet<Vixly.Operations.Domain.Billing.OperationsCardCharge> CardCharges => Set<Vixly.Operations.Domain.Billing.OperationsCardCharge>();
@@ -233,6 +245,8 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance> CustomerTermsAcceptances => Set<Vixly.Operations.Domain.CustomerTerms.OperationsCustomerTermsAcceptance>();
 
+    public DbSet<Vixly.Operations.Domain.CustomerTerms.OperationsStaffDocumentAcceptance> StaffDocumentAcceptances => Set<Vixly.Operations.Domain.CustomerTerms.OperationsStaffDocumentAcceptance>();
+
     // Owner, 2026-11-26: the company data exports.
     public DbSet<Vixly.Operations.Domain.Exports.OperationsDataExport> DataExports => Set<Vixly.Operations.Domain.Exports.OperationsDataExport>();
 
@@ -270,6 +284,10 @@ public sealed class OperationsDbContext : DbContext, IDataProtectionKeyContext
     public DbSet<Vixly.Operations.Domain.Delivery.OperationsDeliveryStop> DeliveryStops => Set<Vixly.Operations.Domain.Delivery.OperationsDeliveryStop>();
 
     public DbSet<Vixly.Operations.Domain.Delivery.OperationsDriverPosition> DriverPositions => Set<Vixly.Operations.Domain.Delivery.OperationsDriverPosition>();
+
+    public DbSet<Vixly.Operations.Domain.Locations.OperationsAddressPoint> AddressPoints => Set<Vixly.Operations.Domain.Locations.OperationsAddressPoint>();
+
+    public DbSet<Vixly.Operations.Domain.Notifications.OperationsPushToken> PushTokens => Set<Vixly.Operations.Domain.Notifications.OperationsPushToken>();
 
     // Slice 7: what did not match at a destination.
     public DbSet<Vixly.Operations.Domain.Arrivals.OperationsArrivalDiscrepancy> ArrivalDiscrepancies => Set<Vixly.Operations.Domain.Arrivals.OperationsArrivalDiscrepancy>();

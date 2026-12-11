@@ -164,7 +164,8 @@ public sealed class StartPlatformTenantRegistrationUseCase
                 request.TermsVersion,
                 request.PrivacyVersion,
                 _metadata.ClientIp,
-                utcNow);
+                utcNow,
+                request.ConsentUserAgent);
 
             _registrations.Add(registration);
 

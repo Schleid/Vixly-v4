@@ -104,5 +104,8 @@ public enum OperationsCustomerMailKind
 
     PickupReceived = 48,
 
-    PickupWithdrawn = 49
+    PickupWithdrawn = 49,
+
+    // Driver and customer apps (2026-12-10): the driver is about N minutes from the customer's stop (delivery or pickup).
+    DriverNearby = 50
 }

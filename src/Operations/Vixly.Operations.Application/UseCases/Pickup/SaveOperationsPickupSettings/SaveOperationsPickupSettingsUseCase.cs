@@ -83,11 +83,16 @@ public sealed class SaveOperationsPickupSettingsUseCase
         }
 
         object before = new { proofs = settings.PickupProofs.ToString(), charges = settings.DestinationCharges, storage = settings.DestinationStorage, settings.DestinationStorageFreeDays,
-            settings.DestinationStorageFeePerDay };
+            settings.DestinationStorageFeePerDay, reminders = settings.ReminderDaysText };
 
         try
         {
             settings.ChangePickup(request.Proofs, request.DestinationCharges, request.DestinationStorage, request.FreeDays, request.FeePerDay, utcNow);
+
+            if (request.ReminderDays is not null)
+            {
+                settings.ChangeReminderDays(request.ReminderDays, utcNow);
+            }
         }
         catch (DomainException exception)
         {
@@ -96,7 +101,8 @@ public sealed class SaveOperationsPickupSettingsUseCase
         }
 
         _audit.Record(access!.User.Id, "ops.pickup.settings_saved", nameof(OperationsTenantSettings), settings.Id, before: before, after: new { proofs = settings.PickupProofs.ToString(),
-            charges = settings.DestinationCharges, storage = settings.DestinationStorage, settings.DestinationStorageFreeDays, settings.DestinationStorageFeePerDay });
+            charges = settings.DestinationCharges, storage = settings.DestinationStorage, settings.DestinationStorageFreeDays, settings.DestinationStorageFeePerDay,
+            reminders = settings.ReminderDaysText });
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))
         {

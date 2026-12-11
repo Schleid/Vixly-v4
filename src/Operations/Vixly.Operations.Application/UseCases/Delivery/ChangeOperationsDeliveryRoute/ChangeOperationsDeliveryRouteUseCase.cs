@@ -27,7 +27,8 @@ namespace Vixly.Operations.Application.UseCases.Delivery.ChangeOperationsDeliver
 // FILE: ChangeOperationsDeliveryRouteUseCase.cs
 //
 // PURPOSE:
-// Change a planned route: add shipments waiting, take a stop off, move a stop up or down (Slice 7 step 3, R-7).
+// Change a planned route: add shipments waiting, take a stop off, move a stop up or down (Slice 7 step 3, R-7),
+// or order its stops from the closest to the farthest (driver and customer apps design 2026-12-10, section 4.2).
 //
 // RESPONSIBILITIES:
 // - Run the rule and return a response; never throw for an expected refusal
@@ -50,14 +51,22 @@ public sealed class ChangeOperationsDeliveryRouteUseCase
 
     private readonly TimeProvider _timeProvider;
 
+    private readonly Vixly.Operations.Application.Locations.OperationsAddressPoints _points;
+
+    private readonly OperationsOutboxWriter _outbox;
+
     public ChangeOperationsDeliveryRouteUseCase(
         OperationsDeliveryDesk desk,
         IOperationsDeliveryRepository routes,
         IOperationsSettingsRepository settings,
         OperationsAuditTrail audit,
         IOperationsUnitOfWork unitOfWork,
-        TimeProvider timeProvider)
+        TimeProvider timeProvider,
+        Vixly.Operations.Application.Locations.OperationsAddressPoints points,
+        OperationsOutboxWriter outbox)
     {
+        _outbox = outbox ?? throw new ArgumentNullException(nameof(outbox));
+        _points = points ?? throw new ArgumentNullException(nameof(points));
         _desk = desk ?? throw new ArgumentNullException(nameof(desk));
         _routes = routes ?? throw new ArgumentNullException(nameof(routes));
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
@@ -99,7 +108,21 @@ public sealed class ChangeOperationsDeliveryRouteUseCase
 
         try
         {
-            if (request.RemoveStopId is { } removeId)
+            if (request.Order)
+            {
+                // Looks up the places missing (bounded), then the nearest stop each time from the warehouse, windows first.
+                IReadOnlyDictionary<string, OperationsGeoPoint> points = await _points.LocateAsync(context.RequiredTenantId,
+                    stops.Select(stop => OperationsDeliveryDesk.AddressOf(view, stop)).Where(address => address is not null).Select(address => address!)
+                        .Append(view.Warehouse.Address), cancellationToken);
+                IReadOnlyList<Guid> order = OperationsRouteOrder.Order(points.GetValueOrDefault(Vixly.Operations.Domain.Locations.OperationsAddressPoint.KeyOf(view.Warehouse.Address)),
+                    stops.Select(stop => new OperationsRouteOrderStop(stop.Id, stop.Sequence,
+                        OperationsDeliveryDesk.AddressOf(view, stop) is { } address ? points.GetValueOrDefault(Vixly.Operations.Domain.Locations.OperationsAddressPoint.KeyOf(address)) : null,
+                        stop.IsPickup ? view.PickupOf(stop)?.ReadyFrom : null)).ToList());
+                stops = order.Select(id => stops.First(stop => stop.Id == id)).ToList();
+                change = new { ordered = stops.Count, located = stops.Count(stop => OperationsDeliveryDesk.AddressOf(view, stop) is { } address
+                    && points.ContainsKey(Vixly.Operations.Domain.Locations.OperationsAddressPoint.KeyOf(address))) };
+            }
+            else if (request.RemoveStopId is { } removeId)
             {
                 if (stops.FirstOrDefault(stop => stop.Id == removeId) is not { } removed)
                 {
@@ -212,6 +235,13 @@ public sealed class ChangeOperationsDeliveryRouteUseCase
         }
 
         _audit.Record(access!.User.Id, "ops.delivery.route_changed", nameof(OperationsDeliveryRoute), route.Id, after: change);
+
+        // Driver app (2026-12-10, section 13.3): the route's driver is told, in the same save.
+        if (route.DriverUserId is { } driverUserId)
+        {
+            _outbox.Write(Vixly.Operations.Application.Notifications.OperationsDriverPushNotice.MessageType, route.TenantId, route.Id,
+                new Vixly.Operations.Application.Notifications.OperationsDriverPushNotice(driverUserId, route.Id, Vixly.Operations.Application.Notifications.OperationsDriverPushNotice.Changed));
+        }
 
         if (await _unitOfWork.SaveChangesAsync(cancellationToken))
         {

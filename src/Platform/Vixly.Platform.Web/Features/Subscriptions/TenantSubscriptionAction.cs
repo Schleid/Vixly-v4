@@ -18,5 +18,8 @@ public enum TenantSubscriptionAction
     EndNow = 1,
     RecordPayment = 2,
     ExtendTrial = 3,
-    EndTrial = 4
+    EndTrial = 4,
+
+    // Owner, 2026-12-10: the plan's newest version's modules and limits now; the price at renewal.
+    NewestVersion = 5
 }

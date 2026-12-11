@@ -70,6 +70,12 @@ public static class OperationsWebHost
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsDataDeletionWorker>());
         builder.Services.AddSingleton<OperationsUnclaimedWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsUnclaimedWorker>());
+        // Owner, 2026-12-03: keeping data, the nightly clean-up of each company's data past its periods.
+        builder.Services.AddSingleton<OperationsRetentionWorker>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsRetentionWorker>());
+        // Owner, 2026-12-03: emails held for a company's failing mail server.
+        builder.Services.AddSingleton<OperationsHeldMailWorker>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsHeldMailWorker>());
         // Owner, 2026-10-29 (ticket desk): managers told about tickets that wait too long.
         builder.Services.AddSingleton<OperationsTicketEscalationWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsTicketEscalationWorker>());
@@ -78,6 +84,9 @@ public static class OperationsWebHost
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsDoorPickupWithdrawalWorker>());
         builder.Services.AddSingleton<OperationsShipmentCapWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsShipmentCapWorker>());
+        // Usage counts (owner, 2026-12-09): each company's daily counts to Control, every hour.
+        builder.Services.AddSingleton<OperationsUsageCountsWorker>();
+        builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsUsageCountsWorker>());
         builder.Services.AddSingleton<OperationsHousekeepingWorker>();
         builder.Services.AddHostedService(provider => provider.GetRequiredService<OperationsHousekeepingWorker>());
         builder.Services.AddSingleton<OperationsStatementWorker>();
@@ -162,6 +171,8 @@ public static class OperationsWebHost
         app.UseAuthentication();
         app.UseMiddleware<OperationsDeviceGate>();
         app.UseMiddleware<OperationsAccessGate>();
+        // Owner, 2026-12-03 (legal package 7a): the staff notice and the partner agreement before anything else.
+        app.UseMiddleware<OperationsStaffDocumentGate>();
         app.UseAuthorization();
         app.UseAntiforgery();
         app.UseMiddleware<Vixly.Operations.Web.Security.OperationsStaleSignInForm>();
@@ -230,6 +241,9 @@ public static class OperationsWebHost
         app.MapOperationsEventEndpoints();
         app.MapOperationsArrivalEndpoints();
         app.MapOperationsPickupEndpoints();
+        app.MapOperationsEmailSettingsEndpoints();
+        app.MapOperationsLegalEndpoints();
+        app.MapOperationsStaffDocumentEndpoints();
         app.MapOperationsDeliveryEndpoints();
         app.MapOperationsDoorPickupEndpoints();
         app.MapOperationsDoorPickupDeskEndpoints();

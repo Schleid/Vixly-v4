@@ -40,7 +40,7 @@ Ces exemples sont fictifs et les noms doivent être disponibles. Évitez les mot
 2. Dans **Adresse**, remplissez **Adresse ligne 1**, **Ville** et **Pays**. Ajoutez **Adresse ligne 2 (facultatif)**, **État ou province** et **Code postal** si nécessaire. Après vérification, cochez **Cette adresse est exacte ; elle figurera sur les factures.**.
 3. Dans **Propriétaire du compte**, saisissez **Nom complet**, **E-mail** et **Téléphone**. Le propriétaire doit pouvoir ouvrir l’e-mail envoyé à cette adresse.
 4. Dans **Nom d’adresse**, utilisez des lettres minuscules, des chiffres et des traits d’union. Votre équipe et vos clients utiliseront cette adresse. Le formulaire précise qu’elle ne pourra pas être modifiée ensuite.
-5. Lisez **conditions d’utilisation et la politique de confidentialité de Vixly**, cochez l’acceptation, effectuez la vérification humaine si elle est affichée et sélectionnez **Créer le compte**.
+5. Lisez **conditions d’utilisation de Vixly**, cochez l’acceptation, effectuez la vérification humaine si elle est affichée et sélectionnez **Créer le compte**. Les conditions comprennent la politique de confidentialité, l’accord de traitement des données, la politique d’utilisation acceptable et l’accord de niveau de service ; en cochant la case, vous confirmez aussi être autorisé à les accepter au nom de l’entreprise.
 
 ## En cas de problème
 Si le nom d’adresse est indisponible, choisissez-en un autre. Si **Veuillez confirmer l’adresse avant de continuer.** apparaît, vérifiez l’adresse de facturation et cochez sa confirmation. Distinguez l’e-mail de l’entreprise de celui du propriétaire lorsqu’ils sont différents.

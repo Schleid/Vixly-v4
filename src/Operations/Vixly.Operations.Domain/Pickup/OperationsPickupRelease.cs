@@ -50,6 +50,20 @@ public sealed class OperationsPickupRelease : OperationsEntity
 
     public string? PhotoKey { get; private set; }
 
+    // Owner, 2026-12-03 (keeping data): the signature and photo files go at the end of the company's period; returns their keys to delete.
+    public IReadOnlyList<string> ForgetProofFiles(DateTimeOffset utcNow)
+    {
+        string[] keys = new[] { SignatureKey, PhotoKey }.OfType<string>().ToArray();
+
+        if (keys.Length > 0)
+        {
+            (SignatureKey, PhotoKey) = (null, null);
+            MarkAsModified(utcNow);
+        }
+
+        return keys;
+    }
+
     public bool CodeChecked { get; private set; }
 
     public int ParcelCount { get; private set; }

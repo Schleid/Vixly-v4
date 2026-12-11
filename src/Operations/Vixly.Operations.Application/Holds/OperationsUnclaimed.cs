@@ -34,19 +34,21 @@ public static class OperationsUnclaimed
         IsWaiting(parcel) && parcel.CreatedUtc <= utcNow.AddDays(-days);
 
     // The reminder due now (1 to 4, the 4th the final notice), or 0.
-    public static int DueReminder(OperationsParcel parcel, DateTimeOffset utcNow)
+    // Owner, 2026-12-03: the company's own reminder days; the default ones when none are given.
+    public static int DueReminder(OperationsParcel parcel, DateTimeOffset utcNow, IReadOnlyList<int>? reminderDays = null)
     {
         ArgumentNullException.ThrowIfNull(parcel);
+        IReadOnlyList<int> days = reminderDays ?? OperationsHoldLimits.ReminderDays;
 
-        if (parcel.CustomerId is null || !IsWaiting(parcel) || parcel.RemindersSent >= OperationsHoldLimits.ReminderDays.Count)
+        if (parcel.CustomerId is null || !IsWaiting(parcel) || parcel.RemindersSent >= OperationsHoldLimits.ReminderSteps)
         {
             return 0;
         }
 
         // The latest step that is due: a job that missed days sends only that one (the final notice alone, if it is due).
-        for (int step = OperationsHoldLimits.ReminderDays.Count; step > parcel.RemindersSent; step--)
+        for (int step = OperationsHoldLimits.ReminderSteps; step > parcel.RemindersSent; step--)
         {
-            if (parcel.CreatedUtc <= utcNow.AddDays(-OperationsHoldLimits.ReminderDays[step - 1]))
+            if (parcel.CreatedUtc <= utcNow.AddDays(-days[step - 1]))
             {
                 return step;
             }

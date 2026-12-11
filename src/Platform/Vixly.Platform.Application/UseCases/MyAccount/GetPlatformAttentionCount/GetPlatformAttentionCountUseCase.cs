@@ -36,13 +36,21 @@ public sealed class GetPlatformAttentionCountUseCase
 
     private readonly PlatformLeadAdministration _leads;
 
+    private readonly IPlatformComplianceQueries _compliance;
+
+    private readonly IPlatformComplianceRecords _records;
+
     public GetPlatformAttentionCountUseCase(
         PlatformSalesAdministration sales,
         IPlatformSubscriptionQueries queries,
         PlatformZelleAdministration zelle,
         PlatformTenantChanges changes,
-        PlatformLeadAdministration leads)
+        PlatformLeadAdministration leads,
+        IPlatformComplianceQueries compliance,
+        IPlatformComplianceRecords records)
     {
+        _records = records ?? throw new ArgumentNullException(nameof(records));
+        _compliance = compliance ?? throw new ArgumentNullException(nameof(compliance));
         _sales = sales ?? throw new ArgumentNullException(nameof(sales));
         _queries = queries ?? throw new ArgumentNullException(nameof(queries));
         _zelle = zelle ?? throw new ArgumentNullException(nameof(zelle));
@@ -84,6 +92,14 @@ public sealed class GetPlatformAttentionCountUseCase
                 return await _sales.HoldsAsync(context, PlatformPermissions.LeadsView, cancellationToken)
                     ? GetPlatformAttentionCountResponse.Success((await _leads.Store.ListAsync(
                         new PlatformSalesLeadFilter(Vixly.Platform.Domain.Sales.PlatformSalesLeadStatus.New, null), One, cancellationToken)).TotalCount)
+                    : GetPlatformAttentionCountResponse.Success(null);
+            case PlatformAttention.LegalMissing:
+                return await _sales.HoldsAsync(context, PlatformPermissions.LegalView, cancellationToken)
+                    ? GetPlatformAttentionCountResponse.Success(await _compliance.CountMissingAsync(cancellationToken))
+                    : GetPlatformAttentionCountResponse.Success(null);
+            case PlatformAttention.DataRequestsOverdue:
+                return await _sales.HoldsAsync(context, PlatformPermissions.ComplianceView, cancellationToken)
+                    ? GetPlatformAttentionCountResponse.Success(await _records.CountOverdueRequestsAsync(DateOnly.FromDateTime(DateTime.UtcNow), cancellationToken))
                     : GetPlatformAttentionCountResponse.Success(null);
             default:
                 return GetPlatformAttentionCountResponse.Success(null);

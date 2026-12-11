@@ -75,6 +75,40 @@ public sealed class ControlMenuUiTests : BunitContext
         Assert.True(new ControlMenuAccess(new HashSet<string>(), true).ShowsAny(ControlMenuRights.Pages.Keys));
     }
 
+    // Owner, 2026-12-03: the Legal role sees the legal and compliance chapter and nothing else.
+    [Fact]
+    public void LegalRole_SeesTheLegalChapterOnly()
+    {
+        Prepare(Holding(Vixly.Platform.Application.Security.PlatformSystemRoles.Definitions[Vixly.Platform.Application.Security.PlatformSystemRoles.Legal].ToArray()));
+        var view = Render<Vixly.Platform.Web.Components.Layout.MainLayout>();
+
+        Assert.Equal(new[] { "/", "/legal", "/legal/acceptances", "/legal/emails", "/legal/providers", "/legal/requests", "/legal/incidents", "/legal/settings", "/account" }, Links(view));
+        Assert.Single(view.FindAll("[data-nav-group=legal]"));
+    }
+
+    [Fact]
+    public void LegalViewAlone_DoesNotShowTheEmailCatalogue()
+    {
+        Prepare(Holding(PlatformPermissions.LegalView));
+        var view = Render<Vixly.Platform.Web.Components.Layout.MainLayout>();
+
+        Assert.Contains("/legal/acceptances", Links(view));
+        Assert.DoesNotContain("/legal/emails", Links(view));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void TrialEmails_AreASetting_ShownOnlyToThoseWhoConfigureUsage(bool configure)
+    {
+        // Owner, 2026-12-10: moved from the Usage page to Settings.
+        Prepare(configure ? Holding(PlatformPermissions.UsageView, PlatformPermissions.UsageConfigure) : Holding(PlatformPermissions.UsageView));
+        var view = Render<Vixly.Platform.Web.Components.Layout.MainLayout>();
+
+        Assert.Equal(configure, Links(view).Contains("/usage/settings"));
+        Assert.Equal(configure ? 1 : 0, view.FindAll("[data-nav-group=system] a[href='/usage/settings']").Count);
+    }
+
     [Fact]
     public void EveryMenuAddress_HasItsRight()
     {

@@ -686,10 +686,10 @@
     <value>Lowercase letters, numbers and hyphens. Your team and customers will use it, and it cannot be changed later.</value>
   </data>
   <data name="public.register.accept" xml:space="preserve">
-    <value>I accept the Vixly</value>
+    <value>I accept the</value>
   </data>
   <data name="public.register.accept_link" xml:space="preserve">
-    <value>Terms of Service and Privacy Policy</value>
+    <value>Vixly Terms of Service</value>
   </data>
   <data name="public.register.start" xml:space="preserve">
     <value>Create account</value>
@@ -931,5 +931,32 @@
   </data>
   <data name="public.plans.feature.door_pickup" xml:space="preserve">
     <value>Door pickup: pickup areas, calendar and requests</value>
+  </data>
+  <data name="public.register.accept_rest" xml:space="preserve">
+    <value>, which include the Privacy Policy, the Data Processing Agreement, the Acceptable Use Policy and the Service Level Agreement, and I am authorised to accept them for this company.</value>
+  </data>
+  <data name="public.legal.versions_title" xml:space="preserve">
+    <value>All versions</value>
+  </data>
+  <data name="public.legal.versions_hint" xml:space="preserve">
+    <value>Earlier versions stay here so you can read the terms that applied on a given date.</value>
+  </data>
+  <data name="public.legal.version_from" xml:space="preserve">
+    <value>in force from {date}</value>
+  </data>
+  <data name="public.legal.version_current" xml:space="preserve">
+    <value>In force today</value>
+  </data>
+  <data name="public.legal.providers_title" xml:space="preserve">
+    <value>Service providers handling company data</value>
+  </data>
+  <data name="public.legal.providers_hint" xml:space="preserve">
+    <value>The outside services that handle our customers' data today. Customers are told by email at least 30 days before a new one starts.</value>
+  </data>
+  <data name="public.plans.renewal" xml:space="preserve">
+    <value>Plans renew automatically each month or year until you cancel. A trial becomes paid at its end unless you cancel before. Your Owner can cancel at any time in the app, under Company, then Billing; the subscription ends at the end of the paid period. Refunds follow section 4.7 of the</value>
+  </data>
+  <data name="public.plans.terms_link" xml:space="preserve">
+    <value>Terms of Service.</value>
   </data>
 </root>

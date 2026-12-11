@@ -1,0 +1,139 @@
+﻿@*
+=========================================================
+FILE: UsageFilters.razor
+
+PURPOSE:
+The Usage page's range, filters, quick ranges and CSV export link (usage counts, owner 2026-12-09).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): markup and UI glue only; the Usage page's presenter loads the figures
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+=========================================================
+*@
+@inherits Vixly.Shared.UI.Presenters.GuardedComponent
+@using System.Globalization
+@using Vixly.Platform.Application.Queries
+@using Vixly.Platform.Application.Usage
+@using Vixly.Platform.Application.UseCases.Usage.GetPlatformUsage
+@using Vixly.Platform.Domain.Subscriptions
+@inject IStringLocalizer<PlatformText> T
+@inject NavigationManager Navigation
+
+@{
+    GetPlatformUsageResponse usage = Usage;
+    PlatformUsageFilter filter = usage.Filter!;
+}
+<form class="vx-toolbar" role="search" @onsubmit="Apply" data-usage-filters>
+    <label for="usage-from">@T["ui.usage.from"]</label>
+    <input id="usage-from" type="date" @bind="_from" />
+    <label for="usage-to">@T["ui.usage.to"]</label>
+    <input id="usage-to" type="date" @bind="_to" />
+    <label for="usage-plan">@T["ui.usage.plan"]</label>
+    <select id="usage-plan" @bind="_plan">
+        <option value="">@T["ui.usage.all_plans"]</option>
+        @foreach (PlatformUsagePlanOption plan in usage.Plans)
+        {
+            <option value="@plan.PlatformPlanId.ToString("D")">@plan.Name</option>
+        }
+    </select>
+    <label for="usage-status">@T["ui.usage.status"]</label>
+    <select id="usage-status" @bind="_status">
+        <option value="">@T["ui.usage.all_statuses"]</option>
+        @foreach (PlatformSubscriptionStatus status in Enum.GetValues<PlatformSubscriptionStatus>())
+        {
+            <option value="@status">@T[SubscriptionDisplay.StatusKey(status)]</option>
+        }
+    </select>
+    <label for="usage-country">@T["ui.usage.country"]</label>
+    <select id="usage-country" @bind="_country">
+        <option value="">@T["ui.usage.all_countries"]</option>
+        @foreach (string country in usage.Countries)
+        {
+            <option value="@country">@PlatformDisplay.CountryName(T, country)</option>
+        }
+    </select>
+    <label for="usage-search">@T["ui.usage.search"]</label>
+    <input id="usage-search" @bind="_search" maxlength="100" />
+    <label><input type="checkbox" @bind="_trial" /> @T["ui.usage.in_trial"]</label>
+    <label><input type="checkbox" @bind="_soon" /> @VixlyText.Format(T, "ui.usage.trial_ends_soon", "days", PlatformUsageFilters.EndingSoonDays)</label>
+    <VxButton Type="submit">@T["ui.usage.apply"]</VxButton>
+    <a class="vx-button" data-usage-export href="@Query.Url(UsageQuery.CsvAddress)" download>@T["ui.usage.export"]</a>
+</form>
+<nav class="vx-jobs-view-switch" aria-label="@T["ui.usage.quick_ranges"]" data-usage-ranges>
+    @foreach ((string key, DateOnly from, DateOnly to) in QuickRanges(usage.Today))
+    {
+        <a href="@((Query with { From = from, To = to }).Url(UsageQuery.Address))" class="vx-jobs-view-btn @(filter.From == from && filter.To == to ? "is-active" : null)">@T["ui.usage.range." + key]</a>
+    }
+</nav>
+<p class="vx-hint">@F("ui.usage.range_shown", ("from", Day(filter.From)), ("to", Day(filter.To)))</p>
+
+@code {
+    private DateOnly? _from;
+
+    private DateOnly? _to;
+
+    private string _plan = string.Empty;
+
+    private string _status = string.Empty;
+
+    private string _country = string.Empty;
+
+    private string? _search;
+
+    private bool _trial;
+
+    private bool _soon;
+
+    [Parameter, EditorRequired]
+    public UsageQuery Query { get; set; } = UsageQuery.Empty;
+
+    [Parameter, EditorRequired]
+    public GetPlatformUsageResponse Usage { get; set; } = default!;
+
+    protected override void OnParametersSet()
+    {
+        _from = Usage.Filter?.From ?? Query.From;
+        _to = Usage.Filter?.To ?? Query.To;
+        _plan = Query.Plan?.ToString("D") ?? string.Empty;
+        _status = Query.Status ?? string.Empty;
+        _country = Query.Country ?? string.Empty;
+        _search = Query.Search;
+        _trial = Query.Trial;
+        _soon = Query.Soon;
+    }
+
+    private void Apply()
+    {
+        UsageQuery next = Query with
+        {
+            From = _from,
+            To = _to,
+            Plan = Guid.TryParse(_plan, out Guid plan) ? plan : null,
+            Status = string.IsNullOrEmpty(_status) ? null : _status,
+            Country = string.IsNullOrEmpty(_country) ? null : _country,
+            Search = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim(),
+            Trial = _trial,
+            Soon = _soon
+        };
+        Navigation.NavigateTo(next.Url(UsageQuery.Address));
+    }
+
+    private static IEnumerable<(string Key, DateOnly From, DateOnly To)> QuickRanges(DateOnly today)
+    {
+        DateOnly month = new(today.Year, today.Month, 1);
+        DateOnly quarter = new(today.Year, ((today.Month - 1) / 3 * 3) + 1, 1);
+        DateOnly year = new(today.Year, 1, 1);
+        yield return ("last_7", today.AddDays(-6), today);
+        yield return ("last_30", today.AddDays(-29), today);
+        yield return ("this_month", month, today);
+        yield return ("last_month", month.AddMonths(-1), month.AddDays(-1));
+        yield return ("this_quarter", quarter, today);
+        yield return ("this_year", year, today);
+        yield return ("last_year", year.AddYears(-1), year.AddDays(-1));
+    }
+
+    private string F(string key, params (string Name, object Value)[] values) =>
+        VixlyText.Format(T, key, values.ToDictionary(item => item.Name, item => item.Value, StringComparer.Ordinal));
+
+    private static string Day(DateOnly day) => day.ToString("d", CultureInfo.CurrentCulture);
+}

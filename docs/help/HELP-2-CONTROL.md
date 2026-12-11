@@ -30,7 +30,7 @@ Each article is shown only to staff who hold one of its permissions (HELP-0 sect
 
 ## 3. Sections and articles
 
-Sections: `getting-started`, `companies`, `commercial`, `billing-and-payments`, `licences-and-devices`, `legal`, `team-and-security`, `settings`.
+Sections: `getting-started`, `companies`, `commercial`, `billing-and-payments`, `licences-and-devices`, `legal`, `insights`, `team-and-security`, `settings`.
 
 Permissions are listed by code without the `platform.` prefix. Check each against `PlatformPermissions.cs` and use the full code in front matter.
 
@@ -62,6 +62,8 @@ Permissions are listed by code without the `platform.` prefix. Check each agains
 | licences-and-devices | `owner-recovery` | Help a company owner who lost access | licensing.manage | |
 | legal | `legal-terms` | Prepare and publish terms | legal.manage, legal.publish | `/legal`, `/legal/{id}` |
 | legal | `acceptance-register` | Follow acceptances and send reminders | legal.view, legal.remind, legal.record_acceptance | `/legal/register` |
+| insights | `usage-counts` | Follow usage counts | usage.view | `/usage` |
+| insights | `trial-emails` | Receive the trial emails | usage.view | |
 | team-and-security | `invite-staff` | Invite a staff member | users.invite, users.create | `/users`, `/users/invite` |
 | team-and-security | `manage-a-staff-account` | Lock, suspend or close a staff account | users.lock, users.suspend, users.reactivate, users.deactivate, users.reset_second_factor, users.end_sessions, users.send_password_reset | `/users/{id}` |
 | team-and-security | `roles-and-permissions` | Roles and permissions | roles.view, roles.create, roles.edit_permissions, roles.assign | `/roles`, `/roles/new`, `/roles/{id}`, `/roles/permissions/{code}` |

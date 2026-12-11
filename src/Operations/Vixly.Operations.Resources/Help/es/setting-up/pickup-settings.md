@@ -10,7 +10,7 @@ routes: [/staff/settings/pickup]
 related: [delivery-settings, event-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Pickup/PickupSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-03
 review: needs-review
 ---
 
@@ -21,7 +21,8 @@ Los ajustes definen cómo registra {brandName} la entrega en el mostrador de des
 2. Revise **Facturar cargos en destino (derechos, impuestos y cargos locales)** y su indicación.
 3. En **Almacenaje en destino**, compruebe si se cobran gastos de almacenamiento en destino.
 4. Revise **Días gratis** y el importe mostrado. Utilice la moneda de la empresa sin suponer un importe fijo.
-5. Elija **Guardar** si aparece y lea el resultado.
+5. En **Recordatorios de paquetes en espera**, indique los **Días de los recordatorios**: cuatro días separados por comas (por ejemplo 7, 14, 21, 25). El cuarto recordatorio es el aviso final al cliente.
+6. Elija **Guardar** si aparece y lea el resultado.
 
 ## Qué ocurre después
 Vuelva a abrir la página y confirme las reglas antes de utilizarlas en el mostrador. Los días gratuitos y cargos de almacenamiento son distintos de los comprobantes recogidos en la entrega. Cambiar esta configuración no libera envíos, cobra saldos pendientes ni demuestra que un cliente haya recibido sus mercancías.

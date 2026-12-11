@@ -90,7 +90,7 @@ public sealed class OperationsUnclaimedWorker : BackgroundService
         await using (AsyncServiceScope system = _scopes.CreateAsyncScope())
         {
             system.ServiceProvider.GetRequiredService<IOperationsTenantScope>().EnterSystem();
-            tenants = (await system.ServiceProvider.GetRequiredService<IOperationsHoldRepository>().ListTenantsWithWaitingAsync(utcNow.AddDays(-OperationsHoldLimits.ReminderDays[0]), cancellationToken))
+            tenants = (await system.ServiceProvider.GetRequiredService<IOperationsHoldRepository>().ListTenantsWithWaitingAsync(utcNow.AddDays(-1), cancellationToken))
                 .Union(await system.ServiceProvider.GetRequiredService<IOperationsPickupRepository>().ListTenantsWithRemindableAsync(utcNow, cancellationToken))
                 .Union(await system.ServiceProvider.GetRequiredService<IOperationsCustomerTermsRepository>().ListTenantsWithEmailDueAsync(utcNow, cancellationToken)).ToList();
         }

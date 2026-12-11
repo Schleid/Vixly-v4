@@ -63,6 +63,12 @@ public sealed class PlatformApi
     public Task<PlatformApiResult<PlatformLegalTermsInfo>> TermsAsync(string language, CancellationToken cancellationToken)
         => SendAsync<PlatformLegalTermsInfo>(new HttpRequestMessage(HttpMethod.Get, "legal/terms?language=" + Uri.EscapeDataString(language)), null, cancellationToken);
 
+    public Task<PlatformApiResult<PlatformLegalVersionInfo[]>> TermsVersionsAsync(string language, CancellationToken cancellationToken)
+        => SendAsync<PlatformLegalVersionInfo[]>(new HttpRequestMessage(HttpMethod.Get, "legal/terms/versions?language=" + Uri.EscapeDataString(language)), null, cancellationToken);
+
+    public Task<PlatformApiResult<PlatformServiceProviderInfo[]>> ServiceProvidersAsync(CancellationToken cancellationToken)
+        => SendAsync<PlatformServiceProviderInfo[]>(new HttpRequestMessage(HttpMethod.Get, "legal/providers"), null, cancellationToken);
+
     public Task<HttpResponseMessage> LegalFileAsync(Guid documentId, string language, CancellationToken cancellationToken)
         => _http.GetAsync($"legal/documents/{documentId:D}/{Uri.EscapeDataString(language)}", HttpCompletionOption.ResponseHeadersRead, cancellationToken);
 

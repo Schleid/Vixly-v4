@@ -7,6 +7,7 @@ The HTML document of every tenant site page: SEO, colours, header and footer.
 
 RESPONSIBILITIES:
 - Render the HTML document of every tenant site page: SEO, colours, header and footer
+- Alt + L opens the staff sign-in (site-staff-key.js, owner 2026-12-10)
 
 IMPORTANT NOTES:
 - Markup only. Text comes from OperationsText and the tenant texts; values come from the endpoint
@@ -58,6 +59,8 @@ IMPORTANT NOTES:
     <link rel="stylesheet" href="@AssetUrl.Url("/css/tenant-site.css")" />
     <style>:root { --site-primary: @Settings.PrimaryColour; --site-accent: @Settings.AccentColour; }</style>
     <script type="application/ld+json">@((MarkupString)OperationsSiteJsonLd.Build(Page, Description))</script>
+    @* Owner, 2026-12-10: Alt + L opens the staff sign-in from any page of the website. *@
+    <script src="@AssetUrl.Url("/js/site-staff-key.js")" defer></script>
 </head>
 <body class="site">
     <a class="site-skip" href="#main">@T["site.skip"]</a>

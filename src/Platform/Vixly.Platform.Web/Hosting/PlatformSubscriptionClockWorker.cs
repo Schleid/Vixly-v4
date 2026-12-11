@@ -127,6 +127,12 @@ public sealed class PlatformSubscriptionClockWorker : BackgroundService
         await RunStepAsync(PlatformJobNames.JobRunCleanup,
             (services, token) => services.GetRequiredService<PlatformJobRunClock>().RunAsync(token), cancellationToken);
 
+        await RunStepAsync(PlatformJobNames.UsageCleanup,
+            (services, token) => services.GetRequiredService<Vixly.Platform.Application.Usage.PlatformUsageCleanupClock>().RunAsync(token), cancellationToken);
+
+        await RunStepAsync(PlatformJobNames.UsageAlerts,
+            (services, token) => services.GetRequiredService<Vixly.Platform.Application.Usage.PlatformUsageAlertClock>().RunAsync(token), cancellationToken);
+
         await RunStepAsync(PlatformJobNames.EdgeSync,
             (services, token) => services.GetRequiredService<Vixly.Platform.Application.Maintenance.PlatformEdgeMaintenanceClock>().RunAsync(token), cancellationToken);
     }

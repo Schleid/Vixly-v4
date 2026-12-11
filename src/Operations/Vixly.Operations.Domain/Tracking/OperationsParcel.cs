@@ -316,7 +316,7 @@ public sealed class OperationsParcel : OperationsEntity
     // One more reminder sent; true when it was the one due.
     public bool Remind(int sent, DateTimeOffset utcNow)
     {
-        if (RemindersSent != sent - 1 || sent > Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderDays.Count)
+        if (RemindersSent != sent - 1 || sent > Vixly.Operations.Domain.Holds.OperationsHoldLimits.ReminderSteps)
         {
             return false;
         }

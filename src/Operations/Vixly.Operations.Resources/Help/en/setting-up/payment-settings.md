@@ -30,6 +30,8 @@ Reopen the page and verify the saved methods and recipient information. Card con
 ## Worked example
 Enable only payment methods the company actually supports. For Zelle or transfer instructions, check the recipient details, reference instructions and customer-facing terms before using them at the counter or portal. Configure cards through the dedicated provider panel rather than typing customer card details into ordinary payment notes. Review the resulting cashier and customer payment choices.
 
+The Zelle terms the customer accepts are written and published under **Terms and privacy**, as a versioned document; this page shows the version in effect. Each Zelle payment records that version and the exact text shown.
+
 ## If the next action is unavailable
 Enabling a method does not prove that its bank or provider connection works. Transfer instructions and transfer confirmation are different workflows. A customer submitting a reference does not establish cleared money. Keep provider credentials out of payment descriptions and screenshots.
 

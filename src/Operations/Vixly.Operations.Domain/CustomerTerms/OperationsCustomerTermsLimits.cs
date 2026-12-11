@@ -18,6 +18,11 @@ public static class OperationsCustomerTermsLimits
 
     public const int BodyMaxLength = 100_000;
 
+    // Owner, 2026-12-03 (legal package 7b): the Zelle terms are shown on a payment panel and a customer screen; the waybill conditions fit one box of the waybill.
+    public const int ZelleBodyMaxLength = 2000;
+
+    public const int WaybillBodyMaxLength = 1200;
+
     public const int SummaryMaxLength = 500;
 
     public const int IpMaxLength = 45;

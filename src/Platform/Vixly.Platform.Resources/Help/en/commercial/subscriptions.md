@@ -12,9 +12,10 @@ sources:
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscription.razor
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscriptionForm.razor
   - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantLimits.razor
+  - src/Platform/Vixly.Platform.Web/Features/Subscriptions/TenantSubscriptionActions.razor
   - src/Platform/Vixly.Platform.Domain/Subscriptions/PlatformSubscription.cs
   - src/Platform/Vixly.Platform.Application/Messaging/PlatformSubscriptionBillingHandler.cs
-updated: 2026-11-27
+updated: 2026-12-10
 review: ok
 ---
 
@@ -35,6 +36,9 @@ Company owners and administrators preview their own changes under Billing, plan 
 A scheduled reduction can be requested even while too many devices occupy licences. Those devices must actually be released before renewal; pending requests still count. If the target is not met, the reduction is cancelled, the current plan remains and the Owner is emailed.
 
 If usage exceeds the licence limit in force, new licences and devices are restricted. At renewal, unused licences above the limit are dropped, while occupied licences remain billable. For example, with eight bought, six occupied and a limit of five, the renewed quantity is six. Check authorized company-specific limits before advising a customer; Operations displays the effective limit without its internal origin.
+
+## A newer version of the plan
+A company keeps the version of its plan it renewed on until its next renewal, even after a newer version is published. When the newer version only adds modules or raises limits, a staff member with the right to manage subscriptions can give it now: choose **Give the newest version now**, type the reason and confirm your identity. The company gets the newer modules and limits at once (Operations sees them within 5 minutes); its price stays the same until renewal. No invoice and no email are sent; the subscription history records it. When the newer version removes a module or lowers a limit the company has, the action is not offered and the change waits for renewal.
 
 ## Trials
 A company's first invoice is issued when its trial starts and is due on the trial's last day. Nothing is charged before then, and the company keeps full use of Operations until the invoice is due. Extending the trial moves the due date; ending it early makes the invoice due at once. A change made here during the trial keeps the trial and issues the invoice again for the new amount. Cancelling during the trial voids the invoice. If the company pays early, its paid period still starts when the trial ends. If it adds licences itself during the trial, it pays for them at once, and the trial ends when that invoice is paid.

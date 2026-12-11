@@ -32,6 +32,9 @@ public static class OperationsCustomerTermsErrors
 
     public static Error TextTooLong { get; } = Error.Create("ops.customer_terms.text_too_long");
 
+    // Owner, 2026-12-03 (legal package 7b): the Zelle terms and the waybill conditions are short texts.
+    public static Error ShortTextTooLong { get; } = Error.Create("ops.customer_terms.short_text_too_long");
+
     public static Error SummaryInvalid { get; } = Error.Create("ops.customer_terms.summary_invalid");
 
     public static Error EnglishRequired { get; } = Error.Create("ops.customer_terms.english_required");

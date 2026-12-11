@@ -152,7 +152,7 @@ public sealed class OperationsTrainingSetup
         await _steps.Use<SaveOperationsDeliverySettingsUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(Manager), new SaveOperationsDeliverySettingsRequest
         {
             Recording = OperationsDeliveryRecording.Phone, CashOnDelivery = true, Tries = 2, AfterFailed = OperationsAfterFailedDelivery.WaitForPickup,
-            Proofs = OperationsDeliveryProofs.Signature, Emails = false
+            Proofs = OperationsDeliveryProofs.Signature | OperationsDeliveryProofs.Photo, Emails = false
         }, ct), "delivery settings"));
         await _steps.Use<ChangeOperationsTicketSettingsUseCase>(async useCase => OperationsTrainingSteps.Ok(await useCase.ExecuteAsync(_steps.As(Manager),
             new ChangeOperationsTicketSettingsRequest { TakeHours = 4, ResolveDays = 3 }, ct), "ticket settings"));
@@ -175,7 +175,66 @@ public sealed class OperationsTrainingSetup
         await CarriersAsync(ct);
         await VendorsAsync(ct);
         await DiscountsAsync(ct);
+        await ExtrasAsync(ct);
     }
+
+    // Owner, 2026-12-03: what the menu showed empty after a load (the document logo, contacts, the inspection list, door pickup, events).
+    private async Task ExtrasAsync(CancellationToken ct)
+    {
+        await _steps.Use<Vixly.Operations.Application.UseCases.Company.SaveOperationsDocumentLogo.SaveOperationsDocumentLogoUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Company.SaveOperationsDocumentLogo.SaveOperationsDocumentLogoRequest
+            {
+                Content = OperationsDemoScenario.Png(0x1F, 0x4E, 0x79)
+            }, ct), "document logo"));
+
+        // The contacts customers in Haiti call (kept by a reset, like the places: added once).
+        if (!await _steps.Query(context => context.CountryContacts.AsNoTracking().AnyAsync(ct)))
+        {
+            await _steps.Use<Vixly.Operations.Application.UseCases.Locations.SaveOperationsCountryContact.SaveOperationsCountryContactUseCase>(async useCase => OperationsTrainingSteps.Ok(
+                await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Locations.SaveOperationsCountryContact.SaveOperationsCountryContactRequest
+                {
+                    CountryCode = "HT", Label = "Les Cayes office", Phones = new[] { "+50937550101", "+50937550102" }, WhatsApp = "+50937550101"
+                }, ct), "country contact"));
+        }
+
+        await _steps.Use<Vixly.Operations.Application.UseCases.Inspection.CopyOperationsStartingList.CopyOperationsStartingListUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Inspection.CopyOperationsStartingList.CopyOperationsStartingListRequest { Language = "en" }, ct),
+            "inspection list"));
+
+        // Door pickup in Broward and Miami-Dade, every day (so a load on any day has today's round); the driver takes the fee at the door (owner, 2026-12-03).
+        await _steps.Use<Vixly.Operations.Application.UseCases.Collections.SaveOperationsDoorPickupSettings.SaveOperationsDoorPickupSettingsUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Collections.SaveOperationsDoorPickupSettings.SaveOperationsDoorPickupSettingsRequest
+            {
+                Offered = true, CashAtDoor = true
+            }, ct), "door pickup settings"));
+        PickupArea = await _steps.Use<Vixly.Operations.Application.UseCases.Collections.SaveOperationsCollectionArea.SaveOperationsCollectionAreaUseCase, Guid>(async useCase =>
+        {
+            Vixly.Operations.Application.UseCases.Collections.SaveOperationsCollectionArea.SaveOperationsCollectionAreaResponse response = await useCase.ExecuteAsync(_steps.As(Manager),
+                new Vixly.Operations.Application.UseCases.Collections.SaveOperationsCollectionArea.SaveOperationsCollectionAreaRequest
+                {
+                    Active = true,
+                    Terms = new Vixly.Operations.Domain.Collections.OperationsCollectionAreaTerms("Broward and Miami-Dade", Fll, new[] { "330*", "331*", "333*" }, Array.Empty<string>(),
+                        Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Monday | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Tuesday
+                        | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Wednesday | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Thursday
+                        | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Friday | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Saturday
+                        | Vixly.Operations.Domain.Collections.OperationsCollectionWeekdays.Sunday,
+                        new TimeOnly(9, 0), new TimeOnly(17, 0), 0, new TimeOnly(8, 0), null, Vixly.Operations.Domain.Collections.OperationsCollectionFee.PerPickup, 15m, 4, 10m)
+                }, ct);
+            OperationsTrainingSteps.Ok(response.Succeeded, response.Error, "door pickup area");
+            return response.AreaId;
+        });
+
+        // Event emails on; two standard causes the company never uses switched off.
+        await _steps.Use<Vixly.Operations.Application.UseCases.Events.SaveOperationsEventSettings.SaveOperationsEventSettingsUseCase>(async useCase => OperationsTrainingSteps.Ok(
+            await useCase.ExecuteAsync(_steps.As(Manager), new Vixly.Operations.Application.UseCases.Events.SaveOperationsEventSettings.SaveOperationsEventSettingsRequest
+            {
+                EventEmails = true, PickupEmails = true, DisabledCauses = new[] { "holiday", "security_check" },
+                DoorPickupNotices = Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.OnTheWay | Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.PickedUp
+                    | Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.Missed | Vixly.Operations.Domain.Collections.OperationsDoorPickupNotices.Received
+            }, ct), "event settings"));
+    }
+
+    public Guid PickupArea { get; private set; }
 
     // The share the company had before the load; given back by the story's last step.
     private int _inspectionShare = Vixly.Operations.Domain.Settings.OperationsTenantSettings.DefaultInspectionPercent;

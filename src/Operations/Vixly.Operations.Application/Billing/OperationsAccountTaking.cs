@@ -28,8 +28,14 @@ public sealed class OperationsAccountTaking
 
     private readonly OperationsNumbering _numbering;
 
-    public OperationsAccountTaking(IOperationsCreditRepository credit, IOperationsPaymentRepository payments, OperationsNumbering numbering)
+    private readonly Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown _zelleTerms;
+
+    private readonly IOperationsCustomerRepository _customers;
+
+    public OperationsAccountTaking(IOperationsCreditRepository credit, IOperationsPaymentRepository payments, OperationsNumbering numbering, Vixly.Operations.Application.CustomerTerms.OperationsZelleTermsShown zelleTerms, IOperationsCustomerRepository customers)
     {
+        _customers = customers ?? throw new ArgumentNullException(nameof(customers));
+        _zelleTerms = zelleTerms ?? throw new ArgumentNullException(nameof(zelleTerms));
         _credit = credit ?? throw new ArgumentNullException(nameof(credit));
         _payments = payments ?? throw new ArgumentNullException(nameof(payments));
         _numbering = numbering ?? throw new ArgumentNullException(nameof(numbering));
@@ -70,9 +76,12 @@ public sealed class OperationsAccountTaking
         }
 
         _payments.Add(payment);
+        string? language = zelleTermsAccepted ? (await _customers.GetAsync(customerId, cancellationToken))?.PreferredLanguage.Value : null;
 
         foreach (OperationsPayment part in parts)
         {
+            // Owner, 2026-12-03 (legal package 7b): the version and fingerprint of the Zelle terms shown, in the customer's language.
+            await _zelleTerms.RecordAsync(part, language, cancellationToken);
             _payments.Add(part);
         }
 

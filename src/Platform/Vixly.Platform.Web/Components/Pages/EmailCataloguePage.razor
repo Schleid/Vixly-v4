@@ -1,0 +1,31 @@
+﻿@*
+=========================================================
+FILE: EmailCataloguePage.razor
+
+PURPOSE:
+The email catalogue: every email and text message Vixly sends, for the legal team (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/legal/emails"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.email_catalogue.title"]</PageTitle>
+<h1>@T["ui.email_catalogue.title"]</h1>
+<p class="vx-hint">@T["ui.email_catalogue.lead"]</p>
+<EmailCatalogueView App="@App" State="@State" Search="@Search" />
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? App { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? State { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+}

@@ -11,8 +11,9 @@ related: [workspace-at-a-glance]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveriesPage.razor
   - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryRoutePage.razor
+  - src/Operations/Vixly.Operations.Web/Components/Delivery/DeliveryStopPlacePage.razor
   - src/Operations/Vixly.Operations.Web/Endpoints/OperationsDeliveryEndpoints.cs
-updated: 2026-11-11
+updated: 2026-12-10
 review: ok
 ---
 
@@ -21,7 +22,7 @@ Delivery planning assigns waiting shipments to a route for {brandName}. Planning
 ## Steps
 1. Open home delivery, choose the warehouse and review waiting shipments and payment indications.
 2. Choose the day and driver, select the intended shipments and use **Plan the route**. For paper recording, follow the displayed named-driver option.
-3. Open the route to review stops, reorder or remove them while those actions are offered.
+3. Open the route to review stops, reorder or remove them while those actions are offered. **Order the route** puts the stops from the closest to the farthest from the warehouse; a stop marked as not on the map goes last until you use **Place on map** and **Save the place**.
 4. Use **Print the run sheet** when working with a run sheet. Choose **Start the route** when the driver actually leaves.
 5. Record actual stop outcomes through the offered route workflow. Check any offline or unconfirmed-code warning rather than assuming delivery was accepted.
 6. After the route, verify collected cash and required cashier payments. Use **Settle** with the actual cash handed in and explain any difference.

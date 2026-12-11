@@ -2,8 +2,8 @@
 @inject IStringLocalizer<OperationsText> T
 
 <EditorShell Title="@VixlyText.Format(T, "ui.inspection.work.title", "number", Parcel.Number ?? string.Empty)" Company="@Company" Section="inspection_queue" Error="@Error" Info="@Info">
-    <div class="customer-portal__actions--top">
-        <a data-vx-return="off" href="@Return.Href("/staff/inspection/queue")" class="customer-portal__back-link">← @Return.Label(T["ui.inspection.queue.back"])</a>
+    <div class="ops-record-top">
+        <a data-vx-return="off" href="@Return.Href("/staff/inspection/queue")" class="ops-editor__back-link">← @Return.Label(T["ui.inspection.queue.back"])</a>
     </div>
     <div class="ops-record-layout" data-editable="@(CanPerform ? "true" : "false")">
         <aside class="ops-record-rail">

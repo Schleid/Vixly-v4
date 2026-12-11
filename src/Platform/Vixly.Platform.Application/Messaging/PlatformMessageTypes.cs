@@ -63,6 +63,9 @@ public static class PlatformMessageTypes
 
     public const string LegalNotice = "platform.legal.notice.v1";
 
+    // Owner, 2026-12-03: the legal team's emails to a company (new service provider, incident, forwarded data request).
+    public const string ComplianceNotice = "platform.compliance.notice.v1";
+
     public const string SalesLeadReceived = "platform.sales.lead_received.v1";
 
     public const string SalesFeedAlert = "platform.sales_feed.alert.v1";

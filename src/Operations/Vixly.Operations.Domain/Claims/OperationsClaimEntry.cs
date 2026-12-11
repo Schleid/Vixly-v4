@@ -34,4 +34,13 @@ public sealed class OperationsClaimEntry
     public string Text { get; private set; }
 
     public DateTimeOffset Utc { get; private set; }
+
+    // Owner, 2026-12-03 (keeping data): the words of a message or a note go; steps keep their code.
+    internal void Forget()
+    {
+        if (Kind != OperationsClaimEntryKind.Step)
+        {
+            Text = Vixly.Operations.Domain.Legal.OperationsLegalLimits.Removed;
+        }
+    }
 }

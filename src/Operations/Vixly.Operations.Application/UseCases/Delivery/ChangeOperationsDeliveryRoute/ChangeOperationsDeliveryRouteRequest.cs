@@ -26,4 +26,7 @@ public sealed class ChangeOperationsDeliveryRouteRequest
     public Guid? MoveStopId { get; init; }
 
     public bool Up { get; init; }
+
+    // Driver and customer apps (2026-12-10): order the stops from the closest to the farthest.
+    public bool Order { get; init; }
 }

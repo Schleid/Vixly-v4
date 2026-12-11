@@ -16,7 +16,7 @@ IMPORTANT NOTES:
 *@
 @inject IStringLocalizer<OperationsText> T
 
-<section class="ops-editor__panel" id="evidence">
+<section class="ops-editor__panel ops-claim-evidence" id="evidence">
     <h2>@T["ui.claims.evidence"]</h2>
     <OperationsTableViewport Label="@T["ui.claims.parcels"]">
         <table class="ops-editor__table">
@@ -24,22 +24,30 @@ IMPORTANT NOTES:
                 <tr>
                     <th scope="col">@T["ui.claims.parcel"]</th>
                     <th scope="col">@T["ui.claims.contents"]</th>
-                    <th scope="col">@T["ui.claims.declared_value"]</th>
-                    <th scope="col">@T["ui.claims.weight_kg"]</th>
+                    <th scope="col" class="ops-editor__number">@T["ui.claims.declared_value"]</th>
+                    <th scope="col" class="ops-editor__number">@T["ui.claims.weight_kg"]</th>
                     <th scope="col">@T["ui.claims.condition"]</th>
-                    <th scope="col">@T["ui.claims.photos"]</th>
+                    <th scope="col" class="ops-editor__number">@T["ui.claims.photos"]</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (OperationsClaimParcel parcel in Case.Parcels)
                 {
                     <tr data-concerned="@(parcel.Concerned ? "true" : "false")">
-                        <td><a href="/staff/parcels/@parcel.Id" class="ops-editor__code">@parcel.Number</a>@if (parcel.Concerned && Claim.ParcelIds.Count > 0) { <span class="vx-badge vx-badge--invited">@T["ui.claims.concerned"]</span> }</td>
+                        <td>
+                            <span class="ops-claim-evidence__parcel">
+                                <a href="/staff/parcels/@parcel.Id" class="ops-editor__code">@parcel.Number</a>
+                                @if (parcel.Concerned && Claim.ParcelIds.Count > 0)
+                                {
+                                    <span class="vx-badge vx-badge--invited ops-claim-evidence__badge">@T["ui.claims.concerned"]</span>
+                                }
+                            </span>
+                        </td>
                         <td>@parcel.Contents</td>
-                        <td>@ClaimWords.Money(parcel.DeclaredValue, Claim.CurrencyCode)</td>
-                        <td>@parcel.WeightKg?.ToString("0.##", CultureInfo.CurrentCulture)</td>
+                        <td class="ops-editor__number">@ClaimWords.Money(parcel.DeclaredValue, Claim.CurrencyCode)</td>
+                        <td class="ops-editor__number">@parcel.WeightKg?.ToString("0.##", CultureInfo.CurrentCulture)</td>
                         <td>@if (parcel.ArrivedDamaged) { <span class="vx-badge vx-badge--suspended">@T["ui.claims.received_damaged"]</span> } else { <span>@T["ui.claims.received_fine"]</span> }</td>
-                        <td>@parcel.Photos</td>
+                        <td class="ops-editor__number">@parcel.Photos</td>
                     </tr>
                 }
             </tbody>
@@ -56,13 +64,15 @@ IMPORTANT NOTES:
     }
     @if (Claim.Status != OperationsClaimStatus.Closed && Claim.Files.Count < OperationsClaimLimits.MaxFiles)
     {
-        <form method="post" action="/staff/claims/@Claim.Id/files" enctype="multipart/form-data" class="ops-list-bar">
+        <form method="post" action="/staff/claims/@Claim.Id/files" enctype="multipart/form-data" class="ops-claim-upload-box">
             <AntiforgeryToken />
             <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
-            <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required aria-label="@T["ui.claims.add_file"]" />
-            <button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.add_file"]</button>
+            <div class="ops-claim-upload-row">
+                <input type="file" name="file" accept="application/pdf,image/png,image/jpeg" required aria-label="@T["ui.claims.add_file"]" class="ops-claim-file-input" />
+                <button type="submit" class="vx-button vx-button--secondary ops-claim-upload-btn">@T["ui.claims.add_file"]</button>
+            </div>
+            <p class="ops-editor__hint">@T["ui.claims.file_hint"]</p>
         </form>
-        <p class="ops-editor__hint">@T["ui.claims.file_hint"]</p>
     }
 </section>
 

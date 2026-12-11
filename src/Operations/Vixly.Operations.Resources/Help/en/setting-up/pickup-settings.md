@@ -10,7 +10,7 @@ routes: [/staff/settings/pickup]
 related: [delivery-settings, event-settings]
 sources:
   - src/Operations/Vixly.Operations.Web/Components/Pickup/PickupSettingsPage.razor
-updated: 2026-10-25
+updated: 2026-12-03
 review: ok
 ---
 
@@ -21,7 +21,8 @@ Pickup settings define how {brandName} records handover at the destination count
 2. Review **Bill destination charges (duties, local taxes and fees)** and the explanation beside that choice.
 3. Under **Storage at the destination**, check whether destination storage charging is enabled.
 4. Review **Free days** and the storage amount shown on the form. Use the company’s displayed currency rather than assuming a fixed amount.
-5. Choose **Save** if available and read the result.
+5. Under **Reminders for waiting packages**, set **Reminder days**: four days, separated by commas (for example 7, 14, 21, 25). The fourth reminder is the final notice to the customer.
+6. Choose **Save** if available and read the result.
 
 ## What happens next
 Reopen the page and check the saved rules before using them at the counter. Free days and storage charges are separate from the proof collected during handover. Changing this configuration does not itself release a shipment, collect an outstanding balance or create proof that a customer received their goods.

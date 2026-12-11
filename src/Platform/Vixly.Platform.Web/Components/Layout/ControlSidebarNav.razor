@@ -93,6 +93,15 @@ IMPORTANT NOTES:
         </NavLink></MenuGate>
     </details></MenuGate>
 
+    <!-- INSIGHTS: usage counts (owner, 2026-12-09) -->
+    <MenuGate Addresses="@(["/usage"])"><details class="vx-nav-group" open data-nav-group="insights">
+        <summary class="vx-nav-group__title">@T["ui.control.insights"]</summary>
+        <MenuGate Addresses="@(["/usage"])"><NavLink href="/usage" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+            <span class="vx-nav-item__label">@T["ui.usage.title"]</span>
+        </NavLink></MenuGate>
+    </details></MenuGate>
+
     <!-- SECURITY & ACCESS -->
     <MenuGate Addresses="@(["/users", "/roles", "/departments", "/audit", "/activity"])"><details class="vx-nav-group" open data-nav-group="security">
         <summary class="vx-nav-group__title">@T["ui.control.security"]</summary>
@@ -115,6 +124,41 @@ IMPORTANT NOTES:
         <MenuGate Addresses="@(["/activity"])"><NavLink href="/activity" class="vx-nav-item">
             <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>
             <span class="vx-nav-item__label">@T["ui.activity.title"]</span>
+        </NavLink></MenuGate>
+    </details></MenuGate>
+
+    <!-- LEGAL & COMPLIANCE (owner, 2026-12-03) -->
+    <MenuGate Addresses="@(["/legal", "/legal/acceptances", "/legal/providers", "/legal/requests", "/legal/incidents", "/legal/emails", "/legal/settings"])"><details class="vx-nav-group" open data-nav-group="legal">
+        <summary class="vx-nav-group__title">@T["ui.control.legal"]</summary>
+        <MenuGate Addresses="@(["/legal"])"><NavLink href="/legal" Match="NavLinkMatch.All" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
+            <span class="vx-nav-item__label">@T["ui.legal.title"]</span>
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/acceptances"])"><NavLink href="/legal/acceptances" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+            <span class="vx-nav-item__label">@T["ui.acceptances.title"]</span>
+            <Vixly.Platform.Web.Features.Navigation.NavCount Attention="Vixly.Platform.Application.Queries.PlatformAttention.LegalMissing" />
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/emails"])"><NavLink href="/legal/emails" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+            <span class="vx-nav-item__label">@T["ui.email_catalogue.title"]</span>
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/providers"])"><NavLink href="/legal/providers" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+            <span class="vx-nav-item__label">@T["ui.compliance.providers_title"]</span>
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/requests"])"><NavLink href="/legal/requests" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-1a6 6 0 0 1 12 0v1"></path><line x1="19" y1="8" x2="19" y2="14"></line><line x1="16" y1="11" x2="22" y2="11"></line></svg>
+            <span class="vx-nav-item__label">@T["ui.compliance.requests_title"]</span>
+            <Vixly.Platform.Web.Features.Navigation.NavCount Attention="Vixly.Platform.Application.Queries.PlatformAttention.DataRequestsOverdue" />
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/incidents"])"><NavLink href="/legal/incidents" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            <span class="vx-nav-item__label">@T["ui.compliance.incidents_title"]</span>
+        </NavLink></MenuGate>
+        <MenuGate Addresses="@(["/legal/settings"])"><NavLink href="/legal/settings" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span class="vx-nav-item__label">@T["ui.compliance.settings_title"]</span>
         </NavLink></MenuGate>
     </details></MenuGate>
 
@@ -158,14 +202,15 @@ IMPORTANT NOTES:
             <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline><line x1="19" y1="19" x2="22" y2="22"></line></svg>
             <span class="vx-nav-item__label">@T["ui.collections_settings.title"]</span>
         </NavLink></MenuGate>
+        @* Owner, 2026-12-10: the trial emails' settings, moved from the Usage page. *@
+        <MenuGate Addresses="@(["/usage/settings"])"><NavLink href="/usage/settings" class="vx-nav-item">
+            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><polyline points="22 6 12 13 2 6"></polyline></svg>
+            <span class="vx-nav-item__label">@T["ui.usage_alerts.title"]</span>
+        </NavLink></MenuGate>
         @* Owner, 2026-11-27: the payment rule on exports and deletion, and the export window. *@
         <MenuGate Addresses="@(["/company-data/settings"])"><NavLink href="/company-data/settings" class="vx-nav-item">
             <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
             <span class="vx-nav-item__label">@T["ui.company_data.title"]</span>
-        </NavLink></MenuGate>
-        <MenuGate Addresses="@(["/legal"])"><NavLink href="/legal" class="vx-nav-item">
-            <svg class="vx-nav-item__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="8" y1="13" x2="16" y2="13"></line><line x1="8" y1="17" x2="13" y2="17"></line></svg>
-            <span class="vx-nav-item__label">@T["ui.legal.title"]</span>
         </NavLink></MenuGate>
     </details>
 </nav>

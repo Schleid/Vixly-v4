@@ -3,7 +3,8 @@
 FILE: LegalTerms.razor
 
 PURPOSE:
-The current Terms and the documents they include, with their PDFs (Slice 8).
+The current Terms and the documents they include, with their PDFs (Slice 8),
+and the earlier versions with their dates, and the service providers handling company data (owner, 2026-12-03).
 
 IMPORTANT NOTES:
 - Static server rendering (D-U1): no interactive render mode
@@ -49,13 +50,63 @@ IMPORTANT NOTES:
             </ul>
         }
     }
+    @if (_versions?.Value is { Length: > 1 } versions)
+    {
+        <h2>@T["public.legal.versions_title"]</h2>
+        <p class="pub-hint">@T["public.legal.versions_hint"]</p>
+        <ul class="pub-list" data-legal-versions>
+            @foreach (Vixly.Contracts.Platform.Legal.PlatformLegalVersionInfo version in versions)
+            {
+                <li data-legal-version="@version.Version">
+                    <a href="@version.FileUrl" download>@VixlyText.Format(T, "public.legal.terms_version", "version", version.Version)</a>
+                    @if ((version.EffectiveUtc ?? version.PublishedUtc) is { } from)
+                    {
+                        <span class="pub-hint">@VixlyText.Format(T, "public.legal.version_from", "date", from.UtcDateTime.ToString("D", CultureInfo.CurrentCulture))</span>
+                    }
+                    @if (version.Current)
+                    {
+                        <strong data-legal-current>@T["public.legal.version_current"]</strong>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    @if (_providers?.Value is { Length: > 0 } providers)
+    {
+        <h2>@T["public.legal.providers_title"]</h2>
+        <p class="pub-hint">@T["public.legal.providers_hint"]</p>
+        <ul class="pub-list" data-legal-providers>
+            @foreach (Vixly.Contracts.Platform.Legal.PlatformServiceProviderInfo provider in providers)
+            {
+                <li><strong>@provider.Name</strong> · @provider.Purpose <span class="pub-hint">@Country(provider.Country)</span></li>
+            }
+        </ul>
+    }
 </section>
 
 @code {
     private PlatformApiResult<Vixly.Contracts.Platform.Legal.PlatformLegalTermsInfo>? _result;
 
+    private PlatformApiResult<Vixly.Contracts.Platform.Legal.PlatformLegalVersionInfo[]>? _versions;
+
+    private PlatformApiResult<Vixly.Contracts.Platform.Legal.PlatformServiceProviderInfo[]>? _providers;
+
+    private static string Country(string code)
+    {
+        try
+        {
+            return new RegionInfo(code).DisplayName;
+        }
+        catch (ArgumentException)
+        {
+            return code;
+        }
+    }
+
     protected override async Task OnInitializedAsync()
     {
         _result = await Catalog.TermsAsync(CancellationToken.None);
+        _versions = await Catalog.TermsVersionsAsync(CancellationToken.None);
+        _providers = await Catalog.ServiceProvidersAsync(CancellationToken.None);
     }
 }

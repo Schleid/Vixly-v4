@@ -34,6 +34,8 @@ public static class OperationsWebSettings
         VixlySettingRule.Need("OperationsMail:SmtpHost", VixlySettingKind.Text, "The mail server.", configuration => !Set(configuration, "OperationsMail:PickupDirectory")),
         VixlySettingRule.Should("OperationsMail:Password", VixlySettingKind.Text, "The mail password (environment variable); without it every email fails.", configuration => Set(configuration, "OperationsMail:UserName")),
         VixlySettingRule.Should("OperationsMaps:TileUrl", VixlySettingKind.Url, "The map provider's tile address; route and customer maps are off without it."),
+        VixlySettingRule.Should("OperationsPush:FirebaseServiceAccount", VixlySettingKind.Secret, "The Firebase service account key (its JSON text, environment variable) for the driver app's push notifications; none are sent without it."),
+        VixlySettingRule.Should("OperationsMaps:GoogleApiKey", VixlySettingKind.Secret, "Google Maps Platform key (Geocoding and Routes APIs) that finds where addresses are and the driving times (environment variable); without it Order the route uses only places set by hand."),
     };
 
     private static bool Set(IConfiguration configuration, string key) => !string.IsNullOrWhiteSpace(configuration[key]);

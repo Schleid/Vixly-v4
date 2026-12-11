@@ -2627,4 +2627,22 @@
   <data name="ops.collections.kinds_invalid" xml:space="preserve">
     <value>The pieces by kind must add up to the number of pieces, at most ten kinds, each once.</value>
   </data>
+  <data name="ops.legal.signup_closed" xml:space="preserve">
+    <value>Sign-up opens soon. Please come back later or contact us.</value>
+  </data>
+  <data name="ui.driver.picked_up" xml:space="preserve">
+    <value>Picked up.</value>
+  </data>
+  <data name="ui.driver.pickup_next" xml:space="preserve">
+    <value>Your pickup is the driver’s next stop.</value>
+  </data>
+  <data name="ui.driver.minutes_away" xml:space="preserve">
+    <value>The driver is about {minutes} minutes away.</value>
+  </data>
+  <data name="ui.driver.pickup_title" xml:space="preserve">
+    <value>On the way for your pickup today</value>
+  </data>
+  <data name="ui.driver.pickup_track_title" xml:space="preserve">
+    <value>Pickup {number}</value>
+  </data>
 </root>

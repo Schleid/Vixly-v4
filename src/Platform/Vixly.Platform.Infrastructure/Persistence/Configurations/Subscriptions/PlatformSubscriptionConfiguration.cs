@@ -35,6 +35,9 @@ internal sealed class PlatformSubscriptionConfiguration : IEntityTypeConfigurati
         builder.HasOne<PlatformTenant>().WithMany().HasForeignKey(subscription => subscription.PlatformTenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PlatformPlan>().WithMany().HasForeignKey(subscription => subscription.PlatformPlanId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<PlatformPlanVersion>().WithMany().HasForeignKey(subscription => subscription.PlanVersionId).OnDelete(DeleteBehavior.Restrict);
+        // Owner, 2026-12-10: the version whose modules and limits apply when staff moved the company to it before renewal.
+        builder.HasOne<PlatformPlanVersion>().WithMany().HasForeignKey(subscription => subscription.ModulesVersionId).OnDelete(DeleteBehavior.Restrict);
+        builder.Ignore(subscription => subscription.EntitledVersionId);
         builder.Ignore(subscription => subscription.IsCurrent);
         builder.Ignore(subscription => subscription.ActiveDiscount);
         builder.Ignore(subscription => subscription.PendingDiscount);

@@ -1,5 +1,8 @@
 ﻿# Print helper (Vixly Print)
 
+> **Replaced (2026-12-10):** the driver app (`src/Operations/Vixly.DriverApp`, Vixly Driver) carries this printing as its *Printer* screen
+> (driver and customer apps design, A-4). This project is kept until the driver app is published, then removed.
+
 Slice 12E (owner H-6). A small phone app that only prints: it joins a warehouse with the one-time code of the Printers page
 and prints that phone's labels on the Bluetooth printer next to it. Scanning, receiving and delivering stay in the browser.
 
