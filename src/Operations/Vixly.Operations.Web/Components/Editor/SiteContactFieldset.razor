@@ -1,0 +1,65 @@
+﻿@*
+=========================================================
+FILE: SiteContactFieldset.razor
+
+PURPOSE:
+The company's general contact point on its website: one email and the opening hours by day (owner, 2026-11-19).
+
+RESPONSIBILITIES:
+- Render the email field and one row per day with up to two time ranges
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); day names come from the reader's language
+- Empty means not shown on the site: no fallback to the company profile email (owner, 2026-11-19)
+- A day left empty is closed; the Contact page says "Open now" or when it opens, in the company's time zone (Settings)
+- The phone numbers per country are the contacts under Locations
+=========================================================
+*@
+@using Vixly.Operations.Domain.Branding
+@inject IStringLocalizer<OperationsText> T
+
+<fieldset class="ops-site-fieldset ops-site-contact" id="contact">
+    <legend>@T["ui.editor.site.contact"]</legend>
+    <p class="ops-editor__hint">@T["ui.editor.site.contact_hint"]</p>
+    <label class="ops-site-field">
+        <span>@T["ui.editor.site.contact_email"]</span>
+        <input type="email" name="contactEmail" value="@Draft.ContactEmail" maxlength="@OperationsBrandSettings.ContactEmailMaxLength" autocomplete="off" />
+    </label>
+    <table class="ops-editor__table ops-site-hours">
+        <caption>@T["ui.editor.site.contact_hours"]</caption>
+        <thead>
+            <tr>
+                <th scope="col">@T["ui.editor.site.hours_day"]</th>
+                <th scope="col">@T["ui.editor.site.hours_first"]</th>
+                <th scope="col">@T["ui.editor.site.hours_second"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int day = 1; day <= OperationsOpeningWeek.Days; day++)
+            {
+                int row = day;
+                string name = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetDayName(OperationsOpeningWeek.DayOf(row));
+                <tr>
+                    <th scope="row">@name</th>
+                    @for (int range = 0; range < OperationsOpeningWeek.RangesPerDay; range++)
+                    {
+                        int slot = range;
+                        int index = ((row - 1) * OperationsOpeningWeek.RangesPerDay + slot) * 2;
+                        <td>
+                            <input type="time" name="hours@(index)" value="@Hours.Field(row, slot, true)" aria-label="@(name + " " + T["ui.editor.site.hours_from"])" />
+                            <span aria-hidden="true">–</span>
+                            <input type="time" name="hours@(index + 1)" value="@Hours.Field(row, slot, false)" aria-label="@(name + " " + T["ui.editor.site.hours_to"])" />
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="ops-editor__hint">@T["ui.editor.site.hours_hint"]</p>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public OperationsBrandSettings Draft { get; set; } = null!;
+
+    private OperationsOpeningWeek Hours => Draft.Hours;
+}

@@ -29,6 +29,8 @@ public abstract class PlatformPresenter<TState> : PresenterBase
 {
     private readonly PlatformUseCaseScope _scope;
 
+    private Task? _alone;
+
     protected PlatformPresenter(PlatformUseCaseScope scope, TState initialState, ILogger logger)
         : base(logger)
     {
@@ -42,6 +44,22 @@ public abstract class PlatformPresenter<TState> : PresenterBase
     {
         State = state ?? throw new ArgumentNullException(nameof(state));
         NotifyStateChanged();
+    }
+
+    // One question at a time on this presenter's database context (Control error 2026-12-02: two menu counts asked at once on
+    // navigation, "A second operation was started on this context instance"). A call made while the previous one runs waits
+    // for that one instead of starting a second query; its answer is the fresh one.
+    protected Task AloneAsync(Func<Task> work)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+
+        if (_alone is { IsCompleted: false } running)
+        {
+            return running;
+        }
+
+        _alone = work();
+        return _alone;
     }
 
     protected async Task<Error?> RunUseCaseAsync(

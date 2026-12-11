@@ -60,6 +60,17 @@ public static class PlatformSubscriptionErrors
         return Error.Create("platform.subscriptions.below_active_licences", ("active", active));
     }
 
+    // Plan and licences (owner, 2026-11-19): one change waiting for payment at a time.
+    public static Error ChangeAwaitingPayment { get; } =
+        Error.Create("platform.subscriptions.change_awaiting_payment");
+
+    // Owner, 2026-12-10: moving to the plan's newest version before renewal.
+    public static Error AlreadyNewestVersion { get; } =
+        Error.Create("platform.subscriptions.already_newest_version");
+
+    public static Error NewestVersionTakesAway { get; } =
+        Error.Create("platform.subscriptions.newest_version_takes_away");
+
     public static Error NothingToChange { get; } =
         Error.Create("platform.subscriptions.nothing_to_change");
 
@@ -109,4 +120,14 @@ public static class PlatformSubscriptionErrors
 
     public static Error OverrideClosed { get; } =
         Error.Create("platform.subscriptions.override_closed");
+
+    // Shipment cap (owner, 2026-10-29).
+    public static Error UsageMonthInvalid { get; } =
+        Error.Create("platform.subscriptions.usage_month_invalid");
+
+    public static Error UsageCountInvalid { get; } =
+        Error.Create("platform.subscriptions.usage_count_invalid");
+
+    public static Error UsageAlreadyCharged { get; } =
+        Error.Create("platform.subscriptions.usage_already_charged");
 }

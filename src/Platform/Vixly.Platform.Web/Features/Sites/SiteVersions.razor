@@ -1,0 +1,90 @@
+@*
+=========================================================
+FILE: SiteVersions.razor
+
+PURPOSE:
+The version each Vixly site runs, side by side (owner,
+2026-11-08: "sometime operations get deploy while control and
+public don't").
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the
+  presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until
+  the Frontend/UI team designs it
+- Asks the sites each time it opens; Refresh asks again
+- Asks after the page is on screen, so it never waits for a
+  site that is stopped or slow (owner, 2026-11-08)
+=========================================================
+*@
+@inherits PlatformPresenterComponent<SiteVersionsPresenter>
+@using Vixly.Platform.Application.Sites
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+@if (Presenter.State.Error is not null)
+{
+    <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+}
+else
+{
+    <div class="vx-versions-toolbar">
+        <div class="vx-versions-toolbar__meta">
+            @if (Presenter.State.Newest is { } newest)
+            {
+                <p class="vx-versions-newest">
+                    @Vixly.Shared.Localization.VixlyText.Format(T, "ui.versions.newest", "version", newest)
+                </p>
+            }
+        </div>
+        <div class="vx-versions-toolbar__actions">
+            <button type="button" class="vx-button vx-button--secondary" @onclick="Presenter.LoadAsync">@T["ui.versions.refresh"]</button>
+        </div>
+    </div>
+
+    <div class="vx-versions-card">
+        <VxDataTable Items="Presenter.State.Sites" IsLoading="@(!Presenter.State.Loaded)" Caption="@T["ui.versions.title"]">
+            <HeaderContent>
+                <th scope="col">@T["ui.versions.site"]</th>
+                <th scope="col">@T["ui.versions.version"]</th>
+                <th scope="col">@T["ui.versions.state"]</th>
+                <th scope="col">@T["ui.versions.address"]</th>
+            </HeaderContent>
+            <RowTemplate Context="site">
+                <td class="vx-versions-site">@T["ui.versions.site." + site.Key]</td>
+                <td>
+                    @if (site.Version is { } v)
+                    {
+                        <code class="vx-versions-code">@v</code>
+                    }
+                    else
+                    {
+                        <span class="vx-versions-dash">—</span>
+                    }
+                </td>
+                <td><VxStatusBadge Status="@Badge(site)" Text="@T[StateKey(site)]" /></td>
+                <td class="vx-versions-address">@(site.Address ?? T["ui.versions.this_site"].Value)</td>
+            </RowTemplate>
+        </VxDataTable>
+    </div>
+}
+
+@code {
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? Presenter.LoadAsync() : Task.CompletedTask;
+
+    private static string StateKey(PlatformSiteVersion site) => site.State switch
+    {
+        PlatformSiteVersionState.Known => site.Behind ? "ui.versions.state.behind" : "ui.versions.state.current",
+        PlatformSiteVersionState.NoVersion => "ui.versions.state.no_version",
+        PlatformSiteVersionState.NotSet => "ui.versions.state.not_set",
+        _ => "ui.versions.state.unreachable"
+    };
+
+    private static VxBadgeStatus Badge(PlatformSiteVersion site) => site.State switch
+    {
+        PlatformSiteVersionState.Known => site.Behind ? VxBadgeStatus.Warning : VxBadgeStatus.Success,
+        PlatformSiteVersionState.NoVersion => VxBadgeStatus.Warning,
+        PlatformSiteVersionState.NotSet => VxBadgeStatus.Info,
+        _ => VxBadgeStatus.Danger
+    };
+}

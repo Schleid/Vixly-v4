@@ -1,0 +1,104 @@
+﻿@*
+=========================================================
+FILE: PriceVersionFields.razor
+
+PURPOSE:
+The prices of a version of a price list: any number of bands, the item prices (ocean), the flat prices (ground), the fees, the day it starts
+and who clears customs (Slice 4B and 4C; rebuilt in three groups, owner 2026-11-06).
+
+RESPONSIBILITIES:
+- Prices: the bands of the version given (or one empty band from 0) and one empty row; "Add a band" (ops-bands.js) adds rows
+- Fees per shipment: minimum, service and consolidation fees; ground: a flat price per package and per shipment; ocean: one price per item type
+- When and customs: the effective day and the customs policy
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Bands: from (in the company's unit), flat, per unit, or base plus per unit above the start
+- The field names are the form's contract with OperationsChargesEndpoints: unchanged
+=========================================================
+*@
+<fieldset class="ops-prices__group">
+    <legend>@VixlyText.Format(T, "ui.charges.bands.caption", "unit", Unit)</legend>
+    <table class="ops-prices__band-table">
+        <thead><tr><th scope="col">@T["ui.charges.bands.from"] (@Unit)</th><th scope="col">@T["ui.charges.bands.kind"]</th><th scope="col">@T["ui.charges.bands.amount"] (@Currency)</th><th scope="col">@T["ui.charges.bands.base"] (@Currency)</th></tr></thead>
+        <tbody id="@_bandsId">
+            @for (int row = 0; row < Rows.Count + 1; row++)
+            {
+                OperationsRateBand? band = row < Rows.Count ? Rows[row] : null;
+                <tr data-band>
+                    <td><input name="band_from_@row" inputmode="decimal" value="@(band is null ? (row == 0 && Mode != OperationsTransportMode.Ground ? "0" : null) : OperationsChargeWords.Number(band.From))" aria-label="@T["ui.charges.bands.from"] @(row + 1)" /></td>
+                    <td>
+                        <select name="band_kind_@row" aria-label="@T["ui.charges.bands.kind"] @(row + 1)">
+                            @foreach (OperationsBandKind kind in Enum.GetValues<OperationsBandKind>())
+                            {
+                                <option value="@kind" selected="@(band?.Kind == kind)">@VixlyText.Format(T, "ui.charges.bands.kind." + kind, "unit", Unit)</option>
+                            }
+                        </select>
+                    </td>
+                    <td><input name="band_amount_@row" inputmode="decimal" value="@OperationsChargeWords.Number(band?.Amount)" aria-label="@T["ui.charges.bands.amount"] @(row + 1)" /></td>
+                    <td><input name="band_base_@row" inputmode="decimal" value="@OperationsChargeWords.Number(band?.Base)" aria-label="@T["ui.charges.bands.base"] @(row + 1)" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <div class="ops-prices__band-tools">
+        <button type="button" class="vx-button vx-button--secondary vx-button--sm" data-add-band="@_bandsId" hidden>@T["ui.charges.bands.add"]</button>
+        <p class="ops-editor__hint">@T[Mode == OperationsTransportMode.Ground ? "ui.charges.bands.hint_ground" : "ui.charges.bands.hint"]</p>
+    </div>
+</fieldset>
+@if (Mode == OperationsTransportMode.Ocean && ItemTypes.Count > 0)
+{
+    <fieldset class="ops-prices__group">
+        <legend>@VixlyText.Format(T, "ui.charges.items.legend", "currency", Currency)</legend>
+        <div class="ops-prices__grid">
+            @foreach (OperationsItemType type in ItemTypes)
+            {
+                <label class="ops-prices__field"><span>@type.Name</span><input name="item_@type.Id" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.PriceOf(type.Id))" /></label>
+            }
+        </div>
+    </fieldset>
+}
+<fieldset class="ops-prices__group">
+    <legend>@T["ui.prices.section.fees"]</legend>
+    <div class="ops-prices__grid">
+        @if (Mode == OperationsTransportMode.Ground)
+        {
+            <label class="ops-prices__field"><span>@T["ui.charges.flat.per_package"] (@Currency)</span><input name="per_package" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.PerPackage)" /></label>
+            <label class="ops-prices__field"><span>@T["ui.charges.flat.per_shipment"] (@Currency)</span><input name="per_shipment" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.PerShipment)" /></label>
+        }
+        <label class="ops-prices__field"><span>@T["ui.charges.card.minimum"] (@Currency)</span><input name="minimum" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.MinimumCharge)" /></label>
+        <label class="ops-prices__field"><span>@T["ui.charges.card.service_fee"] (@Currency)</span><input name="service_fee" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.ServiceFee)" /></label>
+        <label class="ops-prices__field"><span>@T["ui.charges.card.consolidation_fee"] (@Currency)</span><input name="consolidation_fee" inputmode="decimal" value="@OperationsChargeWords.Number(Version?.ConsolidationFee)" /></label>
+    </div>
+</fieldset>
+<fieldset class="ops-prices__group">
+    <legend>@T["ui.prices.section.when"]</legend>
+    <div class="ops-prices__grid">
+        <div class="ops-prices__field">
+            <label><span>@T["ui.charges.effective"]</span><input name="effective" type="date" /></label>
+            <p class="ops-editor__hint">@T["ui.charges.effective_hint"]</p>
+        </div>
+        <CustomsField T="T" Value="Customs" CssClass="ops-prices__field" />
+    </div>
+</fieldset>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter] public OperationsTransportMode Mode { get; set; }
+
+    [Parameter] public OperationsPriceVersion? Version { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsItemType> ItemTypes { get; set; } = Array.Empty<OperationsItemType>();
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+
+    [Parameter] public string Unit { get; set; } = string.Empty;
+
+    [Parameter] public OperationsCustomsPolicy Customs { get; set; }
+
+    // One table per form on the page: its own id for the "Add a band" button.
+    private readonly string _bandsId = "bands-" + Guid.NewGuid().ToString("N")[..12];
+
+    private IReadOnlyList<OperationsRateBand> Rows => Version?.Bands ?? Array.Empty<OperationsRateBand>();
+}

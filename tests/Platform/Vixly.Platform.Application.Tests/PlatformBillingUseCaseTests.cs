@@ -204,4 +204,57 @@ public sealed class PlatformBillingUseCaseTests
         Assert.NotNull(renewal.PastDueUtc);
         Assert.Equal(PlatformSubscriptionStatus.PastDue, subscription.Status);
     }
+
+    // Owner, 2026-11-19 (P-2, P-3): a company's change waits for its invoice.
+    private async Task<(PlatformSubscription Subscription, PlatformInvoice Invoice)> ChangeWaitingForPaymentAsync()
+    {
+        PlatformTenant tenant = _kit.Tenants.Tenant();
+        PlatformPlan plan = _kit.Plan(monthly: 10m);
+        PlatformSubscription subscription = _kit.Subscribe(tenant.Id, plan);
+        _billing.Profile = Profile();
+        PlatformBillingSettings settings = PlatformBillingSettings.Create(_kit.Now);
+        settings.Update(7, "INV", "CN", "RCT", PlatformPaperSize.A4, true, new Dictionary<Vixly.Shared.Kernel.Localization.LanguageCode, (string?, string?)>(), Guid.NewGuid(), _kit.Now);
+        _billing.Settings = settings;
+        PlatformSubscriptionQuote quote = subscription.Quote(plan, plan, PlatformSubscriptionTerm.Monthly, 5, 10, 3, _kit.Now);
+        subscription.Apply(quote, plan.Code, null, _kit.Now, payFirst: true);
+        PlatformInvoice invoice = await new PlatformInvoiceIssuer(Billing()).IssueAsync(
+            tenant, subscription.Id, PlatformInvoiceKind.Change, "change:1", "USD", null, null,
+            new[] { new PlatformInvoiceDraftLine(PlatformInvoiceLineKind.PlanPeriod, "ui.invoice_line.plan_period", new Dictionary<string, string>(), 1m, quote.ChargeNow) },
+            CancellationToken.None);
+
+        return (subscription, invoice);
+    }
+
+    [Fact]
+    public async Task PaidChangeInvoice_AppliesTheChangeTheCompanyAskedFor()
+    {
+        (PlatformSubscription subscription, PlatformInvoice invoice) = await ChangeWaitingForPaymentAsync();
+        Assert.Equal(3, subscription.Licences);
+
+        RecordPlatformPaymentResponse paid = await new RecordPlatformPaymentUseCase(Billing(), _kit.Subscriptions(), _kit.Tenants.Store).ExecuteAsync(
+            _kit.Staff(PlatformPermissions.BillingRecordPayments),
+            new RecordPlatformPaymentRequest { PlatformInvoiceId = invoice.Id, Amount = invoice.Total, Method = PlatformPaymentMethod.BankTransfer, ReceivedUtc = _kit.Now, Reference = "WIRE 2" },
+            CancellationToken.None);
+
+        Assert.True(paid.Succeeded, paid.Error?.Code);
+        Assert.Equal(5, subscription.Licences);
+        Assert.Null(subscription.PendingChange);
+        Assert.Contains(_kit.Store.Events, item => item.EventCode == PlatformSubscriptionEventCodes.Changed);
+    }
+
+    [Fact]
+    public async Task UnpaidChangeInvoice_LapsesTheChange_VoidsTheInvoice_AndLeavesTheSubscriptionAlone()
+    {
+        (PlatformSubscription subscription, PlatformInvoice invoice) = await ChangeWaitingForPaymentAsync();
+
+        _kit.Tenants.Clock.Advance(TimeSpan.FromDays(8));
+        await new PlatformBillingClock(Billing(), _kit.Subscriptions(), _kit.Tenants.Store).ProcessOverdueAsync(CancellationToken.None);
+
+        Assert.Null(subscription.PendingChange);
+        Assert.Equal(3, subscription.Licences);
+        Assert.Equal(PlatformInvoiceStatus.Void, invoice.Status);
+        Assert.Equal(PlatformSubscriptionStatus.Active, subscription.Status);
+        Assert.Contains(_kit.Store.Events, item => item.EventCode == PlatformSubscriptionEventCodes.PendingChangeLapsed);
+        Assert.Single(_billing.Documents, document => document.Kind == PlatformBillingDocumentKind.CreditNote);
+    }
 }

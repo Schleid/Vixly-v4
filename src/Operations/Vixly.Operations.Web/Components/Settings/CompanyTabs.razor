@@ -1,0 +1,48 @@
+﻿@*
+=========================================================
+FILE: CompanyTabs.razor
+
+PURPOSE:
+The tabs of the Company area: profile, billing with the plan and licences (owner, 2026-11-19), and Terms (owner, 2026-10-18).
+
+RESPONSIBILITIES:
+- Link the company pages and mark the current one
+- Show only the tabs the person's role allows (hidden as well as refused)
+
+IMPORTANT NOTES:
+- Billing is the company's own subscription bill, not customer invoicing; it holds the plan and the licences (Owner and Administrators)
+- People who may see devices but are not Owner or Administrator keep the Licences tab
+- Navigation never grants access; each page checks its own permission
+=========================================================
+*@
+@inherits Vixly.Operations.Web.Components.Editor.OperationsAllowedComponent
+@using Vixly.Operations.Domain.Access
+@inject IStringLocalizer<OperationsText> T
+
+<nav class="ops-editor__tabs" aria-label="@T["ui.editor.nav.company"]">
+    @if (Can(OperationsPermissions.CompanyView))
+    {
+        <a href="/staff/company" aria-current="@(Current == "profile" ? "page" : null)">@T["ui.company.tab.profile"]</a>
+    }
+    @if (Manager)
+    {
+        <a href="/staff/billing" aria-current="@(Current is "billing" or "licences" ? "page" : null)">@T["ui.editor.nav.billing"]</a>
+    }
+    <a href="/staff/legal" aria-current="@(Current == "legal" ? "page" : null)">@T["ui.editor.nav.legal"]</a>
+    @if (!Manager && Can(OperationsPermissions.DevicesView))
+    {
+        <a href="/staff/devices" aria-current="@(Current == "licences" ? "page" : null)">@T["ui.licences.title"]</a>
+    }
+    @* Owner, 2026-11-26: the company data export, for the Owner only. *@
+    @if (Allowance.IsOwner)
+    {
+        <a href="/staff/company/export" aria-current="@(Current == "export" ? "page" : null)">@T["ui.exports.title"]</a>
+    }
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Current { get; set; } = string.Empty;
+
+    // The Owner and Administrators: billing, plan and licences (design P-8).
+    private bool Manager => Allowance.IsOwner || Allowance.IsAdministrator;
+}

@@ -1,0 +1,53 @@
+﻿@*
+=========================================================
+FILE: DeliveryPickupsWaiting.razor
+
+PURPOSE:
+The door pickups waiting for a route, in the delivery desk's plan form (door pickup design 2026-12-01, section 4.6).
+
+RESPONSIBILITIES:
+- List each pickup with a checkbox (pickups), its number, date, area, pieces and goods
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- A route takes the pickups of its own date; the use case checks it
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+@if (Pickups.Count > 0)
+{
+    <h3 class="ops-section-title" id="pickups-title">@T["ui.delivery.pickups_waiting"]</h3>
+    <OperationsTableViewport Label="@T["ui.delivery.pickups_waiting"]">
+        <table class="ops-editor__table ops-table--compact" data-delivery-pickups>
+            <thead>
+                <tr>
+                    <th scope="col" class="ops-editor__select-cell"><span class="vx-visually-hidden">@T["ui.delivery.choose"]</span></th>
+                    <th scope="col" class="ops-editor__identity-cell">@T["ui.door_pickups.number"]</th>
+                    <th scope="col">@T["ui.door_pickups.date"]</th>
+                    <th scope="col">@T["ui.delivery.area"]</th>
+                    <th scope="col" class="ops-editor__number">@T["ui.door_pickups.pieces"]</th>
+                    <th scope="col">@T["ui.door_pickups.goods"]</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (OperationsPickupWaitingRow pickup in Pickups)
+                {
+                    <tr>
+                        <td class="ops-editor__select-cell"><input type="checkbox" name="pickups" value="@pickup.Id" aria-label="@pickup.Number" /></td>
+                        <td class="ops-editor__identity-cell ops-editor__code">@pickup.Number</td>
+                        <td>@pickup.PickupDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</td>
+                        <td>@pickup.PostalCode @pickup.City</td>
+                        <td class="ops-editor__number">@pickup.Pieces</td>
+                        <td>@pickup.Contents</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </OperationsTableViewport>
+    <p class="ops-editor__hint">@T["ui.delivery.pickups_hint"]</p>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<OperationsPickupWaitingRow> Pickups { get; set; } = Array.Empty<OperationsPickupWaitingRow>();
+}

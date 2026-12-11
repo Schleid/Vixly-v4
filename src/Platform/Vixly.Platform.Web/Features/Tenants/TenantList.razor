@@ -20,24 +20,21 @@ IMPORTANT NOTES:
 @inject NavigationManager Navigation
 
 <form class="vx-toolbar" role="search" @onsubmit="ApplyFilters">
-    <label for="tenant-search">@T["ui.tenants.search"]</label>
-    <input id="tenant-search" type="search" @bind="_search" maxlength="100" />
-    <label for="tenant-status">@T["ui.tenants.status"]</label>
+    <div class="vx-control-filter"><label for="tenant-search">@T["ui.tenants.search"]</label>
+    <input id="tenant-search" type="search" @bind="_search" maxlength="100" /></div>
+    <div class="vx-control-filter"><label for="tenant-status">@T["ui.tenants.status"]</label>
     <select id="tenant-status" @bind="_status">
         <option value="">@T["ui.tenants.status.all"]</option>
-        @foreach (PlatformTenantStatus status in Enum.GetValues<PlatformTenantStatus>())
+        @foreach (Vixly.Platform.Application.Queries.PlatformTenantStanding status in Vixly.Platform.Application.Queries.PlatformTenantStandings.All)
         {
-            <option value="@status">@T[PlatformDisplay.TenantStatusKey(status)]</option>
+            <option value="@status">@T[PlatformDisplay.StandingKey(status)]</option>
         }
-    </select>
-    <label for="tenant-tag">@T["ui.tenants.tag"]</label>
-    <input id="tenant-tag" @bind="_tag" maxlength="32" autocomplete="off" />
+    </select></div>
+    <div class="vx-control-filter"><label for="tenant-tag">@T["ui.tenants.tag"]</label>
+    <input id="tenant-tag" @bind="_tag" maxlength="32" autocomplete="off" /></div>
     <VxButton Type="submit">@T["ui.users.apply"]</VxButton>
-    @if (Presenter.State.CanCreate)
-    {
-        <a class="vx-button vx-button--primary" href="/tenants/new">@T["ui.tenants.new"]</a>
-    }
 </form>
+
 
 @if (Presenter.State.Error is not null)
 {
@@ -57,9 +54,9 @@ else
         </HeaderContent>
         <RowTemplate Context="tenant">
             <td><a href="/tenants/@tenant.PlatformTenantId">@tenant.DisplayName</a></td>
-            <td>@tenant.TenantCode</td>
+            <td class="vx-table__number">@tenant.TenantCode</td>
             <td>@PlatformDisplay.TenantAddress(tenant.Slug, Presenter.State.BaseDomain)</td>
-            <td><VxStatusBadge Status="@PlatformDisplay.TenantBadge(tenant.Status)" Text="@T[PlatformDisplay.TenantStatusKey(tenant.Status)]" /></td>
+            <td><VxStatusBadge Status="@PlatformDisplay.StandingBadge(tenant.Standing)" Text="@T[PlatformDisplay.StandingKey(tenant.Standing)]" /></td>
             <td>@PlatformDisplay.CountryName(T, tenant.CountryCode)</td>
             <td>
                 @(tenant.AccountManagerName ?? T["ui.common.none"].Value)
@@ -103,7 +100,9 @@ else
     {
         _search = Search;
         _tag = Tag;
-        PlatformTenantStatus? status = Enum.TryParse(Status, true, out PlatformTenantStatus parsed) ? parsed : null;
+        // Owner, 2026-11-26: the filter is on the company's standing; the old account-status links (?status=Active) keep working.
+        Vixly.Platform.Application.Queries.PlatformTenantStanding? status = Enum.TryParse(Status, true, out Vixly.Platform.Application.Queries.PlatformTenantStanding parsed)
+            && Enum.IsDefined(parsed) && !int.TryParse(Status, out _) ? parsed : null;
         _status = status?.ToString() ?? string.Empty;
 
         await Presenter.LoadAsync(Search, status, Tag, Page ?? 1);

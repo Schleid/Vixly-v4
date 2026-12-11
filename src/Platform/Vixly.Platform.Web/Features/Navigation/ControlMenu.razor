@@ -1,0 +1,27 @@
+﻿@*
+=========================================================
+FILE: ControlMenu.razor
+
+PURPOSE:
+Hands the signed-in person's rights to the menu items, home buttons and links inside it (owner, 2026-11-08).
+
+RESPONSIBILITIES:
+- Load the rights once and pass them down to every MenuGate
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter
+- Renders no markup of its own
+=========================================================
+*@
+@inherits PlatformPresenterComponent<ControlMenuPresenter>
+
+<CascadingValue Value="@Presenter.State.Access">
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+
+    protected override Task OnParametersSetAsync() => Presenter.LoadAsync();
+}

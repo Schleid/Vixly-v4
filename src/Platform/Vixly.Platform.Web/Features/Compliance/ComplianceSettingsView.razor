@@ -1,0 +1,61 @@
+﻿@*
+=========================================================
+FILE: ComplianceSettingsView.razor
+
+PURPOSE:
+The legal periods Control works with: notice of a new provider, answer to a data request, telling companies and authorities of an incident (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- The defaults are proposals for TechCrafters' lawyer; saving asks for the second factor
+=========================================================
+*@
+@inherits PlatformPresenterComponent<ComplianceSettingsPresenter>
+@using Vixly.Platform.Application.UseCases.Compliance.UpdatePlatformComplianceSettings
+@inject IStringLocalizer<PlatformText> T
+
+<ComplianceMessages DoneKey="@Presenter.State.DoneKey" Error="@Presenter.State.Error" />
+@if (Presenter.State.Loaded)
+{
+    <form class="vx-form" data-compliance-settings @onsubmit="SaveAsync">
+        <label for="period-provider">@T["ui.compliance.provider_notice_days"]</label>
+        <input id="period-provider" type="number" min="30" max="365" @bind="_provider" disabled="@(!Presenter.State.CanManage)" />
+        <label for="period-request">@T["ui.compliance.request_days"]</label>
+        <input id="period-request" type="number" min="1" max="365" @bind="_request" disabled="@(!Presenter.State.CanManage)" />
+        <label for="period-company">@T["ui.compliance.incident_company_hours"]</label>
+        <input id="period-company" type="number" min="1" max="720" @bind="_company" disabled="@(!Presenter.State.CanManage)" />
+        <label for="period-authority">@T["ui.compliance.incident_authority_days"]</label>
+        <input id="period-authority" type="number" min="1" max="365" @bind="_authority" disabled="@(!Presenter.State.CanManage)" />
+        @if (Presenter.State.CanManage)
+        {
+            <div class="vx-actions"><VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.compliance.save"]</VxButton></div>
+        }
+    </form>
+}
+@if (Presenter.State.StepUpPending)
+{
+    <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+}
+
+@code {
+    private int _provider;
+
+    private int _request;
+
+    private int _company;
+
+    private int _authority;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Presenter.LoadAsync();
+        (_provider, _request, _company, _authority) = (Presenter.State.ProviderNoticeDays, Presenter.State.DataRequestDays, Presenter.State.IncidentCompanyHours,
+            Presenter.State.IncidentAuthorityDays);
+    }
+
+    private Task SaveAsync() => Presenter.SaveAsync(new UpdatePlatformComplianceSettingsRequest
+    {
+        ProviderNoticeDays = _provider, DataRequestDays = _request, IncidentCompanyHours = _company, IncidentAuthorityDays = _authority
+    });
+}

@@ -1,0 +1,64 @@
+﻿@*
+=========================================================
+FILE: ClaimHistoryPanel.razor
+
+PURPOSE:
+A claim's history (Slice 5B step 2, design section 5): messages with the customer, internal notes, and every step.
+
+RESPONSIBILITIES:
+- Oldest first: who wrote (staff are named here, never to the customer), when, and what; steps in words
+- Write to the customer (on the customer's claim) or add an internal note
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Internal notes are never shown to the customer
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel" id="history">
+    <h2>@T["ui.claims.history"]</h2>
+    <ol class="ops-claim-history">
+        @foreach (OperationsClaimEntry entry in Claim.Entries)
+        {
+            <li data-kind="@entry.Kind">
+                <span class="ops-claim-history__when">@entry.Utc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)</span>
+                <span class="ops-claim-history__who"> · @(entry.FromCustomer ? T["ui.claims.the_customer"].Value : entry.UserId is { } user ? Case.People.GetValueOrDefault(user) : null)</span>
+                @if (entry.Kind == OperationsClaimEntryKind.Step)
+                {
+                    <span class="ops-claim-history__step"> · @T["ui.claims.entry." + entry.Text.Replace(':', '.')]</span>
+                }
+                else
+                {
+                    <span> · </span><span class="vx-badge @(entry.Kind == OperationsClaimEntryKind.Note ? "vx-badge--suspended" : "vx-badge--invited")">@T["ui.claims.entry_kind." + entry.Kind]</span>
+                    <span class="ops-claim-history__text">@entry.Text</span>
+                }
+            </li>
+        }
+    </ol>
+    @if (Claim.Status != OperationsClaimStatus.Closed)
+    {
+        <form method="post" action="/staff/claims/@Claim.Id/write" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <label class="ops-editor__form-span-full">
+                <span class="vx-visually-hidden">@T["ui.claims.write"]</span>
+                <textarea name="text" maxlength="@OperationsClaimLimits.TextMaxLength" rows="3" required aria-label="@T["ui.claims.write"]"></textarea>
+            </label>
+            <div class="ops-editor__form-actions">
+                @if (Claim.IsCustomerClaim)
+                {
+                    <button type="submit" name="message" value="true" class="vx-button vx-button--primary">@T["ui.claims.send_message"]</button>
+                }
+                <button type="submit" name="message" value="false" class="vx-button vx-button--secondary">@T["ui.claims.add_note"]</button>
+            </div>
+        </form>
+        <p class="ops-editor__hint">@T[Claim.IsCustomerClaim ? "ui.claims.write_hint" : "ui.claims.note_hint"]</p>
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+}

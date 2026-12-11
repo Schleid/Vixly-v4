@@ -63,6 +63,27 @@ public static class PlatformDisplay
         return "ui.tenants.status." + Snake(status.ToString());
     }
 
+    // Owner, 2026-11-26: the company's standing (account, then subscription), as the Tenants list and the company page show it.
+    public static string StandingKey(Vixly.Platform.Application.Queries.PlatformTenantStanding standing)
+    {
+        return "ui.tenants.standing." + Snake(standing.ToString());
+    }
+
+    public static VxBadgeStatus StandingBadge(Vixly.Platform.Application.Queries.PlatformTenantStanding standing)
+    {
+        return standing switch
+        {
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.Active => VxBadgeStatus.Active,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.Trialing => VxBadgeStatus.Info,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.PendingPayment or Vixly.Platform.Application.Queries.PlatformTenantStanding.PastDue => VxBadgeStatus.Warning,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.BlockedForNonPayment => VxBadgeStatus.Danger,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.Suspended => VxBadgeStatus.Suspended,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.SubscriptionEnded or Vixly.Platform.Application.Queries.PlatformTenantStanding.Deactivated => VxBadgeStatus.Deactivated,
+            Vixly.Platform.Application.Queries.PlatformTenantStanding.Banned => VxBadgeStatus.Locked,
+            _ => VxBadgeStatus.Invited
+        };
+    }
+
     public static VxBadgeStatus TenantBadge(PlatformTenantStatus status)
     {
         return status switch

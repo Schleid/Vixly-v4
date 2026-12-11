@@ -1,0 +1,136 @@
+﻿@*
+=========================================================
+FILE: EmailCatalogueView.razor
+
+PURPOSE:
+Every email and text message Vixly sends, with its wording in three languages and its review (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- The wording is read only: it lives in the released text files; placeholders show as written, for example {company}
+- Reviewing needs platform.compliance.manage and the second factor; the button is hidden without the right
+=========================================================
+*@
+@inherits PlatformPresenterComponent<EmailCataloguePresenter>
+@using Vixly.Platform.Application.Queries
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+@inject NavigationManager Navigation
+
+@if (Presenter.State.DoneKey is { } done)
+{
+    <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+}
+@if (Presenter.State.Error is not null)
+{
+    <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+}
+<form class="vx-toolbar" role="search" @onsubmit="Apply">
+    <label for="emails-search">@T["ui.legal.search"]</label>
+    <input id="emails-search" @bind="_search" maxlength="100" />
+    <label for="emails-app">@T["ui.email_catalogue.app"]</label>
+    <select id="emails-app" @bind="_app">
+        <option value="">@T["ui.email_catalogue.app.all"]</option>
+        <option value="control">@T["ui.email_catalogue.app.control"]</option>
+        <option value="operations">@T["ui.email_catalogue.app.operations"]</option>
+    </select>
+    <label for="emails-state">@T["ui.email_catalogue.state"]</label>
+    <select id="emails-state" @bind="_state">
+        <option value="">@T["ui.email_catalogue.state.all"]</option>
+        <option value="not_reviewed">@T["ui.email_catalogue.state.not_reviewed"]</option>
+        <option value="reviewed">@T["ui.email_catalogue.state.reviewed"]</option>
+        <option value="changed">@T["ui.email_catalogue.state.changed"]</option>
+    </select>
+    <VxButton Type="submit">@T["ui.users.apply"]</VxButton>
+</form>
+<p class="vx-hint">@(Presenter.State.Loaded ? VixlyText.Format(T, "ui.email_catalogue.count", "count", Presenter.State.Rows.Count) : T["ui.common.loading"].Value)</p>
+<div id="email-catalogue">
+    @foreach (PlatformEmailCatalogueRow row in Presenter.State.Rows)
+    {
+        <details class="vx-card" data-email="@(row.Email.App + ":" + row.Email.Key)" data-email-state="@StateOf(row)">
+            <summary>
+                <strong>@row.Email.Key</strong>
+                <span class="vx-hint"> · @T["ui.email_catalogue.app." + row.Email.App] · @T["ui.email_catalogue.channel." + row.Email.Channel] · @T["ui.email_catalogue.audience." + row.Email.Audience] · @T["ui.email_catalogue.server." + row.Email.Server]</span>
+                <VxStatusBadge Status="@Badge(row)" Text="@T["ui.email_catalogue.state." + StateOf(row)]" />
+            </summary>
+            @if (row.Review is { } review)
+            {
+                <p class="vx-hint">@VixlyText.Format(T, "ui.email_catalogue.reviewed_by", new Dictionary<string, object> { ["date"] = PlatformDisplay.Utc(T, review.ReviewedUtc), ["name"] = review.ReviewedByName ?? "-" })@(review.Note is { } note ? " · " + note : string.Empty)</p>
+            }
+            <VxDataTable Items="row.Email.Parts" IsLoading="false">
+                <HeaderContent>
+                    <th scope="col">@T["ui.email_catalogue.part"]</th>
+                    <th scope="col">@T["ui.legal.language.en"]</th>
+                    <th scope="col">@T["ui.legal.language.fr"]</th>
+                    <th scope="col">@T["ui.legal.language.es"]</th>
+                </HeaderContent>
+                <RowTemplate Context="part">
+                    <td class="vx-hint">@part.Key</td>
+                    <td style="white-space: pre-line">@part.English</td>
+                    <td style="white-space: pre-line">@part.French</td>
+                    <td style="white-space: pre-line">@part.Spanish</td>
+                </RowTemplate>
+            </VxDataTable>
+            @if (Presenter.State.CanReview)
+            {
+                <div class="vx-toolbar" data-email-review>
+                    <label for="@("note-" + row.Email.App + "-" + row.Email.Key)">@T["ui.email_catalogue.note"]</label>
+                    <input id="@("note-" + row.Email.App + "-" + row.Email.Key)" maxlength="500" value="@Note(row)" @onchange="change => SetNote(row, change.Value)" />
+                    <VxButton OnClick="() => Presenter.ReviewAsync(new EmailReviewDraft(row.Email.App, row.Email.Key, row.Email.Fingerprint, Note(row)))">@T["ui.email_catalogue.mark_reviewed"]</VxButton>
+                </div>
+            }
+        </details>
+    }
+</div>
+@if (Presenter.State.Pending is not null)
+{
+    <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+}
+
+@code {
+    private readonly Dictionary<string, string?> _notes = new(StringComparer.Ordinal);
+
+    private string _app = string.Empty;
+
+    private string _state = string.Empty;
+
+    private string? _search;
+
+    [Parameter]
+    public string? App { get; set; }
+
+    [Parameter]
+    public string? State { get; set; }
+
+    [Parameter]
+    public string? Search { get; set; }
+
+    protected override Task OnParametersSetAsync()
+    {
+        _app = App is "control" or "operations" ? App : string.Empty;
+        _state = State is "not_reviewed" or "reviewed" or "changed" ? State : string.Empty;
+        _search = Search;
+        return Presenter.LoadAsync(_app.Length == 0 ? null : _app, _state.Length == 0 ? null : _state, Search);
+    }
+
+    private string? Note(PlatformEmailCatalogueRow row) => _notes.GetValueOrDefault(row.Email.App + ":" + row.Email.Key);
+
+    private void SetNote(PlatformEmailCatalogueRow row, object? value) => _notes[row.Email.App + ":" + row.Email.Key] = value?.ToString();
+
+    private static string StateOf(PlatformEmailCatalogueRow row) => row.Review is null ? "not_reviewed" : row.ChangedSinceReview ? "changed" : "reviewed";
+
+    private static VxBadgeStatus Badge(PlatformEmailCatalogueRow row) => row.Review is null ? VxBadgeStatus.Info : row.ChangedSinceReview ? VxBadgeStatus.Warning : VxBadgeStatus.Success;
+
+    private void Apply()
+    {
+        Dictionary<string, string?> query = new()
+        {
+            ["app"] = _app.Length == 0 ? null : _app,
+            ["state"] = _state.Length == 0 ? null : _state,
+            ["search"] = string.IsNullOrWhiteSpace(_search) ? null : _search.Trim()
+        };
+
+        Navigation.NavigateTo(Microsoft.AspNetCore.WebUtilities.QueryHelpers.AddQueryString("/legal/emails", query.Where(pair => pair.Value is not null)));
+    }
+}

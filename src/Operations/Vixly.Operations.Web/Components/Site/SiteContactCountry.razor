@@ -1,0 +1,97 @@
+﻿@*
+=========================================================
+FILE: SiteContactCountry.razor
+
+PURPOSE:
+"Where are you?" on the Contact page: the countries as tabs, and the chosen country's numbers and places.
+
+RESPONSIBILITIES:
+- Show one tab per country, the chosen one marked
+- Show the chosen country's numbers (tap to call), WhatsApp and public locations with directions
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText and the tenant texts; values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); every value is HTML-encoded by Razor
+- Tabs are plain links (?country=), so the page works without script; the preview keeps ?preview=1
+- Countries A to Z by name in the page language
+=========================================================
+*@
+@using Vixly.Operations.Application.Site
+@inject IStringLocalizer<OperationsText> T
+
+@if (Contact.Country is { } country)
+{
+    <section class="site-section site-contact-country" id="call" aria-labelledby="where-title">
+        <h2 id="where-title">@T["site.contact.where_title"]</h2>
+        @if (Contact.Countries.Count > 1)
+        {
+            <p class="site-contact-country__hint">@T["site.contact.where_hint"]</p>
+            <nav class="site-contact-tabs" aria-label="@T["site.contact.choose"]">
+                @foreach (string tab in Contact.Countries)
+                {
+                    <a href="@Link(tab)" aria-current="@(tab == country ? "true" : null)"><CountryFlag Code="@tab" /> @OperationsCountries.Name(T, tab)</a>
+                }
+            </nav>
+        }
+        <div class="site-contact-country__panel">
+            <h3><CountryFlag Code="@country" /> @OperationsCountries.Name(T, country)</h3>
+            <div class="site-contact-country__grid">
+                <div class="site-contact-country__numbers">
+                    <h4>@T["site.contact.numbers"]</h4>
+                    @if (Contacts.Count == 0)
+                    {
+                        <p>@T["site.contact.no_numbers"]</p>
+                    }
+                    @foreach (OperationsPublicContact contact in Contacts)
+                    {
+                        <div class="site-contact-line">
+                            @if (contact.Label is not null) { <p class="site-contact-line__label">@contact.Label</p> }
+                            <ul class="site-phones site-phones--chips" aria-label="@T["site.contacts.call"]">
+                                @foreach (string phone in contact.Phones)
+                                {
+                                    <li><a class="site-phone-chip" href="tel:@phone"><SiteContactIcon Name="phone" Size="14" /> <span>@OperationsPhoneDisplay.Format(phone)</span></a></li>
+                                }
+                            </ul>
+                            @if (contact.WhatsApp is not null)
+                            {
+                                <a class="site-whatsapp-chip" href="https://wa.me/@contact.WhatsApp.TrimStart('+')" rel="noopener noreferrer" target="_blank"><SiteContactIcon Name="whatsapp" Size="14" /> <span>@T["site.contacts.whatsapp"]</span></a>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (Places.Count > 0)
+                {
+                    <div class="site-contact-country__places">
+                        <h4>@T["site.contact.places"]</h4>
+                        <ul class="site-contact-places">
+                            @foreach (OperationsPublicLocation location in Places)
+                            {
+                                <li class="site-contact-place">
+                                    <p class="site-contact-place__name"><SiteContactIcon Name="pin" Size="16" /> <strong>@location.Name</strong></p>
+                                    <address>@location.Line1@if (location.Line2 is not null) { <br />@location.Line2 }<br />@location.City@(location.Region is null ? null : ", " + location.Region) @location.PostalCode</address>
+                                    @if (location.OpeningHours is not null) { <p>@location.OpeningHours</p> }
+                                    <p><a href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(Query(location))" rel="noopener noreferrer" target="_blank">@T["site.locations.directions"]</a></p>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsSitePage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsSiteContact Contact { get; set; } = null!;
+
+    private IReadOnlyList<OperationsPublicContact> Contacts => Page.Site.Contacts.Where(item => item.CountryCode == Contact.Country && (item.Phones.Count > 0 || item.WhatsApp is not null)).ToList();
+
+    private IReadOnlyList<OperationsPublicLocation> Places => Page.Site.Locations.Where(item => item.CountryCode == Contact.Country).ToList();
+
+    private string Link(string code) => Page.Home + "/contact?country=" + code.ToLowerInvariant() + (Page.Site.IsPreview ? "&preview=1" : null) + "#call";
+
+    private static string Query(OperationsPublicLocation location) =>
+        string.Join(", ", new[] { location.Line1, location.City, location.Region, location.PostalCode, location.CountryCode }.Where(part => !string.IsNullOrWhiteSpace(part)));
+}

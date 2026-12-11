@@ -1,0 +1,136 @@
+﻿@*
+=========================================================
+FILE: UsageAlertSettingsPanel.razor
+
+PURPOSE:
+The trial emails' settings, on Settings → Trial emails since 2026-12-10 (usage counts, owner 2026-12-09): each email on or off, the thresholds and the weekly summary's time.
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; this file holds markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Shown only to holders of platform.usage.configure; the use cases refuse as well
+=========================================================
+*@
+@inherits PlatformPresenterComponent<UsageAlertSettingsPresenter>
+@using Vixly.Platform.Domain.Usage
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+<section class="vx-control-panel" data-usage-alerts>
+    <h2>@T["ui.usage_alerts.title"]</h2>
+    <p class="vx-hint">@T["ui.usage_alerts.intro"]</p>
+    @if (Presenter.State.DoneKey is { } done)
+    {
+        <VxMessage Type="VxMessageType.Success">@T[done]</VxMessage>
+    }
+    @if (Presenter.State.Error is not null)
+    {
+        <VxMessage Type="VxMessageType.Error">@Errors.Describe(Presenter.State.Error)</VxMessage>
+    }
+    @if (Presenter.State.Settings is not null)
+    {
+        <form class="vx-form vx-usage-alerts-form" @onsubmit="SaveAsync">
+            <div class="vx-usage-alerts-grid">
+                <div class="vx-usage-alert-rule vx-usage-alert-rule--wide">
+                    <div class="vx-toggle-box">
+                        <input id="usage-alerts-weekly" type="checkbox" @bind="_input.WeeklySummaryOn" />
+                        <label for="usage-alerts-weekly" class="vx-toggle-box__label">@T["ui.usage_alerts.weekly"]</label>
+                    </div>
+                    <div class="vx-usage-alert-rule__fields vx-usage-alert-rule__fields--duo">
+                        <div class="vx-usage-alert-field">
+                            <label for="usage-alerts-hour">@T["ui.usage_alerts.hour"]</label>
+                            <input id="usage-alerts-hour" type="number" min="0" max="23" @bind="_input.SummaryHour" />
+                        </div>
+                        <div class="vx-usage-alert-field">
+                            <label for="usage-alerts-zone">@T["ui.usage_alerts.time_zone"]</label>
+                            <input id="usage-alerts-zone" maxlength="64" @bind="_input.SummaryTimeZone" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vx-usage-alert-rule">
+                    <div class="vx-toggle-box">
+                        <input id="usage-alerts-cold" type="checkbox" @bind="_input.GoingColdOn" />
+                        <label for="usage-alerts-cold" class="vx-toggle-box__label">@T["ui.usage_alerts.going_cold"]</label>
+                    </div>
+                    <div class="vx-usage-alert-rule__fields">
+                        <div class="vx-usage-alert-field">
+                            <label for="usage-alerts-cold-days">@T["ui.usage_alerts.going_cold_days"]</label>
+                            <input id="usage-alerts-cold-days" type="number" min="@PlatformUsageSettings.DaysMin" max="@PlatformUsageSettings.DaysMax" @bind="_input.GoingColdDays" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vx-usage-alert-rule">
+                    <div class="vx-toggle-box">
+                        <input id="usage-alerts-ending" type="checkbox" @bind="_input.EndingSoonOn" />
+                        <label for="usage-alerts-ending" class="vx-toggle-box__label">@T["ui.usage_alerts.ending_soon"]</label>
+                    </div>
+                    <div class="vx-usage-alert-rule__fields">
+                        <div class="vx-usage-alert-field">
+                            <label for="usage-alerts-ending-days">@T["ui.usage_alerts.ending_soon_days"]</label>
+                            <input id="usage-alerts-ending-days" type="number" min="@PlatformUsageSettings.DaysMin" max="@PlatformUsageSettings.DaysMax" @bind="_input.EndingSoonDays" />
+                        </div>
+                    </div>
+                </div>
+
+                <div class="vx-usage-alert-rule">
+                    <div class="vx-toggle-box">
+                        <input id="usage-alerts-taking-off" type="checkbox" @bind="_input.TakingOffOn" />
+                        <label for="usage-alerts-taking-off" class="vx-toggle-box__label">@T["ui.usage_alerts.taking_off"]</label>
+                    </div>
+                    <div class="vx-usage-alert-rule__fields">
+                        <div class="vx-usage-alert-field">
+                            <label for="usage-alerts-customers">@T["ui.usage_alerts.taking_off_customers"]</label>
+                            <input id="usage-alerts-customers" type="number" min="@PlatformUsageSettings.CustomersMin" max="@PlatformUsageSettings.CustomersMax" @bind="_input.TakingOffCustomers" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="vx-actions">
+                <VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.usage_alerts.save"]</VxButton>
+            </div>
+        </form>
+    }
+</section>
+
+@code {
+    private readonly UsageAlertSettingsInput _input = new();
+
+    private int _seen = -1;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Presenter.State.Loaded)
+        {
+            await Presenter.LoadAsync();
+            Sync();
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        await Presenter.SaveAsync(_input);
+        Sync();
+    }
+
+    private void Sync()
+    {
+        if (Presenter.State.Settings is not { } settings || _seen == Presenter.State.Version)
+        {
+            return;
+        }
+
+        _seen = Presenter.State.Version;
+        _input.WeeklySummaryOn = settings.WeeklySummaryOn;
+        _input.GoingColdOn = settings.GoingColdOn;
+        _input.GoingColdDays = settings.GoingColdDays;
+        _input.EndingSoonOn = settings.EndingSoonOn;
+        _input.EndingSoonDays = settings.EndingSoonDays;
+        _input.TakingOffOn = settings.TakingOffOn;
+        _input.TakingOffCustomers = settings.TakingOffCustomers;
+        _input.SummaryTimeZone = settings.SummaryTimeZone;
+        _input.SummaryHour = settings.SummaryHour;
+    }
+}

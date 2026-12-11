@@ -1,0 +1,59 @@
+﻿@*
+=========================================================
+FILE: InsuranceProductsPanel.razor
+
+PURPOSE:
+The insurance products a company sells for one transport mode (Slice 5D: "insurance A for 10 dollars, insurance B for 15, which one do you want?").
+
+RESPONSIBILITIES:
+- List the mode's products in their order, each with its price rule and whether it is in use, opened to change it
+- Add a product
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Each product's form is InsurancePlanForm
+=========================================================
+*@
+<section class="ops-editor__panel ops-prices-section" aria-labelledby="insurance-title">
+    <div class="ops-prices-section__head">
+        <h2 id="insurance-title">@T["ui.charges.insurance.title." + Mode]</h2>
+        @if (Products.Count > 0) { <span class="ops-section-count">@Products.Count</span> }
+    </div>
+    <p class="ops-editor__hint ops-prices-section__intro">@T["ui.charges.insurance.intro"]</p>
+    @foreach (OperationsInsurancePlan product in Products)
+    {
+        OperationsInsuranceVersion? terms = product.TermsAt(UtcNow) ?? product.Versions.FirstOrDefault();
+        <details class="ops-prices__list" data-active="@product.IsActive">
+            <summary>
+                <span class="ops-prices__service"><strong>@product.Name</strong></span>
+                <span class="ops-prices__route">@(terms is null ? "—" : OperationsInsuranceWords.Rule(T, terms, Currency))</span>
+                <span class="ops-prices__first">
+                    <span class="vx-badge @(product.IsActive ? "vx-badge--active" : "vx-badge--suspended")">@(product.IsActive ? T["ui.charges.in_use"] : T["ui.charges.not_in_use"])</span>
+                </span>
+            </summary>
+            <div class="ops-prices__body ops-prices__body--insurance">
+                <InsurancePlanForm T="T" Mode="Mode" Plan="product" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
+            </div>
+        </details>
+    }
+    <details class="ops-prices__list ops-prices__add" open="@(Products.Count == 0)">
+        <summary><span class="ops-prices__service">@T["ui.charges.insurance.add"]</span></summary>
+        <div class="ops-prices__body ops-prices__body--insurance">
+            <InsurancePlanForm T="T" Mode="Mode" Plan="null" UtcNow="UtcNow" Currency="@Currency" Unit="@Unit" />
+        </div>
+    </details>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter] public OperationsTransportMode Mode { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsInsurancePlan> Products { get; set; } = Array.Empty<OperationsInsurancePlan>();
+
+    [Parameter] public DateTimeOffset UtcNow { get; set; }
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+
+    [Parameter] public string Unit { get; set; } = string.Empty;
+}

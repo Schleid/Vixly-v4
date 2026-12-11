@@ -54,7 +54,7 @@ IMPORTANT NOTES:
             </td>
             <td>@BillingDisplay.Money(credit.Amount, Invoice.CurrencyCode)</td>
             <td>@T[BillingDisplay.CreditStatusKey(credit.Status)]</td>
-            <td>@credit.Reason</td>
+            <td>@(Vixly.Platform.Domain.Billing.PlatformInvoice.IsSystemReason(credit.Reason) ? T[credit.Reason!].Value : credit.Reason)</td>
             <td>@credit.RequestedByName <span class="vx-hint">@PlatformDisplay.Utc(T, credit.RequestedUtc)</span></td>
             <td>@credit.DecidedByName <span class="vx-hint">@credit.DecisionReason</span></td>
             <td>

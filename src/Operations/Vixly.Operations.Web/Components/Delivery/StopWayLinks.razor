@@ -1,0 +1,36 @@
+﻿@*
+=========================================================
+FILE: StopWayLinks.razor
+
+PURPOSE:
+How the driver gets to a stop (driver and customer apps design 2026-12-10, sections 4.1 and 4.3).
+
+RESPONSIBILITIES:
+- Navigate: open the stop in Google Maps, Waze or Apple Maps
+- Say when the stop is not on the map yet; link to placing it by hand for those allowed
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Shown while the stop is still to do
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+@if (Stop.Status == OperationsStopStatus.Pending)
+{
+    <p class="ops-delivery__way">
+        <a class="vx-button vx-button--secondary" href="@OperationsWayLinks.Google(Stop)" target="_blank" rel="noopener noreferrer">@T["ui.delivery.navigate"]</a>
+        <a href="@OperationsWayLinks.Waze(Stop)" target="_blank" rel="noopener noreferrer">@T["ui.delivery.navigate_waze"]</a>
+        · <a href="@OperationsWayLinks.Apple(Stop)" target="_blank" rel="noopener noreferrer">@T["ui.delivery.navigate_apple"]</a>
+        @if (!Stop.Located) { <span class="ops-editor__status" data-status="unlocated"> @T["ui.delivery.not_located"]</span> }
+        @if (CanPlace) { <span> · </span><a href="/staff/delivery/routes/@RouteId/stops/@Stop.Id/place">@T["ui.delivery.place_on_map"]</a> }
+    </p>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid RouteId { get; set; }
+
+    [Parameter, EditorRequired] public OperationsDeliveryStopRow Stop { get; set; } = default!;
+
+    [Parameter] public bool CanPlace { get; set; }
+}

@@ -54,5 +54,10 @@ public sealed record StartPlatformRegistrationBody
 
     public string PrivacyVersion { get; init; } = string.Empty;
 
+    // The registrant's browser (owner, 2026-12-03), kept with the Terms acceptance.
+    public string? ConsentUserAgent { get; init; }
+
     public string? BotToken { get; init; }
+
+    public string? OfferToken { get; init; }
 }

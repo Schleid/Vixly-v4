@@ -1,0 +1,69 @@
+﻿@*
+=========================================================
+FILE: ClaimsPage.razor
+
+PURPOSE:
+The customer's claims, the newest first (claims step 3, owner 2026-11-08).
+
+RESPONSIBILITIES:
+- List each claim with its number, shipment, kind and step
+- Say how to open one: from the shipment, when the company allows it
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- Placeholder look: Frontend/UI designs the final experience
+=========================================================
+*@
+@using Vixly.Contracts.Operations.Claims
+@using Vixly.Contracts.Operations.Customers
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.claims.title"]" SignedIn="true" Error="@Error" ReturnHere="/customer/claims">
+    @if (Claims is { } claims)
+    {
+        @if (claims.MayOpen)
+        {
+            <p class="customer-portal__hint">@T["ui.claims.how_to_open"] <a href="/customer/packages">@T["ui.nav.packages"]</a></p>
+        }
+        @if (claims.Claims.Count == 0)
+        {
+            <p class="customer-portal__hint">@T["ui.claims.none"]</p>
+        }
+        else
+        {
+            <CustomerTableViewport Label="@T["ui.claims.title"]">
+                <table class="customer-portal__table">
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["ui.claims.number"]</th>
+                            <th scope="col">@T["ui.claims.opened"]</th>
+                            <th scope="col">@T["ui.claims.shipment"]</th>
+                            <th scope="col">@T["ui.claims.kind"]</th>
+                            <th scope="col">@T["ui.claims.status"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (CustomerClaimSummaryDto claim in claims.Claims)
+                        {
+                            <tr>
+                                <td><a href="/customer/claims/@claim.ClaimId">@claim.Number</a></td>
+                                <td>@claim.OpenedUtc.ToString("yyyy-MM-dd")</td>
+                                <td>@claim.Shipment</td>
+                                <td>@T["ui.claims.kind." + claim.Kind]</td>
+                                <td><span class="customer-claim-status" data-status="@claim.Status">@T["ui.claims.status." + claim.Status]</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </CustomerTableViewport>
+        }
+    }
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter] public CustomerClaimsDto? Claims { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+}

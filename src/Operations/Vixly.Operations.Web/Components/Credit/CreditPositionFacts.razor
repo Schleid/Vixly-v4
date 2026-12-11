@@ -1,0 +1,63 @@
+@*
+=========================================================
+FILE: CreditPositionFacts.razor
+
+PURPOSE:
+Where a credit account stands (Slice 5F step 2b, K-5): owed, awaiting approval, available, overdue and by age.
+
+RESPONSIBILITIES:
+- Show the figures of a position
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+<div class="ops-credit-position">
+    <dl class="ops-credit-position__kpis">
+        <div class="ops-credit-kpi ops-credit-kpi--owed @(Position.Owed > 0m ? "ops-credit-kpi--has-owed" : null)">
+            <dt class="ops-credit-kpi__label">@T["ui.credit.owed"]</dt>
+            <dd class="ops-credit-kpi__value" data-owed>@OperationsInvoiceWords.Money(Position.Owed, CurrencyCode)</dd>
+        </div>
+        <div class="ops-credit-kpi ops-credit-kpi--available @(Position.Available > 0m ? "ops-credit-kpi--has-available" : null)">
+            <dt class="ops-credit-kpi__label">@T["ui.credit.available"]</dt>
+            <dd class="ops-credit-kpi__value" data-available>@OperationsInvoiceWords.Money(Position.Available, CurrencyCode)</dd>
+        </div>
+        <div class="ops-credit-kpi ops-credit-kpi--overdue @(Position.Overdue > 0m ? "ops-credit-kpi--has-overdue" : null)">
+            <dt class="ops-credit-kpi__label">@T["ui.credit.overdue"]</dt>
+            <dd class="ops-credit-kpi__value" data-overdue="@(Position.Overdue > 0m)">@OperationsInvoiceWords.Money(Position.Overdue, CurrencyCode)</dd>
+        </div>
+        @if (Position.Awaiting > 0m)
+        {
+            <div class="ops-credit-kpi ops-credit-kpi--awaiting">
+                <dt class="ops-credit-kpi__label">@T["ui.credit.awaiting"]</dt>
+                <dd class="ops-credit-kpi__value">@OperationsInvoiceWords.Money(Position.Awaiting, CurrencyCode)</dd>
+            </div>
+        }
+    </dl>
+    @if (ShowAges && Position.Ages.Count > 0)
+    {
+        <div class="ops-credit-aging">
+            <dl class="ops-credit-aging__grid">
+                @for (int age = 0; age < Position.Ages.Count; age++)
+                {
+                    bool isAgedOverdue = age > 0;
+                    bool hasAmount = Position.Ages[age] > 0m;
+                    <div class="ops-credit-aging__cell @(isAgedOverdue && hasAmount ? "ops-credit-aging__cell--overdue" : null)" data-age="@age">
+                        <dt class="ops-credit-aging__label">@T["ui.statement.age." + age]</dt>
+                        <dd class="ops-credit-aging__value">@OperationsInvoiceWords.Money(Position.Ages[age], CurrencyCode)</dd>
+                    </div>
+                }
+            </dl>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsCreditPosition Position { get; set; } = null!;
+
+    [Parameter] public string CurrencyCode { get; set; } = string.Empty;
+
+    [Parameter] public bool ShowAges { get; set; }
+}

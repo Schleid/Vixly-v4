@@ -1,0 +1,20 @@
+﻿@*
+=========================================================
+FILE: ServiceProvidersPage.razor
+
+PURPOSE:
+The legal workspace: ui.compliance.providers_title (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/legal/providers"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.compliance.providers_title"]</PageTitle>
+<h1>@T["ui.compliance.providers_title"]</h1>
+<p class="vx-hint">@T["ui.compliance.providers_lead"]</p>
+<ServiceProvidersView />

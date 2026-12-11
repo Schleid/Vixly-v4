@@ -1,0 +1,82 @@
+﻿@*
+=========================================================
+FILE: DeliveryStopPlacePage.razor
+
+PURPOSE:
+Put a stop on the map by hand (driver and customer apps design 2026-12-10, section 4.1).
+
+RESPONSIBILITIES:
+- Show the stop's address and where it is now on the map, if anywhere
+- Take the new place: a click on the map, the phone's own place at the door, or the two numbers typed
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Works without the map: the latitude and longitude fields are the form; ops-stop-place.js fills them
+- The place is kept for the address, so later routes to it use it too
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-delivery.css")" />
+
+<EditorShell Title="@VixlyText.Format(T, "ui.delivery.place_title", "number", Number)" Company="@Company" Section="@(Planner ? "delivery" : "drive")" Error="@Error" Info="@Info">
+    <form method="post" action="/staff/delivery/routes/@RouteId/stops/@StopId/place" class="ops-editor__panel ops-stop-place-form" aria-labelledby="place-title" data-stop-place>
+        <AntiforgeryToken />
+        <div class="ops-record-header ops-route-header">
+            <div class="ops-record-header__identity">
+                <span class="ops-record-header__back"><a class="vx-button vx-button--secondary" href="/staff/delivery/routes/@RouteId#stop-@StopId.ToString("N")">← @T["ui.delivery.back_route"]</a></span>
+                <h2 id="place-title" class="ops-route-number">@Number</h2>
+            </div>
+        </div>
+        <p class="ops-stop-place-address">@AddressLine</p>
+        <p class="ops-editor__hint">@T["ui.delivery.place_hint"]</p>
+        @if (MapAttribution is not null)
+        {
+            <link rel="stylesheet" href="@AssetUrl.Url("/lib/leaflet/leaflet.css")" />
+            <div class="ops-route-map" data-place-map data-attribution="@MapAttribution" style="height: 360px;"></div>
+        }
+        <div class="ops-form-grid ops-form-grid--2col">
+            <label class="ops-field">
+                <span class="ops-label-text">@T["ui.delivery.latitude"]</span>
+                <input name="latitude" type="number" step="0.000001" min="-90" max="90" class="ops-field__control" value="@Text(Latitude)" required data-place-lat />
+            </label>
+            <label class="ops-field">
+                <span class="ops-label-text">@T["ui.delivery.longitude"]</span>
+                <input name="longitude" type="number" step="0.000001" min="-180" max="180" class="ops-field__control" value="@Text(Longitude)" required data-place-lng />
+            </label>
+        </div>
+        <p class="ops-editor__actions">
+            <button type="button" class="vx-button vx-button--secondary" data-place-here data-failed="@T["ui.delivery.place_here_failed"]" hidden>@T["ui.delivery.place_here"]</button>
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.delivery.place_save"]</button>
+        </p>
+        <p class="ops-editor__hint" data-place-status></p>
+    </form>
+    @if (MapAttribution is not null) { <script src="@AssetUrl.Url("/lib/leaflet/leaflet.js")" defer></script> }
+    <script src="@AssetUrl.Url("/js/ops-stop-place.js")" defer></script>
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public string? MapAttribution { get; set; }
+
+    [Parameter] public Guid RouteId { get; set; }
+
+    [Parameter] public Guid StopId { get; set; }
+
+    [Parameter] public string Number { get; set; } = string.Empty;
+
+    [Parameter] public string AddressLine { get; set; } = string.Empty;
+
+    [Parameter] public decimal? Latitude { get; set; }
+
+    [Parameter] public decimal? Longitude { get; set; }
+
+    [Parameter] public bool Planner { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private static string? Text(decimal? value) => value?.ToString("0.######", CultureInfo.InvariantCulture);
+}

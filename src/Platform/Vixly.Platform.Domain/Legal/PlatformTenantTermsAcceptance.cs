@@ -92,7 +92,8 @@ public sealed class PlatformTenantTermsAcceptance : AuditableEntity
         };
     }
 
-    public static PlatformTenantTermsAcceptance AtRegistration(Guid tenantId, PlatformLegalDocument terms, PlatformLegalDocumentFile file, Guid registrationId, string? ownerName, string? clientIp, DateTimeOffset acceptedUtc, DateTimeOffset utcNow)
+    public static PlatformTenantTermsAcceptance AtRegistration(Guid tenantId, PlatformLegalDocument terms, PlatformLegalDocumentFile file, Guid registrationId, string? ownerName, string? clientIp, DateTimeOffset acceptedUtc, DateTimeOffset utcNow,
+        string? userAgent = null)
     {
         Check(terms, file);
 
@@ -101,7 +102,8 @@ public sealed class PlatformTenantTermsAcceptance : AuditableEntity
             PlatformTenantRegistrationId = registrationId,
             ActorName = Text(ownerName, PlatformLegalLimits.ActorNameMaxLength),
             ActorRole = PlatformLegalLimits.OwnerRole,
-            ClientIp = Text(clientIp, PlatformLegalLimits.IpAddressMaxLength)
+            ClientIp = Text(clientIp, PlatformLegalLimits.IpAddressMaxLength),
+            UserAgent = Text(userAgent, PlatformLegalLimits.UserAgentMaxLength)
         };
     }
 

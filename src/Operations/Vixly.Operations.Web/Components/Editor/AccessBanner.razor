@@ -1,0 +1,70 @@
+﻿@*
+=========================================================
+FILE: AccessBanner.razor
+
+PURPOSE:
+The notice of a read-only company or Terms to accept, shown on every staff page.
+
+RESPONSIBILITIES:
+- Render the notice of a read-only company or Terms to accept, shown on every staff page
+- Unpaid invoice (owner, 2026-11-08): say so, since when, and from when only paying is left; the link to billing, or who can pay
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); values come from the endpoint
+- Tenant surface: shows the tenant name, never "Vixly" (ADR-0012 W-1)
+- The link to accept the Terms is for the Owner only, the link to billing for the Owner and administrators: others see the notice alone (owner, 2026-10-18)
+- Placeholder look: Frontend/UI designs the final experience
+- The dates come from Platform's plan answer (kept 5 minutes); without them the reason shows alone. Dates in the company's time zone
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+@inject IHttpContextAccessor Http
+@inject Vixly.Operations.Application.Ports.IOperationsPlanFeatures Plans
+@inherits OperationsAllowedComponent
+
+@if (Host is { } host)
+{
+    @if (host.Access is OperationsTenantAccess.ReadOnly or OperationsTenantAccess.PaymentRequired or OperationsTenantAccess.None)
+    {
+        string reason = Reason(host);
+        bool unpaid = reason is "read_only" or "payment_required";
+        <p class="ops-editor__alert" role="status">@if (reason == "read_only" && _since is { } since) { @VixlyText.Format(T, "ui.access.read_only_since", "date", Day(since, host)) } else { @T["ui.access." + reason] } @if (reason == "read_only" && _paymentFrom is { } from) { @(" ")@VixlyText.Format(T, "ui.access.payment_required_from", "date", Day(from, host)) } @if (host.Legal == "overdue" && Allowance.IsOwner) { <a href="/staff/legal">@T["ui.access.legal_link"]</a> } @if (unpaid && (Allowance.IsOwner || Allowance.IsAdministrator)) { <a href="/staff/billing">@T["ui.access.billing_link"]</a> } else if (unpaid) { @T["ui.access.payment_who"] }</p>
+    }
+    else if (host.Legal == "due")
+    {
+        <p class="ops-editor__notice" role="status">@T["ui.access.legal_due"] @if (Allowance.IsOwner) { <a href="/staff/legal">@T["ui.access.legal_link"]</a> }</p>
+    }
+}
+
+@code {
+    private DateTimeOffset? _since;
+
+    private DateTimeOffset? _paymentFrom;
+
+    private OperationsTenantHost? Host => Http.HttpContext is { } http ? Vixly.Operations.Web.Tenancy.OperationsTenantMiddleware.Host(http) : null;
+
+    public static string Reason(OperationsTenantHost host) => host.Legal == "overdue" ? "legal" : host.Access switch
+    {
+        OperationsTenantAccess.PaymentRequired => "payment_required",
+        OperationsTenantAccess.None => "none",
+        _ => "read_only"
+    };
+
+    // Only while read-only for an unpaid invoice: one kept answer from Platform, never a call per page.
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+        if (Host is { TenantId: { } tenantId } host && host.Access == OperationsTenantAccess.ReadOnly && Reason(host) == "read_only")
+        {
+            Vixly.Operations.Application.Ports.OperationsPlanFeatures plan = await Plans.GetAsync(tenantId, Http.HttpContext?.RequestAborted ?? CancellationToken.None);
+            _since = plan.UnpaidSinceUtc;
+            _paymentFrom = plan.PaymentRequiredFromUtc;
+        }
+    }
+
+    // The company's day (its time zone when known, else the server's).
+    private static string Day(DateTimeOffset utc, OperationsTenantHost host) =>
+        (host.TimeZone is { } zone && TimeZoneInfo.TryFindSystemTimeZoneById(zone, out TimeZoneInfo? info) ? TimeZoneInfo.ConvertTime(utc, info) : utc.ToLocalTime())
+            .ToString("d", System.Globalization.CultureInfo.CurrentCulture);
+}

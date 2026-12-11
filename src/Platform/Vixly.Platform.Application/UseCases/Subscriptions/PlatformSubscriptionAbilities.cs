@@ -25,7 +25,8 @@ public sealed record PlatformSubscriptionAbilities(
     bool CanOverrideLimits,
     bool CanGrantDiscount = false,
     bool CanDecideDiscount = false,
-    bool CanManageCharges = false)
+    bool CanManageCharges = false,
+    bool CanMoveToNewestVersion = false)
 {
     public static PlatformSubscriptionAbilities None { get; } = new(false, false, false, false, false, false, false, false, false, false);
 }

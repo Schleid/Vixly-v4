@@ -1,0 +1,25 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsTabs.razor
+
+PURPOSE:
+The tabs of Settings → Terms and privacy: the versions, and who accepted them (owner, 2026-11-26).
+
+RESPONSIBILITIES:
+- Link the two tabs and mark the current one
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Both tabs need ops.customer_terms.manage, as the whole page does; each page checks it
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<nav class="ops-editor__tabs" aria-label="@T["ui.customer_terms.title"]">
+    <a href="/staff/settings/terms" aria-current="@(Current == "versions" ? "page" : null)">@T["ui.customer_terms.tab.versions"]</a>
+    <a href="/staff/settings/terms/acceptances" aria-current="@(Current == "acceptances" ? "page" : null)">@T["ui.customer_terms.tab.acceptances"]</a>
+</nav>
+
+@code {
+    [Parameter, EditorRequired] public string Current { get; set; } = string.Empty;
+}

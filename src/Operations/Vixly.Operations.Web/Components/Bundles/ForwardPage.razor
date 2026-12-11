@@ -1,0 +1,136 @@
+﻿@*
+=========================================================
+FILE: ForwardPage.razor
+
+PURPOSE:
+To forward (owner, 2026-11-05, H-10): what waits at a hub to go on to its towns.
+
+RESPONSIBILITIES:
+- Choose the hub; list, by town and service, the closed bundles that arrived and the packages taken out of their hub bundle
+- Start a bundle for a town's packages; go to the dispatches for its bundles
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Forwarding is always in a bundle (answer 2): a package goes on only once it is in one
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.forward.title"]" Company="@Company" Section="forward" Error="@Error" Info="@Info">
+    <p class="ops-editor__hint">@T["ui.forward.intro"]</p>
+    @if (Hubs.Count > 1)
+    {
+        <div class="ops-list-bar">
+            <form method="get" action="/staff/forward" class="ops-list-bar__filters" aria-label="@T["ui.forward.hub"]">
+                <label class="ops-field ops-field--inline">
+                    <span class="ops-label-text">@T["ui.forward.hub"]</span>
+                    <select name="warehouse" class="ops-field__control">
+                        @foreach (OperationsWarehouse hub in Hubs)
+                        {
+                            <option value="@hub.Id" selected="@(hub.Id == Here?.Id)">@hub.Code · @hub.Name</option>
+                        }
+                    </select>
+                </label>
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.forward.show"]</button>
+            </form>
+        </div>
+    }
+    @if (Here is null)
+    {
+        <div class="ops-editor__empty"><p>@T["ui.forward.no_hub"]</p></div>
+    }
+    else if (Groups.Count == 0)
+    {
+        <div class="ops-editor__empty"><p>@VixlyText.Format(T, "ui.forward.nothing", "hub", Here.Name)</p></div>
+    }
+    else
+    {
+        @foreach (OperationsForwardGroup group in Groups)
+        {
+            string id = "forward-" + group.DestinationWarehouseId.ToString("N") + "-" + group.ServiceCode;
+            <section class="ops-editor__panel" aria-labelledby="@id">
+                <h2 id="@id" class="ops-section-title">@group.DestinationCode · @group.DestinationName · @T["ui.services.name." + group.ServiceCode]</h2>
+                @if (group.Bundles.Count > 0)
+                {
+                    <h3>@T["ui.forward.bundles"] (@group.Bundles.Count)</h3>
+                    <OperationsTableViewport Label="@T["ui.forward.bundles"]">
+                        <table class="ops-editor__table">
+                            <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.bundles.number"]</th><th scope="col" class="ops-editor__number">@T["ui.bundles.parcels"]</th><th scope="col" class="ops-editor__number">@T["ui.bundles.weight"]</th><th scope="col">@T["ui.forward.since"]</th></tr></thead>
+                            <tbody>
+                                @foreach (OperationsForwardItem bundle in group.Bundles)
+                                {
+                                    <tr>
+                                        <td class="ops-editor__identity-cell ops-editor__code">@bundle.Number</td>
+                                        <td class="ops-editor__number">@bundle.Pieces</td>
+                                        <td class="ops-editor__number">@OperationsBundleWords.Weight(bundle.WeightKg, WeightUnit)</td>
+                                        <td>@(Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(bundle.Since, Here.TimeZone))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </OperationsTableViewport>
+                    @if (CanDispatch)
+                    {
+                        <p class="ops-editor__actions"><a class="vx-button vx-button--secondary" href="/staff/dispatches">@VixlyText.Format(T, "ui.forward.plan_dispatch", "town", group.DestinationName)</a></p>
+                    }
+                }
+                @if (group.Parcels.Count > 0)
+                {
+                    <h3>@T["ui.forward.parcels"] (@group.Parcels.Count)</h3>
+                    <OperationsTableViewport Label="@T["ui.forward.parcels"]">
+                        <table class="ops-editor__table">
+                            <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.parcels.number"]</th><th scope="col">@T["ui.bundles.shipment"]</th><th scope="col" class="ops-editor__number">@T["ui.bundles.weight"]</th><th scope="col">@T["ui.forward.since"]</th></tr></thead>
+                            <tbody>
+                                @foreach (OperationsForwardItem parcel in group.Parcels)
+                                {
+                                    <tr data-status="@(parcel.Held ? "held" : "ready")">
+                                        <td class="ops-editor__identity-cell ops-editor__code">
+                                            <a href="/staff/parcels/@parcel.Id">@parcel.Number</a>
+                                            @if (parcel.Held)
+                                            {
+                                                <span class="ops-editor__status" data-status="held">@T["ui.forward.held"]</span>
+                                            }
+                                        </td>
+                                        <td class="ops-editor__code">@parcel.ShipmentNumber</td>
+                                        <td class="ops-editor__number">@OperationsBundleWords.Weight(parcel.WeightKg, WeightUnit)</td>
+                                        <td>@(Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(parcel.Since, Here.TimeZone))</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </OperationsTableViewport>
+                    @if (CanManage && group.Parcels.Any(parcel => !parcel.Held))
+                    {
+                        <p class="ops-editor__hint">@VixlyText.Format(T, "ui.forward.start_bundle", "town", group.DestinationName)</p>
+                        <NewBundleForm WarehouseId="@Here.Id" Destination="@OperationsBundleWords.DestinationValue(group.DestinationWarehouseId, string.Empty)" Service="@group.ServiceCode"
+                            Types="@Types" WeightUnit="@WeightUnit" Volumetric="@(Divisors.GetValueOrDefault(group.ServiceCode) is > 0m)" />
+                    }
+                }
+            </section>
+        }
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Hubs { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    [Parameter] public OperationsWarehouse? Here { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsForwardGroup> Groups { get; set; } = Array.Empty<OperationsForwardGroup>();
+
+    [Parameter] public bool CanManage { get; set; }
+
+    [Parameter] public bool CanDispatch { get; set; }
+
+    [Parameter] public IReadOnlyList<string> Types { get; set; } = Array.Empty<string>();
+
+    [Parameter] public OperationsWeightUnit WeightUnit { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<string, decimal?> Divisors { get; set; } = new Dictionary<string, decimal?>();
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

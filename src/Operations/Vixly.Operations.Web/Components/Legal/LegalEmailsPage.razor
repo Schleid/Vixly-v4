@@ -1,0 +1,44 @@
+﻿@*
+=========================================================
+FILE: LegalEmailsPage.razor
+
+PURPOSE:
+Legal → Emails we send (owner, 2026-12-03, design 2.6): every email and text message sent in the company's name, with its wording in three languages.
+
+RESPONSIBILITIES:
+- List each email: its parts in English, French and Spanish, and the server that sends it
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+- Read only: the wording changes only with a release; words in braces are filled in when sent
+=========================================================
+*@
+@using Vixly.Operations.Application.Legal
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.legal_tools.emails_title"]" Company="@Company" Section="legal_emails" Error="@Error">
+    <p class="ops-editor__hint">@T["ui.legal_tools.emails_intro"]</p>
+    @foreach (OperationsEmailCatalogueEntry entry in Entries)
+    {
+        <details class="ops-editor__panel" data-email="@entry.Key">
+            <summary><strong>@entry.Key</strong> <span class="ops-editor__hint">@T["ui.legal_tools.channel." + entry.Channel] · @T["ui.legal_tools.server." + entry.Server]</span></summary>
+            <table class="ops-table">
+                <thead><tr><th scope="col">@T["ui.legal_tools.part"]</th><th scope="col">@T["ui.legal_tools.language.en"]</th><th scope="col">@T["ui.legal_tools.language.fr"]</th><th scope="col">@T["ui.legal_tools.language.es"]</th></tr></thead>
+                <tbody>
+                    @foreach (OperationsEmailCataloguePart part in entry.Parts)
+                    {
+                        <tr><td class="ops-editor__hint">@part.Key</td><td class="ops-pre-line" style="white-space: pre-line">@part.English</td><td class="ops-pre-line" style="white-space: pre-line">@part.French</td><td class="ops-pre-line" style="white-space: pre-line">@part.Spanish</td></tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsEmailCatalogueEntry> Entries { get; set; } = Array.Empty<OperationsEmailCatalogueEntry>();
+
+    [Parameter] public string? Error { get; set; }
+}

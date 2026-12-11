@@ -1,0 +1,93 @@
+﻿@*
+=========================================================
+FILE: PlanChangeForms.razor
+
+PURPOSE:
+Buy licences and change plan, each with a price preview before the change is confirmed (owner, 2026-11-19, P-2 to P-4).
+
+RESPONSIBILITIES:
+- Buy licences: a total up to the limit; above it, the page says to upgrade instead
+- Change plan: one card per plan (PlanCards)
+- After a preview: what is charged now or at the renewal, and the confirm form with the second factor
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); values come from the endpoint
+- Hidden while a change waits for payment (Platform refuses another until it is paid or lapses)
+- Platform enforces the limit again; the form's maximum is only a guide
+=========================================================
+*@
+@using Vixly.Operations.Application.Company
+@using Vixly.Operations.Application.Ports
+@using Vixly.Operations.Web.Endpoints
+@inject IStringLocalizer<OperationsText> T
+
+@if (View.Subscription is { Pending: null } plan && View.CurrentPlan is { } current)
+{
+    @if (Preview is { } preview)
+    {
+        <section class="ops-editor__panel ops-plan-preview" id="preview">
+            <h2>@T["ui.billing.preview_title"]</h2>
+            <p><strong>@(View.Plans!.FirstOrDefault(item => item.PlanId == preview.PlanId)?.Name ?? preview.Quote.PlanCode)</strong> · @T["ui.billing.term." + preview.Term] · @VixlyText.Format(T, "ui.billing.licence_count", "count", preview.Licences)</p>
+            @if (preview.Quote.Timing == "at_period_end")
+            {
+                <p>@VixlyText.Format(T, "ui.billing.preview_later", "date", Date(preview.Quote.EffectiveUtc))</p>
+                @if (plan.ActiveLicences > preview.Licences)
+                {
+                    <p class="ops-editor__hint">@VixlyText.Format(T, "ui.billing.preview_later_release", "count", plan.ActiveLicences - preview.Licences)</p>
+                }
+            }
+            else if (preview.Quote.ChargeNow > 0m)
+            {
+                <p>@VixlyText.Format(T, "ui.billing.preview_now", "amount", Money(preview.Quote.ChargeNow, preview.Quote.CurrencyCode))</p>
+            }
+            else
+            {
+                <p>@T["ui.billing.preview_now_free"]</p>
+            }
+            <p class="ops-editor__hint">@VixlyText.Format(T, "ui.billing.preview_next", "amount", Money(preview.Quote.NextPeriodNetAmount, preview.Quote.CurrencyCode))</p>
+            <form method="post" action="/staff/billing/plan" class="ops-inline-action-bar ops-plan-preview__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="plan" value="@preview.PlanId" />
+                <input type="hidden" name="term" value="@preview.Term" />
+                <input type="hidden" name="licences" value="@preview.Licences" />
+                <Vixly.Operations.Web.Components.Editor.StepUpCodeInput PasswordConfirms="@View.PasswordConfirms" />
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.billing.confirm"]</button>
+                <a href="/staff/billing" class="vx-button vx-button--secondary">@T["ui.billing.preview_back"]</a>
+            </form>
+        </section>
+    }
+    <section class="ops-editor__panel ops-plan-buy" id="buy">
+        <h2>@T["ui.billing.buy_title"]</h2>
+        @if (plan.Licences >= Limit)
+        {
+            <p>@VixlyText.Format(T, "ui.billing.at_limit", "limit", Limit)</p>
+        }
+        else
+        {
+            <p class="ops-editor__hint">@VixlyText.Format(T, "ui.billing.buy_hint", "limit", Limit)</p>
+            <form method="post" action="/staff/billing/plan/preview" class="ops-inline-action-bar ops-plan-buy__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="plan" value="@current.PlanId" />
+                <input type="hidden" name="term" value="@plan.Term" />
+                <label class="ops-plan-buy__field">
+                    <span class="ops-plan-buy__label">@T["ui.billing.buy_count"]</span>
+                    <input name="licences" type="number" min="@(plan.Licences + 1)" max="@Limit" value="@(plan.Licences + 1)" required class="ops-plan-buy__input" />
+                </label>
+                <button type="submit" class="vx-button vx-button--primary ops-plan-buy__button">@T["ui.billing.preview"]</button>
+            </form>
+        }
+    </section>
+    <PlanCards View="@View" />
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsBillingView View { get; set; } = null!;
+
+    [Parameter] public OperationsPlanPreview? Preview { get; set; }
+
+    private int Limit => View.Subscription?.LicenceLimit ?? View.CurrentPlan?.MaxLicences ?? 0;
+
+    private static string Date(DateTimeOffset value) => value.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string Money(decimal amount, string currency) => amount.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " " + currency;
+}

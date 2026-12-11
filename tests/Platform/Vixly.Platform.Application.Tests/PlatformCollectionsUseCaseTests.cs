@@ -66,6 +66,12 @@ public sealed class PlatformCollectionsUseCaseTests
         Assert.Equal(PlatformSubscriptionAccess.ReadOnly, entitlements.Entitlements!.Access);
         Assert.Equal(120m, entitlements.Entitlements.NonPayment!.AmountDue.Single().Amount);
 
+        // Owner, 2026-11-08: the staff banner's dates, the same ones the access follows.
+        Assert.Equal(subscription.BlockedUtc, entitlements.Entitlements.NonPayment.SinceUtc);
+        Assert.Equal(subscription.BlockedUtc!.Value.AddDays(7), entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc);
+        Assert.Equal(PlatformSubscriptionAccess.ReadOnly, subscription.AccessAt(entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc!.Value.AddTicks(-1), _kit.Store.Settings!.AccessRules));
+        Assert.Equal(PlatformSubscriptionAccess.PaymentRequired, subscription.AccessAt(entitlements.Entitlements.NonPayment.PaymentRequiredFromUtc!.Value, _kit.Store.Settings!.AccessRules));
+
         _kit.Day(21, invoice);
         await _kit.RunAsync();
         Assert.Equal(PlatformSubscriptionAccess.PaymentRequired, subscription.AccessAt(_kit.Kit.Now, _kit.Store.Settings!.AccessRules));
@@ -238,6 +244,35 @@ public sealed class PlatformCollectionsUseCaseTests
         tenant.Deactivate("Closed", Guid.NewGuid(), _kit.Kit.Now);
         await _kit.RunAsync();
         Assert.Equal(PlatformCollectionCloseReason.TenantClosed, Assert.Single(_kit.Store.Cases).CloseReason);
+    }
+
+    // Owner, 2026-11-26: a subscription that ends unpaid leaves its case open while the invoice is owed; the case no longer moves or writes,
+    // and paying it later closes the case as settled, without an "access restored" email.
+    [Fact]
+    public async Task SubscriptionEndedUnpaid_KeepsTheCaseOpen_UntilPaid()
+    {
+        (_, PlatformSubscription subscription, PlatformInvoice invoice) = _kit.Overdue();
+
+        foreach (int day in new[] { 1, 5, 10, 14 })
+        {
+            _kit.Day(day, invoice);
+            await _kit.RunAsync();
+        }
+
+        Assert.Equal(PlatformSubscriptionStatus.BlockedForNonPayment, subscription.Status);
+        int notices = _kit.Notices().Count;
+
+        subscription.EndNow("Closing", Guid.NewGuid(), _kit.Kit.Now);
+        _kit.Day(30, invoice);
+        await _kit.RunAsync();
+        PlatformCollectionCase collection = Assert.Single(_kit.Store.Cases);
+        Assert.True(collection.IsOpen);
+        Assert.Equal(notices, _kit.Notices().Count);
+
+        await _kit.PayAsync(invoice);
+        await _kit.RunAsync();
+        Assert.Equal(PlatformCollectionCloseReason.Settled, collection.CloseReason);
+        Assert.Equal(notices, _kit.Notices().Count);
     }
 
     [Fact]

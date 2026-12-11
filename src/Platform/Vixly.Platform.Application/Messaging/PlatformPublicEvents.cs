@@ -33,7 +33,10 @@ public static class PlatformPublicEvents
         PlatformMessageTypes.DeviceReleased,
         PlatformMessageTypes.DeviceRevoked,
         PlatformMessageTypes.LegalVersionPublished,
-        PlatformMessageTypes.TermsAccepted
+        PlatformMessageTypes.TermsAccepted,
+        PlatformMessageTypes.RegistrationAccountSetupReady,
+        PlatformMessageTypes.TenantDataExportRequested,
+        PlatformMessageTypes.TenantDataDeleteRequested
     };
 
     public static IReadOnlyList<PlatformPublicEvent> From(PlatformOutboxMessage message)
@@ -117,6 +120,27 @@ public static class PlatformPublicEvents
                 PlatformTermsAccepted item = PlatformOutboxWriter.Read<PlatformTermsAccepted>(message);
                 return One(PlatformEventTypes.TermsAccepted, item.PlatformTenantId, item.OccurredUtc,
                     new PlatformTermsAcceptedEvent(item.PlatformTenantId, item.DocumentId, item.Version, PlatformWireCodes.Of(item.Source), item.OccurredUtc));
+            }
+
+            case PlatformMessageTypes.RegistrationAccountSetupReady:
+            {
+                PlatformRegistrationAccountSetupReady item = PlatformOutboxWriter.Read<PlatformRegistrationAccountSetupReady>(message);
+                return One(PlatformEventTypes.RegistrationAccountSetupReady, item.PlatformTenantId, item.OccurredUtc,
+                    new PlatformRegistrationAccountSetupReadyEvent(item.PlatformTenantId, item.RegistrationId, item.OccurredUtc));
+            }
+
+            case PlatformMessageTypes.TenantDataExportRequested:
+            {
+                PlatformTenantDataExportRequested item = PlatformOutboxWriter.Read<PlatformTenantDataExportRequested>(message);
+                return One(PlatformEventTypes.TenantDataExportRequested, item.PlatformTenantId, item.OccurredUtc,
+                    new PlatformTenantDataExportRequestedEvent(item.PlatformTenantId, item.RequestId, item.OccurredUtc));
+            }
+
+            case PlatformMessageTypes.TenantDataDeleteRequested:
+            {
+                PlatformTenantDataDeleteRequested item = PlatformOutboxWriter.Read<PlatformTenantDataDeleteRequested>(message);
+                return One(PlatformEventTypes.TenantDataDeleteRequested, item.PlatformTenantId, item.OccurredUtc,
+                    new PlatformTenantDataDeleteRequestedEvent(item.PlatformTenantId, item.RequestId, item.OccurredUtc));
             }
 
             default:

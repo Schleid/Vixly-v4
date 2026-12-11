@@ -32,6 +32,36 @@ namespace Vixly.Platform.Infrastructure.Persistence;
 // =========================================================
 public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 {
+    // Harmonization H-9 (owner, 2026-11-04): moves at the start of every action (discarded changes) and at every save,
+    // so what was read for one action is never reused by the next (PlatformPermissionReader).
+    internal long ActionStamp { get; private set; }
+
+    internal void NextAction() => ActionStamp++;
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        try
+        {
+            return base.SaveChanges(acceptAllChangesOnSuccess);
+        }
+        finally
+        {
+            NextAction();
+        }
+    }
+
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+        finally
+        {
+            NextAction();
+        }
+    }
+
     public PlatformDbContext(DbContextOptions<PlatformDbContext> options)
         : base(options)
     {
@@ -61,6 +91,14 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<PlatformTenantNote> TenantNotes => Set<PlatformTenantNote>();
 
+    // Owner, 2026-11-26: the data exports Control asks for, for companies whose account ended.
+    public DbSet<PlatformTenantDataExport> TenantDataExports => Set<PlatformTenantDataExport>();
+
+    // Owner, 2026-11-27: the payment rule and the export window.
+    public DbSet<Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings> CompanyDataSettings => Set<Vixly.Platform.Domain.CompanyData.PlatformCompanyDataSettings>();
+
+    public DbSet<Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion> TenantDeletions => Set<Vixly.Platform.Domain.CompanyData.PlatformTenantDeletion>();
+
     public DbSet<PlatformPortalSlug> PortalSlugs => Set<PlatformPortalSlug>();
 
     public DbSet<PlatformTenantRegistration> TenantRegistrations => Set<PlatformTenantRegistration>();
@@ -71,6 +109,20 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<PlatformPublishedEvent> PublishedEvents => Set<PlatformPublishedEvent>();
 
+    public DbSet<Vixly.Platform.Domain.Jobs.PlatformJobRun> JobRuns => Set<Vixly.Platform.Domain.Jobs.PlatformJobRun>();
+
+    public DbSet<Vixly.Platform.Domain.SalesFeed.PlatformSalesFeedEvent> SalesFeedEvents => Set<Vixly.Platform.Domain.SalesFeed.PlatformSalesFeedEvent>();
+
+    public DbSet<Vixly.Platform.Domain.SalesFeed.PlatformSalesFeedState> SalesFeedStates => Set<Vixly.Platform.Domain.SalesFeed.PlatformSalesFeedState>();
+
+    public DbSet<Vixly.Platform.Domain.Maintenance.PlatformMaintenanceWindow> MaintenanceWindows => Set<Vixly.Platform.Domain.Maintenance.PlatformMaintenanceWindow>();
+
+    public DbSet<Vixly.Platform.Domain.Sales.PlatformSalesLead> SalesLeads => Set<Vixly.Platform.Domain.Sales.PlatformSalesLead>();
+
+    public DbSet<Vixly.Platform.Domain.Tenants.PlatformTenantChangeRequest> TenantChangeRequests => Set<Vixly.Platform.Domain.Tenants.PlatformTenantChangeRequest>();
+
+    public DbSet<Vixly.Platform.Domain.Tenants.PlatformTenantChangeProof> TenantChangeProofs => Set<Vixly.Platform.Domain.Tenants.PlatformTenantChangeProof>();
+
     public DbSet<PlatformPlan> Plans => Set<PlatformPlan>();
 
     public DbSet<PlatformSubscription> Subscriptions => Set<PlatformSubscription>();
@@ -79,7 +131,21 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<PlatformTenantLimitOverride> TenantLimitOverrides => Set<PlatformTenantLimitOverride>();
 
+    public DbSet<PlatformTenantShipmentUsage> TenantShipmentUsage => Set<PlatformTenantShipmentUsage>();
+
+    // Usage counts (owner, 2026-12-09): a company's counts per day, and whether customers are counted.
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformTenantUsageDay> TenantUsageCounts => Set<Vixly.Platform.Domain.Usage.PlatformTenantUsageDay>();
+
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageSettings> UsageSettings => Set<Vixly.Platform.Domain.Usage.PlatformUsageSettings>();
+
+    // Trial emails (owner, 2026-12-09): what was sent about each company, and who chose to receive them.
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageAlert> UsageAlerts => Set<Vixly.Platform.Domain.Usage.PlatformUsageAlert>();
+
+    public DbSet<Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient> UsageAlertRecipients => Set<Vixly.Platform.Domain.Usage.PlatformUsageAlertRecipient>();
+
     public DbSet<PlatformSalesSettings> SalesSettings => Set<PlatformSalesSettings>();
+
+    public DbSet<PlatformSecuritySettings> SecuritySettings => Set<PlatformSecuritySettings>();
 
     public DbSet<PlatformPromotion> Promotions => Set<PlatformPromotion>();
 
@@ -125,6 +191,8 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<Vixly.Platform.Domain.Licensing.PlatformDeviceLink> DeviceLinks => Set<Vixly.Platform.Domain.Licensing.PlatformDeviceLink>();
 
+    public DbSet<Vixly.Platform.Domain.Licensing.PlatformOwnerSupportRequest> OwnerSupportRequests => Set<Vixly.Platform.Domain.Licensing.PlatformOwnerSupportRequest>();
+
     public DbSet<Vixly.Platform.Domain.Licensing.PlatformDeviceEvent> DeviceEvents => Set<Vixly.Platform.Domain.Licensing.PlatformDeviceEvent>();
 
     public DbSet<Vixly.Platform.Domain.Payments.PlatformZelleAccount> ZelleAccounts => Set<Vixly.Platform.Domain.Payments.PlatformZelleAccount>();
@@ -139,6 +207,24 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
 
     public DbSet<Vixly.Platform.Domain.Legal.PlatformTermsReminder> TermsReminders => Set<Vixly.Platform.Domain.Legal.PlatformTermsReminder>();
 
+    // Owner, 2026-12-03: the legal team's reviews of the emails' wording.
+    public DbSet<Vixly.Platform.Domain.Legal.PlatformEmailReview> EmailReviews => Set<Vixly.Platform.Domain.Legal.PlatformEmailReview>();
+
+    // Owner, 2026-12-03: service providers, data requests, incidents and the legal periods.
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformServiceProvider> ServiceProviders => Set<Vixly.Platform.Domain.Compliance.PlatformServiceProvider>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformProviderObjection> ProviderObjections => Set<Vixly.Platform.Domain.Compliance.PlatformProviderObjection>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformDataRequest> DataRequests => Set<Vixly.Platform.Domain.Compliance.PlatformDataRequest>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformComplianceEntry> ComplianceEntries => Set<Vixly.Platform.Domain.Compliance.PlatformComplianceEntry>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformIncident> Incidents => Set<Vixly.Platform.Domain.Compliance.PlatformIncident>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformIncidentCompany> IncidentCompanies => Set<Vixly.Platform.Domain.Compliance.PlatformIncidentCompany>();
+
+    public DbSet<Vixly.Platform.Domain.Compliance.PlatformComplianceSettings> ComplianceSettings => Set<Vixly.Platform.Domain.Compliance.PlatformComplianceSettings>();
+
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,6 +232,7 @@ public sealed class PlatformDbContext : DbContext, IDataProtectionKeyContext
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
         modelBuilder.HasDefaultSchema(PlatformDatabase.Schema);
+        modelBuilder.HasSequence<long>(PlatformDatabase.EmployeeNumberSequence);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlatformDbContext).Assembly);
 
         ApplicationAssignedKeyConvention.Apply(modelBuilder);

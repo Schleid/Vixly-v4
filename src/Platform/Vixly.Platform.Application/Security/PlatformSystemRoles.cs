@@ -18,6 +18,8 @@
 // - security_administrator owns identity, sessions and audit
 // - administrator owns business administration and may view
 //   staff, but never changes identity or security
+// - legal holds the legal and compliance rights only (owner, 2026-12-03)
+// - technical and marketing hold the usage counts only (owner, 2026-12-09); other roles get them from TechCrafters' administrator
 // - Later slices extend administrator with their business
 //   permissions
 // =========================================================
@@ -34,6 +36,14 @@ public static class PlatformSystemRoles
     public const string ChiefFinancialOfficer = "chief_financial_officer";
 
     public const string BillingClerk = "billing_clerk";
+
+    // Owner, 2026-12-03: TechCrafters' lawyer or compliance person; sees only the legal and compliance pages.
+    public const string Legal = "legal";
+
+    // Owner, 2026-12-09: technical and marketing staff; see only the usage counts.
+    public const string Technical = "technical";
+
+    public const string Marketing = "marketing";
 
     public static IReadOnlyDictionary<string, IReadOnlyCollection<string>> Definitions { get; } =
         new Dictionary<string, IReadOnlyCollection<string>>(StringComparer.Ordinal)
@@ -65,7 +75,10 @@ public static class PlatformSystemRoles
                 PlatformPermissions.AuditView,
                 PlatformPermissions.LicensingView,
                 PlatformPermissions.LicensingManage,
-                PlatformPermissions.LegalView
+                PlatformPermissions.LegalView,
+                PlatformPermissions.JobsView,
+                PlatformPermissions.MaintenanceView,
+                PlatformPermissions.MaintenanceManage
             },
             [Administrator] = new[]
             {
@@ -82,6 +95,8 @@ public static class PlatformSystemRoles
                 PlatformPermissions.TenantsReactivate,
                 PlatformPermissions.TenantsDeactivate,
                 PlatformPermissions.TenantsBan,
+                PlatformPermissions.TenantsDelete,
+                PlatformPermissions.TenantsReviewChanges,
                 PlatformPermissions.PlansView,
                 PlatformPermissions.PlansManage,
                 PlatformPermissions.PlansPublish,
@@ -115,7 +130,31 @@ public static class PlatformSystemRoles
                 PlatformPermissions.LegalManage,
                 PlatformPermissions.LegalPublish,
                 PlatformPermissions.LegalRemind,
-                PlatformPermissions.LegalRecordAcceptance
+                PlatformPermissions.LegalRecordAcceptance,
+                PlatformPermissions.ComplianceView,
+                PlatformPermissions.ComplianceManage,
+                PlatformPermissions.LeadsView,
+                PlatformPermissions.LeadsManage,
+                PlatformPermissions.UsageView,
+                PlatformPermissions.UsageConfigure
+            },
+            [Technical] = new[]
+            {
+                PlatformPermissions.UsageView
+            },
+            [Marketing] = new[]
+            {
+                PlatformPermissions.UsageView
+            },
+            [Legal] = new[]
+            {
+                PlatformPermissions.LegalView,
+                PlatformPermissions.LegalManage,
+                PlatformPermissions.LegalPublish,
+                PlatformPermissions.LegalRemind,
+                PlatformPermissions.LegalRecordAcceptance,
+                PlatformPermissions.ComplianceView,
+                PlatformPermissions.ComplianceManage
             },
             [Salesperson] = new[]
             {
@@ -128,7 +167,9 @@ public static class PlatformSystemRoles
                 PlatformPermissions.PromotionsManage,
                 PlatformPermissions.SubscriptionsCharges,
                 PlatformPermissions.LegalView,
-                PlatformPermissions.LegalRemind
+                PlatformPermissions.LegalRemind,
+                PlatformPermissions.LeadsView,
+                PlatformPermissions.LeadsManage
             },
             [SalesManager] = new[]
             {
@@ -148,7 +189,9 @@ public static class PlatformSystemRoles
                 PlatformPermissions.CollectionsView,
                 PlatformPermissions.CollectionsExtendBeyondLimit,
                 PlatformPermissions.LegalView,
-                PlatformPermissions.LegalRemind
+                PlatformPermissions.LegalRemind,
+                PlatformPermissions.LeadsView,
+                PlatformPermissions.LeadsManage
             },
             [ChiefFinancialOfficer] = new[]
             {

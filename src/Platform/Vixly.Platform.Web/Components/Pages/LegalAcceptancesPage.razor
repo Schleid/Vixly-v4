@@ -1,0 +1,41 @@
+﻿@*
+=========================================================
+FILE: LegalAcceptancesPage.razor
+
+PURPOSE:
+Every company's acceptances of Vixly's Terms (owner, 2026-12-03).
+
+IMPORTANT NOTES:
+- Page (UI-6): route and composition only
+- Text comes from PlatformText (UI-10)
+=========================================================
+*@
+@page "/legal/acceptances"
+@attribute [Authorize]
+@inject IStringLocalizer<PlatformText> T
+
+<PageTitle>@T["ui.acceptances.title"]</PageTitle>
+
+<div class="vx-acceptances-header">
+    <h1>@T["ui.acceptances.title"]</h1>
+    <div class="vx-acceptances-lead-bar">
+        <p class="vx-hint">@T["ui.acceptances.lead"]</p>
+        <a class="vx-button vx-button--secondary" href="/legal/register">@T["ui.legal.register"]</a>
+    </div>
+</div>
+
+<LegalAcceptancesView Version="@Version" Source="@Source" Search="@Search" Page="@Page" />
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? Version { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Source { get; set; }
+
+    [SupplyParameterFromQuery]
+    public string? Search { get; set; }
+
+    [SupplyParameterFromQuery]
+    public int? Page { get; set; }
+}

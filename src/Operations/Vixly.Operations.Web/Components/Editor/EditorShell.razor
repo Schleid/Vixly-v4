@@ -1,0 +1,178 @@
+@*
+=========================================================
+FILE: EditorShell.razor
+
+PURPOSE:
+The HTML document around every site editor page.
+
+RESPONSIBILITIES:
+- Render the HTML document around every site editor page
+- Enforce compact header <= 56px with single topbar title and quick lookup
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); endpoints enforce access
+- Static forms with antiforgery and the form guard (ADR-0019)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+@inject Vixly.Shared.Hosting.Maintenance.VixlyMaintenanceMonitor Maintenance
+@inject IStringLocalizer<OperationsWorkbenchText> L
+@inject IHttpContextAccessor IdleHttp
+
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/img/operations-icon.svg" type="image/svg+xml" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>@Title &middot; @Company</title>
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-theme.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-primitives.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-editor.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-help.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-experience.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-inspection.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-continuity.css")" />
+    <link rel="stylesheet" href="@AssetUrl.Url("/css/ops-counter.css")" />
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-forms.js")" defer></script>
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-nav.js")" defer></script>
+    <script src="@AssetUrl.Url("/_content/Vixly.Shared.UI/vixly-return.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-theme.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-session.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-nav-counts.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-workbench.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-tabs.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-counter-side.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-estimate.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-camera-reader.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-camera-field.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-logo-trim.js")" defer></script>
+    <script src="@AssetUrl.Url("/js/ops-cashier-tenders.js")" defer></script>
+</head>
+<body class="ops-editor" data-idle-warn="@Vixly.Operations.Web.Security.OperationsIdlePage.WarnSeconds(IdleHttp.HttpContext)" data-idle-end="@Vixly.Operations.Web.Security.OperationsIdlePage.EndSeconds(IdleHttp.HttpContext)">
+    <a class="ops-editor__skip" href="#main-content">@T["site.skip"]</a>
+    @if (Vixly.Shared.Hosting.Maintenance.VixlyMaintenanceBanner.Banner(Maintenance, "staff", T) is { } maintenance)
+    {
+        <p class="vx-maintenance-banner" role="status">@maintenance</p>
+    }
+    <aside id="ops-navigation" class="ops-editor__sidebar" aria-label="@L["navigation"]" tabindex="-1">
+        <a href="/staff" class="ops-editor__brand">
+            <span class="ops-editor__mark" aria-hidden="true">@Initials</span>
+            <span>@Company<small>@L["portal"]</small></span>
+        </a>
+        <button type="button" hidden data-nav-close class="ops-editor__nav-close" aria-label="@L["close_menu"]"><span aria-hidden="true">&times;</span></button>
+        <OperationsNavigation Section="@Section" />
+        <footer class="ops-editor__sidebar-footer">
+            <div class="ops-user-card">
+                <a href="/staff/account" class="ops-user-card__profile" aria-current="@(Section == "account" ? "page" : null)" title="@T["ui.editor.nav.account"]">
+                    <div class="ops-user-card__avatar" aria-hidden="true">@UserInitial</div>
+                    <div class="ops-user-card__meta">
+                        <span class="ops-user-card__name">@UserName</span>
+                        <span class="ops-user-card__role">@L["portal"]</span>
+                    </div>
+                </a>
+                <form method="post" action="/staff/sign-out" data-sign-out class="ops-user-card__signout">
+                    <AntiforgeryToken />
+                    <button type="submit" class="ops-user-card__signout-btn" title="@T["ui.signout"]" aria-label="@T["ui.signout"]">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                    </button>
+                </form>
+            </div>
+            @* Owner, 2026-11-07: the release this site runs (4.0.<package>), without the product's name. *@
+            <small class="ops-editor__version">@Vixly.Shared.Localization.VixlyText.Format(T, "ui.version", "version", Vixly.Shared.Hosting.VixlyVersion.Current)</small>
+        </footer>
+    </aside>
+    <button type="button" hidden data-nav-backdrop class="ops-editor__backdrop" aria-label="@L["close_menu"]" tabindex="-1"></button>
+    <header class="ops-editor__topbar">
+        <button type="button" hidden data-nav-toggle class="ops-editor__menu-button" aria-controls="ops-navigation" aria-expanded="false" aria-label="@L["navigation"]">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        </button>
+        <div class="ops-editor__breadcrumb">
+            <span class="ops-editor__breadcrumb-sub">@L["portal"]</span>
+            <span aria-hidden="true" class="ops-editor__breadcrumb-sep">/</span>
+            <h1 class="ops-editor__title">@Title</h1>
+        </div>
+        <form class="ops-editor__quicksearch" method="get" action="/staff/counter" role="search" data-enhance="false">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" name="find" id="ops-quick-search" maxlength="100" placeholder="@T["ui.editor.quick_search"]" class="ops-editor__quicksearch-input" aria-label="@T["ui.editor.quick_search"]" />
+            <kbd class="ops-editor__kbd" aria-hidden="true">Ctrl / &#x2318; K</kbd>
+        </form>
+        <div class="ops-editor__topbar-actions">
+            <Vixly.Operations.Web.Components.Help.OperationsHelpLink Company="@Company" />
+            <button type="button" class="ops-editor__theme-btn" id="ops-theme-toggle" title="Theme" aria-label="Theme" data-vx-theme-toggle aria-pressed="false">
+                <svg class="vx-theme-icon vx-theme-icon--dark" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                <svg class="vx-theme-icon vx-theme-icon--light" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </button>
+            <a href="/" class="ops-editor__site-link">@T["ui.editor.nav.site"] <span aria-hidden="true">&nearr;</span></a>
+        </div>
+    </header>
+    <main id="main-content" class="ops-editor__main" data-section="@Section" tabindex="-1" data-vx-return>
+        <AccessBanner />
+        <MailProblemBanner />
+        <PrivacyRuleBanner />
+        <FormMessage Error="@Error" Info="@Info" />
+        @ChildContent
+    </main>
+    <div class="vx-auth__idle" role="alertdialog" aria-live="assertive" data-idle-warning hidden>
+        <p>@T["ui.session.idle_warning"]</p>
+        <p class="ops-idle__time">@T["ui.session.time_left"] <strong data-idle-countdown aria-live="off">2:00</strong></p>
+        <button type="button" class="vx-button vx-button--primary" data-idle-stay>@T["ui.session.stay"]</button>
+    </div>
+</body>
+</html>
+
+@code {
+    private string Initials => string.IsNullOrWhiteSpace(Company) ? string.Empty : string.Concat(Company.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => System.Globalization.StringInfo.GetNextTextElement(word))).ToUpperInvariant();
+
+    private string UserName
+    {
+        get
+        {
+            var user = IdleHttp.HttpContext?.User;
+            if (user is { Identity.IsAuthenticated: true })
+            {
+                var name = user.FindFirst(Vixly.Operations.Web.Security.OperationsClaimTypes.DisplayName)?.Value;
+                if (!string.IsNullOrWhiteSpace(name))
+                    return name;
+                if (!string.IsNullOrWhiteSpace(user.Identity?.Name))
+                    return user.Identity.Name;
+            }
+            return T["ui.editor.nav.account"];
+        }
+    }
+
+    private string UserInitial
+    {
+        get
+        {
+            var name = UserName;
+            if (string.IsNullOrWhiteSpace(name))
+                return "S";
+            var firstWord = name.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return string.IsNullOrEmpty(firstWord)
+                ? "S"
+                : System.Globalization.StringInfo.GetNextTextElement(firstWord).ToUpperInvariant();
+        }
+    }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Company { get; set; }
+
+    [Parameter]
+    public string Section { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Error { get; set; }
+
+    [Parameter]
+    public string? Info { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

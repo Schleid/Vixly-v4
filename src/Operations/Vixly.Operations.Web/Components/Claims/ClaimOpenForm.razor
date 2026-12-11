@@ -1,0 +1,46 @@
+﻿@*
+=========================================================
+FILE: ClaimOpenForm.razor
+
+PURPOSE:
+Open a claim (Slice 5B step 2, design section 5: staff open one for the customer, or the company its own).
+
+RESPONSIBILITIES:
+- The shipment by Vixly's tracking number, its number or a parcel's number (then the claim is about that parcel)
+- What happened, when it was found, what the customer claims and what they say
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsClaimEndpoints posts it
+- The company's own claim asks no amount: what it claims goes on its recoveries
+- Number and About: filled in when it comes from a damage or claim ticket (owner, 2026-11-08)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel ops-claims-open-panel" id="open">
+    <h2>@T["ui.claims.open_title"]</h2>
+    <form method="post" action="/staff/claims" class="ops-editor__form" autocomplete="off">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+        <label>@T["ui.claims.shipment_number"] <input name="number" maxlength="60" required value="@Number" /></label>
+        <label>@T["ui.claims.kind"]
+            <select name="kind" required>
+                @foreach (OperationsClaimKind kind in Enum.GetValues<OperationsClaimKind>()) { <option value="@kind">@T["ui.claims.kind." + kind]</option> }
+            </select>
+        </label>
+        <label>@T["ui.claims.found_on"] <input type="date" name="foundOn" /></label>
+        <label>@T["ui.claims.amount_claimed"] <input name="amount" inputmode="decimal" maxlength="20" /></label>
+        <label class="ops-editor__form-span-full">@T["ui.claims.description"]
+            <textarea name="description" maxlength="@OperationsClaimLimits.TextMaxLength" rows="3" required>@About</textarea>
+        </label>
+        <label class="ops-checkbox-label ops-editor__form-span-full"><input type="checkbox" name="companyOwn" value="true" /> @T["ui.claims.company_own_check"]</label>
+        <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.claims.open"]</button></div>
+    </form>
+    <p class="ops-editor__hint">@T["ui.claims.open_hint"]</p>
+</section>
+
+@code {
+    [Parameter] public string? Number { get; set; }
+
+    [Parameter] public string? About { get; set; }
+}

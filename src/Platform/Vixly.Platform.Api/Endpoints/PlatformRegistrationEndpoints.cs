@@ -6,6 +6,7 @@ using Vixly.Platform.Application.UseCases.Registration.CheckRegistrationPromotio
 using Vixly.Platform.Application.UseCases.Registration.CorrectRegistrationEmail;
 using Vixly.Platform.Application.UseCases.Registration.GetMyRegistrationStatus;
 using Vixly.Platform.Application.UseCases.Registration.GetRegistrationOffer;
+using Vixly.Platform.Application.UseCases.Registration.GetPublicPlatformContact;
 using Vixly.Platform.Application.UseCases.Registration.ListPublicPlatformPlans;
 using Vixly.Platform.Application.UseCases.Registration.ResendMyRegistrationVerification;
 using Vixly.Platform.Application.UseCases.Registration.SelectRegistrationPlan;
@@ -96,7 +97,9 @@ public static class PlatformRegistrationEndpoints
                     AcceptedTerms = body.AcceptedTerms,
                     TermsVersion = body.TermsVersion,
                     PrivacyVersion = body.PrivacyVersion,
-                    BotToken = body.BotToken
+                    ConsentUserAgent = body.ConsentUserAgent,
+                    BotToken = body.BotToken,
+                    OfferToken = body.OfferToken
                 },
                 cancellationToken);
 
@@ -175,8 +178,20 @@ public static class PlatformRegistrationEndpoints
                 plan.MaxLicensedDevices,
                 plan.MaxWarehouses,
                 plan.Features.Select(FeatureCode).ToArray(),
-                plan.TrialDays)).ToArray());
+                plan.TrialDays) { MaxShipmentsPerMonth = plan.MaxShipmentsPerMonth, ExtraShipmentPrice = plan.ExtraShipmentPrice }).ToArray());
         }).RequireRateLimiting(PlatformApiRateLimits.Catalogue).RequireCors(PlatformApiHost.CorsPolicy);
+
+        // Owner, 2026-11-10: Vixly's support phone on the public Contact page, from Control's company profile.
+        group.MapGet("/contact", async (
+            HttpContext http,
+            GetPublicPlatformContactUseCase useCase,
+            CancellationToken cancellationToken) =>
+        {
+            GetPublicPlatformContactResponse response = await useCase.ExecuteAsync(Anonymous, new GetPublicPlatformContactRequest(), cancellationToken);
+            http.Response.Headers.CacheControl = "public, max-age=300";
+
+            return Results.Ok(new PlatformPublicContact(response.Phone, response.Email));
+        }).RequireRateLimiting(PlatformApiRateLimits.Catalogue);
 
         group.MapPost("/plan", async (
             HttpContext http,
@@ -291,7 +306,15 @@ public static class PlatformRegistrationEndpoints
             PlatformPlanFeature.CustomDomain => "custom_domain",
             PlatformPlanFeature.WhiteLabelPortal => "white_label_portal",
             PlatformPlanFeature.AdvancedAnalytics => "advanced_analytics",
-            _ => "data_export"
+            PlatformPlanFeature.PartnerAgents => "partner_agents",
+            PlatformPlanFeature.TextMessages => "text_messages",
+            PlatformPlanFeature.QuickBooksSync => "quick_books_sync",
+            PlatformPlanFeature.TenantApi => "tenant_api",
+            PlatformPlanFeature.CarrierData => "carrier_data",
+            PlatformPlanFeature.DataExport => "data_export",
+
+            // Plan modules (Vixly Lite, 2026-10-30) and any later feature: its stable wire code, never another feature's label.
+            _ => Vixly.Platform.Application.Messaging.PlatformWireCodes.Of(feature)
         };
     }
 

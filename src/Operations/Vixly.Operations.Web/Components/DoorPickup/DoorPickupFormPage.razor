@@ -1,0 +1,120 @@
+﻿@*
+=========================================================
+FILE: DoorPickupFormPage.razor
+
+PURPOSE:
+A door pickup booked by staff for a customer (door pickup design 2026-12-01, step 2), for example on the phone.
+
+RESPONSIBILITIES:
+- Find the customer by number or email, and the postal code of the pickup address (the customer’s home address unless typed)
+- Then the same choices as the customer: date, ready time, shipment, address, phone, what is picked up; the price follows the area
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The customer gets the same email as when booking alone
+- A request key makes a double click book once
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.Collections
+@using Vixly.Operations.Application.UseCases.Collections.BookOperationsDoorPickup
+@using Vixly.Operations.Application.UseCases.Collections.GetOperationsDoorPickupForm
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.door_pickups.book_for"]" Company="@Company" Section="door_pickups" Error="@Error">
+    <p><a href="/staff/pickups">@T["ui.door_pickups.back"]</a></p>
+    <form method="get" action="/staff/pickups/new" class="ops-list-bar" data-door-pickup-find>
+        <label>@T["ui.door_pickups.find_customer"] <input name="customer" value="@Customer" maxlength="200" required /></label>
+        <label>@T["ui.door_pickups.postal_code"] <input name="postal" value="@(Entered?.PostalCode ?? Form?.PostalCode)" maxlength="20" /></label>
+        <button type="submit" class="vx-button vx-button--primary">@T["ui.door_pickups.find"]</button>
+    </form>
+
+    @if (Form is { } form)
+    {
+        <section class="ops-editor__panel" data-door-pickup-customer>
+            <h3>@form.CustomerName</h3>
+            @if (form.Options.NotCovered)
+            {
+                <p role="status">@T["ui.door_pickups.not_covered"]</p>
+            }
+            else if (form.Options.Area is { } area)
+            {
+                <p><strong>@area.Name</strong> · @DoorPickupWords.Window(area.WindowFrom, area.WindowTo) · @DoorPickupWords.Fee(T, area.Fee, area.FeeAmount, area.FreeFromPieces, form.Options.CurrencyCode)</p>
+                @if (form.Options.Shipments.Count == 0)
+                {
+                    <p role="status">@T["ui.door_pickups.no_shipment"]</p>
+                }
+                else if (!form.Options.Dates.Any(date => !date.Full))
+                {
+                    <p role="status">@T["ui.door_pickups.no_dates"]</p>
+                }
+                else
+                {
+                    <form method="post" action="/staff/pickups/new" class="ops-settings-form" data-door-pickup-book>
+                        <AntiforgeryToken />
+                        <input type="hidden" name="key" value="@Key" />
+                        <input type="hidden" name="customerId" value="@form.CustomerId" />
+                        <input type="hidden" name="customer" value="@Customer" />
+                        <input type="hidden" name="postalCode" value="@(Entered?.PostalCode ?? form.PostalCode)" />
+                        <div class="ops-editor__form">
+                        <label><span class="ops-label-text">@T["ui.door_pickups.date"]</span>
+                            <select name="date" required>
+                                @foreach (OperationsCollectionDate date in form.Options.Dates)
+                                {
+                                    <option value="@date.Date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" disabled="@date.Full" selected="@(Entered?.Date == date.Date)">@date.Date.ToString("dddd d MMMM", CultureInfo.CurrentCulture)@(date.Full ? " · " + T["ui.door_pickups.full"].Value : null)</option>
+                                }
+                            </select>
+                        </label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.ready"]</span>
+                            <input name="ready" type="time" required min="@area.WindowFrom.ToString("HH:mm", CultureInfo.InvariantCulture)" max="@area.WindowTo.ToString("HH:mm", CultureInfo.InvariantCulture)"
+                                value="@((Entered is { ReadyFrom: var ready } && ready != default ? ready : area.WindowFrom).ToString("HH:mm", CultureInfo.InvariantCulture))" /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.shipment"]</span>
+                            <select name="shipment" required>
+                                @foreach (OperationsCollectionShipmentChoice shipment in form.Options.Shipments) { <option value="@shipment.Id" selected="@(Entered?.ShipmentId == shipment.Id)">@shipment.Label</option> }
+                            </select>
+                        </label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.line1"]</span><input name="line1" value="@(Entered?.Line1 ?? form.Line1)" maxlength="200" required /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.line2"]</span><input name="line2" value="@Entered?.Line2" maxlength="200" /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.city"]</span><input name="city" value="@(Entered?.City ?? form.City)" maxlength="100" required /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.region"]</span><input name="region" value="@Entered?.Region" maxlength="100" /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.phone"]</span><input name="phone" type="tel" value="@(Entered?.Phone ?? form.Phone)" maxlength="30" required /></label>
+                        @if (form.Options.Kinds.Count > 0)
+                        {
+                            @* Owner, 2026-12-02: the pieces by kind, optional; when given, the number of pieces is their total. *@
+                            <details class="ops-door-pickup-kinds span-full" data-door-pickup-kinds open="@(Entered?.Kinds.Count > 0)">
+                                <summary>@T["ui.door_pickups.kinds"]</summary>
+                                <p class="ops-editor__hint">@T["ui.door_pickups.kinds_hint"]</p>
+                                @foreach (OperationsCollectionKindChoice kind in form.Options.Kinds)
+                                {
+                                    <label><span class="ops-label-text">@kind.Name</span><input name="kind.@kind.Id" type="number" min="0" max="200" value="@(Entered?.Kinds.FirstOrDefault(line => line.ItemTypeId == kind.Id)?.Count)" /></label>
+                                }
+                            </details>
+                        }
+                        <label><span class="ops-label-text">@T["ui.door_pickups.pieces"]</span><input name="pieces" type="number" min="1" max="200" value="@(Entered?.Pieces is > 0 ? Entered.Pieces : 1)" required /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.weight"]</span><input name="weight" inputmode="decimal" value="@Entered?.Weight?.ToString(CultureInfo.InvariantCulture)" /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.contents"]</span><input name="contents" value="@Entered?.Contents" maxlength="300" required /></label>
+                        <label><span class="ops-label-text">@T["ui.door_pickups.note"]</span><input name="note" value="@Entered?.Note" maxlength="300" /></label>
+                        </div>
+                        <div class="ops-editor__actions">
+                            <button type="submit" class="vx-button vx-button--primary">@T["ui.door_pickups.book"]</button>
+                        </div>
+                    </form>
+                }
+            }
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public string? Customer { get; set; }
+
+    [Parameter] public GetOperationsDoorPickupFormResponse? Form { get; set; }
+
+    [Parameter] public BookOperationsDoorPickupRequest? Entered { get; set; }
+
+    [Parameter] public string Key { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+}

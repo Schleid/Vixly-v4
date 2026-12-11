@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review API access and webhooks</title><style>body{font:17px/1.65 system-ui,sans-serif;color:#14243b;background:#f5f7fb;margin:0}main{max-width:940px;margin:24px auto;padding:32px;background:white;border-radius:12px}h1{line-height:1.2}h2{margin-top:2em}a{color:#1253a4}img{display:block;max-width:100%;height:auto;border:1px solid #d7e0ec;border-radius:8px}li{margin:.7em 0}li p{margin:.2em 0;color:#526074}.notice{padding:12px;background:#edf4ff;font-size:14px}table{display:block;overflow:auto}@media(max-width:600px){main{margin:0;padding:18px}}</style><main><h1>Review API access and webhooks</h1><nav><a href="index.html">Operations help</a></nav><p class="notice">Local review copy with a fictional company. All topics are shown; the application filters them by your access. Work links require the running application.</p><p>The API lets connected programs read company information from Bluewater Shipping; webhooks send selected event notices to configured addresses. The API is read-only.</p>
+<h2 id="steps">Steps</h2>
+<ol>
+<li>Open <strong>API and webhooks</strong> in the Settings part of the menu.</li>
+<li>Review <strong>API keys</strong>, their names, state and last-used information. Treat keys as company credentials, not as customer-specific access.</li>
+<li>Review <strong>Webhooks</strong> and compare each destination address, selected events and enabled state.</li>
+<li>Check <strong>Latest deliveries</strong> for provider results and recent success before assuming a receiving program got an event.</li>
+<li>When management controls are offered, verify the intended program or destination before making a key, adding an address or sending a test event.</li>
+<li>New credentials are shown once. Store them securely through the company's normal process; never include them in screenshots, help examples or messages to customers.</li>
+</ol>
+<h2 id="what-happens-next">What happens next</h2>
+<p>Reading the list does not test an integration. Revocation or disabling affects that connection; a test or resend actually sends an event to the configured destination.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Identify the intended company program before making a key, and identify the receiving service before adding a webhook address. Give the connection a meaningful name and review its selected events. Store a newly shown credential through the company's secure process. For a delivery problem, inspect the destination's enabled state and recent result before using the offered test or resend action.</p>
+<h2 id="if-the-next-action-is-unavailable">If the next action is unavailable</h2>
+<p>A key reads company data; do not treat it as a single customer's credential. A test or resend transmits an event to the configured address. An inactive endpoint or a revoked key requires the appropriate management decision, not copying secrets into a ticket. The API reads data; it does not provide an alternative write path for changing shipments.</p>
+<h2 id="on-this-screen">On this screen</h2>
+<ol>
+<li>Address; 2. Tracking events (received, departed, arrived, ready, delivered…); 3. Add.</li>
+</ol>
+<p><a href="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/en-api-and-webhooks.png"><img src="../../../../src/Operations/Vixly.Operations.Web/wwwroot/help/media/operations-v2/en-api-and-webhooks.png" alt="Review API access and webhooks" /></a></p>
+<p>Fictional example on the actual application controls. Options depend on the record and your access. Select the image to enlarge.</p>
+</main></html>

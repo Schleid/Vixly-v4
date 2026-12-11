@@ -90,6 +90,25 @@ public sealed class PlatformTenantCardProfile : AuditableEntity
         MarkAsModified(utcNow);
     }
 
+    // Owner, 2026-11-27: once the company's data is deleted, no automatic charge and no consent email are kept.
+    public bool ForgetConsent(DateTimeOffset utcNow)
+    {
+        if (!AutoCharge && ConsentEmail is null)
+        {
+            return false;
+        }
+
+        if (AutoCharge)
+        {
+            AutoCharge = false;
+            AutoChargeOffUtc = utcNow;
+        }
+
+        ConsentEmail = null;
+        MarkAsModified(utcNow);
+        return true;
+    }
+
     public void TurnOffAutoCharge(Guid? actorUserId, DateTimeOffset utcNow)
     {
         if (!AutoCharge)

@@ -1,0 +1,66 @@
+﻿@*
+=========================================================
+FILE: VersionRow.razor
+
+PURPOSE:
+One version of a price list in its history table (owner, 2026-11-06: the prices page rebuilt).
+
+RESPONSIBILITIES:
+- Status, start, bands (one per line), minimum, service and consolidation fees
+- Remove a version that has not started yet
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+<tr class="@(Current ? "ops-prices__current" : null)">
+    <td>
+        @if (Scheduled) { <span class="vx-badge vx-badge--invited">@T["ui.charges.version.scheduled"]</span> }
+        else if (Current) { <span class="vx-badge vx-badge--active">@T["ui.charges.version.current"]</span> }
+        else { <span class="ops-prices__past">@T["ui.charges.version.past"]</span> }
+    </td>
+    <td class="ops-prices__date">@Version.EffectiveFromUtc.ToString("d", CultureInfo.CurrentCulture)</td>
+    <td>
+        <ul class="ops-prices__bands">
+            @foreach (OperationsRateBand band in Version.Bands) { <li>@OperationsChargeWords.Band(T, band, Unit, Currency)</li> }
+            @if (Version.PerPackage is { } perPackage) { <li>@T["ui.charges.flat.per_package"]: @OperationsChargeWords.Money(perPackage, Currency)</li> }
+            @if (Version.PerShipment is { } perShipment) { <li>@T["ui.charges.flat.per_shipment"]: @OperationsChargeWords.Money(perShipment, Currency)</li> }
+        </ul>
+    </td>
+    <td class="ops-prices__num">@Amount(Version.MinimumCharge)</td>
+    <td class="ops-prices__num">@Amount(Version.ServiceFee)</td>
+    <td class="ops-prices__num">@Amount(Version.ConsolidationFee)</td>
+    <td>
+        @if (Scheduled)
+        {
+            <form method="post" action="/staff/charges/versions/remove">
+                <AntiforgeryToken />
+                <input type="hidden" name="tab" value="@Card.Mode" />
+                <input type="hidden" name="owner" value="PriceList" />
+                <input type="hidden" name="owner_id" value="@Card.Id" />
+                <input type="hidden" name="version" value="@Version.Id" />
+                <button type="submit" class="vx-button vx-button--secondary vx-button--sm">@T["ui.charges.version.remove"]</button>
+            </form>
+        }
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsRateCard Card { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsPriceVersion Version { get; set; } = null!;
+
+    [Parameter] public DateTimeOffset UtcNow { get; set; }
+
+    [Parameter] public string Unit { get; set; } = string.Empty;
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+
+    private bool Scheduled => Version.EffectiveFromUtc > UtcNow;
+
+    private bool Current => !Scheduled && Card.VersionAt(UtcNow)?.Id == Version.Id;
+
+    private string Amount(decimal? value) => value is { } amount ? OperationsChargeWords.Money(amount, Currency) : "—";
+}

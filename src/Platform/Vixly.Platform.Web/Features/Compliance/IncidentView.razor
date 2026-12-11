@@ -1,0 +1,156 @@
+﻿@*
+=========================================================
+FILE: IncidentView.razor
+
+PURPOSE:
+One security incident: what happened, its deadlines, the companies affected and told, and its record (owner, 2026-12-03, DPA §8).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Forms show only with platform.compliance.manage while the incident is open
+=========================================================
+*@
+@inherits PlatformPresenterComponent<IncidentPresenter>
+@using Vixly.Platform.Application.Queries
+@using Vixly.Platform.Application.UseCases.Compliance.AddPlatformIncidentEntry
+@using Vixly.Platform.Domain.Compliance
+@inject IStringLocalizer<PlatformText> T
+
+<ComplianceMessages DoneKey="@Presenter.State.DoneKey" Error="@Presenter.State.Error" />
+@if (Presenter.State.Incident is { } incident)
+{
+    <dl class="vx-facts" data-incident>
+        <dt>@T["ui.compliance.found"]</dt>
+        <dd>@PlatformDisplay.Utc(T, incident.FoundUtc)</dd>
+        <dt>@T["ui.compliance.tell_companies_by"]</dt>
+        <dd data-clock="companies">@PlatformDisplay.Utc(T, incident.TellCompaniesByUtc)</dd>
+        <dt>@T["ui.compliance.tell_authorities_by"]</dt>
+        <dd data-clock="authorities">@PlatformDisplay.Utc(T, incident.TellAuthoritiesByUtc)</dd>
+        <dt>@T["ui.compliance.what_happened"]</dt>
+        <dd style="white-space: pre-line">@incident.WhatHappened</dd>
+        <dt>@T["ui.compliance.data_affected"]</dt>
+        <dd style="white-space: pre-line">@(incident.DataAffected ?? "-")</dd>
+        <dt>@T["ui.compliance.status"]</dt>
+        <dd>@(incident.ClosedUtc is null ? T["ui.compliance.incident_open"] : T["ui.compliance.incident_closed"])</dd>
+    </dl>
+    <h2>@T["ui.compliance.companies_affected"]</h2>
+    <ul data-incident-companies>
+        @foreach (PlatformIncidentCompanyItem company in Presenter.State.Companies)
+        {
+            <li>@company.TenantName (@company.TenantCode) · @(company.NotifiedUtc is { } told ? T["ui.compliance.told"] + " " + PlatformDisplay.Utc(T, told) : T["ui.compliance.not_told"].Value)</li>
+        }
+    </ul>
+    @if (Presenter.State.CanManage && incident.ClosedUtc is null)
+    {
+        <form class="vx-toolbar" data-incident-company @onsubmit="AddCompanyAsync">
+            <label for="incident-company">@T["ui.compliance.company_code"]</label>
+            <input id="incident-company" @bind="_code" maxlength="20" />
+            <VxButton Type="submit">@T["ui.compliance.add_company"]</VxButton>
+        </form>
+        <VxCard Title="@T["ui.compliance.notify_companies"]">
+            <form class="vx-form" data-incident-notify @onsubmit="NotifyAsync">
+                <label for="incident-notice">@T["ui.compliance.notice_text"]</label>
+                <textarea id="incident-notice" @bind="_notice" maxlength="4000" rows="6" required></textarea>
+                <div class="vx-actions"><VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.compliance.notify_companies"]</VxButton></div>
+            </form>
+        </VxCard>
+    }
+    <h2>@T["ui.compliance.record"]</h2>
+    <ol class="vx-timeline" data-compliance-entries>
+        @foreach (PlatformComplianceEntryItem entry in Presenter.State.Entries)
+        {
+            <li data-entry="@entry.Kind">
+                <strong>@T[ComplianceDisplay.EntryKey(entry.Kind)]</strong> <span class="vx-hint">@PlatformDisplay.Utc(T, entry.CreatedUtc) · @(entry.ByName ?? "-")</span>
+                <p style="white-space: pre-line">@entry.Text</p>
+                @if (entry.FileName is { } file)
+                {
+                    <a href="@("/legal/files/compliance/" + entry.Id)" download>@file</a>
+                }
+            </li>
+        }
+    </ol>
+    @if (Presenter.State.CanManage)
+    {
+        <VxCard Title="@T["ui.compliance.add_line"]">
+        <form class="vx-form" data-entry-add @onsubmit="AddAsync">
+            <label for="entry-kind">@T["ui.compliance.what"]</label>
+            <select id="entry-kind" @bind="_kind">
+                @foreach (PlatformComplianceEntryKind kind in Kinds)
+                {
+                    <option value="@kind">@T[ComplianceDisplay.EntryKey(kind)]</option>
+                }
+            </select>
+            <label for="entry-text">@T["ui.compliance.note"]</label>
+            <textarea id="entry-text" @bind="_text" maxlength="4000" rows="3" required></textarea>
+            <label for="entry-file">@T["ui.compliance.file"]</label>
+            <InputFile id="entry-file" accept="application/pdf,image/png,image/jpeg" OnChange="PickAsync" />
+            <div class="vx-actions"><VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.compliance.add_line"]</VxButton></div>
+        </form>
+        </VxCard>
+    }
+}
+@if (Presenter.State.StepUpPending)
+{
+    <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+}
+
+@code {
+    private static readonly PlatformComplianceEntryKind[] Kinds =
+    {
+        PlatformComplianceEntryKind.Note, PlatformComplianceEntryKind.Decision, PlatformComplianceEntryKind.Evidence, PlatformComplianceEntryKind.Closed, PlatformComplianceEntryKind.Reopened
+    };
+
+    private PlatformComplianceEntryKind _kind = PlatformComplianceEntryKind.Note;
+
+    private string? _text;
+
+    private string? _code;
+
+    private string? _notice;
+
+    [Parameter]
+    public Guid IncidentId { get; set; }
+
+    protected override Task OnParametersSetAsync() => Presenter.LoadAsync(IncidentId);
+
+    private (string Name, string ContentType, byte[] Content)? _file;
+
+    private async Task PickAsync(InputFileChangeEventArgs args)
+    {
+        _file = await ComplianceFiles.ReadAsync(args.File);
+
+        if (_file is null)
+        {
+            Presenter.Fail(PlatformComplianceErrors.FileInvalid);
+        }
+    }
+
+    private async Task AddAsync()
+    {
+        if (await Presenter.AddAsync(new AddPlatformIncidentEntryRequest
+        {
+            IncidentId = IncidentId, Kind = _kind, Text = _text, FileName = _file?.Name, FileContentType = _file?.ContentType, FileContent = _file?.Content
+        }))
+        {
+            _text = null;
+            _file = null;
+        }
+    }
+
+    private async Task AddCompanyAsync()
+    {
+        if (await Presenter.AddCompanyAsync(_code))
+        {
+            _code = null;
+        }
+    }
+
+    private async Task NotifyAsync()
+    {
+        if (await Presenter.NotifyAsync(_notice))
+        {
+            _notice = null;
+        }
+    }
+}

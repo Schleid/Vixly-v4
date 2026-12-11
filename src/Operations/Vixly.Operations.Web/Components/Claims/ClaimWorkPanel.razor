@@ -1,0 +1,89 @@
+﻿@*
+=========================================================
+FILE: ClaimWorkPanel.razor
+
+PURPOSE:
+Assessing a claim (Slice 5B step 2, design section 5): the cover Vixly found, who was responsible, the reserve, and the steps before the decision.
+
+RESPONSIBILITIES:
+- The cover: insured (certificate, policy) or not (the company's liability terms and the most they give); the handler's note when it is not the right one
+- Where it happened and who was responsible (Vixly's suggestion marked), the reserve
+- Waiting for the customer, under review, back to open; filed with the insurer (its claim number and adjuster)
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel">
+    <h2>@T["ui.claims.cover"]</h2>
+    @if (Case.Cover is { Insured: true } insured)
+    {
+        <p>@VixlyText.Format(T, "ui.claims.insured", new Dictionary<string, object> { ["certificate"] = insured.CertificateNumber ?? string.Empty, ["policy"] = insured.PolicyName ?? T["ui.claims.self_insured"].Value })
+            · @T["ui.claims.declared_value"]: @ClaimWords.Money(insured.DeclaredValue, Claim.CurrencyCode)
+            · <a href="/staff/shipments/@Claim.ShipmentId/certificate">@T["ui.claims.certificate"]</a></p>
+    }
+    else if (Case.Cover is { } uninsured)
+    {
+        <p>@T["ui.claims.not_insured"]
+            @if (uninsured.LiabilityBasis is { } basis) { <span> · @T["ui.insurance_module.basis." + basis] · @T["ui.claims.liability_limit"]: @ClaimWords.Money(uninsured.LiabilityLimit, Claim.CurrencyCode)</span> }
+            else { <span> · @T["ui.claims.no_liability_terms"]</span> }</p>
+    }
+    @if (Claim.CoverNote is { } coverNote) { <p class="ops-editor__hint">@coverNote</p> }
+
+    @if (!Claim.IsFinished)
+    {
+        <form method="post" action="/staff/claims/@Claim.Id/change" class="ops-editor__form">
+            <AntiforgeryToken />
+            <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+            <input type="hidden" name="action" value="assess" />
+            <label>@T["ui.claims.responsibility"]
+                <select name="responsibility">
+                    @foreach (OperationsClaimResponsibility who in Enum.GetValues<OperationsClaimResponsibility>())
+                    {
+                        <option value="@who" selected="@(who == (Claim.Responsibility == OperationsClaimResponsibility.NotKnown ? Case.Suggested : Claim.Responsibility))">@T["ui.claims.responsibility." + who]@(who == Case.Suggested && who != OperationsClaimResponsibility.NotKnown ? " (" + T["ui.claims.suggested"].Value + ")" : null)</option>
+                    }
+                </select>
+            </label>
+            <label>@T["ui.claims.reserve"] <input name="reserve" inputmode="decimal" maxlength="20" value="@ClaimWords.Field(Claim.Reserve)" /></label>
+            <label class="ops-editor__form-span-full">@T["ui.claims.responsibility_note"] <input name="note" maxlength="@OperationsClaimLimits.ReasonMaxLength" value="@Claim.ResponsibilityNote" /></label>
+            <label class="ops-editor__form-span-full">@T["ui.claims.cover_note"] <input name="coverNote" maxlength="@OperationsClaimLimits.ReasonMaxLength" value="@Claim.CoverNote" /></label>
+            <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--primary">@T["ui.editor.save"]</button></div>
+        </form>
+
+        @if (Claim.Status != OperationsClaimStatus.Decided)
+        {
+            <div class="ops-list-bar">
+                @foreach ((string action, OperationsClaimStatus step) in Steps.Where(item => item.Step != Claim.Status && (Claim.IsCustomerClaim || item.Step != OperationsClaimStatus.WaitingForCustomer)))
+                {
+                    <form method="post" action="/staff/claims/@Claim.Id/change">
+                        <AntiforgeryToken />
+                        <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                        <input type="hidden" name="action" value="@action" />
+                        <button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.step." + action]</button>
+                    </form>
+                }
+            </div>
+            <form method="post" action="/staff/claims/@Claim.Id/change" class="ops-editor__form">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <input type="hidden" name="action" value="file" />
+                <label>@T["ui.claims.insurer_reference"] <input name="reference" maxlength="@OperationsClaimLimits.ReferenceMaxLength" required value="@Claim.InsurerReference" /></label>
+                <label>@T["ui.claims.adjuster"] <input name="adjuster" maxlength="@OperationsClaimLimits.NameMaxLength" value="@Claim.Adjuster" /></label>
+                <div class="ops-editor__form-actions"><button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.step.file"]</button></div>
+            </form>
+        }
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+
+    private static readonly (string Action, OperationsClaimStatus Step)[] Steps =
+    {
+        ("open", OperationsClaimStatus.Open), ("waiting", OperationsClaimStatus.WaitingForCustomer), ("review", OperationsClaimStatus.UnderReview)
+    };
+}

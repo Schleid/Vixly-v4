@@ -1,0 +1,116 @@
+﻿@*
+=========================================================
+FILE: DataRequestsPage.razor
+
+PURPOSE:
+Legal → Data requests (owner, 2026-12-03): the company's customers' requests about their data, with deadlines, and a form to log one.
+
+RESPONSIBILITIES:
+- List the requests by status, overdue ones marked
+- Log a request: the customer (code, email or phone), what they ask, when it arrived, the details
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+- The form shows only with the data-requests right
+=========================================================
+*@
+@using Vixly.Operations.Domain.Legal
+@using Vixly.Operations.Application.Legal
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.legal_tools.requests_title"]" Company="@Company" Section="data_requests" Error="@Error" Info="@Info">
+    <p class="ops-editor__hint">@T["ui.legal_tools.requests_intro"]</p>
+    <nav class="ops-list-bar" data-requests-filter>
+        <a href="/staff/legal/requests">@T["ui.legal_tools.all"]</a>
+        @foreach (OperationsDataRequestStatus status in Enum.GetValues<OperationsDataRequestStatus>())
+        {
+            <a href="@("/staff/legal/requests?status=" + status)" aria-current="@(Status == status ? "page" : null)">@T["ui.legal_tools.status." + status.ToString().ToLowerInvariant()]</a>
+        }
+    </nav>
+    <section class="ops-editor__panel" data-requests>
+        @if (Items.Count == 0)
+        {
+            <p class="ops-editor__hint">@T["ui.legal_tools.none"]</p>
+        }
+        else
+        {
+            <table class="ops-table">
+                <thead>
+                    <tr>
+                        <th scope="col">@T["ui.legal_tools.customer"]</th>
+                        <th scope="col">@T["ui.legal_tools.kind"]</th>
+                        <th scope="col">@T["ui.legal_tools.received"]</th>
+                        <th scope="col">@T["ui.legal_tools.due"]</th>
+                        <th scope="col">@T["ui.legal_tools.status"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (OperationsDataRequestRow row in Items)
+                    {
+                        <tr data-request="@row.Id">
+                            <td><a href="@("/staff/legal/requests/" + row.Id)">@row.CustomerName</a> <span class="ops-editor__hint">@row.CustomerCode</span></td>
+                            <td>@T["ui.legal_tools.kind." + row.Kind.ToString().ToLowerInvariant()]</td>
+                            <td>@row.ReceivedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            <td>@row.DueOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</td>
+                            <td>
+                                @if (row.Status == OperationsDataRequestStatus.Open && row.DueOn < Today)
+                                {
+                                    <span class="vx-badge vx-badge--danger" data-overdue>@T["ui.legal_tools.overdue"]</span>
+                                }
+                                else
+                                {
+                                    <span class="vx-badge">@T["ui.legal_tools.status." + row.Status.ToString().ToLowerInvariant()]</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            @if (Total > Page * 25)
+            {
+                <p><a href="@("/staff/legal/requests?page=" + (Page + 1) + (Status is { } status ? "&status=" + status : string.Empty))">@T["ui.legal_tools.more"]</a></p>
+            }
+        }
+    </section>
+    @if (CanHandle)
+    {
+        <form method="post" action="/staff/legal/requests" class="ops-editor__panel ops-setting-card" data-request-log>
+            <AntiforgeryToken />
+            <h3>@T["ui.legal_tools.log_title"]</h3>
+            <p class="ops-editor__hint">@VixlyText.Format(T, "ui.legal_tools.log_hint", "days", AnswerDays)</p>
+            <label><span class="ops-label-text">@T["ui.legal_tools.customer_find"]</span><input name="customer" type="text" maxlength="200" required /></label>
+            <label><span class="ops-label-text">@T["ui.legal_tools.kind"]</span>
+                <select name="kind">
+                    @foreach (OperationsDataRequestKind kind in Enum.GetValues<OperationsDataRequestKind>())
+                    {
+                        <option value="@kind">@T["ui.legal_tools.kind." + kind.ToString().ToLowerInvariant()]</option>
+                    }
+                </select></label>
+            <label><span class="ops-label-text">@T["ui.legal_tools.received"]</span><input name="received" type="date" value="@Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" required /></label>
+            <label><span class="ops-label-text">@T["ui.legal_tools.details"]</span><textarea name="details" maxlength="4000" rows="4" required></textarea></label>
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.legal_tools.log"]</button>
+        </form>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsDataRequestRow> Items { get; set; } = Array.Empty<OperationsDataRequestRow>();
+
+    [Parameter] public int Total { get; set; }
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public int AnswerDays { get; set; } = 30;
+
+    [Parameter] public bool CanHandle { get; set; }
+
+    [Parameter] public OperationsDataRequestStatus? Status { get; set; }
+
+    [Parameter] public int Page { get; set; } = 1;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

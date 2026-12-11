@@ -10,6 +10,7 @@ using Vixly.Platform.Application.UseCases.Registration.SelectRegistrationPlan;
 using Vixly.Platform.Application.UseCases.Registration.StartPlatformTenantRegistration;
 using Vixly.Platform.Application.UseCases.Registration.VerifyRegistrationEmail;
 using Vixly.Platform.Application.UseCases.Subscriptions;
+using Vixly.Platform.Application.UseCases.Subscriptions.MovePlatformSubscriptionToNewestVersion;
 using Vixly.Platform.Application.UseCases.Subscriptions.ChangePlatformSubscription;
 using Vixly.Platform.Application.UseCases.Subscriptions.GetPlatformTenantEntitlements;
 using Vixly.Platform.Application.UseCases.Subscriptions.GetPlatformTenantSubscription;
@@ -33,6 +34,7 @@ namespace Vixly.Platform.Application.Tests;
 // - Permissions and step-up are enforced
 // - Each change writes history, audit and an outbox message
 // - Registration chooses a public plan; the clock and the handlers move subscriptions (D-S2, D-S10, D-S12, D-S13)
+// - The plan's newest version given before renewal: modules for Operations now, price unchanged (owner, 2026-12-10)
 //
 // IMPORTANT NOTES:
 // - Tests assert error codes, never text (L-1)
@@ -194,6 +196,9 @@ public sealed class PlatformSubscriptionUseCaseTests
         Assert.NotNull(chosen.TrialEndsUtc);
         Assert.Equal(PlatformSubscriptionStatus.Trialing, Assert.Single(_kit.Store.Subscriptions).Status);
         Assert.Equal("platform.registrations.plan_already_chosen", again.Error!.Code);
+        PlatformRegistrationAccountSetupReady ready = PlatformOutboxWriter.Read<PlatformRegistrationAccountSetupReady>(
+            Assert.Single(_kit.Tenants.Tenants.Outbox, message => message.Type == PlatformMessageTypes.RegistrationAccountSetupReady));
+        Assert.NotEqual(Guid.Empty, ready.PlatformTenantId);
     }
 
     [Fact]
@@ -218,6 +223,38 @@ public sealed class PlatformSubscriptionUseCaseTests
         Assert.Equal(plan.Current!.Id, paid.PlanVersionId);
         PlatformSubscriptionMessage renewed = PlatformOutboxWriter.Read<PlatformSubscriptionMessage>(_kit.Tenants.Tenants.Outbox.Single(item => item.Type == PlatformMessageTypes.SubscriptionRenewed));
         Assert.Equal(36m, renewed.PeriodAmount);
+    }
+
+    // Owner, 2026-11-19 (P-10, P-11): an override ended with more devices holding a licence than the plan allows.
+    [Fact]
+    public async Task OverrideEnded_WarnsTheOwner_ThenTheRenewalBillsTheLicencesInUse()
+    {
+        PlatformTenant tenant = _kit.Tenants.Tenant("over", active: true);
+        PlatformPlan plan = _kit.Plan(maxDevices: 5);
+        PlatformSubscription subscription = _kit.Subscribe(tenant.Id, plan, licences: 8);
+        _kit.Store.Overrides.Add(PlatformTenantLimitOverride.Set(tenant.Id, PlatformPlanLimitKind.MaxLicensedDevices, 10, "Pilot", _kit.Now.AddDays(1), Guid.NewGuid(), _kit.Now.AddDays(-20)));
+        _kit.Store.ActiveLicences = 8;
+        PlatformSubscriptionClock clock = new(_kit.Subscriptions(), _kit.Tenants.Store, _kit.Sales, _kit.Tenants.Outbox());
+
+        await clock.ProcessDueAsync(CancellationToken.None);
+        Assert.DoesNotContain(_kit.Tenants.Tenants.Outbox, item => item.Type == PlatformMessageTypes.LicenceNotice);
+
+        _kit.Tenants.Clock.Advance(TimeSpan.FromDays(2));
+        await clock.ProcessDueAsync(CancellationToken.None);
+        await clock.ProcessDueAsync(CancellationToken.None);
+        PlatformLicenceNotice warned = PlatformOutboxWriter.Read<PlatformLicenceNotice>(_kit.Tenants.Tenants.Outbox.Single(item => item.Type == PlatformMessageTypes.LicenceNotice));
+        Assert.Equal(PlatformLicenceNoticeKind.OverLimit, warned.Kind);
+        Assert.Equal((8, 5), (warned.InUse, warned.Limit));
+
+        _kit.Tenants.Clock.Advance(TimeSpan.FromDays(15));
+        await clock.ProcessDueAsync(CancellationToken.None);
+
+        Assert.Equal(8, subscription.Licences);
+        Assert.Contains(_kit.Store.Events, item => item.EventCode == PlatformSubscriptionEventCodes.LicencesTrueUp);
+        Assert.Contains(_kit.Tenants.Tenants.Outbox, item => item.Type == PlatformMessageTypes.LicenceNotice
+            && PlatformOutboxWriter.Read<PlatformLicenceNotice>(item).Kind == PlatformLicenceNoticeKind.TrueUp);
+        PlatformSubscriptionMessage renewed = PlatformOutboxWriter.Read<PlatformSubscriptionMessage>(_kit.Tenants.Tenants.Outbox.Last(item => item.Type == PlatformMessageTypes.SubscriptionRenewed));
+        Assert.Equal(80m, renewed.PeriodAmount);
     }
 
     [Theory]
@@ -298,7 +335,7 @@ public sealed class PlatformSubscriptionUseCaseTests
         PlatformAuthorizationContext context = _kit.Staff(PlatformPermissions.SubscriptionsView, PlatformPermissions.SubscriptionsManage);
         _kit.Plan();
 
-        GetPlatformTenantSubscriptionResponse view = await new GetPlatformTenantSubscriptionUseCase(_kit.Subscriptions(), _kit.Store, _kit.Tenants.Tenants).ExecuteAsync(
+        GetPlatformTenantSubscriptionResponse view = await new GetPlatformTenantSubscriptionUseCase(_kit.Subscriptions(), _kit.Store, _kit.Tenants.Tenants, _kit.Store).ExecuteAsync(
             context,
             new GetPlatformTenantSubscriptionRequest { PlatformTenantId = tenant.Id, Language = "en" },
             CancellationToken.None);
@@ -364,7 +401,7 @@ public sealed class PlatformSubscriptionUseCaseTests
     {
         TenantTestKit kit = _kit.Tenants;
         await new StartPlatformTenantRegistrationUseCase(
-            kit.Tenants, kit.Store, kit.Tenants, kit.Slugs(), kit.Tenants, kit.Tenants, kit.Links(), kit.Crypto, kit.Tenants, kit.Audit(), kit.Store, kit.Clock, kit.Legal).ExecuteAsync(
+            kit.Tenants, kit.Store, kit.Tenants, kit.Slugs(), kit.Tenants, kit.Tenants, kit.Links(), kit.Crypto, kit.Tenants, kit.Audit(), kit.Store, kit.Clock, kit.Legal, _kit.Sales).ExecuteAsync(
                 PlatformAnonymousAuthorizationContext.Instance,
                 new StartPlatformTenantRegistrationRequest
                 {
@@ -410,5 +447,58 @@ public sealed class PlatformSubscriptionUseCaseTests
                 new PlatformPlanVersionPublished(plan.Id, plan.Code, version.Id, version.Number, previous, TenantTestKit.Now),
                 new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web)),
             TenantTestKit.Now);
+    }
+
+    // Owner, 2026-12-10: a company on an older version gets the newest version's modules now (with a fresh sign-in); Operations reads them.
+    [Fact]
+    public async Task NewestVersionNow_NeedsStepUp_GivesTheModules_AndKeepsThePrice()
+    {
+        PlatformTenant tenant = _kit.Tenants.Tenant(active: true);
+        PlatformPlan plan = _kit.Plan();
+        PlatformSubscription subscription = _kit.Subscribe(tenant.Id, plan);
+        Guid priced = subscription.PlanVersionId;
+        PlatformAuthorizationContext context = _kit.Staff(PlatformPermissions.SubscriptionsView, PlatformPermissions.SubscriptionsManage);
+        Assert.False((await ViewAsync(context, tenant.Id)).Abilities.CanMoveToNewestVersion);
+        Assert.False((await ViewAsync(_kit.Staff(PlatformPermissions.SubscriptionsView), tenant.Id)).Abilities.CanMoveToNewestVersion);
+
+        plan.StartDraft(_kit.Now);
+        plan.EditDraft(PlatformPlanVersionTerms.Create("USD", 12m, 120m, 50m, 2, 30, 10, 2, new[] { PlatformPlanFeature.DataExport, PlatformPlanFeature.DoorPickup }), _kit.Now);
+        plan.PublishDraft(Guid.NewGuid(), _kit.Now);
+        Assert.True((await ViewAsync(context, tenant.Id)).Abilities.CanMoveToNewestVersion);
+        Assert.False((await ViewAsync(_kit.Staff(PlatformPermissions.SubscriptionsView), tenant.Id)).Abilities.CanMoveToNewestVersion);
+
+        PlatformAuthorizationContext stale = _kit.Staff(PlatformPermissions.SubscriptionsView, PlatformPermissions.SubscriptionsManage);
+        _kit.Tenants.Clock.Advance(TimeSpan.FromMinutes(6));
+        Assert.Equal(PlatformCommonErrors.StepUpRequired, (await MoveAsync(stale, tenant.Id)).Error);
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => MoveAsync(_kit.Staff(PlatformPermissions.SubscriptionsView), tenant.Id));
+        Assert.Null(subscription.ModulesVersionId);
+
+        context = _kit.Staff(PlatformPermissions.SubscriptionsView, PlatformPermissions.SubscriptionsManage);
+        Assert.True((await MoveAsync(context, tenant.Id)).Succeeded);
+        Assert.Equal(priced, subscription.PlanVersionId);
+        Assert.Contains(_kit.Tenants.Store.AuditEntries, item => item.ActionCode == "platform.subscriptions.moved_to_newest_version");
+
+        GetPlatformTenantEntitlementsResponse entitlements = await new GetPlatformTenantEntitlementsUseCase(_kit.Subscriptions(), _kit.Collections, _kit.Tenants.LegalGate()).ExecuteAsync(
+            context, new GetPlatformTenantEntitlementsRequest { PlatformTenantId = tenant.Id }, CancellationToken.None);
+        Assert.Contains(PlatformPlanFeature.DoorPickup, entitlements.Entitlements!.Features);
+
+        GetPlatformTenantSubscriptionResponse view = await ViewAsync(context, tenant.Id);
+        Assert.Equal(2, view.Subscription!.ModulesVersionNumber);
+        Assert.Equal(1, view.Subscription.VersionNumber);
+        Assert.Equal(10m, view.Subscription.PricePerLicence);
+        Assert.Contains(PlatformPlanFeature.DoorPickup, view.Subscription.Features);
+        Assert.False(view.Abilities.CanMoveToNewestVersion);
+    }
+
+    private Task<GetPlatformTenantSubscriptionResponse> ViewAsync(PlatformAuthorizationContext context, Guid tenantId)
+    {
+        return new GetPlatformTenantSubscriptionUseCase(_kit.Subscriptions(), _kit.Store, _kit.Tenants.Tenants, _kit.Store).ExecuteAsync(
+            context, new GetPlatformTenantSubscriptionRequest { PlatformTenantId = tenantId, Language = "en" }, CancellationToken.None);
+    }
+
+    private Task<MovePlatformSubscriptionToNewestVersionResponse> MoveAsync(PlatformAuthorizationContext context, Guid tenantId)
+    {
+        return new MovePlatformSubscriptionToNewestVersionUseCase(_kit.Subscriptions(), _kit.Tenants.Store).ExecuteAsync(
+            context, new MovePlatformSubscriptionToNewestVersionRequest { PlatformTenantId = tenantId, Reason = "Training company needs door pickup" }, CancellationToken.None);
     }
 }

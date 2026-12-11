@@ -1,0 +1,155 @@
+@*
+=========================================================
+FILE: NewBundleForm.razor
+
+PURPOSE:
+The ship manager's form for a new bundle (Slice 6A, D-2): for a ready group, or for any destination and service.
+
+RESPONSIBILITIES:
+- Choose the type, the size policy and the target; the warehouse, destination and service when they are not given
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- A hidden form key makes a double click one bundle (ADR-0019)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<form method="post" action="/staff/bundles" class="@(Destination is null ? "ops-editor__panel ops-new-bundle-form" : "ops-editor__inline ops-bundle-ready-form")">
+    <AntiforgeryToken />
+    <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+    @if (Destination is null)
+    {
+        <div class="ops-new-bundle-form__head">
+            <h2>@T["ui.bundles.new"]</h2>
+        </div>
+        <div class="ops-new-bundle-grid ops-new-bundle-grid--route">
+            <label class="ops-new-bundle-field">
+                <span>@T["ui.bundles.warehouse"]</span>
+                <select name="warehouse">
+                    @foreach (OperationsWarehouse warehouse in Warehouses)
+                    {
+                        <option value="@warehouse.Id">@warehouse.Code · @warehouse.Name</option>
+                    }
+                </select>
+            </label>
+            <label class="ops-new-bundle-field">
+                <span>@T["ui.bundles.destination"]</span>
+                <select name="destination">
+                    @foreach (OperationsWarehouse destination in Destinations)
+                    {
+                        <option value="@OperationsBundleWords.DestinationValue(destination.Id, destination.Address.CountryCode)">@destination.Code · @destination.Name</option>
+                    }
+                    @if (Hubs.Count > 0)
+                    {
+                        <optgroup label="@T["ui.bundles.hub_areas"]">
+                            @foreach (OperationsWarehouse hub in Hubs)
+                            {
+                                <option value="@OperationsBundleWords.AreaValue(hub.Id)">@VixlyText.Format(T, "ui.bundles.area", "hub", hub.Code + " · " + hub.Name)</option>
+                            }
+                        </optgroup>
+                    }
+                </select>
+            </label>
+            <label class="ops-new-bundle-field">
+                <span>@T["ui.bundles.service"]</span>
+                <select name="service">
+                    @foreach (string service in Services)
+                    {
+                        <option value="@service">@T["ui.services.name." + service]</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <div class="ops-new-bundle-grid ops-new-bundle-grid--policy">
+            @if (Types.Count > 0)
+            {
+                <label class="ops-new-bundle-field">
+                    <span>@T["ui.bundles.type"]</span>
+                    <select name="type">
+                        @foreach (string type in Types)
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </label>
+            }
+            <label class="ops-new-bundle-field">
+                <span>@T["ui.bundles.basis"]</span>
+                <select name="basis">
+                    <option value="@OperationsBundleBasis.Free">@T["ui.bundles.basis.Free"]</option>
+                    <option value="@OperationsBundleBasis.Weight">@T["ui.bundles.basis.Weight"]</option>
+                    @if (Volumetric)
+                    {
+                        <option value="@OperationsBundleBasis.Volumetric">@T["ui.bundles.basis.Volumetric"]</option>
+                    }
+                </select>
+            </label>
+            <label class="ops-new-bundle-field">
+                <span>@VixlyText.Format(T, "ui.bundles.target", "unit", WeightUnit == OperationsWeightUnit.Pound ? "lb" : "kg")</span>
+                <input name="target" inputmode="decimal" size="7" class="ops-new-bundle-target" />
+            </label>
+            <div class="ops-new-bundle-action">
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.bundles.create"]</button>
+            </div>
+        </div>
+    }
+    else
+    {
+        <input type="hidden" name="warehouse" value="@WarehouseId" />
+        <input type="hidden" name="destination" value="@Destination" />
+        <input type="hidden" name="service" value="@Service" />
+        @if (Types.Count > 0)
+        {
+            <label>
+                <span>@T["ui.bundles.type"]</span>
+                <select name="type">
+                    @foreach (string type in Types)
+                    {
+                        <option value="@type">@type</option>
+                    }
+                </select>
+            </label>
+        }
+        <label>
+            <span>@T["ui.bundles.basis"]</span>
+            <select name="basis">
+                <option value="@OperationsBundleBasis.Free">@T["ui.bundles.basis.Free"]</option>
+                <option value="@OperationsBundleBasis.Weight">@T["ui.bundles.basis.Weight"]</option>
+                @if (Volumetric)
+                {
+                    <option value="@OperationsBundleBasis.Volumetric">@T["ui.bundles.basis.Volumetric"]</option>
+                }
+            </select>
+        </label>
+        <label>
+            <span>@VixlyText.Format(T, "ui.bundles.target", "unit", WeightUnit == OperationsWeightUnit.Pound ? "lb" : "kg")</span>
+            <input name="target" inputmode="decimal" size="7" />
+        </label>
+        <button type="submit" class="vx-button vx-button--primary">@T["ui.bundles.create"]</button>
+    }
+</form>
+
+@code {
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Warehouses { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Destinations { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    // Owner, 2026-11-05 (H-3): a hub bundle for a hub's area, next to the warehouses.
+    [Parameter] public IReadOnlyList<OperationsWarehouse> Hubs { get; set; } = Array.Empty<OperationsWarehouse>();
+
+    [Parameter] public IReadOnlyList<string> Services { get; set; } = Array.Empty<string>();
+
+    [Parameter] public IReadOnlyList<string> Types { get; set; } = Array.Empty<string>();
+
+    [Parameter] public OperationsWeightUnit WeightUnit { get; set; }
+
+    // Given for a ready group: the form shows only the size policy.
+    [Parameter] public Guid? WarehouseId { get; set; }
+
+    [Parameter] public string? Destination { get; set; }
+
+    [Parameter] public string? Service { get; set; }
+
+    [Parameter] public bool Volumetric { get; set; } = true;
+}

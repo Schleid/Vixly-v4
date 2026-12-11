@@ -1,0 +1,129 @@
+﻿@*
+=========================================================
+FILE: ClaimPage.razor
+
+PURPOSE:
+One of the customer's claims: what it claims, its step, the decision and settlement, the messages and its files (claims step 3, owner 2026-11-08).
+
+RESPONSIBILITIES:
+- Show the claim and where it stands
+- Show the decision with its reason and amounts, and the settlement, once made
+- Let the customer write back and add files while the claim is not closed
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- Placeholder look: Frontend/UI designs the final experience
+- Staff are never named; internal notes and staff files never reach this page
+=========================================================
+*@
+@using Vixly.Contracts.Operations.Claims
+@using Vixly.Contracts.Operations.Customers
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@VixlyText.Format(T, "ui.claims.claim", "number", Claim.Number)" SignedIn="true" Error="@Error" Info="@Info" ReturnHere="/customer/claims">
+    <div class="customer-portal__actions customer-portal__actions--top">
+        <a data-vx-return="off" href="@Return.Href("/customer/claims")" class="vx-button vx-button--secondary">← @Return.Label(T["ui.claims.back"])</a>
+    </div>
+    <section class="customer-portal__panel" aria-labelledby="claim-details">
+        <h2 id="claim-details" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+            <span>@Claim.Number · @T["ui.claims.kind." + Claim.Kind]</span>
+            <span class="customer-claim-status" data-status="@Claim.Status">@T["ui.claims.status." + Claim.Status]</span>
+        </h2>
+        @if (Claim.Status == "waiting_for_you")
+        {
+            <p class="customer-portal__notice" role="status">@T["ui.claims.waiting_hint"]</p>
+        }
+        <dl class="customer-portal__details">
+            <dt>@T["ui.claims.shipment"]</dt><dd>@Claim.Shipment</dd>
+            @if (Claim.Parcels.Count > 0) { <dt>@T["ui.claims.parcel"]</dt><dd>@string.Join(", ", Claim.Parcels)</dd> }
+            <dt>@T["ui.claims.found_on"]</dt><dd>@Claim.FoundOn.ToString("yyyy-MM-dd")</dd>
+            <dt>@T["ui.claims.opened"]</dt><dd>@Claim.OpenedUtc.ToString("yyyy-MM-dd")</dd>
+            @if (Claim.AmountClaimed is { } claimed) { <dt>@T["ui.claims.claimed"]</dt><dd>@Money(claimed)</dd> }
+            <dt>@T["ui.claims.description"]</dt><dd style="white-space: pre-line;">@Claim.Description</dd>
+        </dl>
+    </section>
+    @if (Claim.Decision is { } decision)
+    {
+        <section class="customer-portal__panel" aria-labelledby="decision-title" style="margin-top: 1.25rem;">
+            <h2 id="decision-title">@T["ui.claims.decision"]</h2>
+            <dl class="customer-portal__details">
+                <dt>@T["ui.claims.outcome"]</dt><dd><strong>@T["ui.claims.outcome." + decision.Outcome]</strong></dd>
+                @if (!string.IsNullOrWhiteSpace(decision.Reason)) { <dt>@T["ui.claims.reason"]</dt><dd style="white-space: pre-line;">@decision.Reason</dd> }
+                @if (decision.Deductible is { } deductible and > 0) { <dt>@T["ui.claims.deductible"]</dt><dd>@Money(deductible)</dd> }
+                @if (decision.Reduction is { } reduction and > 0) { <dt>@T["ui.claims.reduction"]</dt><dd>@Money(reduction)</dd> }
+                @if (decision.Offered is { } offered) { <dt>@T["ui.claims.offered"]</dt><dd><strong>@Money(offered)</strong></dd> }
+            </dl>
+            @if (Claim.Settlement is { } settlement)
+            {
+                <p class="customer-portal__notice" role="status">@VixlyText.Format(T, "ui.claims.settled", new Dictionary<string, object>(StringComparer.Ordinal) { ["amount"] = Money(settlement.Amount), ["method"] = T["ui.claims.method." + settlement.Method].Value, ["date"] = settlement.SettledUtc?.ToString("yyyy-MM-dd") ?? string.Empty })</p>
+            }
+        </section>
+    }
+    <section class="customer-portal__panel" aria-labelledby="messages-title" style="margin-top: 1.25rem;">
+        <h2 id="messages-title">@T["ui.claims.messages"]</h2>
+        @if (Claim.Messages.Count == 0)
+        {
+            <p class="customer-portal__hint">@T["ui.claims.no_messages"]</p>
+        }
+        else
+        {
+            <ol class="customer-portal__history">
+                @foreach (CustomerClaimMessageDto message in Claim.Messages)
+                {
+                    <li><time datetime="@message.SentUtc.ToString("O")">@message.SentUtc.ToString("yyyy-MM-dd HH:mm")</time> <strong>@(message.FromCustomer ? T["ui.claims.from_you"] : T["ui.claims.from_company"])</strong> <span style="white-space: pre-line;">@message.Text</span></li>
+                }
+            </ol>
+        }
+        @if (Claim.Open)
+        {
+            <form method="post" action="/customer/claims/@Claim.ClaimId/messages" class="customer-portal__form" style="margin-top: 1.25rem;">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <label>@T["ui.claims.reply"] <textarea name="message" required maxlength="2000" rows="3"></textarea></label>
+                <div class="customer-portal__actions">
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.claims.send"]</button>
+                </div>
+            </form>
+        }
+    </section>
+    <section class="customer-portal__panel" aria-labelledby="files-title" style="margin-top: 1.25rem;">
+        <h2 id="files-title">@T["ui.claims.files"]</h2>
+        @if (Claim.Files.Count == 0)
+        {
+            <p class="customer-portal__hint">@T["ui.claims.no_files"]</p>
+        }
+        else
+        {
+            <ul class="customer-claim-files">
+                @foreach (CustomerClaimFileDto file in Claim.Files) { <li>@file.Name · @Size(file.Bytes) · @file.AddedUtc.ToString("yyyy-MM-dd")</li> }
+            </ul>
+        }
+        @if (Claim.Open)
+        {
+            <form method="post" action="/customer/claims/@Claim.ClaimId/files" enctype="multipart/form-data" class="customer-portal__form" style="margin-top: 1rem;">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <label>@T["ui.claims.file"] <input name="file" type="file" required accept="application/pdf,image/png,image/jpeg" /></label>
+                <p class="customer-portal__hint">@T["ui.claims.file_hint"]</p>
+                <div class="customer-portal__actions">
+                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.add_file"]</button>
+                </div>
+            </form>
+        }
+    </section>
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter, EditorRequired] public CustomerClaimDto Claim { get; set; } = null!;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private string Money(decimal amount) => amount.ToString("N2", System.Globalization.CultureInfo.CurrentCulture) + " " + Claim.CurrencyCode;
+
+    private static string Size(int bytes) => bytes >= 1024 * 1024 ? (bytes / 1024d / 1024d).ToString("0.0", System.Globalization.CultureInfo.CurrentCulture) + " MB" : Math.Max(1, bytes / 1024) + " KB";
+}

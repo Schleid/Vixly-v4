@@ -1,0 +1,172 @@
+﻿@*
+=========================================================
+FILE: CreditContractPage.razor
+
+PURPOSE:
+The company's credit contract (credit accounts, owner, 2026-11-11, section 8): upload it as a PDF per language, see its versions, download a sample to adapt.
+
+RESPONSIBILITIES:
+- The upload form: one PDF per language (at least one), and "Ask every customer to sign"
+- The versions, newest first, with their PDFs
+- The sample contracts (Word) in English, French and Spanish
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- A new version applies to new accounts; current customers sign it only when asked
+=========================================================
+*@
+@using System.Globalization
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.contract.title"]" Company="@Company" Section="credit" Error="@Error" Info="@Info">
+    <div class="ops-contract__nav">
+        <a data-vx-return="off" href="@Return.Href("/staff/credit")" class="ops-contract__back">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+            <span>@Return.Label(T["ui.credit.back"])</span>
+        </a>
+    </div>
+
+    @if (Versions.Count == 0)
+    {
+        <p class="ops-editor__notice">@T["ui.contract.none"]</p>
+    }
+
+    <form method="post" action="/staff/credit/contract" enctype="multipart/form-data" class="ops-editor__panel ops-contract__upload" aria-labelledby="upload-title">
+        <AntiforgeryToken />
+        <div class="ops-contract__upload-header">
+            <h2 id="upload-title">@T[Versions.Count == 0 ? "ui.contract.upload_first" : "ui.contract.upload_new"]</h2>
+            <p class="ops-editor__hint">@T["ui.contract.upload_hint"]</p>
+        </div>
+
+        <div class="ops-contract__files">
+            <div class="ops-contract__file-card">
+                <label for="file_en" class="ops-contract__file-header">
+                    <span class="ops-contract__file-lang">@T["ui.contract.file.en"]</span>
+                    <span class="ops-contract__file-badge">EN</span>
+                </label>
+                <input id="file_en" type="file" name="file_en" accept="application/pdf,.pdf" class="ops-file-input ops-contract__file-input" />
+            </div>
+
+            <div class="ops-contract__file-card">
+                <label for="file_fr" class="ops-contract__file-header">
+                    <span class="ops-contract__file-lang">@T["ui.contract.file.fr"]</span>
+                    <span class="ops-contract__file-badge">FR</span>
+                </label>
+                <input id="file_fr" type="file" name="file_fr" accept="application/pdf,.pdf" class="ops-file-input ops-contract__file-input" />
+            </div>
+
+            <div class="ops-contract__file-card">
+                <label for="file_es" class="ops-contract__file-header">
+                    <span class="ops-contract__file-lang">@T["ui.contract.file.es"]</span>
+                    <span class="ops-contract__file-badge">ES</span>
+                </label>
+                <input id="file_es" type="file" name="file_es" accept="application/pdf,.pdf" class="ops-file-input ops-contract__file-input" />
+            </div>
+        </div>
+
+        <div class="ops-contract__option">
+            <label class="ops-checkbox-label ops-contract__checkbox-label">
+                <input type="checkbox" name="askEveryone" value="true" />
+                <span>@T[Versions.Count == 0 ? "ui.contract.ask_current" : "ui.contract.ask_everyone"]</span>
+            </label>
+        </div>
+
+        <div class="ops-contract__actions">
+            <button type="submit" class="vx-button vx-button--primary ops-contract__upload-btn">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>@T["ui.contract.upload"]</span>
+            </button>
+        </div>
+    </form>
+
+    <section class="ops-editor__panel ops-contract__sample-panel" aria-labelledby="sample-title">
+        <div class="ops-contract__sample-header">
+            <h2 id="sample-title">@T["ui.contract.sample_title"]</h2>
+            <p class="ops-editor__hint">@T["ui.contract.sample_hint"]</p>
+        </div>
+        <div class="ops-contract__samples-grid">
+            @foreach (string language in new[] { "en", "fr", "es" })
+            {
+                <a class="vx-button vx-button--secondary ops-contract__sample-btn" href="/samples/credit-contract-sample-@(language).docx" download>
+                    <svg class="ops-contract__sample-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span>@T["ui.contract.sample." + language]</span>
+                </a>
+            }
+        </div>
+    </section>
+
+    @if (Versions.Count > 0)
+    {
+        <section class="ops-editor__panel ops-contract__versions-panel" aria-labelledby="versions-title">
+            <div class="ops-contract__versions-header">
+                <h2 id="versions-title">@T["ui.contract.versions"]</h2>
+                <span class="ops-contract__version-count">@Versions.Count</span>
+            </div>
+            <OperationsTableViewport Label="@T["ui.contract.versions"]">
+                <table class="ops-editor__table ops-contract__table">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="ops-editor__identity-cell">@T["ui.contract.version"]</th>
+                            <th scope="col">@T["ui.contract.uploaded"]</th>
+                            <th scope="col">@T["ui.contract.files"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (OperationsCreditContract contract in Versions)
+                        {
+                            <tr>
+                                <td class="ops-editor__identity-cell ops-editor__code">
+                                    <span class="ops-contract__version-badge">v@contract.Version</span>
+                                </td>
+                                <td>
+                                    <span class="ops-contract__date">@contract.CreatedUtc.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</span>
+                                    @if (contract.AskedEveryone)
+                                    {
+                                        <span class="ops-contract__asked-chip">@T["ui.contract.asked"]</span>
+                                    }
+                                </td>
+                                <td>
+                                    <div class="ops-contract__file-links">
+                                        @foreach (string language in contract.Languages)
+                                        {
+                                            <a href="/staff/credit/contract/@contract.Id/@language" target="_blank" rel="noopener" class="ops-contract__file-link">
+                                                <svg class="ops-contract__link-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                                </svg>
+                                                <span>@T["ui.contract.file." + language]</span>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </OperationsTableViewport>
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsCreditContract> Versions { get; set; } = Array.Empty<OperationsCreditContract>();
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

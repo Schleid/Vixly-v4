@@ -1,0 +1,122 @@
+﻿@*
+=========================================================
+FILE: DataRequestPage.razor
+
+PURPOSE:
+Legal → one data request (owner, 2026-12-03): the customer, what they asked, the deadline, the record, and the export and anonymise actions.
+
+RESPONSIBILITIES:
+- Show the request and its record
+- Add a note or mark it answered, closed or reopened
+- Export the customer's data (ZIP of CSV files); anonymise them, with what stops it
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly"
+- Export and anonymise ask for the second factor; anonymising cannot be undone and asks for a tick first
+=========================================================
+*@
+@using Vixly.Operations.Domain.Legal
+@using Vixly.Operations.Application.Legal
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.legal_tools.request_title"]" Company="@Company" Section="data_requests" Error="@Error" Info="@Info">
+    <p><a href="/staff/legal/requests">@T["ui.legal_tools.back"]</a></p>
+    @if (Request is { } request)
+    {
+        <section class="ops-editor__panel ops-setting-card" data-request="@request.Id">
+            <h3>@request.CustomerName <span class="ops-editor__hint">@request.CustomerCode</span></h3>
+            <dl class="ops-facts">
+                <dt>@T["ui.legal_tools.kind"]</dt>
+                <dd>@T["ui.legal_tools.kind." + request.Kind.ToString().ToLowerInvariant()]</dd>
+                <dt>@T["ui.legal_tools.received"]</dt>
+                <dd>@request.ReceivedOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</dd>
+                <dt>@T["ui.legal_tools.due"]</dt>
+                <dd>@request.DueOn.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)</dd>
+                <dt>@T["ui.legal_tools.status"]</dt>
+                <dd>@T["ui.legal_tools.status." + request.Status.ToString().ToLowerInvariant()]</dd>
+                <dt>@T["ui.legal_tools.details"]</dt>
+                <dd class="ops-pre-line" style="white-space: pre-line">@request.Details</dd>
+            </dl>
+            @if (request.Anonymised)
+            {
+                <p class="ops-editor__notice" data-anonymised>@T["ui.legal_tools.anonymised_already"]</p>
+            }
+        </section>
+        @if (CanHandle)
+        {
+            <section class="ops-editor__panel ops-setting-card" data-person-actions>
+                <h3>@T["ui.legal_tools.person_title"]</h3>
+                <p class="ops-editor__hint">@T["ui.legal_tools.export_hint"]</p>
+                <form method="post" action="@("/staff/legal/requests/" + request.Id + "/export")">
+                    <AntiforgeryToken />
+                    <button type="submit" class="vx-button">@T["ui.legal_tools.export"]</button>
+                </form>
+                @if (!request.Anonymised)
+                {
+                    <p class="ops-editor__hint">@T["ui.legal_tools.anonymise_hint"]</p>
+                    @if (Blockers.Count > 0)
+                    {
+                        <ul class="ops-editor__alert" data-blockers>
+                            @foreach (string blocker in Blockers)
+                            {
+                                <li>@blocker</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <form method="post" action="@("/staff/legal/requests/" + request.Id + "/anonymise")" data-anonymise>
+                            <AntiforgeryToken />
+                            <label><input type="checkbox" name="confirm" value="yes" required /> @T["ui.legal_tools.anonymise_confirm"]</label>
+                            <button type="submit" class="vx-button vx-button--danger">@T["ui.legal_tools.anonymise"]</button>
+                        </form>
+                    }
+                }
+            </section>
+        }
+        <section class="ops-editor__panel" data-request-record>
+            <h3>@T["ui.legal_tools.record"]</h3>
+            <ol class="ops-timeline">
+                @foreach (OperationsDataRequestLine line in Lines)
+                {
+                    <li data-step="@line.Step"><strong>@T["ui.legal_tools.step." + line.Step.ToString().ToLowerInvariant()]</strong>
+                        <span class="ops-editor__hint">@line.CreatedUtc.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) UTC · @(line.ByName ?? "-")</span>
+                        <p class="ops-pre-line" style="white-space: pre-line">@line.Note</p></li>
+                }
+            </ol>
+            @if (CanHandle)
+            {
+                <form method="post" action="@("/staff/legal/requests/" + request.Id + "/step")" data-step-add>
+                    <AntiforgeryToken />
+                    <label><span class="ops-label-text">@T["ui.legal_tools.what"]</span>
+                        <select name="step">
+                            @foreach (OperationsDataRequestStep step in new[] { OperationsDataRequestStep.Note, OperationsDataRequestStep.Answered, OperationsDataRequestStep.Closed, OperationsDataRequestStep.Reopened })
+                            {
+                                <option value="@step">@T["ui.legal_tools.step." + step.ToString().ToLowerInvariant()]</option>
+                            }
+                        </select></label>
+                    <label><span class="ops-label-text">@T["ui.legal_tools.note"]</span><textarea name="note" maxlength="4000" rows="3" required></textarea></label>
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.legal_tools.add_line"]</button>
+                </form>
+            }
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsDataRequestRow? Request { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsDataRequestLine> Lines { get; set; } = Array.Empty<OperationsDataRequestLine>();
+
+    [Parameter] public IReadOnlyList<string> Blockers { get; set; } = Array.Empty<string>();
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public bool CanHandle { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

@@ -1,0 +1,62 @@
+﻿@*
+=========================================================
+FILE: SupportTicketPanel.razor
+
+PURPOSE:
+The support agent's call ticket for staff: about the shipment or package found, or about the caller alone when nothing is found under a number
+(owner, 2026-10-29; owner, 2026-11-06: "Agent should be able to create a ticket for staff on behalf of the customer").
+
+RESPONSIBILITIES:
+- The department (topic) and what the caller asks
+- With a number found: the ticket is about it; without: the caller's own reference, as said
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsSupportEndpoints posts it
+- The caller travels protected; the agent sees nothing more of the account
+=========================================================
+*@
+@using Vixly.Operations.Domain.Tickets
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel">
+    <h2 style="margin: 0 0 0.5rem;">@T[Number is null ? "ui.support.caller_ticket_title" : "ui.support.request_title"]</h2>
+    <form method="post" action="/staff/support/request" class="ops-editor__form" autocomplete="off">
+        <AntiforgeryToken />
+        <input type="hidden" name="caller" value="@CallerToken" />
+        @if (Number is not null)
+        {
+            <input type="hidden" name="number" value="@Number" />
+        }
+        <label>@T["ui.tickets.topic"]
+            <select name="topic" required>
+                @foreach (OperationsTicketTopic topic in Enum.GetValues<OperationsTicketTopic>())
+                {
+                    <option value="@topic" selected="@(topic == Topic)">@T["ui.tickets.topic." + topic]</option>
+                }
+            </select>
+        </label>
+        @if (Number is null)
+        {
+            <label>@T["ui.support.reference"]
+                <input name="reference" maxlength="@Vixly.Operations.Domain.Receiving.OperationsReceivingLimits.TrackingNumberMaxLength" />
+            </label>
+        }
+        <label class="ops-editor__form-span-full">
+            <span class="vx-visually-hidden">@T["ui.support.request_title"]</span>
+            <textarea name="text" maxlength="1000" rows="3" required placeholder="@T["ui.support.request_placeholder"]" aria-label="@T["ui.support.request_title"]" style="width: 100%; min-height: 80px;"></textarea>
+        </label>
+        <div class="ops-editor__form-actions" style="margin-top: 0.5rem;">
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.support.request_open"]</button>
+        </div>
+    </form>
+    <p class="ops-editor__hint" style="margin-top: 0.5rem;">@T[Number is null ? "ui.support.caller_ticket_hint" : "ui.support.request_hint"]</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string CallerToken { get; set; } = string.Empty;
+
+    // The number found for the caller; none for a ticket about the caller alone.
+    [Parameter] public string? Number { get; set; }
+
+    [Parameter] public OperationsTicketTopic Topic { get; set; } = OperationsTicketTopic.Other;
+}

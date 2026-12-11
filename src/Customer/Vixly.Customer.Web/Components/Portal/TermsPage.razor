@@ -1,0 +1,54 @@
+﻿@*
+=========================================================
+FILE: TermsPage.razor
+
+PURPOSE:
+The company's new terms, accepted before anything else (owner, 2026-11-25).
+
+RESPONSIBILITIES:
+- Show what changed, the terms in the customer’s language, and Accept or Sign out
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- The company’s text is rendered without raw HTML (VixlyPlainMarkdown)
+- Placeholder look until the Frontend/UI team designs it (UI inventory)
+=========================================================
+*@
+@using Vixly.Contracts.Operations.Customers
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.terms.title"]" Error="@Error" ReturnHere="/customer/terms">
+    <p class="customer-portal__notice">@VixlyText.Format(T, "ui.terms.intro", "company", Brand?.DisplayName ?? string.Empty)</p>
+    @if (Terms.Summary is { Length: > 0 } summary)
+    {
+        <section class="customer-portal__panel customer-terms__summary" aria-labelledby="terms-changed">
+            <h2 id="terms-changed">@T["ui.terms.changed"]</h2>
+            <p>@summary</p>
+        </section>
+    }
+    <section class="customer-portal__panel customer-terms" aria-labelledby="terms-text" lang="@Terms.Language">
+        <h2 id="terms-text">@VixlyText.Format(T, "ui.terms.version", "version", Terms.Version)</h2>
+        <div class="customer-terms__body">@((MarkupString)Vixly.Shared.Help.VixlyPlainMarkdown.Render(Terms.Body))</div>
+    </section>
+    <div class="customer-portal__actions">
+        <form method="post" action="/customer/terms">
+            <AntiforgeryToken />
+            <input type="hidden" name="documentId" value="@Terms.DocumentId" />
+            <input type="hidden" name="language" value="@Terms.Language" />
+            <button type="submit" class="vx-button vx-button--primary">@T["ui.terms.accept"]</button>
+        </form>
+        <form method="post" action="/customer/sign-out">
+            <AntiforgeryToken />
+            <button type="submit" class="vx-button vx-button--secondary">@T["ui.terms.sign_out"]</button>
+        </form>
+    </div>
+    <p class="customer-portal__hint">@T["ui.terms.why"]</p>
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter, EditorRequired] public CustomerTermsDto Terms { get; set; } = null!;
+
+    [Parameter] public string? Error { get; set; }
+}

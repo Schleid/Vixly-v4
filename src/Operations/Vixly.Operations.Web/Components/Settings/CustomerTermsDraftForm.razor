@@ -1,0 +1,85 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsDraftForm.razor
+
+PURPOSE:
+The forms of a draft of the terms or privacy notice (owner, 2026-11-25): save, publish, delete.
+
+RESPONSIBILITIES:
+- Edit the version, date, acceptance and one language’s text
+- Say how many customers publishing asks, and that a published version never changes
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- A refused save shows what was typed again
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+
+<p class="ops-editor__hint" role="note">@T["ui.customer_terms.not_advice"]</p>
+@if (Document.HasOpenPoints)
+{
+    <p class="ops-editor__hint ops-customer-terms__open" role="note">@T["ui.customer_terms.open_points"]</p>
+}
+<form method="post" action="@("/staff/settings/terms/" + Document.Id + "/save")" class="ops-editor__panel ops-customer-terms__form">
+    <AntiforgeryToken />
+    <input type="hidden" name="language" value="@Language" />
+    <div class="ops-customer-terms__form-duo">
+        <label>@T["ui.customer_terms.version"] <input name="version" value="@(Typed?.Version ?? Document.Version)" maxlength="@OperationsCustomerTermsLimits.VersionMaxLength" required size="12" /></label>
+        <label>@T["ui.customer_terms.effective"] <input type="date" name="effective" value="@(Typed is null ? Day(Document.EffectiveUtc) : Typed.Effective)" /></label>
+    </div>
+    <p class="ops-editor__hint">@T["ui.customer_terms.effective_hint"]</p>
+    @if (Document.Kind == OperationsCustomerTermsKind.Terms)
+    {
+        <label class="ops-checkbox-label"><input type="checkbox" name="acceptance" value="true" checked="@(Typed?.AcceptanceRequired ?? Document.AcceptanceRequired)" /> @T["ui.customer_terms.acceptance"]</label>
+        <p class="ops-editor__hint">@T["ui.customer_terms.acceptance_hint"]</p>
+    }
+    else
+    {
+        <input type="hidden" name="acceptance" value="false" />
+    }
+    <label>@T["ui.customer_terms.summary"] (@T["ui.customer_terms.language." + Language])
+        <textarea name="summary" rows="3" maxlength="@OperationsCustomerTermsLimits.SummaryMaxLength">@(Typed is null ? (Document.Has(Language) ? Document.Summary(Language) : null) : Typed.Summary)</textarea>
+    </label>
+    <label>@T["ui.customer_terms.body"] (@T["ui.customer_terms.language." + Language])
+        <textarea name="body" rows="24" maxlength="@OperationsCustomerTermsLimits.BodyMaxLength" spellcheck="true">@(Typed is null ? (Document.Has(Language) ? Document.Body(Language) : null) : Typed.Body)</textarea>
+    </label>
+    <p class="ops-editor__hint">@T["ui.customer_terms.body_hint"]</p>
+    <button type="submit" class="vx-button vx-button--primary">@T["ui.customer_terms.save"]</button>
+</form>
+<form method="post" action="@("/staff/settings/terms/" + Document.Id + "/publish")" class="ops-editor__panel ops-customer-terms__publish">
+    <AntiforgeryToken />
+    @if (Document.IsForStaff || Document.IsShortText)
+    {
+        @* Owner, 2026-12-03 (legal package 7a): staff read it at their next sign-in; customers are never emailed. *@
+        <p>@T[(Document.IsForStaff ? "ui.customer_terms.publish_staff." : "ui.customer_terms.publish_short.") + Document.Kind]</p>
+    }
+    else
+    {
+        <p>@(Document.NeedsAcceptance ? VixlyText.Format(T, "ui.customer_terms.publish_ask", "count", CustomersToAsk.ToString(CultureInfo.CurrentCulture)) : T["ui.customer_terms.publish_notice"].Value)</p>
+        <label class="ops-checkbox-label"><input type="checkbox" name="email" value="true" /> @T["ui.customer_terms.email_customers"]</label>
+        <p class="ops-editor__hint">@T["ui.customer_terms.email_hint"]</p>
+    }
+    <p class="ops-editor__hint">@T["ui.customer_terms.publish_final"]</p>
+    <button type="submit" class="vx-button vx-button--primary" disabled="@Document.HasOpenPoints">@T["ui.customer_terms.publish"]</button>
+</form>
+<form method="post" action="@("/staff/settings/terms/" + Document.Id + "/delete")" class="ops-editor__inline">
+    <AntiforgeryToken />
+    <button type="submit" class="vx-button vx-button--secondary">@T["ui.customer_terms.delete"]</button>
+</form>
+
+@code {
+    [Parameter, EditorRequired] public OperationsCustomerTermsDocument Document { get; set; } = null!;
+
+    [Parameter] public string Language { get; set; } = "en";
+
+    [Parameter] public Vixly.Operations.Web.Components.Settings.CustomerTermsTyped? Typed { get; set; }
+
+    [Parameter] public int CustomersToAsk { get; set; }
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    private string Day(DateTimeOffset? moment) => moment is { } value ? OperationsTimeZones.Local(value, TimeZone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : string.Empty;
+}

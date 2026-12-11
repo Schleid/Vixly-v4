@@ -111,7 +111,8 @@ public sealed class PlatformTenantAdministration
             PlatformAccess.Holds(actor, PlatformPermissions.TenantsReactivate),
             PlatformAccess.Holds(actor, PlatformPermissions.TenantsDeactivate),
             PlatformAccess.Holds(actor, PlatformPermissions.TenantsBan)
-                && actor.AuthorityLevel == PlatformUserAuthorityLevel.SuperUser);
+                && actor.AuthorityLevel == PlatformUserAuthorityLevel.SuperUser,
+            PlatformAccess.Holds(actor, PlatformPermissions.TenantsDelete));
     }
 
     public void RecordMove(

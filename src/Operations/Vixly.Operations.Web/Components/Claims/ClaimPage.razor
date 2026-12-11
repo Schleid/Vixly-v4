@@ -1,0 +1,55 @@
+﻿@*
+=========================================================
+FILE: ClaimPage.razor
+
+PURPOSE:
+One claim case for its handler (Slice 5B step 2; design approved by the owner, 2026-10-19).
+
+RESPONSIBILITIES:
+- The summary, what Vixly knows and the evidence, the cover and the assessment, the decision and the settlement, the recoveries, the history
+- Close the case when nothing is left
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); OperationsClaimEndpoints loads the data and posts every form
+- Each form carries its own key: sent twice, it changes nothing (ADR-0019)
+=========================================================
+*@
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@(T["ui.claims.case"].Value + " " + Claim.Number)" Company="@Company" Section="claims" Error="@Error" Info="@Info">
+    <p><a data-vx-return="off" href="@Return.Href("/staff/claims")" class="vx-button vx-button--subtle">@Return.Label(T["ui.claims.back"])</a></p>
+    <ClaimSummaryPanel Case="Case" />
+    <ClaimEvidencePanel Case="Case" />
+    <ClaimWorkPanel Case="Case" />
+    @if (Claim.IsCustomerClaim)
+    {
+        <ClaimDecisionPanel Case="Case" />
+    }
+    <ClaimRecoveriesPanel Case="Case" />
+    <ClaimHistoryPanel Case="Case" />
+    @if (Claim.Status != OperationsClaimStatus.Closed)
+    {
+        <section class="ops-editor__panel">
+            <form method="post" action="/staff/claims/@Claim.Id/change" class="ops-editor__form-actions">
+                <AntiforgeryToken />
+                <input type="hidden" name="key" value="@Guid.NewGuid().ToString("N")" />
+                <input type="hidden" name="action" value="close" />
+                <button type="submit" class="vx-button vx-button--secondary">@T["ui.claims.close"]</button>
+            </form>
+            <p class="ops-editor__hint">@T["ui.claims.close_hint"]</p>
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private OperationsClaim Claim => Case.Claim!;
+}

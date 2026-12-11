@@ -29,4 +29,15 @@
     <InternalsVisibleTo Include="Vixly.Platform.Infrastructure.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Mail\vixly-mail-logo.png" LogicalName="Vixly.Platform.Mail.Logo.png" />
+    <!-- Owner, 2026-12-03: the email catalogue reads both apps' released wording as plain data (no reference across apps). -->
+    <EmbeddedResource Include="..\Vixly.Platform.Resources\PlatformText.resx" LogicalName="Vixly.Platform.Catalogue.control.en.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\control.en.resx" />
+    <EmbeddedResource Include="..\Vixly.Platform.Resources\PlatformText.fr.resx" LogicalName="Vixly.Platform.Catalogue.control.fr.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\control.fr.resx" />
+    <EmbeddedResource Include="..\Vixly.Platform.Resources\PlatformText.es.resx" LogicalName="Vixly.Platform.Catalogue.control.es.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\control.es.resx" />
+    <EmbeddedResource Include="..\..\Operations\Vixly.Operations.Resources\OperationsText.resx" LogicalName="Vixly.Platform.Catalogue.operations.en.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\operations.en.resx" />
+    <EmbeddedResource Include="..\..\Operations\Vixly.Operations.Resources\OperationsText.fr.resx" LogicalName="Vixly.Platform.Catalogue.operations.fr.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\operations.fr.resx" />
+    <EmbeddedResource Include="..\..\Operations\Vixly.Operations.Resources\OperationsText.es.resx" LogicalName="Vixly.Platform.Catalogue.operations.es.resx" Type="Non-Resx" WithCulture="false" Link="Catalogue\operations.es.resx" />
+  </ItemGroup>
+
 </Project>

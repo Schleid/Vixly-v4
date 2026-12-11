@@ -32,11 +32,15 @@ public sealed class GetPlatformTenantSubscriptionUseCase
 
     private readonly IPlatformTenantRepository _tenants;
 
+    private readonly IPlatformShipmentUsageRepository _usage;
+
     public GetPlatformTenantSubscriptionUseCase(
         PlatformSubscriptionAdministration administration,
         IPlatformSubscriptionQueries queries,
-        IPlatformTenantRepository tenants)
+        IPlatformTenantRepository tenants,
+        IPlatformShipmentUsageRepository usage)
     {
+        _usage = usage ?? throw new ArgumentNullException(nameof(usage));
         _administration = administration ?? throw new ArgumentNullException(nameof(administration));
         _tenants = tenants ?? throw new ArgumentNullException(nameof(tenants));
         _queries = queries ?? throw new ArgumentNullException(nameof(queries));
@@ -72,7 +76,15 @@ public sealed class GetPlatformTenantSubscriptionUseCase
         IReadOnlyDictionary<Guid, string> names = await _queries.StaffNamesAsync(open.Select(item => item.SetByUserId), cancellationToken);
         PlatformPlan? plan = subscription is null ? null : await _administration.Plans.GetAsync(subscription.PlatformPlanId, cancellationToken);
         PlatformPlanVersion? version = plan?.Versions.FirstOrDefault(item => item.Id == subscription!.PlanVersionId);
-        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(request.PlatformTenantId, version, names, cancellationToken);
+        // Modules and limits: the version moved to early, if any (owner, 2026-12-10); prices: the period's version.
+        PlatformPlanVersion? entitled = plan?.Versions.FirstOrDefault(item => item.Id == subscription!.EntitledVersionId) ?? version;
+        IReadOnlyList<PlatformLimitItem> limits = await _administration.LimitsAsync(request.PlatformTenantId, entitled, names, cancellationToken);
+
+        // Shipment cap (owner, 2026-10-29): the latest month Operations reported, next to the cap.
+        if ((await _usage.ListLatestAsync(new[] { request.PlatformTenantId }, cancellationToken)).FirstOrDefault() is { } usage)
+        {
+            limits = limits.Select(item => item.Kind == PlatformPlanLimitKind.MaxShipmentsPerMonth ? item with { UsedThisMonth = usage.Shipments, UsedMonth = usage.Month } : item).ToArray();
+        }
 
         if (subscription is null || plan is null || version is null)
         {
@@ -135,7 +147,7 @@ public sealed class GetPlatformTenantSubscriptionUseCase
             subscription.AccessAt(_administration.UtcNow, await _administration.AccessRulesAsync(cancellationToken)),
             scheduled,
             limits,
-            version.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray(),
+            entitled!.Features.Select(item => item.Feature).OrderBy(feature => feature).ToArray(),
             subscription.CurrentPeriodOff(periodAmount),
             nextAmount - subscription.NextPeriodOff(nextAmount, _administration.UtcNow),
             subscription.SetupFeeOverride is not null,
@@ -152,7 +164,17 @@ public sealed class GetPlatformTenantSubscriptionUseCase
                     item.Reason,
                     item.AddedByUserId is Guid by && people.TryGetValue(by, out string? name) ? name : null,
                     item.CreatedUtc))
-                .ToArray());
+                .ToArray(),
+            await _administration.PendingChangeAsync(subscription, plan, language, cancellationToken))
+        {
+            ModulesVersionNumber = subscription.ModulesVersionId is not null ? entitled.Number : null,
+            NewestVersionRefusal = abilities.CanMoveToNewestVersion && PlatformSubscriptionErrors.NewestVersionTakesAway.Equals(subscription.NewestVersionRefusal(plan))
+                ? PlatformSubscriptionErrors.NewestVersionTakesAway.Code
+                : null
+        };
+
+        // Owner, 2026-12-10: offered only when the plan has a newer version that takes nothing away; otherwise the page says why.
+        abilities = abilities with { CanMoveToNewestVersion = abilities.CanMoveToNewestVersion && subscription.NewestVersionRefusal(plan) is null };
 
         return GetPlatformTenantSubscriptionResponse.Success(detail, abilities, options, limits);
     }

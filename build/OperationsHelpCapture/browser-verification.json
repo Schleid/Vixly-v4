@@ -1,0 +1,1639 @@
+{
+  "scope": "H4b illustrated help bodies",
+  "checked": "2026-11-11",
+  "checks": [
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Receive packages at warehouse reception",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Find a package",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identify a package nobody announced",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Print the shipping labels waiting",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Check packages on the way",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Check a package at the inspection station",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Work the compliance inspection queue",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Review holds and customer answers",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Count undeclared packages on the shelves",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Review a missing-package report",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Take a customer drop-off",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Use customer screens at the counter",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Give a customer a quote",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Find a customer and read their record",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Use the shipments desk",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Change a shipment’s service",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Receive packages at warehouse reception",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Find a package",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identify a package nobody announced",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Print the shipping labels waiting",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Check packages on the way",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Check a package at the inspection station",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Work the compliance inspection queue",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Review holds and customer answers",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Count undeclared packages on the shelves",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Review a missing-package report",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Take a customer drop-off",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Use customer screens at the counter",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Give a customer a quote",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Find a customer and read their record",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Use the shipments desk",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 375,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Change a shipment’s service",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/en-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Recevoir des colis à la réception de l’entrepôt",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Retrouver un colis",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identifier un colis non annoncé",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Imprimer les étiquettes d’expédition en attente",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Vérifier les colis en route",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Contrôler un colis au poste de contrôle",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Traiter la file des inspections de conformité",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Examiner les blocages et réponses clients",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Compter les colis non déclarés sur les rayons",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Examiner un signalement de colis manquant",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Recevoir un dépôt client au comptoir",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utiliser les écrans clients au comptoir",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Préparer un devis pour un client",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Retrouver un client et lire sa fiche",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utiliser le bureau des expéditions",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 1280,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Changer le service d’une expédition",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Recevoir des colis à la réception de l’entrepôt",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Retrouver un colis",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identifier un colis non annoncé",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Imprimer les étiquettes d’expédition en attente",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Vérifier les colis en route",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Contrôler un colis au poste de contrôle",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Traiter la file des inspections de conformité",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Examiner les blocages et réponses clients",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Compter les colis non déclarés sur les rayons",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Examiner un signalement de colis manquant",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Recevoir un dépôt client au comptoir",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utiliser les écrans clients au comptoir",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Préparer un devis pour un client",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Retrouver un client et lire sa fiche",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utiliser le bureau des expéditions",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "fr",
+      "width": 375,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Changer le service d’une expédition",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/fr-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Reciba paquetes en la recepción del almacén",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Encuentre un paquete",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identifique un paquete no anunciado",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Imprima las etiquetas de envío pendientes",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise los paquetes en camino",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise un paquete en el puesto de inspección",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Trabaje la cola de inspección de cumplimiento",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise retenciones y respuestas de clientes",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Cuente los paquetes no declarados en estantería",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise un reporte de paquete perdido",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Reciba una entrega del cliente en mostrador",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utilice pantallas de clientes en mostrador",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Prepare una cotización para un cliente",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Encuentre un cliente y lea su ficha",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utilice el escritorio de envíos",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 1280,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Cambie el servicio de un envío",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "receive-packages-at-the-dock",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Reciba paquetes en la recepción del almacén",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-receive-packages-at-the-dock.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "parcels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Encuentre un paquete",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-parcels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "unidentified-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Identifique un paquete no anunciado",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-unidentified-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "print-labels",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Imprima las etiquetas de envío pendientes",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-print-labels.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "incoming-packages",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise los paquetes en camino",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-incoming-packages.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "inspection-station",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise un paquete en el puesto de inspección",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-inspection-station.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "inspection-queue",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Trabaje la cola de inspección de cumplimiento",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-inspection-queue.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "holds",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise retenciones y respuestas de clientes",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-holds.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "stock-counts",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Cuente los paquetes no declarados en estantería",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-stock-counts.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "missing-package-reports",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Revise un reporte de paquete perdido",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-missing-package-reports.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "counter-drop-off",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Reciba una entrega del cliente en mostrador",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-counter-drop-off.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "customer-screens",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utilice pantallas de clientes en mostrador",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-customer-screens.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "quotes",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Prepare una cotización para un cliente",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-quotes.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "customers",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Encuentre un cliente y lea su ficha",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-customers.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "shipments-desk",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Utilice el escritorio de envíos",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-shipments-desk.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    },
+    {
+      "language": "es",
+      "width": 375,
+      "slug": "change-a-shipment-service",
+      "brand": true,
+      "images": [
+        {
+          "alt": "Cambie el servicio de un envío",
+          "fullSize": true,
+          "loaded": true,
+          "src": "/help/media/operations-v2/es-change-a-shipment-service.png"
+        }
+      ],
+      "overflow": false,
+      "untranslated": false,
+      "passed": true
+    }
+  ],
+  "fixture": "build/OperationsHelpCapture"
+}

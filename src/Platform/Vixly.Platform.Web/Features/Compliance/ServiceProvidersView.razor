@@ -1,0 +1,151 @@
+﻿@*
+=========================================================
+FILE: ServiceProvidersView.razor
+
+PURPOSE:
+The register of service providers: what each does, what data it gets, where, through whose account, its dates and objections (owner, 2026-12-03, DPA §6).
+
+IMPORTANT NOTES:
+- Feature component (ADR-0001): behaviour lives in the presenter; markup and UI glue only
+- Text comes from PlatformText (UI-10); placeholder look until the Frontend/UI team designs it
+- Forms show only with platform.compliance.manage; adding and ending ask for the second factor
+=========================================================
+*@
+@inherits PlatformPresenterComponent<ServiceProvidersPresenter>
+@using Vixly.Platform.Application.Queries
+@using Vixly.Platform.Application.UseCases.Compliance.AddPlatformServiceProvider
+@using Vixly.Platform.Domain.Compliance
+@inject IStringLocalizer<PlatformText> T
+@inject PlatformErrorText Errors
+
+<ComplianceMessages DoneKey="@Presenter.State.DoneKey" Error="@Presenter.State.Error" />
+<div id="service-providers">
+    <VxDataTable Items="Presenter.State.Providers" IsLoading="!Presenter.State.Loaded">
+        <HeaderContent>
+            <th scope="col">@T["ui.compliance.provider"]</th>
+            <th scope="col">@T["ui.compliance.data_received"]</th>
+            <th scope="col">@T["ui.compliance.where"]</th>
+            <th scope="col">@T["ui.compliance.dates"]</th>
+        </HeaderContent>
+        <RowTemplate Context="provider">
+            <td data-provider="@provider.Name">
+                <strong>@provider.Name</strong> <span class="vx-hint">@provider.Purpose</span>
+                @if (provider.ContractLink is { } link)
+                {
+                    <a href="@link" target="_blank" rel="noopener noreferrer">@T["ui.compliance.contract"]</a>
+                }
+                @foreach (PlatformProviderObjectionItem objection in provider.Objections)
+                {
+                    <p class="vx-hint" data-objection>@T["ui.compliance.objection"]: @objection.TenantName (@objection.TenantCode) · @PlatformDisplay.Utc(T, objection.RecordedUtc) · @objection.Note</p>
+                }
+            </td>
+            <td>@(provider.DataReceived ?? "-") <span class="vx-hint">@(provider.ProcessesCompanyData ? T["ui.compliance.company_data"] : T["ui.compliance.no_company_data"])</span></td>
+            <td>@provider.Country <span class="vx-hint">@T[ComplianceDisplay.AccountKey(provider.Account)]</span></td>
+            <td>
+                @ComplianceDisplay.Date(provider.StartsOn) → @(provider.EndsOn is { } ends ? ComplianceDisplay.Date(ends) : T["ui.compliance.open_ended"].Value)
+                @if (provider.NoticeSentUtc is { } told)
+                {
+                    <span class="vx-hint"> · @T["ui.compliance.companies_told"] @PlatformDisplay.Utc(T, told)</span>
+                }
+                @if (Presenter.State.CanManage && provider.EndsOn is null)
+                {
+                    <form class="vx-toolbar" @onsubmit="() => EndAsync(provider.Id)">
+                        <label for="@("end-" + provider.Id)">@T["ui.compliance.ends_on"]</label>
+                        <input id="@("end-" + provider.Id)" type="date" @bind="_endsOn" />
+                        <VxButton Type="submit">@T["ui.compliance.end"]</VxButton>
+                    </form>
+                    <form class="vx-toolbar" @onsubmit="() => ObjectAsync(provider.Id)">
+                        <label for="@("obj-" + provider.Id)">@T["ui.compliance.company_code"]</label>
+                        <input id="@("obj-" + provider.Id)" @bind="_objectionCode" maxlength="20" />
+                        <input aria-label="@T["ui.compliance.note"]" @bind="_objectionNote" maxlength="4000" />
+                        <VxButton Type="submit">@T["ui.compliance.record_objection"]</VxButton>
+                    </form>
+                }
+            </td>
+        </RowTemplate>
+    </VxDataTable>
+</div>
+@if (Presenter.State.CanManage)
+{
+    <VxCard Title="@T["ui.compliance.add_provider"]">
+        <p class="vx-hint">@VixlyText.Format(T, "ui.compliance.notice_rule", "days", Presenter.State.NoticeDays)</p>
+        <form class="vx-form" data-provider-add @onsubmit="AddAsync">
+            <label for="provider-name">@T["ui.compliance.provider"]</label>
+            <input id="provider-name" @bind="_name" maxlength="120" required />
+            <label for="provider-purpose">@T["ui.compliance.purpose"]</label>
+            <input id="provider-purpose" @bind="_purpose" maxlength="400" required />
+            <label for="provider-data">@T["ui.compliance.data_received"]</label>
+            <input id="provider-data" @bind="_data" maxlength="400" />
+            <label for="provider-country">@T["ui.compliance.country_code"]</label>
+            <input id="provider-country" @bind="_country" maxlength="2" required />
+            <label for="provider-account">@T["ui.compliance.account"]</label>
+            <select id="provider-account" @bind="_account">
+                @foreach (PlatformProviderAccount account in Enum.GetValues<PlatformProviderAccount>())
+                {
+                    <option value="@account">@T[ComplianceDisplay.AccountKey(account)]</option>
+                }
+            </select>
+            <label for="provider-contract">@T["ui.compliance.contract_link"]</label>
+            <input id="provider-contract" type="url" @bind="_contract" maxlength="500" />
+            <label for="provider-starts">@T["ui.compliance.starts_on"]</label>
+            <input id="provider-starts" type="date" @bind="_startsOn" required />
+            <label><input type="checkbox" @bind="_companyData" /> @T["ui.compliance.company_data"]</label>
+            <label><input type="checkbox" @bind="_alreadyInUse" /> @T["ui.compliance.already_in_use"]</label>
+            <div class="vx-actions"><VxButton Variant="VxButtonVariant.Primary" Type="submit" IsBusy="@Presenter.IsBusy">@T["ui.compliance.add_provider"]</VxButton></div>
+        </form>
+    </VxCard>
+}
+@if (Presenter.State.StepUpPending)
+{
+    <StepUpDialog OnConfirmed="Presenter.ConfirmStepUpAsync" OnCancelled="Presenter.CancelStepUp" />
+}
+
+@code {
+    private string? _name;
+
+    private string? _purpose;
+
+    private string? _data;
+
+    private string? _country;
+
+    private PlatformProviderAccount _account = PlatformProviderAccount.Vixly;
+
+    private string? _contract;
+
+    private DateOnly _startsOn = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(31);
+
+    private bool _companyData = true;
+
+    private bool _alreadyInUse;
+
+    private DateOnly _endsOn = DateOnly.FromDateTime(DateTime.UtcNow);
+
+    private string? _objectionCode;
+
+    private string? _objectionNote;
+
+    protected override Task OnParametersSetAsync() => Presenter.LoadAsync();
+
+    private async Task AddAsync()
+    {
+        if (await Presenter.AddAsync(new AddPlatformServiceProviderRequest
+        {
+            Name = _name, Purpose = _purpose, DataReceived = _data, Country = _country, Account = _account, ContractLink = _contract,
+            ProcessesCompanyData = _companyData, StartsOn = _startsOn, AlreadyInUse = _alreadyInUse
+        }))
+        {
+            _name = _purpose = _data = _country = _contract = null;
+        }
+    }
+
+    private Task EndAsync(Guid providerId) => Presenter.EndAsync(providerId, _endsOn);
+
+    private async Task ObjectAsync(Guid providerId)
+    {
+        if (await Presenter.ObjectAsync(providerId, _objectionCode, _objectionNote))
+        {
+            _objectionCode = _objectionNote = null;
+        }
+    }
+}

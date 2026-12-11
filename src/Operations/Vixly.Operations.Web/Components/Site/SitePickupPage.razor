@@ -1,0 +1,131 @@
+﻿@*
+=========================================================
+FILE: SitePickupPage.razor
+
+PURPOSE:
+The company's Pickup calendar (door pickup design 2026-12-01, section 4.2): its pickup areas and, for a postal code, the next dates.
+
+RESPONSIBILITIES:
+- Ask for a postal code (works without script); show the area, its window, cut-off, fee and dates, or say it is not covered
+- Without a postal code, list the areas with their days and fee
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText; values come from the endpoint
+- Tenant surface: never says "Vixly" (ADR-0012 W-1); every value is HTML-encoded by Razor
+- Shared site parts only, so every theme shows it in its own style
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Operations.Application.Collections
+@using Vixly.Operations.Web.Components.DoorPickup
+@inject IStringLocalizer<OperationsText> T
+
+<SiteShell Page="@Page" Title="@(T["site.pickup.title"] + " | " + Page.Company)" Description="@T["site.pickup.intro"]">
+    <section class="site-section site-pickup" data-site-pickup>
+        <h1>@T["site.pickup.title"]</h1>
+        <p>@T["site.pickup.intro"]</p>
+        <form method="get" action="@(Page.Home)/pickup" class="site-track-form" role="search">
+            <label>
+                <span>@T["site.pickup.postal_code"]</span>
+                <input name="postal" value="@PostalCode" maxlength="12" autocomplete="postal-code" required />
+            </label>
+            <button type="submit" class="site-button">@T["site.pickup.find"]</button>
+        </form>
+
+        @if (NotCovered)
+        {
+            <p class="site-message" role="status">@T["site.pickup.not_covered"] <a href="@(Page.Home)/contact">@T["site.nav.contact"]</a></p>
+        }
+
+        @if (Area is not null)
+        {
+            <article class="site-pickup__area" aria-labelledby="pickup-area-name">
+                <h2 id="pickup-area-name">@Area.Name</h2>
+                <dl class="site-pickup__facts">
+                    <div><dt>@T["site.pickup.window"]</dt><dd>@DoorPickupWords.Window(Area.WindowFrom, Area.WindowTo)</dd></div>
+                    <div><dt>@T["site.pickup.book_by"]</dt><dd>@Cutoff(Area)</dd></div>
+                    <div><dt>@T["site.pickup.fee"]</dt><dd>@DoorPickupWords.Fee(T, Area.Fee, Area.FeeAmount, Area.FreeFromPieces, CurrencyCode)</dd></div>
+                </dl>
+                @if (Dates.Count == 0)
+                {
+                    <p class="site-message" role="status">@T["site.pickup.no_dates"]</p>
+                }
+                else
+                {
+                    <h3>@T["site.pickup.next_dates"]</h3>
+                    <ul class="site-pickup__dates">
+                        @foreach (DateOnly date in Dates)
+                        {
+                            <li><time datetime="@date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)">@date.ToString("dddd d MMMM", CultureInfo.CurrentCulture)</time></li>
+                        }
+                    </ul>
+                    @* Step 2 (2026-12-02): customers book on the portal when the plan includes it. *@
+                    @if (Page.Site.PortalShown)
+                    {
+                        <p><a class="site-button" href="@RequestHref" data-pickup-request>@T["site.pickup.request"]</a></p>
+                    }
+                }
+            </article>
+        }
+        else if (Areas.Count > 0)
+        {
+            <h2>@T["site.pickup.areas"]</h2>
+            <ul class="site-pickup__areas">
+                @foreach (OperationsCollectionAreaView area in Areas)
+                {
+                    <li>
+                        <a href="@(Page.Home)/pickup?area=@area.Id"><strong>@area.Name</strong></a>
+                        <span>@DoorPickupWords.Days(T, area.Weekdays)</span>
+                        <span>@DoorPickupWords.Fee(T, area.Fee, area.FeeAmount, area.FreeFromPieces, CurrencyCode)</span>
+                    </li>
+                }
+            </ul>
+        }
+
+        @if (Page.Site.PortalShown)
+        {
+            <p class="site-hint">@T["site.pickup.how_to_book_online"] <a href="@(Page.Home)/contact">@T["site.nav.contact"]</a></p>
+        }
+        else
+        {
+            <p class="site-hint">@T["site.pickup.how_to_book"] <a href="@(Page.Home)/contact">@T["site.nav.contact"]</a></p>
+        }
+    </section>
+</SiteShell>
+
+@code {
+    [Parameter, EditorRequired]
+    public OperationsSitePage Page { get; set; } = null!;
+
+    [Parameter]
+    public string? PostalCode { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<OperationsCollectionAreaView> Areas { get; set; } = Array.Empty<OperationsCollectionAreaView>();
+
+    [Parameter]
+    public OperationsCollectionAreaView? Area { get; set; }
+
+    [Parameter]
+    public IReadOnlyList<DateOnly> Dates { get; set; } = Array.Empty<DateOnly>();
+
+    [Parameter]
+    public bool NotCovered { get; set; }
+
+    [Parameter]
+    public string CurrencyCode { get; set; } = string.Empty;
+
+    private string RequestHref => string.IsNullOrWhiteSpace(PostalCode) ? "/customer/pickups/new" : "/customer/pickups/new?postal=" + Uri.EscapeDataString(PostalCode.Trim());
+
+    private string Cutoff(OperationsCollectionAreaView area)
+    {
+        string time = area.CutoffTime.ToString("t", CultureInfo.CurrentCulture);
+        return area.CutoffDays == 0
+            ? Vixly.Shared.Localization.VixlyText.Format(T, "site.pickup.cutoff_same_day", "time", time)
+            : Vixly.Shared.Localization.VixlyText.Format(T, "site.pickup.cutoff_days_before", new Dictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["time"] = time,
+                ["days"] = area.CutoffDays.ToString(CultureInfo.CurrentCulture)
+            });
+    }
+}

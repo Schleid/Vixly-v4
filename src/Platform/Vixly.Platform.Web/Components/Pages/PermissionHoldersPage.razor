@@ -12,9 +12,10 @@ IMPORTANT NOTES:
 *@
 @page "/roles/permissions/{Code}"
 @attribute [Authorize]
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 @inject IStringLocalizer<PlatformText> T
 
-<p><a href="/roles">@T["ui.roles.back"]</a></p>
+<p><a data-vx-return="off" href="@Return.Href("/roles")">@Return.Label(T["ui.roles.back"])</a></p>
 <PermissionHolderList Code="@Code" />
 
 @code {

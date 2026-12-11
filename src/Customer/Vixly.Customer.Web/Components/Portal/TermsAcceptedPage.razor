@@ -1,0 +1,34 @@
+﻿@*
+=========================================================
+FILE: TermsAcceptedPage.razor
+
+PURPOSE:
+The last version of the company’s terms the customer accepted, read again from their profile (owner, 2026-11-26).
+
+RESPONSIBILITIES:
+- Show the version, the day it was accepted and its text in the language accepted
+
+IMPORTANT NOTES:
+- Markup only. Text comes from CustomerText (L-10); never "Vixly" (ADR-0012)
+- The company’s text is rendered without raw HTML (VixlyPlainMarkdown)
+- Placeholder look until the Frontend/UI team designs it (UI inventory)
+=========================================================
+*@
+@using System.Globalization
+@using Vixly.Contracts.Operations.Customers
+@inject IStringLocalizer<CustomerText> T
+
+<CustomerShell Brand="@Brand" Title="@T["ui.profile.terms_title"]" SignedIn="true" ReturnHere="/customer/terms/accepted">
+    <p><a href="/customer/profile">@T["ui.profile.terms_back"]</a></p>
+    <section class="customer-portal__panel customer-terms" aria-labelledby="terms-text" lang="@Accepted.Language">
+        <h2 id="terms-text">@VixlyText.Format(T, "ui.terms.version", "version", Accepted.Version)</h2>
+        <p class="customer-portal__hint">@VixlyText.Format(T, "ui.profile.terms_accepted_on", "date", Accepted.AcceptedUtc.ToString("d", CultureInfo.CurrentCulture))</p>
+        <div class="customer-terms__body">@((MarkupString)Vixly.Shared.Help.VixlyPlainMarkdown.Render(Accepted.Body ?? string.Empty))</div>
+    </section>
+</CustomerShell>
+
+@code {
+    [Parameter] public CustomerPortalBrandDto? Brand { get; set; }
+
+    [Parameter, EditorRequired] public CustomerTermsAcceptedDto Accepted { get; set; } = null!;
+}

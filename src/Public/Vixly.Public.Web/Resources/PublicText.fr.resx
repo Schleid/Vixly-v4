@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
   <resheader name="version"><value>2.0</value></resheader>
@@ -513,7 +513,7 @@
     <comment>needs-review</comment>
   </data>
   <data name="public.plans.choose" xml:space="preserve">
-    <value>Choisir ce forfait</value>
+    <value>Commencer</value>
     <comment>needs-review</comment>
   </data>
   <data name="public.plans.tax_note" xml:space="preserve">
@@ -917,7 +917,7 @@
     <comment>needs-review</comment>
   </data>
   <data name="public.register.accept_link" xml:space="preserve">
-    <value>conditions d’utilisation et la politique de confidentialité de Vixly</value>
+    <value>conditions d’utilisation de Vixly</value>
     <comment>needs-review</comment>
   </data>
   <data name="public.register.start" xml:space="preserve">
@@ -1083,5 +1083,166 @@
   <data name="public.too_many" xml:space="preserve">
     <value>Trop de tentatives. Veuillez patienter un moment avant de réessayer.</value>
     <comment>needs-review</comment>
+  </data>
+  <data name="public.bot_check.required" xml:space="preserve">
+    <value>Veuillez terminer la vérification de sécurité avant l’envoi.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.partner_agents" xml:space="preserve">
+    <value>Agents partenaires</value>
+  </data>
+  <data name="public.plans.feature.text_messages" xml:space="preserve">
+    <value>Avis par SMS et WhatsApp</value>
+  </data>
+  <data name="public.plans.feature.quick_books_sync" xml:space="preserve">
+    <value>Synchronisation QuickBooks Online</value>
+  </data>
+  <data name="public.plans.feature.tenant_api" xml:space="preserve">
+    <value>API et webhooks</value>
+  </data>
+  <data name="public.plans.feature.carrier_data" xml:space="preserve">
+    <value>Données transporteurs (dates automatiques)</value>
+  </data>
+  <data name="public.register.new_email" xml:space="preserve">
+    <value>Nouvelle adresse e-mail</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.pay.preparing" xml:space="preserve">
+    <value>Nous préparons votre facture. Cette page s’actualise d’elle-même dans quelques secondes.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="nav.help" xml:space="preserve"><value>Aide</value><comment>needs-review</comment></data>
+  <data name="footer.help" xml:space="preserve"><value>Aide</value><comment>needs-review</comment></data>
+  <data name="ui.help.title" xml:space="preserve"><value>Aide Vixly</value><comment>needs-review</comment></data>
+  <data name="ui.help.summary" xml:space="preserve"><value>Découvrez Vixly et trouvez de l&apos;aide sur les forfaits, l&apos;inscription et les paiements.</value><comment>needs-review</comment></data>
+  <data name="ui.help.context" xml:space="preserve"><value>Aide pour cette page</value><comment>needs-review</comment></data>
+  <data name="ui.help.back" xml:space="preserve"><value>Retour à l&apos;aide</value><comment>needs-review</comment></data>
+  <data name="ui.help.related" xml:space="preserve"><value>Articles associés</value><comment>needs-review</comment></data>
+  <data name="ui.help.search" xml:space="preserve"><value>Rechercher dans l&apos;aide</value><comment>needs-review</comment></data>
+  <data name="ui.help.search_go" xml:space="preserve"><value>Rechercher</value><comment>needs-review</comment></data>
+  <data name="ui.help.results" xml:space="preserve"><value>Résultats de recherche</value><comment>needs-review</comment></data>
+  <data name="ui.help.empty" xml:space="preserve"><value>Aucun article correspondant. Essayez un autre mot.</value><comment>needs-review</comment></data>
+  <data name="ui.help.clear" xml:space="preserve"><value>Parcourir tous les articles</value><comment>needs-review</comment></data>
+  <data name="ui.help.section.getting-started" xml:space="preserve"><value>Pour commencer</value><comment>needs-review</comment></data>
+  <data name="ui.help.section.sign-up" xml:space="preserve"><value>Inscription</value><comment>needs-review</comment></data>
+  <data name="ui.help.section.paying" xml:space="preserve"><value>Paiements</value><comment>needs-review</comment></data>
+  <data name="ui.help.section.terms-and-contact" xml:space="preserve"><value>Conditions et contact</value><comment>needs-review</comment></data>
+  <data name="ui.maintenance.page_title" xml:space="preserve">
+    <value>En maintenance</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.maintenance.page_body" xml:space="preserve">
+    <value>Nous effectuons une maintenance planifiée. Retour prévu vers {time} (UTC).</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="ui.maintenance.banner" xml:space="preserve">
+    <value>Maintenance planifiée du {start} au {end} (UTC) : le site sera indisponible pendant ce temps.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.pay.preparing_slow" xml:space="preserve">
+    <value>Votre facture prend plus de temps que d’habitude. Rien n’est perdu : revenez sur cette page dans quelques minutes, ou appuyez sur le bouton ci-dessous.</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.pay.refresh" xml:space="preserve">
+    <value>Vérifier à nouveau</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.shipments" xml:space="preserve">
+    <value>Jusqu’à {count} expéditions par mois, puis {price} chacune</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.customer_portal" xml:space="preserve">
+    <value>Portail client et adresse de boîte postale</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.insurance" xml:space="preserve">
+    <value>Assurance des expéditions</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.credit_accounts" xml:space="preserve">
+    <value>Comptes de crédit clients</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.supplies" xml:space="preserve">
+    <value>Vente de fournitures et stock</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.home_delivery" xml:space="preserve">
+    <value>Livraison à domicile avec chauffeurs</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.support_desk" xml:space="preserve">
+    <value>Agents de support et guichet de tickets</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.plans.feature.payables" xml:space="preserve">
+    <value>Factures fournisseurs et marge par expédition</value>
+    <comment>needs-review</comment>
+  </data>
+  <data name="public.features.shipments.screen" xml:space="preserve">
+    <value>La liste des expéditions, avec l'état, le client, la destination et le service de chacune</value>
+  </data>
+  <data name="public.features.parcels.screen" xml:space="preserve">
+    <value>La liste des colis, avec les numéros de suivi, les poids et l'étape de chaque colis</value>
+  </data>
+  <data name="public.features.dispatch.screen" xml:space="preserve">
+    <value>La liste des départs, avec les destinations, les heures limites et les lots, et le formulaire pour en planifier un</value>
+  </data>
+  <data name="public.features.warehouse.screen" xml:space="preserve">
+    <value>Les colis en entrepôt, avec l'étagère, le client et le nombre de jours</value>
+  </data>
+  <data name="public.features.billing.screen" xml:space="preserve">
+    <value>La liste des factures, avec les totaux, les montants restant à payer et l'état de chacune</value>
+  </data>
+  <data name="public.features.customers.screen" xml:space="preserve">
+    <value>Le portail d'un client : son adresse de boîte postale et son code client</value>
+  </data>
+  <data name="public.features.organization.screen" xml:space="preserve">
+    <value>Les succursales et les entrepôts, avec leur ville et leur présence sur le site</value>
+  </data>
+  <data name="public.home.demo.title" xml:space="preserve">
+    <value>Voir Vixly à l’œuvre</value>
+  </data>
+  <data name="public.home.demo.lead" xml:space="preserve">
+    <value>Une minute, une expédition : du comptoir au paiement, sur les vrais écrans.</value>
+  </data>
+  <data name="public.home.demo.note" xml:space="preserve">
+    <value>Sans son. Une entreprise de démonstration avec des clients fictifs : retrouver le client, créer l’expédition, scanner les colis, planifier le départ et encaisser le paiement.</value>
+  </data>
+  <data name="public.home.demo.fallback" xml:space="preserve">
+    <value>Votre navigateur ne peut pas lire cette vidéo.</value>
+  </data>
+  <data name="public.contact.call" xml:space="preserve">
+    <value>Vous préférez parler ? Appelez-nous :</value>
+  </data>
+  <data name="public.plans.feature.door_pickup" xml:space="preserve">
+    <value>Ramassage à domicile : zones, calendrier et demandes</value>
+  </data>
+  <data name="public.register.accept_rest" xml:space="preserve">
+    <value>, qui comprennent la politique de confidentialité, l’accord de traitement des données, la politique d’utilisation acceptable et l’accord de niveau de service, et je suis autorisé à les accepter au nom de cette entreprise.</value>
+  </data>
+  <data name="public.legal.versions_title" xml:space="preserve">
+    <value>Toutes les versions</value>
+  </data>
+  <data name="public.legal.versions_hint" xml:space="preserve">
+    <value>Les versions précédentes restent ici pour que vous puissiez lire les conditions applicables à une date donnée.</value>
+  </data>
+  <data name="public.legal.version_from" xml:space="preserve">
+    <value>en vigueur depuis le {date}</value>
+  </data>
+  <data name="public.legal.version_current" xml:space="preserve">
+    <value>En vigueur aujourd’hui</value>
+  </data>
+  <data name="public.legal.providers_title" xml:space="preserve">
+    <value>Prestataires traitant les données des entreprises</value>
+  </data>
+  <data name="public.legal.providers_hint" xml:space="preserve">
+    <value>Les services extérieurs qui traitent aujourd’hui les données de nos clients. Les clients sont prévenus par courriel au moins 30 jours avant qu’un nouveau ne commence.</value>
+  </data>
+  <data name="public.plans.renewal" xml:space="preserve">
+    <value>Les forfaits se renouvellent automatiquement chaque mois ou chaque année jusqu’à résiliation. Un essai devient payant à sa fin, sauf résiliation avant. Votre propriétaire peut résilier à tout moment dans l’application, sous Entreprise, puis Facturation ; l’abonnement prend fin à la fin de la période payée. Les remboursements suivent l’article 4.7 des</value>
+  </data>
+  <data name="public.plans.terms_link" xml:space="preserve">
+    <value>Conditions d’utilisation.</value>
   </data>
 </root>

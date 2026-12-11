@@ -1,0 +1,41 @@
+﻿@*
+=========================================================
+FILE: SiteCustomerTermsPage.razor
+
+PURPOSE:
+The company's terms of service or privacy notice on its website (owner, 2026-11-25).
+
+RESPONSIBILITIES:
+- Show the version in effect in the visitor's language, or in English when not written
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText; the company's text is rendered without raw HTML (VixlyPlainMarkdown)
+- Tenant surface: never says "Vixly" (ADR-0012 W-1)
+=========================================================
+*@
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+
+<SiteShell Page="@Page" Title="@(Title + " | " + Page.Company)" Description="@Title">
+    <section class="site-section site-terms" lang="@Document.Shown(Page.Language)">
+        <div class="site-terms__inner">
+            <h1>@Title</h1>
+            <p class="site-terms__meta">@VixlyText.Format(T, "site.customer_terms.version", "version", Document.Version) · @VixlyText.Format(T, "site.customer_terms.since", "date", Day)</p>
+            <div class="site-terms__body">@((MarkupString)Vixly.Shared.Help.VixlyPlainMarkdown.Render(Document.Body(Page.Language)))</div>
+        </div>
+    </section>
+</SiteShell>
+
+@code {
+    [Parameter, EditorRequired]
+    public OperationsSitePage Page { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public OperationsCustomerTermsDocument Document { get; set; } = null!;
+
+    private string Title => T[Document.Kind == OperationsCustomerTermsKind.Terms ? "site.customer_terms.terms" : "site.customer_terms.privacy"].Value;
+
+    private string Day => Document.EffectiveUtc is { } effective
+        ? OperationsTimeZones.Local(effective, Page.Site.TimeZone).ToString("d", System.Globalization.CultureInfo.CurrentCulture)
+        : string.Empty;
+}

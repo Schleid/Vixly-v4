@@ -1,0 +1,1 @@
+﻿The goods described are accepted in apparent good order and condition for carriage by road, subject to the terms of service of {company}. The shipper certifies that the description and declared value are correct and that the goods are not dangerous or prohibited. [[ liability limit per package or per shipment ]]

@@ -1,0 +1,168 @@
+﻿@*
+=========================================================
+FILE: TrainingDataPage.razor
+
+PURPOSE:
+Settings → Training data (owner, 2026-11-06): load four weeks of practice data into a training company, and reset it after each training.
+
+RESPONSIBILITIES:
+- Say how the last load or reset ended, or that one is running
+- Show the portal passwords once, to the administrator who ran the load
+- Offer the load on an empty company, the reset (typing the company's address) otherwise
+- Owner, 2026-12-10: a progress bar while it runs (ops-training-progress.js asks every 2 seconds, keeps the person signed in and asks before leaving), and the plan's missing modules before it starts
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Staging only, for a company Control tags `training`; the endpoints refuse everywhere else
+=========================================================
+*@
+@using Vixly.Operations.Web.Hosting.Training
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.training.title"]" Company="@Company" Section="training_data" Error="@Error" Info="@Info">
+    <div class="ops-training-page">
+        <p class="ops-editor__hint ops-training-intro">@T["ui.training.intro"]</p>
+        @if (Run is { } run)
+        {
+            string runModifier = run.Running ? "ops-training-run--running" : run.StoppedAt is not null ? "ops-training-run--stopped" : "ops-training-run--done";
+            <section class="ops-editor__panel ops-training-run @runModifier" aria-labelledby="training-last">
+                <div class="ops-training-run__head">
+                    <h2 id="training-last">@T["ui.training.last"]</h2>
+                </div>
+                @if (run.Running)
+                {
+                    int percent = (int)Math.Floor(run.Done * 100);
+                    <p class="ops-training-run__summary">@VixlyText.Format(T, "ui.training.running", "time", run.StartedUtc.ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture))</p>
+                    <div class="ops-training-progress" data-training-progress="/staff/settings/training-data/progress" data-training-done="/staff/settings/training-data">
+                        <div class="ops-training-progress__head">
+                            <p id="training-progress-label" class="ops-training-progress__status">
+                                <span class="ops-training-progress__pulse" aria-hidden="true"></span>
+                                <strong class="ops-training-progress__percent" data-training-percent>@percent %</strong>
+                                <span class="ops-training-progress__sep" aria-hidden="true">·</span>
+                                <span class="ops-training-progress__step" data-training-label>@TrainingProgressText.Label(T, run)</span>
+                            </p>
+                            <p class="ops-editor__hint ops-training-progress__left" data-training-left>@TrainingProgressText.Left(T, run.Left(DateTimeOffset.UtcNow))</p>
+                        </div>
+                        <progress class="ops-training-progress__bar" max="100" value="@percent" aria-labelledby="training-progress-label" data-training-bar>@percent %</progress>
+                        <p class="ops-editor__hint ops-training-progress__stay" data-training-stay>
+                            <svg class="ops-training-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="M10 9v4.5M10 6.25h.01" stroke-linecap="round" /></svg>
+                            <span>@T["ui.training.progress_stay"]</span>
+                        </p>
+                    </div>
+                    <noscript>
+                        <div class="ops-editor__actions">
+                            <a class="vx-button vx-button--secondary" href="/staff/settings/training-data">@T["ui.training.refresh"]</a>
+                        </div>
+                    </noscript>
+                    <script src="@AssetUrl.Url("/js/ops-training-progress.js")" defer></script>
+                }
+                else if (run.StoppedAt is not null)
+                {
+                    <p class="ops-editor__notice ops-training-run__stopped">
+                        <svg class="ops-training-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 3.25 17.5 16.5H2.5L10 3.25Z" stroke-linejoin="round" /><path d="M10 8v3.75M10 14.25h.01" stroke-linecap="round" /></svg>
+                        <span>@VixlyText.Format(T, "ui.training.stopped", new Dictionary<string, object> { ["step"] = run.StoppedAt, ["code"] = Words(run.StoppedCode) })</span>
+                    </p>
+                }
+                else
+                {
+                    <p class="ops-training-run__done">
+                        <svg class="ops-training-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.85" aria-hidden="true"><circle cx="10" cy="10" r="8" /><path d="m6.75 10.25 2.25 2.25 4.5-4.75" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                        <span>@VixlyText.Format(T, "ui.training.done", new Dictionary<string, object>
+                        {
+                            ["time"] = (run.FinishedUtc ?? run.StartedUtc).ToLocalTime().ToString("g", System.Globalization.CultureInfo.CurrentCulture), ["customers"] = run.Customers,
+                            ["shipments"] = run.Shipments
+                        })</span>
+                    </p>
+                }
+            </section>
+        }
+        @if (Logins.Count > 0)
+        {
+            <section class="ops-editor__panel ops-training-logins" aria-labelledby="training-logins">
+                <h2 id="training-logins">@T["ui.training.logins"]</h2>
+                <p class="ops-editor__notice ops-training-logins__notice">
+                    <svg class="ops-training-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 3.25 17.5 16.5H2.5L10 3.25Z" stroke-linejoin="round" /><path d="M10 8v3.75M10 14.25h.01" stroke-linecap="round" /></svg>
+                    <span>@T["ui.training.logins_once"]</span>
+                </p>
+                <div class="ops-training-logins__table-wrap">
+                    <table class="ops-editor__table ops-training-logins__table">
+                        <thead><tr><th scope="col">@T["ui.training.name"]</th><th scope="col">@T["ui.training.email"]</th><th scope="col">@T["ui.training.password"]</th></tr></thead>
+                        <tbody>
+                            @foreach (OperationsTrainingLogin login in Logins)
+                            {
+                                <tr>
+                                    <td class="ops-training-logins__name">@login.Name</td>
+                                    <td class="ops-training-logins__email">@login.Email</td>
+                                    <td class="ops-training-logins__password"><code>@login.Password</code></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+        @if (Missing.Count > 0)
+        {
+            <section class="ops-editor__panel ops-editor__notice ops-training-missing" aria-labelledby="training-missing" data-training-missing>
+                <div class="ops-training-missing__head">
+                    <svg class="ops-training-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M10 3.25 17.5 16.5H2.5L10 3.25Z" stroke-linejoin="round" /><path d="M10 8v3.75M10 14.25h.01" stroke-linecap="round" /></svg>
+                    <h2 id="training-missing">@T["ui.training.plan_missing_title"]</h2>
+                </div>
+                <ul class="ops-training-missing__list">
+                    @foreach (string module in Missing)
+                    {
+                        <li>@T["ui.training.module." + module]</li>
+                    }
+                </ul>
+                <p class="ops-training-missing__hint">@T["ui.training.plan_missing_hint"]</p>
+            </section>
+        }
+        @if (Run is not { Running: true } && Missing.Count == 0)
+        {
+            @if (Empty)
+            {
+                <form method="post" action="/staff/settings/training-data/load" class="ops-editor__panel ops-training-data__form ops-training-data__form--load">
+                    <AntiforgeryToken />
+                    <p>@T["ui.training.load_hint"]</p>
+                    <div class="ops-editor__actions">
+                        <button type="submit" class="vx-button vx-button--primary">@T["ui.training.load"]</button>
+                    </div>
+                </form>
+            }
+            else
+            {
+                <form method="post" action="/staff/settings/training-data/reset" class="ops-editor__panel ops-training-data__form ops-training-data__form--reset">
+                    <AntiforgeryToken />
+                    <p>@VixlyText.Format(T, "ui.training.reset_hint", "slug", Slug)</p>
+                    <div class="ops-training-data__reset-row">
+                        <label>@T["ui.training.type_slug"] <input name="slug" autocomplete="off" required size="24" /></label>
+                        <button type="submit" class="vx-button vx-button--danger">@T["ui.training.reset"]</button>
+                    </div>
+                </form>
+            }
+        }
+    </div>
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsTrainingRun? Run { get; set; }
+
+    [Parameter] public IReadOnlyList<OperationsTrainingLogin> Logins { get; set; } = Array.Empty<OperationsTrainingLogin>();
+
+    [Parameter] public bool Empty { get; set; }
+
+    // Owner, 2026-12-10: the modules the story fills that the company's plan leaves out; nothing can be loaded until the plan has them.
+    [Parameter] public IReadOnlyList<string> Missing { get; set; } = Array.Empty<string>();
+
+    [Parameter] public string Slug { get; set; } = string.Empty;
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    // Why a step stopped, in words when the code has a text ("Stopped at warehouse CAY: …"); the bare code otherwise.
+    private string Words(string? code) => code is null ? string.Empty
+        : T[code] is { ResourceNotFound: false } text ? text.Value.TrimEnd('.') : code;
+}

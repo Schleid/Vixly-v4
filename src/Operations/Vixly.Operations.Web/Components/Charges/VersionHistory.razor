@@ -1,0 +1,79 @@
+﻿@*
+=========================================================
+FILE: VersionHistory.razor
+
+PURPOSE:
+A price list's prices over time (Slice 4B), as one table (owner, 2026-11-06: the prices page rebuilt and better organised).
+
+RESPONSIBILITIES:
+- The scheduled and current prices first, each with its start, bands and fees; earlier prices folded away
+- Remove a scheduled version before it starts
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- A version that has started never changes; a new one is scheduled instead
+=========================================================
+*@
+@if (Card.Versions.Count == 0)
+{
+    <p class="ops-editor__hint">@T["ui.prices.none_yet"]</p>
+}
+else
+{
+    <div class="ops-prices__scroll">
+        <table class="ops-prices__versions">
+            <thead>
+                <tr>
+                    <th scope="col">@T["ui.prices.col.status"]</th><th scope="col">@T["ui.prices.col.from"]</th><th scope="col">@T["ui.prices.col.bands"]</th>
+                    <th scope="col" class="ops-prices__num">@T["ui.prices.col.minimum"]</th><th scope="col" class="ops-prices__num">@T["ui.prices.col.service"]</th>
+                    <th scope="col" class="ops-prices__num">@T["ui.prices.col.consolidation"]</th><th scope="col"><span class="ops-prices__sr">@T["ui.prices.col.actions"]</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (OperationsPriceVersion version in Recent)
+                {
+                    <VersionRow T="T" Card="Card" Version="version" UtcNow="UtcNow" Unit="@Unit" Currency="@Currency" />
+                }
+            </tbody>
+        </table>
+    </div>
+    @if (Earlier.Count > 0)
+    {
+        <details class="ops-prices__earlier">
+            <summary>@VixlyText.Format(T, "ui.prices.earlier", "count", Earlier.Count)</summary>
+            <div class="ops-prices__scroll">
+                <table class="ops-prices__versions">
+                    <tbody>
+                        @foreach (OperationsPriceVersion version in Earlier)
+                        {
+                            <VersionRow T="T" Card="Card" Version="version" UtcNow="UtcNow" Unit="@Unit" Currency="@Currency" />
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    }
+}
+
+@code {
+    private const int Shown = 12;
+
+    [Parameter, EditorRequired] public IStringLocalizer<OperationsText> T { get; set; } = null!;
+
+    [Parameter, EditorRequired] public OperationsRateCard Card { get; set; } = null!;
+
+    [Parameter] public DateTimeOffset UtcNow { get; set; }
+
+    [Parameter] public string Unit { get; set; } = string.Empty;
+
+    [Parameter] public string Currency { get; set; } = string.Empty;
+
+    private Guid? CurrentId => Card.VersionAt(UtcNow)?.Id;
+
+    // Scheduled ones and the current one stay in view; the past ones fold away.
+    private IReadOnlyList<OperationsPriceVersion> Recent =>
+        Card.Versions.Where(version => version.EffectiveFromUtc > UtcNow || version.Id == CurrentId).OrderByDescending(version => version.EffectiveFromUtc).ToList();
+
+    private IReadOnlyList<OperationsPriceVersion> Earlier =>
+        Card.Versions.Where(version => version.EffectiveFromUtc <= UtcNow && version.Id != CurrentId).OrderByDescending(version => version.EffectiveFromUtc).Take(Shown).ToList();
+}

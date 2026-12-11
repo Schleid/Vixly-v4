@@ -1,0 +1,79 @@
+﻿@*
+=========================================================
+FILE: CustomerTermsDocumentPage.razor
+
+PURPOSE:
+Settings → Terms and privacy → one version (owner, 2026-11-25): write and publish a draft, or read a published version.
+
+RESPONSIBILITIES:
+- Show the version, its state and its text in each language
+- On a draft: save the version, date, acceptance and one language’s text; publish; delete
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- The text is rendered without raw HTML (VixlyPlainMarkdown)
+- A published version is read only
+=========================================================
+*@
+@using Vixly.Operations.Application.CustomerTerms
+@using Vixly.Operations.Domain.CustomerTerms
+@inject IStringLocalizer<OperationsText> T
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+
+<EditorShell Title="@(Document is null ? T["ui.customer_terms.title"].Value : T["ui.customer_terms.kind." + Document.Kind] + " · " + Document.Version)" Company="@Company" Section="customer_terms" Error="@Error" Info="@Info">
+    <p><a data-vx-return="off" href="@Return.Href("/staff/settings/terms")">@Return.Label(T["ui.customer_terms.back"])</a></p>
+    @if (Succeeded && Document is not null)
+    {
+        <p class="ops-editor__hint">
+            <span class="ops-editor__status" data-status="@State">@T["ui.customer_terms.state." + State]</span>
+            @if (Document.EffectiveUtc is { } effective) { <span> · @T["ui.customer_terms.effective"] @Vixly.Operations.Web.Components.Dispatch.OperationsDispatchWords.Time(effective, TimeZone)</span> }
+            @if (!Document.IsDraft && Document.Kind == OperationsCustomerTermsKind.Terms) { <span> · @T["ui.customer_terms.accepted"] @Accepted</span> }
+        </p>
+        <nav class="ops-editor__tabs" aria-label="@T["ui.customer_terms.language"]">
+            @foreach (string code in new[] { "en", "fr", "es" })
+            {
+                <a href="@("/staff/settings/terms/" + Document.Id + "?language=" + code)" aria-current="@(code == Language ? "page" : null)">@T["ui.customer_terms.language." + code]</a>
+            }
+        </nav>
+        @if (Document.IsDraft)
+        {
+            <CustomerTermsDraftForm Document="@Document" Language="@Language" Typed="@Typed" CustomersToAsk="@CustomersToAsk" TimeZone="@TimeZone" />
+        }
+        @if (!Document.Has(Language))
+        {
+            <p class="ops-editor__hint">@T["ui.customer_terms.language_missing"]</p>
+        }
+        <section class="ops-editor__panel ops-customer-terms__preview" aria-labelledby="terms-preview">
+            <h2 id="terms-preview">@T[Document.IsDraft ? "ui.customer_terms.preview" : "ui.customer_terms.text"]</h2>
+            @if (Document.Summary(Language) is { Length: > 0 } summary)
+            {
+                <p class="ops-customer-terms__summary"><strong>@T["ui.customer_terms.summary"]</strong> @summary</p>
+            }
+            <div class="ops-customer-terms__body">@((MarkupString)Vixly.Shared.Help.VixlyPlainMarkdown.Render(Document.Body(Language)))</div>
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public bool Succeeded { get; set; }
+
+    [Parameter] public OperationsCustomerTermsDocument? Document { get; set; }
+
+    [Parameter] public OperationsCustomerTermsState State { get; set; }
+
+    [Parameter] public int Accepted { get; set; }
+
+    [Parameter] public int CustomersToAsk { get; set; }
+
+    [Parameter] public string? TimeZone { get; set; }
+
+    [Parameter] public string Language { get; set; } = "en";
+
+    [Parameter] public CustomerTermsTyped? Typed { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+}

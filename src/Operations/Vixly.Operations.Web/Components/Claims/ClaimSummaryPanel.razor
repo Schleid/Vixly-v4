@@ -1,0 +1,56 @@
+﻿@*
+=========================================================
+FILE: ClaimSummaryPanel.razor
+
+PURPOSE:
+The top of a claim case (Slice 5B step 2): where it stands, whose it is, its deadlines and its money.
+
+RESPONSIBILITIES:
+- Step, kind, customer (code; name for staff who may see customers) or the company's own, the shipment
+- Found on, opened, the deadline (late flagged) and the earliest notice to give first
+- Claimed, reserve, offered, paid to the customer, recovered, and what is left on the company
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+<section class="ops-editor__panel ops-claim-summary">
+    <dl class="ops-facts-grid">
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.status"]</dt><dd><span class="ops-editor__status" data-status="@ClaimWords.Tone(Claim.Status)">@T["ui.claims.status." + Claim.Status]</span>
+            @if (Case.NeedsApproval) { <span class="vx-badge vx-badge--invited">@T["ui.claims.needs_approval"]</span> }</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.kind"]</dt><dd>@T["ui.claims.kind." + Claim.Kind]</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.customer"]</dt><dd>@(Claim.IsCustomerClaim ? Case.CustomerCode + (Case.CustomerName is { } name ? " · " + name : null) : T["ui.claims.company_own"].Value)</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.shipment"]</dt><dd><a href="/staff/shipments/@Claim.ShipmentId">@(Case.Shipment?.TrackingNumber is { } tracking ? Vixly.Operations.Domain.Shipments.OperationsTrackingNumbers.Format(tracking) : Case.Shipment?.Number)</a></dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.found_on"]</dt><dd>@Claim.FoundOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.opened"]</dt><dd>@Claim.CreatedUtc.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) · @T[Claim.OpenedByCustomer ? "ui.claims.by_customer" : "ui.claims.by_staff"]</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.deadline"]</dt><dd>@(Claim.DeadlineOn?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? T["ui.claims.no_deadline"].Value)
+            @if (Claim.Late) { <span class="vx-badge vx-badge--suspended">@T["ui.claims.late"]</span> }</dd></div>
+        @if (Claim.EarliestNotice is { } notice)
+        {
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.notice_first"]</dt><dd><strong>@notice.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)</strong></dd></div>
+        }
+    </dl>
+    <dl class="ops-facts-grid">
+        @if (Claim.IsCustomerClaim)
+        {
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.amount_claimed"]</dt><dd>@ClaimWords.Money(Claim.AmountClaimed, Claim.CurrencyCode)</dd></div>
+        }
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.reserve"]</dt><dd>@ClaimWords.Money(Claim.Reserve, Claim.CurrencyCode)</dd></div>
+        @if (Claim.IsCustomerClaim)
+        {
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.offered"]</dt><dd>@ClaimWords.Money(Claim.Offered, Claim.CurrencyCode)</dd></div>
+            <div class="ops-facts-grid__item"><dt>@T["ui.claims.paid_to_customer"]</dt><dd>@ClaimWords.Money(Claim.PaidToCustomer, Claim.CurrencyCode)</dd></div>
+        }
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.recovered"]</dt><dd>@ClaimWords.Money(Claim.Recovered, Claim.CurrencyCode)</dd></div>
+        <div class="ops-facts-grid__item"><dt>@T["ui.claims.net"]</dt><dd><strong>@ClaimWords.Money(Claim.Net, Claim.CurrencyCode)</strong></dd></div>
+    </dl>
+    <p class="ops-claim-summary__description">@Claim.Description</p>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public GetOperationsClaimResponse Case { get; set; } = null!;
+
+    private OperationsClaim Claim => Case.Claim!;
+}

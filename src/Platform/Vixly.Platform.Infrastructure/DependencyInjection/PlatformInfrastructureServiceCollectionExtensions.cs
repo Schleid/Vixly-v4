@@ -97,11 +97,29 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformTenantRegistrationRepository, PlatformTenantRegistrationRepository>();
         services.AddScoped<IPlatformOutboxRepository, PlatformOutboxRepository>();
         services.AddScoped<IPlatformPublishedEventRepository, PlatformPublishedEventRepository>();
+        services.AddScoped<IPlatformJobRunRepository, PlatformJobRunRepository>();
+        services.AddScoped<IPlatformJobQueries, PlatformJobQueries>();
+        services.AddScoped<IPlatformUsageQueries, PlatformUsageQueries>();
+        services.AddScoped<IPlatformMaintenanceRepository, PlatformMaintenanceRepository>();
+        services.AddScoped<IPlatformSalesLeadRepository, PlatformSalesLeadRepository>();
+        services.AddScoped<IPlatformSignInCleanupRepository, PlatformSignInCleanupRepository>();
+        services.AddScoped<IPlatformSecuritySettingsRepository, PlatformSecuritySettingsRepository>();
+        services.AddMemoryCache();
+        services.AddScoped<IPlatformIdleTimesReader, Vixly.Platform.Infrastructure.Persistence.PlatformIdleTimesReader>();
+        services.AddScoped<IPlatformTenantChangeRepository, PlatformTenantChangeRepository>();
+        services.AddScoped<IPlatformLeadMailer, SmtpPlatformLeadMailer>();
         services.AddScoped<IPlatformTenantQueries, PlatformTenantQueries>();
         services.AddScoped<IPlatformTenantPolicy, ConfiguredPlatformTenantPolicy>();
         services.AddScoped<IPlatformPlanRepository, PlatformPlanRepository>();
         services.AddScoped<IPlatformSubscriptionRepository, PlatformSubscriptionRepository>();
         services.AddScoped<IPlatformLimitOverrideRepository, PlatformLimitOverrideRepository>();
+        services.AddScoped<IPlatformShipmentUsageRepository, PlatformShipmentUsageRepository>();
+        services.AddScoped<IPlatformUsageCountRepository, PlatformUsageCountRepository>();
+        services.AddScoped<IPlatformTenantDataExportRepository, PlatformTenantDataExportRepository>();
+        services.AddScoped<IPlatformCompanyDataSettingsRepository, PlatformCompanyDataSettingsRepository>();
+        services.AddScoped<IPlatformTenantDebtQueries, PlatformTenantDebtQueries>();
+        services.AddScoped<IPlatformTenantDeletionRepository, PlatformTenantDeletionRepository>();
+        services.AddScoped<IPlatformTenantDataCleaner, Vixly.Platform.Infrastructure.CompanyData.PlatformTenantDataCleaner>();
         services.AddScoped<IPlatformSalesSettingsRepository, PlatformSalesSettingsRepository>();
         services.AddScoped<IPlatformPromotionRepository, PlatformPromotionRepository>();
         services.AddScoped<IPlatformOfferRepository, PlatformOfferRepository>();
@@ -122,6 +140,12 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformLegalRepository, PlatformLegalRepository>();
         services.AddScoped<IPlatformLegalQueries, PlatformLegalQueries>();
         services.AddScoped<IPlatformLegalMailer, SmtpPlatformLegalMailer>();
+        services.AddScoped<IPlatformComplianceQueries, PlatformComplianceQueries>();
+        services.AddScoped<IPlatformEmailReviewRepository, PlatformEmailReviewRepository>();
+        services.AddSingleton<IPlatformEmailCatalogue, Vixly.Platform.Infrastructure.Legal.PlatformEmailCatalogue>();
+        services.AddScoped<IPlatformComplianceRepository, PlatformComplianceRepository>();
+        services.AddScoped<IPlatformComplianceRecords, PlatformComplianceRecords>();
+        services.AddScoped<IPlatformComplianceMailer, SmtpPlatformComplianceMailer>();
         services.AddSingleton<IPlatformDeviceKeys, Vixly.Platform.Infrastructure.Licensing.PlatformDeviceKeys>();
         services.AddSingleton<IPlatformRandom, PlatformRandom>();
 
@@ -142,10 +166,24 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformTenantMailer, SmtpPlatformTenantMailer>();
         services.AddScoped<IPlatformSubscriptionMailer, SmtpPlatformSubscriptionMailer>();
         services.AddScoped<IPlatformSalesMailer, SmtpPlatformSalesMailer>();
+        services.AddScoped<IPlatformUsageMailer, SmtpPlatformUsageMailer>();
         services.AddScoped<IPlatformBillingMailer, SmtpPlatformBillingMailer>();
         services.AddScoped<IPlatformBillingDocuments, Vixly.Platform.Infrastructure.Documents.QuestPdfPlatformBillingDocuments>();
         AddPayments(services, configuration);
         services.AddHttpClient<IPlatformBotCheck, TurnstilePlatformBotCheck>(client => client.Timeout = TimeSpan.FromSeconds(10));
+        services.AddOptions<Vixly.Platform.Infrastructure.Edge.PlatformEdgeOptions>().Bind(configuration.GetSection(Vixly.Platform.Infrastructure.Edge.PlatformEdgeOptions.SectionName));
+        services.AddHttpClient<IPlatformEdgeClient, Vixly.Platform.Infrastructure.Edge.PlatformEdgeClient>(client => client.Timeout = TimeSpan.FromSeconds(15));
+
+        // Owner, 2026-11-08: the deployed versions page asks every site its version, all at once, 3 seconds each at most.
+        services.AddOptions<Vixly.Platform.Infrastructure.Sites.PlatformSiteOptions>().Bind(configuration.GetSection(Vixly.Platform.Infrastructure.Sites.PlatformSiteOptions.SectionName));
+        services.AddHttpClient<IPlatformSiteVersions, Vixly.Platform.Infrastructure.Sites.PlatformSiteVersionReader>(client => client.Timeout = TimeSpan.FromSeconds(3));
+
+        // Sales feed to TechOS (contract version 1, 2026-11-02).
+        services.AddScoped<IPlatformSalesFeedRepository, PlatformSalesFeedRepository>();
+        services.AddScoped<IPlatformSalesFeedMailer, SmtpPlatformSalesFeedMailer>();
+        services.AddOptions<Vixly.Platform.Infrastructure.SalesFeed.PlatformSalesFeedOptions>().Bind(configuration.GetSection(Vixly.Platform.Infrastructure.SalesFeed.PlatformSalesFeedOptions.SectionName));
+        int salesFeedTimeout = configuration.GetValue<int?>(Vixly.Platform.Infrastructure.SalesFeed.PlatformSalesFeedOptions.SectionName + ":TimeoutSeconds") ?? 30;
+        services.AddHttpClient<IPlatformSalesFeedClient, Vixly.Platform.Infrastructure.SalesFeed.PlatformSalesFeedClient>(client => client.Timeout = TimeSpan.FromSeconds(Math.Clamp(salesFeedTimeout, 5, 120)));
 
         services.AddHealthChecks()
             .AddDbContextCheck<PlatformDbContext>("platform-database", tags: new[] { "ready" })
@@ -167,6 +205,7 @@ public static class PlatformInfrastructureServiceCollectionExtensions
         services.AddScoped<IPlatformCollectionsRepository, PlatformCollectionsRepository>();
         services.AddScoped<IPlatformCollectionsQueries, PlatformCollectionsQueries>();
         services.AddScoped<IPlatformCollectionsMailer, SmtpPlatformCollectionsMailer>();
+        services.AddScoped<IPlatformCompanyDataMailer, SmtpPlatformCompanyDataMailer>();
 
         // The simulated provider posts its events to the local API; it trusts the local development certificate only.
         services.AddHttpClient(Vixly.Platform.Infrastructure.Payments.SimulatedCardGateway.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(10))

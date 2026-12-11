@@ -90,6 +90,7 @@ internal sealed class PlatformTenantRegistrationConfiguration : IEntityTypeConfi
         builder.Property(item => item.TermsVersion).HasMaxLength(PlatformTenantLimits.LegalVersionMaxLength).IsRequired();
         builder.Property(item => item.PrivacyVersion).HasMaxLength(PlatformTenantLimits.LegalVersionMaxLength).IsRequired();
         builder.Property(item => item.ConsentIpAddress).HasMaxLength(PlatformTenantLimits.IpAddressMaxLength).IsUnicode(false);
+        builder.Property(item => item.ConsentUserAgent).HasMaxLength(PlatformTenantLimits.UserAgentMaxLength);
         builder.Property(item => item.CancellationReason).HasMaxLength(PlatformTenantLimits.ReasonMaxLength);
 
         builder.Ignore(item => item.IsClosed);

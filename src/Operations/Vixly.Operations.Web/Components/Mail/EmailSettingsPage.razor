@@ -1,0 +1,166 @@
+﻿@*
+=========================================================
+FILE: EmailSettingsPage.razor
+
+PURPOSE:
+Settings → Email (owner, 2026-12-03): the company's own mail server, so its emails to customers leave from its own address.
+
+RESPONSIBILITIES:
+- Show the state (Vixly's server, being tested, in use, not working) and, while it fails, the reason and the emails waiting
+- The form: send from, name, replies to, server, port, TLS, user name, password (never shown again)
+- Send a test, turn it off; the domain's sending records; the emails dropped
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); tenant surface, never "Vixly" (the provider's server is called "our default server")
+- Read only without the right to edit settings
+=========================================================
+*@
+@using Vixly.Operations.Domain.Mail
+@using Vixly.Operations.Application.Ports
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@T["ui.email_settings.title"]" Company="@Company" Section="email_settings" Error="@Error" Info="@Info">
+    <section class="ops-editor__panel ops-setting-card" aria-labelledby="email-state-title" data-email-state="@State">
+        <h3 id="email-state-title">@T["ui.email_settings.state_title"]</h3>
+        <p class="ops-email-settings__state">@T["ui.email_settings.state." + State]</p>
+        @if (State == OperationsCompanyMailState.Problem)
+        {
+            <p class="ops-editor__alert" role="status" data-email-problem>@VixlyText.Format(T, "ui.email_settings.problem", new Dictionary<string, object> { ["since"] = Time(StateUtc), ["reason"] = ProblemReason ?? "-", ["held"] = Held })</p>
+        }
+        else if (Held > 0)
+        {
+            <p class="ops-editor__notice" role="status">@VixlyText.Format(T, "ui.email_settings.held", "held", Held)</p>
+        }
+        <p class="ops-editor__hint">@T["ui.email_settings.intro"]</p>
+        @if (CanEdit && State != OperationsCompanyMailState.Off)
+        {
+            <div class="ops-email-settings__actions">
+                <form method="post" action="/staff/settings/email/test">
+                    <AntiforgeryToken />
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.email_settings.test"]</button>
+                </form>
+                <form method="post" action="/staff/settings/email/off">
+                    <AntiforgeryToken />
+                    <button type="submit" class="vx-button">@T["ui.email_settings.turn_off"]</button>
+                </form>
+            </div>
+        }
+    </section>
+
+    <form method="post" action="/staff/settings/email" class="ops-settings-form" data-email-form>
+        <AntiforgeryToken />
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="email-sender-title">
+            <h3 id="email-sender-title">@T["ui.email_settings.sender_title"]</h3>
+            <div class="ops-charges-duo">
+                <label><span class="ops-label-text">@T["ui.email_settings.from_address"]</span>
+                    <input name="fromAddress" type="email" maxlength="254" value="@FromAddress" required disabled="@(!CanEdit)" /></label>
+                <label><span class="ops-label-text">@T["ui.email_settings.from_name"]</span>
+                    <input name="fromName" type="text" maxlength="120" value="@FromName" disabled="@(!CanEdit)" /></label>
+                <label><span class="ops-label-text">@T["ui.email_settings.reply_to"]</span>
+                    <input name="replyTo" type="email" maxlength="254" value="@ReplyTo" disabled="@(!CanEdit)" /></label>
+            </div>
+            <p class="ops-editor__hint">@T["ui.email_settings.sender_hint"]</p>
+        </section>
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="email-server-title">
+            <h3 id="email-server-title">@T["ui.email_settings.server_title"]</h3>
+            <div class="ops-charges-duo">
+                <label><span class="ops-label-text">@T["ui.email_settings.host"]</span>
+                    <input name="host" type="text" maxlength="253" value="@Host" required disabled="@(!CanEdit)" /></label>
+                <label><span class="ops-label-text">@T["ui.email_settings.port"]</span>
+                    <input name="port" type="number" min="1" max="65535" value="@Port" required disabled="@(!CanEdit)" /></label>
+                <label><span class="ops-label-text">@T["ui.email_settings.user_name"]</span>
+                    <input name="userName" type="text" maxlength="254" value="@UserName" autocomplete="off" required disabled="@(!CanEdit)" /></label>
+                <label><span class="ops-label-text">@T["ui.email_settings.password"]</span>
+                    <input name="password" type="password" maxlength="200" autocomplete="new-password" placeholder="@(PasswordSet ? T["ui.email_settings.password_kept"].Value : null)" disabled="@(!CanEdit)" /></label>
+            </div>
+            <label class="ops-checkbox-label">
+                <input type="checkbox" name="useTls" value="true" checked="@UseTls" disabled="@(!CanEdit)" />
+                <span>@T["ui.email_settings.use_tls"]</span>
+            </label>
+            <p class="ops-editor__hint">@T["ui.email_settings.server_hint"]</p>
+            @if (CanEdit)
+            {
+                <button type="submit" class="vx-button vx-button--primary">@T["ui.email_settings.save"]</button>
+            }
+        </section>
+    </form>
+
+    @if (Records is { } records)
+    {
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="email-records-title" data-email-records>
+            <h3 id="email-records-title">@T["ui.email_settings.records_title"]</h3>
+            @if (!records.Checked)
+            {
+                <p class="ops-editor__hint">@T["ui.email_settings.records_unknown"]</p>
+            }
+            else
+            {
+                <dl class="ops-email-settings__records">
+                    <dt>SPF</dt>
+                    <dd>@(records.Spf ?? T["ui.email_settings.records_missing"].Value)</dd>
+                    <dt>DMARC</dt>
+                    <dd>@(records.Dmarc ?? T["ui.email_settings.records_missing"].Value)</dd>
+                </dl>
+            }
+            <p class="ops-editor__hint">@T["ui.email_settings.records_hint"]</p>
+        </section>
+    }
+
+    @if (Dropped.Count > 0)
+    {
+        <section class="ops-editor__panel ops-setting-card" aria-labelledby="email-dropped-title" data-email-dropped>
+            <h3 id="email-dropped-title">@T["ui.email_settings.dropped_title"]</h3>
+            <table class="ops-table">
+                <thead><tr><th>@T["ui.email_settings.dropped_to"]</th><th>@T["ui.email_settings.dropped_subject"]</th><th>@T["ui.email_settings.dropped_held"]</th></tr></thead>
+                <tbody>
+                    @foreach (var line in Dropped)
+                    {
+                        <tr><td>@line.ToAddress</td><td>@line.Subject</td><td>@Time(line.HeldUtc)</td></tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter] public OperationsCompanyMailState State { get; set; }
+
+    [Parameter] public string? FromAddress { get; set; }
+
+    [Parameter] public string? FromName { get; set; }
+
+    [Parameter] public string? ReplyTo { get; set; }
+
+    [Parameter] public string? Host { get; set; }
+
+    [Parameter] public int Port { get; set; } = 587;
+
+    [Parameter] public bool UseTls { get; set; } = true;
+
+    [Parameter] public string? UserName { get; set; }
+
+    [Parameter] public bool PasswordSet { get; set; }
+
+    [Parameter] public DateTimeOffset? StateUtc { get; set; }
+
+    [Parameter] public string? ProblemReason { get; set; }
+
+    [Parameter] public int Held { get; set; }
+
+    [Parameter] public IReadOnlyList<Vixly.Operations.Application.UseCases.Mail.GetOperationsCompanyMail.OperationsHeldEmailLine> Dropped { get; set; } =
+        Array.Empty<Vixly.Operations.Application.UseCases.Mail.GetOperationsCompanyMail.OperationsHeldEmailLine>();
+
+    [Parameter] public OperationsDomainRecordsAnswer? Records { get; set; }
+
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public string? Error { get; set; }
+
+    [Parameter] public string? Info { get; set; }
+
+    private static string Time(DateTimeOffset? utc) =>
+        utc is { } value ? value.UtcDateTime.ToString("yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " UTC" : "-";
+}

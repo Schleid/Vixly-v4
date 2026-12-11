@@ -19,6 +19,7 @@ IMPORTANT NOTES:
 @inject IStringLocalizer<PlatformText> T
 @inject PlatformErrorText Errors
 @inject NavigationManager Navigation
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
 
 <form class="vx-form" @onsubmit="CreateAsync">
     @if (Presenter.State.Error is not null)
@@ -50,7 +51,7 @@ IMPORTANT NOTES:
     {
         if (await Presenter.CreateAsync(_model) is Guid id)
         {
-            Navigation.NavigateTo("/promotions/" + id);
+            Navigation.NavigateTo(Return.Keep("/promotions/" + id), replace: true);
         }
     }
 }

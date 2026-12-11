@@ -59,7 +59,7 @@ public sealed class PreviewTenantSubscriptionChangeUseCase
 
         try
         {
-            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow);
+            quote = subscription.Quote(current, target, request.Term, request.Licences, maxLicences, activeLicences, _administration.UtcNow, byCompany: true);
         }
         catch (DomainException exception)
         {

@@ -1,0 +1,2 @@
+const fs=require('node:fs'),path=require('node:path'),sharp=require('sharp');
+(async()=>{const dir=path.resolve(process.argv[2]);for(const c of JSON.parse(fs.readFileSync(path.join(dir,'captures.json'),'utf8'))){const m=await sharp(path.join(dir,c.language+'-'+c.scene+'.jpg')).metadata();if(c.crop.x+c.crop.width>m.width||c.crop.y+c.crop.height>m.height)console.log(JSON.stringify({scene:c.scene,language:c.language,crop:c.crop,image:[m.width,m.height],bottom:Math.max(...c.targets.map(t=>t.y+t.height))}));}})();

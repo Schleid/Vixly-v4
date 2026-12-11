@@ -1,0 +1,143 @@
+﻿@*
+=========================================================
+FILE: AccountPaymentDeskPage.razor
+
+PURPOSE:
+Receive a payment on a customer's credit account (credit accounts, owner, 2026-11-11, section 4).
+
+RESPONSIBILITIES:
+- The balance, what is overdue and what is available
+- The payment lines, as at the cashier: any amount up to the balance; one click for the balance or what is overdue
+- The charges in the order the payment goes to them, and the latest payments
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+- Cash needs the person's open drawer at the warehouse chosen
+- Zelle and bank transfer wait in Payments to verify
+=========================================================
+*@
+@using Vixly.Operations.Application.UseCases.Credit.GetOperationsAccountPaymentDesk
+@using Vixly.Operations.Domain.Locations
+@inject Vixly.Shared.Hosting.Navigation.VixlyReturn Return
+@inject IStringLocalizer<OperationsText> T
+
+<EditorShell Title="@VixlyText.Format(T, "ui.account_pay.title_for", "name", Desk.Customer.FullName)" Company="@Company" Section="cashier" Error="@Error">
+    <p><a data-vx-return="off" href="@Return.Href($"/staff/cashier?customer={Desk.Customer.Id}")">@Return.Label(T["ui.cashier.back"])</a></p>
+    <section class="ops-editor__panel ops-cashier__summary" aria-labelledby="account-title">
+        <h2 id="account-title">@Desk.Customer.FullName@(Desk.Customer.Code is { } code ? " · " + code : string.Empty)</h2>
+        <dl class="ops-cashier__totals">
+            <div><dt>@T["ui.account_pay.balance"]</dt><dd>@Money(Balance)</dd></div>
+            <div><dt>@T["ui.account_pay.overdue"]</dt><dd>@Money(Desk.Position.Overdue)</dd></div>
+            <div><dt>@T["ui.account_pay.available"]</dt><dd>@Money(Desk.Position.Available)</dd></div>
+        </dl>
+        <p class="ops-editor__hint">@VixlyText.Format(T, "ui.credit.limit_terms", new Dictionary<string, object> { ["limit"] = Money(Desk.Account.Limit), ["days"] = Desk.Account.TermsOr(Desk.Settings.CreditTermsDays) })</p>
+    </section>
+    @if (Balance <= 0m)
+    {
+        <div class="ops-editor__empty"><p>@T["ui.account_pay.nothing_owed"]</p></div>
+    }
+    else
+    {
+    <form method="post" action="/staff/cashier/accounts/@Desk.Customer.Id/pay" class="ops-editor__panel ops-editor__form ops-cashier__pay" aria-labelledby="tenders-title"
+          data-tenders data-tenders-partial data-owed="@Balance.ToString("0.00", CultureInfo.InvariantCulture)"
+          data-text-amount="@T["ui.cashier.err_amount"]" data-text-more="@T["ui.cashier.err_more"]" data-text-given="@T["ui.cashier.err_given"]"
+          data-text-left="@T["ui.account_pay.err_nothing"]" data-text-given-word="@T["ui.cashier.given_short"]" data-text-change="@T["ui.cashier.change_short"]">
+        <AntiforgeryToken />
+        <input type="hidden" name="key" value="@Key" />
+        <h2 id="tenders-title">@T["ui.account_pay.title"]</h2>
+        <p class="ops-editor__hint">@T["ui.account_pay.hint"]</p>
+        <div class="ops-editor__inline">
+            <button type="button" class="vx-button vx-button--secondary" data-tenders-fill="@Balance.ToString("0.00", CultureInfo.InvariantCulture)">@VixlyText.Format(T, "ui.account_pay.fill_balance", "amount", Money(Balance))</button>
+            @if (Desk.Position.Overdue > 0m && Desk.Position.Overdue < Balance)
+            {
+                <button type="button" class="vx-button vx-button--secondary" data-tenders-fill="@Desk.Position.Overdue.ToString("0.00", CultureInfo.InvariantCulture)">@VixlyText.Format(T, "ui.account_pay.fill_overdue", "amount", Money(Desk.Position.Overdue))</button>
+            }
+        </div>
+        @if (Desk.Warehouses.Count > 1)
+        {
+            <label>@T["ui.account_pay.warehouse"]
+                <select name="warehouse">
+                    @foreach (OperationsWarehouse warehouse in Desk.Warehouses)
+                    {
+                        <option value="@warehouse.Id" selected="@(Desk.Drawers.FirstOrDefault()?.WarehouseId == warehouse.Id)">@warehouse.Code · @warehouse.Name</option>
+                    }
+                </select>
+            </label>
+        }
+        else
+        {
+            <input type="hidden" name="warehouse" value="@Desk.Warehouses[0].Id" />
+        }
+        @if (Desk.Drawers.Count == 0 && Desk.Methods.Contains(OperationsPaymentMethod.Cash))
+        {
+            <p class="ops-editor__notice">@T["ui.cashier.cash_needs_drawer"] <a href="/staff/cashier/drawers">@T["ui.cashier.open_drawer"]</a></p>
+        }
+        <dl class="ops-cashier__totals">
+            <div><dt>@T["ui.account_pay.balance"]</dt><dd>@Balance.ToString("N2", CultureInfo.CurrentCulture)</dd></div>
+            <div><dt>@T["ui.cashier.added"]</dt><dd data-tenders-added>@Entered.Sum(tender => tender.Amount).ToString("N2", CultureInfo.CurrentCulture)</dd></div>
+            <div><dt>@T["ui.account_pay.left_after"]</dt><dd data-tenders-left>@Math.Max(0m, Balance - Entered.Sum(tender => tender.Amount)).ToString("N2", CultureInfo.CurrentCulture)</dd></div>
+        </dl>
+        <ol class="ops-cashier__lines" data-tenders-list aria-live="polite">
+            @for (int index = 0; index < Entered.Count; index++)
+            {
+                OperationsTenderDraft line = Entered[index];
+                int row = index + 1;
+                <li data-tender data-method="@line.Method" data-amount="@line.Amount.ToString("0.00", CultureInfo.InvariantCulture)">
+                    <span>@OperationsPaymentWords.Method(T, line.Method, Others)@(line.Reference is { Length: > 0 } reference ? " · " + reference : null)</span>
+                    <strong>@line.Amount.ToString("N2", CultureInfo.CurrentCulture)</strong>
+                    <button type="button" class="vx-button vx-button--ghost" data-tender-remove aria-label="@T["ui.cashier.remove"]">×</button>
+                    <input type="hidden" name="method_@row" value="@line.Method" />
+                    <input type="hidden" name="amount_@row" value="@line.Amount.ToString("0.00", CultureInfo.InvariantCulture)" />
+                    <input type="hidden" name="given_@row" value="@line.CashGiven?.ToString("0.00", CultureInfo.InvariantCulture)" />
+                    <input type="hidden" name="reference_@row" value="@line.Reference" />
+                </li>
+            }
+        </ol>
+        <fieldset class="ops-cashier__tender" data-tenders-adder>
+            <legend>@T["ui.cashier.add_title"]</legend>
+            <label>@T["ui.cashier.method"]
+                <select name="method_new">
+                    @foreach (OperationsPaymentMethod method in Desk.Methods)
+                    {
+                        <option value="@method">@OperationsPaymentWords.Method(T, method, Others)</option>
+                    }
+                </select>
+            </label>
+            <label>@T["ui.cashier.amount"] <input name="amount_new" inputmode="decimal" size="9" value="@Math.Max(0m, Balance - Entered.Sum(tender => tender.Amount)).ToString("0.00", CultureInfo.InvariantCulture)" /></label>
+            <label data-tender-given>@T["ui.cashier.cash_given"] <input name="given_new" inputmode="decimal" size="9" /></label>
+            <label data-tender-reference>@T["ui.cashier.reference"] <input name="reference_new" maxlength="60" size="14" /></label>
+            <button type="button" class="vx-button vx-button--secondary" data-tender-add data-remove-label="@T["ui.cashier.remove"]" hidden>@T["ui.cashier.add"]</button>
+            <p class="ops-editor__error" data-tender-error role="alert"></p>
+        </fieldset>
+        @if (Desk.Methods.Contains(OperationsPaymentMethod.Zelle))
+        {
+            <AccountZellePanel T="T" Settings="Desk.Settings" Customer="Desk.Customer" />
+        }
+        <div class="ops-editor__actions">
+            <button type="submit" class="vx-button vx-button--primary" data-tenders-take>@T["ui.account_pay.take"]</button>
+        </div>
+    </form>
+    }
+    <AccountPaymentLists T="T" Items="Desk.Items" Payments="Desk.Payments" Today="Desk.Today" />
+</EditorShell>
+
+@code {
+    [Parameter] public string? Company { get; set; }
+
+    [Parameter, EditorRequired] public GetOperationsAccountPaymentDeskResponse Desk { get; set; } = null!;
+
+    [Parameter] public string? Error { get; set; }
+
+    // The lines added before a refusal, shown again so nothing is typed twice (owner, 2026-10-26).
+    [Parameter] public IReadOnlyList<OperationsTenderDraft> Entered { get; set; } = Array.Empty<OperationsTenderDraft>();
+
+    // The balance: what is charged to the account and still owed (A-1).
+    private decimal Balance => Desk.Items.Sum(item => item.Owed);
+
+    private IReadOnlyDictionary<OperationsPaymentMethod, string> Others => OperationsPaymentNames.Others(Desk.Settings);
+
+    private string Money(decimal amount) => OperationsInvoiceWords.Money(amount, Desk.Settings.CurrencyCode);
+
+    // The form's key: the same payment sent twice is taken once (ADR-0019).
+    private readonly string Key = Guid.NewGuid().ToString("N");
+}

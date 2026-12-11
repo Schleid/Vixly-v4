@@ -1,0 +1,105 @@
+﻿@*
+=========================================================
+FILE: SubscriptionControls.razor
+
+PURPOSE:
+Cancelling and paying on Billing, plan and licences (owner, 2026-12-03, Terms 9.1): cancel at the end of the period or keep the subscription,
+turn off automatic charging, remove a saved card.
+
+RESPONSIBILITIES:
+- Say what each action does and when, before it is confirmed
+- Show the forms to the Owner only; others read the state
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10); values come from the endpoint
+- Each form asks for the second factor (StepUpCodeInput); Platform checks the role and the factor again
+- Placeholder look: Frontend/UI designs the final experience
+=========================================================
+*@
+@using Vixly.Operations.Application.Company
+@using Vixly.Operations.Application.Ports
+@inject IStringLocalizer<OperationsText> T
+
+@if (View.Subscription is { Status: not "ended" } plan)
+{
+    <section class="ops-editor__panel" id="cancel" data-subscription-controls>
+        <h2>@T["ui.billing.self_title"]</h2>
+        @if (!View.IsOwner)
+        {
+            <p class="ops-editor__hint" data-owner-only>@T["ui.billing.self_owner_only"]</p>
+        }
+        @if (plan.CancelAtPeriodEnd)
+        {
+            <p class="ops-editor__notice" data-cancel-requested>@VixlyText.Format(T, "ui.billing.cancel_requested", "date", Date(plan.PeriodEndUtc))</p>
+            @if (View.IsOwner)
+            {
+                <form method="post" action="/staff/billing/plan/resume" class="ops-inline-action-bar" data-resume>
+                    <AntiforgeryToken />
+                    <Vixly.Operations.Web.Components.Editor.StepUpCodeInput PasswordConfirms="@View.PasswordConfirms" />
+                    <button type="submit" class="vx-button vx-button--primary">@T["ui.billing.resume"]</button>
+                </form>
+            }
+        }
+        else if (View.IsOwner)
+        {
+            <details class="ops-editor__disclosure" data-cancel>
+                <summary>@T[Trial ? "ui.billing.cancel_trial" : "ui.billing.cancel"]</summary>
+                <p>@(Trial ? T["ui.billing.cancel_trial_what"].Value : VixlyText.Format(T, "ui.billing.cancel_what", "date", Date(plan.PeriodEndUtc)))</p>
+                <form method="post" action="/staff/billing/plan/cancel" class="ops-settings-form">
+                    <AntiforgeryToken />
+                    <label><span class="ops-label-text">@T["ui.billing.cancel_reason"]</span><textarea name="reason" rows="2" maxlength="500"></textarea></label>
+                    <Vixly.Operations.Web.Components.Editor.StepUpCodeInput PasswordConfirms="@View.PasswordConfirms" />
+                    <button type="submit" class="vx-button vx-button--danger">@T[Trial ? "ui.billing.cancel_trial" : "ui.billing.cancel"]</button>
+                </form>
+            </details>
+        }
+        @if (View.Payments is { } payments)
+        {
+            <h3>@T["ui.billing.auto_title"]</h3>
+            <p data-auto-charge="@(payments.AutoCharge ? "on" : "off")">@(payments.AutoCharge
+                ? VixlyText.Format(T, "ui.billing.auto_on", "date", Date(payments.ConsentUtc))
+                : T["ui.billing.auto_off"].Value)</p>
+            @if (payments.AutoCharge && View.IsOwner)
+            {
+                <form method="post" action="/staff/billing/plan/auto-charge-off" class="ops-inline-action-bar" data-auto-charge-off>
+                    <AntiforgeryToken />
+                    <Vixly.Operations.Web.Components.Editor.StepUpCodeInput PasswordConfirms="@View.PasswordConfirms" />
+                    <button type="submit" class="vx-button vx-button--secondary">@T["ui.billing.auto_turn_off"]</button>
+                </form>
+            }
+            <p class="ops-editor__hint">@T["ui.billing.auto_on_how"]</p>
+            <h3>@T["ui.billing.cards_title"]</h3>
+            @if (payments.Cards.Count == 0)
+            {
+                <p class="ops-editor__empty-message">@T["ui.billing.cards_none"]</p>
+            }
+            <ul class="ops-editor__list" data-cards>
+                @foreach (OperationsSavedCard card in payments.Cards)
+                {
+                    <li data-card="@card.CardId">
+                        <span>@VixlyText.Format(T, "ui.billing.card", new Dictionary<string, object> { ["brand"] = card.Brand, ["last4"] = card.Last4, ["expiry"] = card.ExpiryMonth.ToString("00", System.Globalization.CultureInfo.InvariantCulture) + "/" + card.ExpiryYear.ToString(System.Globalization.CultureInfo.InvariantCulture) })</span>
+                        @if (card.IsDefault) { <span class="vx-badge">@T["ui.billing.card_default"]</span> }
+                        @if (card.IsExpired) { <span class="vx-badge vx-badge--danger">@T["ui.billing.card_expired"]</span> }
+                        @if (View.IsOwner)
+                        {
+                            <form method="post" action="@("/staff/billing/plan/cards/" + card.CardId + "/remove")" class="ops-inline-action-bar">
+                                <AntiforgeryToken />
+                                <Vixly.Operations.Web.Components.Editor.StepUpCodeInput PasswordConfirms="@View.PasswordConfirms" />
+                                <button type="submit" class="vx-button vx-button--secondary">@T["ui.billing.card_remove"]</button>
+                            </form>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsBillingView View { get; set; } = null!;
+
+    // During a trial (or an unpaid start) cancelling ends it at once, and nothing is charged.
+    private bool Trial => View.Subscription?.Status is "trialing" or "pending_payment";
+
+    private static string Date(DateTimeOffset? value) => value?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture) ?? "—";
+}

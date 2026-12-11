@@ -1,0 +1,79 @@
+﻿@*
+=========================================================
+FILE: InnerBundlesPanel.razor
+
+PURPOSE:
+A hub bundle's area and small bundles, or the hub bundle a small bundle travels in (owner, 2026-11-05, H-3 to H-6).
+
+RESPONSIBILITIES:
+- List the towns of the area and the small bundles inside, each with a take-out button while the hub bundle is open
+- Say, on a small bundle, which hub bundle it rides in
+
+IMPORTANT NOTES:
+- Markup only. Text comes from OperationsText (L-10)
+=========================================================
+*@
+@inject IStringLocalizer<OperationsText> T
+
+@if (Parent is { } parent)
+{
+    <p class="ops-editor__notice">@VixlyText.Format(T, "ui.bundles.inside_hub", "number", parent.Number) <a href="/staff/bundles/@parent.Id">@T["ui.bundles.to_hub_bundle"]</a></p>
+}
+@if (Bundle.IsHub)
+{
+    <section class="ops-editor__panel" aria-labelledby="inner-title">
+        <h2 id="inner-title">@T["ui.bundles.small_bundles"] (@Inner.Count)</h2>
+        @if (Area.Count > 0)
+        {
+            <p class="ops-editor__hint">@VixlyText.Format(T, "ui.bundles.area_towns", "towns", string.Join(", ", Area))</p>
+        }
+        @if (Inner.Count == 0)
+        {
+            <div class="ops-editor__empty"><p>@T["ui.bundles.no_small_bundles"]</p></div>
+        }
+        else
+        {
+            <OperationsTableViewport Label="@T["ui.bundles.small_bundles"]">
+                <table class="ops-editor__table">
+                    <thead><tr><th scope="col" class="ops-editor__identity-cell">@T["ui.bundles.number"]</th><th scope="col">@T["ui.bundles.destination"]</th><th scope="col" class="ops-editor__number">@T["ui.bundles.parcels"]</th><th scope="col" class="ops-editor__number">@T["ui.bundles.weight"]</th>@if (CanTakeOut) { <th scope="col"></th> }</tr></thead>
+                    <tbody>
+                        @foreach (OperationsInnerBundleRow inner in Inner)
+                        {
+                            <tr>
+                                <td class="ops-editor__identity-cell ops-editor__code"><a href="/staff/bundles/@inner.BundleId">@inner.Number</a></td>
+                                <td class="ops-editor__code">@inner.Destination</td>
+                                <td class="ops-editor__number">@inner.ParcelCount</td>
+                                <td class="ops-editor__number">@(inner.WeightKg is { } kg ? OperationsBundleWords.Weight(kg, WeightUnit) : "—")</td>
+                                @if (CanTakeOut)
+                                {
+                                    <td>
+                                        <form method="post" action="/staff/bundles/@Bundle.Id/take-out" class="ops-editor__inline">
+                                            <AntiforgeryToken />
+                                            <input type="hidden" name="inner" value="@inner.BundleId" />
+                                            <button type="submit" class="vx-button vx-button--secondary">@T["ui.bundles.take_out_bundle"]</button>
+                                        </form>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </OperationsTableViewport>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public OperationsBundle Bundle { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<OperationsInnerBundleRow> Inner { get; set; } = Array.Empty<OperationsInnerBundleRow>();
+
+    [Parameter] public IReadOnlyList<string> Area { get; set; } = Array.Empty<string>();
+
+    [Parameter] public (Guid Id, string Number)? Parent { get; set; }
+
+    [Parameter] public OperationsWeightUnit WeightUnit { get; set; }
+
+    // At the fill station, while the hub bundle is open.
+    [Parameter] public bool CanTakeOut { get; set; }
+}

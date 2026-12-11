@@ -18,4 +18,5 @@ public sealed record PlatformTenantListFilter(
     string? Search,
     PlatformTenantStatus? Status,
     string? Tag,
-    Guid? AccountManagerUserId);
+    Guid? AccountManagerUserId,
+    PlatformTenantStanding? Standing = null);

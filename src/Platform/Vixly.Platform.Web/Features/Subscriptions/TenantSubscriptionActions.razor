@@ -4,7 +4,8 @@ FILE: TenantSubscriptionActions.razor
 
 PURPOSE:
 Subscription actions on the tenant page: cancel at period end,
-resume, record an offline payment, end now; each confirmed
+resume, record an offline payment, end now, give the plan's
+newest version now (owner, 2026-12-10); each confirmed
 with a reason, with step-up where the use case asks for it.
 
 IMPORTANT NOTES:
@@ -38,7 +39,7 @@ IMPORTANT NOTES:
             <label for="subscription-action-reason">@T["ui.tenants.reason"]</label>
             <textarea id="subscription-action-reason" @bind="_reason" maxlength="500" required></textarea>
             <div class="vx-actions">
-                <VxButton Variant="@(action == TenantSubscriptionAction.RecordPayment ? VxButtonVariant.Primary : VxButtonVariant.Danger)" Type="submit" IsBusy="@Presenter.IsBusy">@T[Key(action, "action")]</VxButton>
+                <VxButton Variant="@(action is TenantSubscriptionAction.RecordPayment or TenantSubscriptionAction.NewestVersion ? VxButtonVariant.Primary : VxButtonVariant.Danger)" Type="submit" IsBusy="@Presenter.IsBusy">@T[Key(action, "action")]</VxButton>
                 <VxButton OnClick="Presenter.Cancel">@T["ui.common.cancel"]</VxButton>
             </div>
         </form>
@@ -49,6 +50,10 @@ IMPORTANT NOTES:
             @if (Abilities.CanRecordPayment)
             {
                 <VxButton OnClick="() => Start(TenantSubscriptionAction.RecordPayment)">@T[Key(TenantSubscriptionAction.RecordPayment, "action")]</VxButton>
+            }
+            @if (Abilities.CanMoveToNewestVersion)
+            {
+                <VxButton OnClick="() => Start(TenantSubscriptionAction.NewestVersion)">@T[Key(TenantSubscriptionAction.NewestVersion, "action")]</VxButton>
             }
             @if (Abilities.CanResume)
             {
@@ -63,7 +68,11 @@ IMPORTANT NOTES:
                 <VxButton Variant="VxButtonVariant.Danger" OnClick="() => Start(TenantSubscriptionAction.EndNow)">@T[Key(TenantSubscriptionAction.EndNow, "action")]</VxButton>
             }
         </div>
-        @if (!Abilities.CanRecordPayment && !Abilities.CanResume && !Abilities.CanCancel && !Abilities.CanEndNow)
+        @if (Subscription.NewestVersionRefusal is { } refusal)
+        {
+            <p class="vx-hint" data-newest-version-refused>@T[refusal]</p>
+        }
+        @if (!Abilities.CanRecordPayment && !Abilities.CanResume && !Abilities.CanCancel && !Abilities.CanEndNow && !Abilities.CanMoveToNewestVersion)
         {
             <p>@T["ui.subscriptions.no_actions"]</p>
         }
