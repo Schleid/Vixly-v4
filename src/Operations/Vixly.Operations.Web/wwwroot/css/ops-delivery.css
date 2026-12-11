@@ -271,3 +271,402 @@
 .ops-choice-card[data-kind="pickup"] {
   border-inline-start: 3px solid var(--vx-color-primary, #2563eb);
 }
+
+/* =========================================================
+   Delivery Route Detail, Stops, Way Links & Place on Map
+   (/staff/delivery/routes/{id}, .../stops/{stopId}/place)
+   ========================================================= */
+.ops-route-summary {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.9rem !important;
+}
+
+.ops-route-header.ops-record-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem 1rem !important;
+  flex-wrap: wrap !important;
+  padding-bottom: 0.75rem !important;
+  border-bottom: 1px solid var(--vx-color-border) !important;
+  margin: 0 !important;
+}
+
+.ops-route-header .ops-record-header__identity {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.65rem !important;
+  flex-wrap: wrap !important;
+}
+
+.ops-route-header .ops-record-header__back .vx-button,
+.ops-route-header .ops-record-header__actions .vx-button {
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+}
+
+.ops-route-header .ops-record-header__actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+  flex-wrap: wrap !important;
+}
+
+.ops-route-number {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font-family: var(--vx-font-mono) !important;
+  font-size: 1.0625rem !important;
+  font-weight: 750 !important;
+  color: var(--vx-color-text) !important;
+  line-height: 1.2 !important;
+}
+
+.ops-route-facts.ops-facts-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)) !important;
+  gap: 0.65rem !important;
+  margin: 0 !important;
+}
+
+.ops-route-facts .ops-facts-grid__item {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.25rem !important;
+  padding: 0.6rem 0.8rem !important;
+  border: 1px solid var(--vx-color-border) !important;
+  border-radius: 0.45rem !important;
+  background: var(--vx-color-surface-sunken) !important;
+}
+
+.ops-route-facts dt {
+  margin: 0 !important;
+  font-size: 0.6875rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.04em !important;
+  color: var(--vx-color-text-muted) !important;
+}
+
+.ops-route-facts dd {
+  margin: 0 !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  color: var(--vx-color-text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ops-route-summary > .ops-editor__hint {
+  margin: 0 !important;
+}
+
+/* Stops panel & Order the route bar */
+.ops-route-stops-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.85rem !important;
+}
+
+.ops-route-stops-head {
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--vx-color-border);
+}
+
+.ops-route-stops-head .ops-section-title {
+  margin: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.ops-delivery-order-bar {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.55rem 0.85rem !important;
+  padding: 0.65rem 0.85rem !important;
+  border: 1px solid var(--vx-color-border) !important;
+  border-radius: 0.45rem !important;
+  background: var(--vx-color-surface-sunken) !important;
+  margin: 0 !important;
+}
+
+.ops-delivery-order-bar .vx-button {
+  height: 30px !important;
+  min-height: 30px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+.ops-delivery-order-bar .ops-editor__hint {
+  margin: 0 !important;
+  font-size: 0.8125rem !important;
+}
+
+/* Stop Cards & Way Links (StopWayLinks.razor) */
+.ops-delivery__stop {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  border-inline-start: 4px solid var(--vx-color-primary, #2563eb);
+  box-shadow: var(--vx-shadow-1);
+}
+
+.ops-delivery__stop[data-status="delivered"] {
+  border-inline-start-color: var(--vx-color-success, #047857);
+}
+
+.ops-delivery__stop[data-status="failed"] {
+  border-inline-start-color: var(--vx-color-danger, #b91c1c);
+}
+
+.ops-delivery__stop h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.6rem;
+  margin: 0 0 0.15rem !important;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--vx-color-border);
+  font-size: 0.9375rem;
+}
+
+.ops-delivery__stop h3 .ops-editor__code {
+  font-family: var(--vx-font-mono);
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--vx-color-text);
+}
+
+.ops-delivery__stop h3 > .ops-editor__status:last-child {
+  margin-inline-start: auto;
+}
+
+.ops-delivery__stop > p {
+  margin: 0 !important;
+  font-size: 0.84375rem;
+  line-height: 1.45;
+  color: var(--vx-color-text);
+}
+
+.ops-delivery__stop > p > a[href^="tel:"] {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 0.35rem;
+  background: var(--vx-color-surface-sunken);
+  border: 1px solid var(--vx-color-border);
+  font-family: var(--vx-font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vx-color-link, #1d4ed8);
+  text-decoration: none;
+}
+
+.ops-delivery__stop > p > a[href^="tel:"]:hover {
+  border-color: var(--vx-color-primary);
+  text-decoration: underline;
+}
+
+.ops-delivery__way {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.4rem 0.55rem !important;
+  margin: 0.25rem 0 !important;
+  padding: 0.5rem 0.75rem !important;
+  border-radius: 0.45rem !important;
+  border: 1px solid var(--vx-color-border) !important;
+  background: var(--vx-color-surface-sunken) !important;
+  font-size: 0.8125rem !important;
+  color: var(--vx-color-text-muted) !important;
+}
+
+.ops-delivery__way .vx-button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 0.75rem !important;
+  font-size: 0.78125rem !important;
+  margin: 0 !important;
+}
+
+.ops-delivery__way a:not(.vx-button) {
+  font-weight: 600;
+  color: var(--vx-color-link, #1d4ed8);
+  text-decoration: none;
+}
+
+.ops-delivery__way a:not(.vx-button):hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ops-editor__status[data-status="unlocated"] {
+  background: var(--vx-color-warning-bg, #fffbeb) !important;
+  color: var(--vx-color-status-staged, #92400e) !important;
+  border: 1px solid var(--vx-color-status-warning-border, #fcd34d) !important;
+}
+
+/* Reorder toolbar inside planned stop cards */
+.ops-delivery__stop > form.ops-editor__inline {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 0.45rem !important;
+  margin: 0.35rem 0 0 !important;
+  padding-top: 0.55rem !important;
+  border-top: 1px dashed var(--vx-color-border) !important;
+}
+
+.ops-delivery__stop > form.ops-editor__inline .vx-button {
+  height: 28px !important;
+  min-height: 28px !important;
+  padding: 0 0.7rem !important;
+  font-size: 0.78125rem !important;
+  margin: 0 !important;
+}
+
+/* Cancel & Settle Route Cards */
+.ops-route-cancel-form,
+.ops-route-settle-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.85rem !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.ops-route-cancel-form {
+  border: 1px solid var(--vx-color-status-danger-border, var(--vx-color-border)) !important;
+  border-inline-start: 4px solid var(--vx-color-danger, #b91c1c) !important;
+}
+
+.ops-route-cancel-form > .ops-section-title,
+.ops-route-settle-form > .ops-section-title {
+  margin: 0 !important;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--vx-color-border);
+}
+
+.ops-route-cancel-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.ops-route-cancel-row .ops-field {
+  flex: 1 1 20rem;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.35rem !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+.ops-route-cancel-row .ops-label-text {
+  display: block !important;
+  min-height: 0 !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}
+
+.ops-route-cancel-row .ops-field__control {
+  width: 100% !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.ops-route-cancel-row .vx-button {
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 0 1.1rem !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+
+/* Place a Stop on the Map (DeliveryStopPlacePage.razor) */
+.ops-stop-place-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.85rem !important;
+  max-width: 56rem;
+  width: 100%;
+  box-sizing: border-box !important;
+}
+
+.ops-stop-place-address {
+  margin: 0 !important;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--vx-color-text);
+}
+
+.ops-stop-place-form > .ops-editor__hint {
+  margin: 0 !important;
+}
+
+.ops-stop-place-form .ops-form-grid--2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1rem;
+  max-width: 34rem;
+}
+
+.ops-stop-place-form .ops-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0.35rem !important;
+  margin: 0 !important;
+}
+
+.ops-stop-place-form .ops-label-text {
+  display: block !important;
+  min-height: 0 !important;
+  line-height: 1.3 !important;
+  margin: 0 !important;
+}
+
+.ops-stop-place-form .ops-field__control {
+  width: 100% !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  font-family: var(--vx-font-mono);
+  font-variant-numeric: tabular-nums;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+.ops-stop-place-form .ops-editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  margin: 0 !important;
+}
+
+.ops-stop-place-form [data-place-status]:empty {
+  display: none;
+}
+
+@media (max-width: 640px) {
+  .ops-stop-place-form .ops-form-grid--2col {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-stop-place-form .ops-field__control,
+  .ops-stop-place-form .ops-editor__actions .vx-button,
+  .ops-delivery__way .vx-button {
+    min-height: 44px !important;
+    height: auto !important;
+  }
+
+  .ops-route-cancel-row .vx-button {
+    width: 100%;
+  }
+}

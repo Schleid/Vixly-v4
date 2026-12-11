@@ -17,16 +17,18 @@ IMPORTANT NOTES:
 *@
 @inject IStringLocalizer<OperationsText> T
 
+<link rel="stylesheet" href="@AssetUrl.Url("/css/ops-delivery.css")" />
+
 <EditorShell Title="@VixlyText.Format(T, "ui.delivery.place_title", "number", Number)" Company="@Company" Section="@(Planner ? "delivery" : "drive")" Error="@Error" Info="@Info">
-    <form method="post" action="/staff/delivery/routes/@RouteId/stops/@StopId/place" class="ops-editor__panel ops-editor__form" aria-labelledby="place-title" data-stop-place>
+    <form method="post" action="/staff/delivery/routes/@RouteId/stops/@StopId/place" class="ops-editor__panel ops-stop-place-form" aria-labelledby="place-title" data-stop-place>
         <AntiforgeryToken />
-        <div class="ops-record-header">
+        <div class="ops-record-header ops-route-header">
             <div class="ops-record-header__identity">
                 <span class="ops-record-header__back"><a class="vx-button vx-button--secondary" href="/staff/delivery/routes/@RouteId#stop-@StopId.ToString("N")">← @T["ui.delivery.back_route"]</a></span>
-                <h2 id="place-title" class="ops-section-title">@Number</h2>
+                <h2 id="place-title" class="ops-route-number">@Number</h2>
             </div>
         </div>
-        <p>@AddressLine</p>
+        <p class="ops-stop-place-address">@AddressLine</p>
         <p class="ops-editor__hint">@T["ui.delivery.place_hint"]</p>
         @if (MapAttribution is not null)
         {
